@@ -1,0 +1,69 @@
+import { useMemo, useState } from 'preact/hooks';
+import { shuffle } from '../../domain/shuffle';
+import type { WordOrderExercise } from '../../domain/types';
+import type { ExerciseProps } from './types';
+
+/** Finds, for each answered word, a distinct tile of the bank that carries it. */
+function tilesFor(words: string[], bank: string[]): number[] {
+  const picked: number[] = [];
+  for (const word of words) {
+    const index = bank.findIndex((w, i) => w === word && !picked.includes(i));
+    if (index >= 0) picked.push(index);
+  }
+  return picked;
+}
+
+export function WordOrderView({ exercise, result, onDraft }: ExerciseProps<WordOrderExercise>) {
+  const bank = useMemo(
+    () => shuffle([...exercise.words, ...exercise.distractors], exercise.id),
+    [exercise],
+  );
+  const given = result?.answer.type === 'word_order' ? result.answer.words : [];
+  const [picked, setPicked] = useState<number[]>(() => tilesFor(given, bank));
+  const locked = result !== undefined;
+
+  const update = (next: number[]) => {
+    if (locked) return;
+    setPicked(next);
+    onDraft(next.length ? { type: 'word_order', words: next.map((i) => bank[i]!) } : null);
+  };
+
+  const state = !result ? '' : result.evaluation.correct ? 'right' : 'bad';
+
+  return (
+    <>
+      <h2 class="prompt">{exercise.prompt}</h2>
+      <p class="source">{exercise.source}</p>
+      <div class={`answer-line ${state}`} aria-label="Ta phrase" data-testid="answer-line" lang="sv">
+        {picked.map((i) => (
+          <button
+            key={i}
+            type="button"
+            class="tile"
+            disabled={locked}
+            onClick={() => update(picked.filter((p) => p !== i))}
+          >
+            {bank[i]}
+          </button>
+        ))}
+      </div>
+      <div class="bank" aria-label="Mots disponibles" data-testid="bank" lang="sv">
+        {bank.map((word, i) => {
+          const used = picked.includes(i);
+          return (
+            <button
+              key={i}
+              type="button"
+              class={`tile ${used ? 'used' : ''}`}
+              disabled={locked || used}
+              aria-hidden={used}
+              onClick={() => update([...picked, i])}
+            >
+              {word}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}

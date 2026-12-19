@@ -1,0 +1,74 @@
+import type { RecapInput } from '../domain/recap';
+import type { LessonContext } from '../domain/summary';
+import { lessonPrompt, recapPrompt, TUTOR_SYSTEM } from './prompts';
+import { AiError, type AiProvider } from './provider';
+import { LESSON_SCHEMA, RECAP_SCHEMA } from './schemas';
+
+export const CLAUDE_MODEL = 'claude-opus-5-5';
+
+type Effort = 'low' | 'medium';
+
+/**
+ * Calls the Claude API straight from the device with the user's own key.
+ * The SDK is loaded on demand so it does not weigh on app start.
+ */
+export class ClaudeProvider implements AiProvider {
+  readonly name = 'claude';
+
+  constructor(private readonly apiKey: string) {}
+
+  generateLesson(context: LessonContext): Promise<unknown> {
+    return this.ask(lessonPrompt(context), LESSON_SCHEMA, 'medium');
+  }
+
+  generateRecap(input: RecapInput): Promise<unknown> {
+    return this.ask(recapPrompt(input), RECAP_SCHEMA, 'low');
+  }
+
+  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort): Promise<unknown> {
+    const [{ default: Anthropic }, { jsonSchemaOutputFormat }] = await Promise.all([
+      import('@anthropic-ai/sdk'),
+      import('@anthropic-ai/sdk/helpers/json-schema'),
+    ]);
+    // Single-user app: the key is the user's own and never leaves this device.
+    const client = new Anthropic({ apiKey: this.apiKey, dangerouslyAllowBrowser: true });
+
+    try {
+      const response = await client.beta.messages.parse({
+        model: CLAUDE_MODEL,
+        max_tokens: 16000,
+        // If the model declines, the API reruns the request on its default fallback model.
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        system: TUTOR_SYSTEM,
+        messages: [{ role: 'user', content: prompt }],
+        output_config: { effort, format: jsonSchemaOutputFormat(schema) },
+      });
+      if (response.stop_reason === 'refusal') {
+        throw new AiError('L’IA a refusé de répondre à cette demande.');
+      }
+      if (response.stop_reason === 'max_tokens') {
+        throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
+      }
+      return response.parsed_output;
+    } catch (error) {
+      if (error instanceof AiError) throw error;
+      if (error instanceof Anthropic.AuthenticationError) {
+        throw new AiError('Clé API refusée. Vérifie-la dans les réglages.', { cause: error });
+      }
+      if (error instanceof Anthropic.PermissionDeniedError) {
+        throw new AiError('Cette clé API n’a pas accès au modèle.', { cause: error });
+      }
+      if (error instanceof Anthropic.RateLimitError) {
+        throw new AiError('Trop de requêtes pour le moment. Réessaie dans une minute.', { cause: error });
+      }
+      if (error instanceof Anthropic.APIConnectionError) {
+        throw new AiError('Connexion impossible. Vérifie ton réseau.', { cause: error });
+      }
+      if (error instanceof Anthropic.APIError) {
+        throw new AiError(`Erreur du service IA (${error.status ?? '?'}).`, { cause: error });
+      }
+      throw new AiError('La génération a échoué.', { cause: error });
+    }
+  }
+}

@@ -1,0 +1,41 @@
+# AutoBabbel
+
+A personal, installable web app (PWA) for learning Swedish from French: one AI-written lesson a day. See [SPEC.md](SPEC.md) for the full specification.
+
+**Status: milestone 1, the core loop.** Generate today's lesson, play it, get a recap, everything stored on the device. Placement test, streaks, rewards, AI-graded writing and listening come in later milestones.
+
+![Home](screenshots/02-home-ready.png) ![Exercise](screenshots/10-word-order-correct.png) ![Recap](screenshots/13-recap.png)
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Without an API key the app runs in **demo mode** with three built-in A1 lessons. Add a Claude API key in Réglages to get AI-generated lessons; the key stays in the browser's IndexedDB and is sent only to the Anthropic API.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Typecheck and build to `dist/` (static files, host anywhere) |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run e2e` | End-to-end tests in mobile Chromium (Playwright) |
+| `npm run screenshots` | Walks through the app and saves every screen to `screenshots/` |
+| `npm run check` | All of the above |
+
+`http://localhost:5173/#gallery` shows every exercise type in every state on one page.
+
+## Layout
+
+- `src/domain/` — pure logic: types, lesson validation, grading, progress, recap, learner summary
+- `src/ai/` — AI providers (Claude, demo), prompts, output schemas
+- `src/logic/session.ts` — generate today's lesson, complete a lesson
+- `src/storage/` — IndexedDB key-value store and typed repository
+- `src/ui/` — screens and one component per exercise type
+- `e2e/` — Playwright tests and the screenshot walkthrough
+- `public/sw.js` — service worker for offline use
+
+Adding an exercise type: a type in `domain/types.ts`, a case in `validate.ts` and `grading.ts`, a component in `ui/exercises/`, and an entry in `ai/schemas.ts` and `ai/prompts.ts`.

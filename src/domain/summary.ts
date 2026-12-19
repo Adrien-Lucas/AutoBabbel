@@ -1,0 +1,96 @@
+import { normalize } from './grading';
+import { score } from './progress';
+import {
+  EXERCISE_COUNT,
+  type LearnerSummary,
+  type LessonRecord,
+  type Recap,
+  type Settings,
+  type WordPair,
+} from './types';
+
+const MAX_TOPICS = 60;
+const MAX_VOCABULARY = 400;
+const MAX_WEAK_POINTS = 30;
+const MAX_RECAPS = 5;
+
+function mergeStrings(known: string[], added: string[], max: number): string[] {
+  const seen = new Set(known.map(normalize));
+  const out = [...known];
+  for (const item of added) {
+    const key = normalize(item);
+    if (key === '' || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out.slice(-max);
+}
+
+function mergeVocabulary(known: WordPair[], added: WordPair[]): WordPair[] {
+  const seen = new Set(known.map((p) => normalize(p.sv)));
+  const out = [...known];
+  for (const pair of added) {
+    const key = normalize(pair.sv);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(pair);
+  }
+  return out.slice(-MAX_VOCABULARY);
+}
+
+/** Folds a completed lesson into the learner summary. Size stays bounded. */
+export function updateSummary(
+  summary: LearnerSummary,
+  record: LessonRecord,
+  recap: Recap,
+): LearnerSummary {
+  const { lesson } = record;
+  const weakPoints = summary.weakPoints.map((w) => ({ ...w }));
+  for (const label of recap.weakPoints) {
+    const existing = weakPoints.find((w) => normalize(w.label) === normalize(label));
+    if (existing) {
+      existing.count++;
+      existing.lastSeen = lesson.day;
+    } else {
+      weakPoints.push({ label, count: 1, lastSeen: lesson.day });
+    }
+  }
+  weakPoints.sort((a, b) => b.count - a.count || b.lastSeen.localeCompare(a.lastSeen));
+
+  const s = score(record);
+  return {
+    lessonsCompleted: summary.lessonsCompleted + 1,
+    topics: mergeStrings(summary.topics, lesson.topics, MAX_TOPICS),
+    vocabulary: mergeVocabulary(summary.vocabulary, lesson.vocabulary),
+    weakPoints: weakPoints.slice(0, MAX_WEAK_POINTS),
+    recentRecaps: [
+      ...summary.recentRecaps,
+      { day: lesson.day, title: lesson.title, score: `${s.correct}/${s.total}`, summary: recap.summary },
+    ].slice(-MAX_RECAPS),
+  };
+}
+
+/** What the AI receives to write the next lesson. */
+export interface LessonContext {
+  level: string;
+  exerciseCount: number;
+  interests: string;
+  lessonsCompleted: number;
+  coveredTopics: string[];
+  knownVocabulary: string[];
+  weakPoints: string[];
+  recentRecaps: LearnerSummary['recentRecaps'];
+}
+
+export function buildLessonContext(settings: Settings, summary: LearnerSummary): LessonContext {
+  return {
+    level: settings.level,
+    exerciseCount: EXERCISE_COUNT[settings.lessonLength],
+    interests: settings.interests.trim(),
+    lessonsCompleted: summary.lessonsCompleted,
+    coveredTopics: summary.topics.slice(-30),
+    knownVocabulary: summary.vocabulary.slice(-150).map((p) => p.sv),
+    weakPoints: summary.weakPoints.slice(0, 8).map((w) => w.label),
+    recentRecaps: summary.recentRecaps.slice(-3),
+  };
+}

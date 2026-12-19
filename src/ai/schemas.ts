@@ -1,0 +1,110 @@
+/** JSON Schemas constraining the model output. The app still validates the result itself. */
+
+const pair = {
+  type: 'object',
+  properties: { sv: { type: 'string' }, fr: { type: 'string' } },
+  required: ['sv', 'fr'],
+  additionalProperties: false,
+} as const;
+
+const exercise = {
+  anyOf: [
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['note'] },
+        prompt: { type: 'string' },
+        title: { type: 'string' },
+        body: { type: 'string' },
+        examples: { type: 'array', items: pair },
+      },
+      required: ['type', 'prompt', 'title', 'body', 'examples'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['multiple_choice'] },
+        prompt: { type: 'string' },
+        question: { type: 'string' },
+        options: { type: 'array', items: { type: 'string' } },
+        answer: { type: 'integer' },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'options', 'answer', 'explanation'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['fill_blank'] },
+        prompt: { type: 'string' },
+        sentence: { type: 'string' },
+        answers: { type: 'array', items: { type: 'string' } },
+        options: { type: 'array', items: { type: 'string' } },
+        translation: { type: 'string' },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'sentence', 'answers', 'translation', 'explanation'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['word_order'] },
+        prompt: { type: 'string' },
+        source: { type: 'string' },
+        words: { type: 'array', items: { type: 'string' } },
+        distractors: { type: 'array', items: { type: 'string' } },
+        alternatives: { type: 'array', items: { type: 'string' } },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'source', 'words', 'distractors', 'alternatives', 'explanation'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['matching'] },
+        prompt: { type: 'string' },
+        pairs: { type: 'array', items: pair },
+      },
+      required: ['type', 'prompt', 'pairs'],
+      additionalProperties: false,
+    },
+  ],
+} as const;
+
+export const LESSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    theme: { type: 'string' },
+    objectives: { type: 'array', items: { type: 'string' } },
+    topics: { type: 'array', items: { type: 'string' } },
+    vocabulary: { type: 'array', items: pair },
+    exercises: { type: 'array', items: exercise },
+  },
+  required: ['title', 'theme', 'objectives', 'topics', 'vocabulary', 'exercises'],
+  additionalProperties: false,
+} as const;
+
+export const RECAP_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    mistakes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { exerciseId: { type: 'string' }, explanation: { type: 'string' } },
+        required: ['exerciseId', 'explanation'],
+        additionalProperties: false,
+      },
+    },
+    advice: { type: 'array', items: { type: 'string' } },
+    weakPoints: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['summary', 'mistakes', 'advice', 'weakPoints'],
+  additionalProperties: false,
+} as const;

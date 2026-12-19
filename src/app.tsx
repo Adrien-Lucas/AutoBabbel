@@ -1,0 +1,187 @@
+import { useCallback, useEffect, useState } from 'preact/hooks';
+import { dayKey } from './domain/day';
+import {
+  DEFAULT_SETTINGS,
+  EMPTY_SUMMARY,
+  type LearnerSummary,
+  type LessonRecord,
+  type Settings,
+} from './domain/types';
+import { completeLesson, generateToday, type Deps } from './logic/session';
+import { HistoryScreen } from './ui/History';
+import { Home } from './ui/Home';
+import { Icon, type IconName } from './ui/Icon';
+import { Player } from './ui/Player';
+import { RecapScreen } from './ui/Recap';
+import { SettingsScreen } from './ui/Settings';
+
+type Screen =
+  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'settings' }
+  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history' };
+
+const TABS: { name: 'home' | 'history' | 'settings'; label: string; icon: IconName }[] = [
+  { name: 'home', label: 'Leçon', icon: 'home' },
+  { name: 'history', label: 'Historique', icon: 'list' },
+  { name: 'settings', label: 'Réglages', icon: 'gear' },
+];
+
+function message(error: unknown): string {
+  if (error instanceof Error && error.name === 'AiError') return error.message;
+  if (error instanceof Error && error.name === 'LessonFormatError') {
+    return 'L’IA a renvoyé une leçon inutilisable. Réessaie.';
+  }
+  return 'La génération a échoué. Réessaie.';
+}
+
+export function App({ deps }: { deps: Deps }) {
+  const [ready, setReady] = useState(false);
+  const [day, setDay] = useState(() => dayKey(deps.now()));
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [summary, setSummary] = useState<LearnerSummary>(EMPTY_SUMMARY);
+  const [record, setRecord] = useState<LessonRecord | undefined>();
+  const [lessons, setLessons] = useState<LessonRecord[]>([]);
+  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+
+  const load = useCallback(async () => {
+    const today = dayKey(deps.now());
+    const [s, sum, rec, all] = await Promise.all([
+      deps.repo.loadSettings(),
+      deps.repo.loadSummary(),
+      deps.repo.loadLesson(today),
+      deps.repo.listLessons(),
+    ]);
+    setDay(today);
+    setSettings(s);
+    setSummary(sum);
+    setRecord(rec);
+    setLessons(all);
+    setReady(true);
+  }, [deps]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // A new day may have started while the app was in the background.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && dayKey(deps.now()) !== day) {
+        setScreen({ name: 'home' });
+        void load();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [day, deps, load]);
+
+  const generate = async () => {
+    setGenerating(true);
+    setError(undefined);
+    try {
+      setRecord(await generateToday(deps));
+      setLessons(await deps.repo.listLessons());
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const saveRecord = (next: LessonRecord) => {
+    setRecord(next);
+    void deps.repo.saveLesson(next);
+  };
+
+  const finish = async () => {
+    if (!record) return;
+    setScreen({ name: 'finishing' });
+    const done = await completeLesson(deps, record);
+    setRecord(done);
+    setSummary(await deps.repo.loadSummary());
+    setLessons(await deps.repo.listLessons());
+    setScreen({ name: 'recap', record: done, from: 'lesson' });
+  };
+
+  const changeSettings = (next: Settings) => {
+    setSettings(next);
+    void deps.repo.saveSettings(next);
+  };
+
+  const reset = async () => {
+    await deps.repo.resetProgress();
+    await load();
+    setScreen({ name: 'home' });
+  };
+
+  if (!ready) return <div class="shell" aria-busy="true" />;
+
+  const showTabs = screen.name === 'home' || screen.name === 'history' || screen.name === 'settings';
+
+  return (
+    <div class="shell">
+      {screen.name === 'home' && (
+        <Home
+          day={day}
+          record={record}
+          summary={summary}
+          demo={!settings.apiKey}
+          generating={generating}
+          error={error}
+          onGenerate={generate}
+          onOpen={() => setScreen({ name: 'lesson' })}
+          onRecap={() => record && setScreen({ name: 'recap', record, from: 'home' })}
+        />
+      )}
+
+      {screen.name === 'lesson' && record && (
+        <Player record={record} onRecord={saveRecord} onFinish={finish} onExit={() => setScreen({ name: 'home' })} />
+      )}
+
+      {screen.name === 'finishing' && (
+        <div class="loading" role="status">
+          <span class="spinner big" />
+          <b>Le professeur relit tes réponses…</b>
+        </div>
+      )}
+
+      {screen.name === 'recap' && (
+        <RecapScreen
+          record={screen.record}
+          closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
+          onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
+        />
+      )}
+
+      {screen.name === 'history' && (
+        <HistoryScreen
+          lessons={lessons}
+          onOpen={(d) => {
+            const found = lessons.find((l) => l.lesson.day === d);
+            if (found) setScreen({ name: 'recap', record: found, from: 'history' });
+          }}
+        />
+      )}
+
+      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} />}
+
+      {showTabs && (
+        <nav class="tabs" aria-label="Navigation">
+          {TABS.map((tab) => (
+            <button
+              key={tab.name}
+              type="button"
+              class="tab"
+              aria-current={screen.name === tab.name ? 'page' : undefined}
+              onClick={() => setScreen({ name: tab.name })}
+            >
+              <Icon name={tab.icon} />
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}

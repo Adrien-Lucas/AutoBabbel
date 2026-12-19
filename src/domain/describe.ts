@@ -1,0 +1,63 @@
+import type { Answer, GradedExercise } from './types';
+
+export const BLANK = '___';
+
+/** One-line text of what was asked, for the recap, the history and the AI. */
+export function describeQuestion(ex: GradedExercise): string {
+  switch (ex.type) {
+    case 'multiple_choice':
+      return ex.question ? `${ex.prompt} — ${ex.question}` : ex.prompt;
+    case 'fill_blank':
+      return ex.sentence;
+    case 'word_order':
+      return ex.source;
+    case 'matching':
+      return ex.prompt;
+  }
+}
+
+export function describeExpected(ex: GradedExercise): string {
+  switch (ex.type) {
+    case 'multiple_choice':
+      return ex.options[ex.answer] ?? '';
+    case 'fill_blank':
+      return ex.sentence.replace(BLANK, ex.answers[0] ?? '');
+    case 'word_order':
+      return ex.words.join(' ');
+    case 'matching':
+      return ex.pairs.map((p) => `${p.sv} = ${p.fr}`).join(', ');
+  }
+}
+
+/**
+ * What the learner should remember from a wrong answer. Same as the expected
+ * answer, except for matching where only the confused pairs are listed.
+ */
+export function describeCorrection(ex: GradedExercise, answer: Answer): string {
+  if (ex.type !== 'matching' || answer.type !== 'matching') return describeExpected(ex);
+  const involved = [...new Set(answer.mistakes.flat())].sort((a, b) => a - b);
+  return involved
+    .map((i) => ex.pairs[i])
+    .filter((p) => p !== undefined)
+    .map((p) => `${p.sv} = ${p.fr}`)
+    .join(', ');
+}
+
+export function describeGiven(ex: GradedExercise, answer: Answer): string {
+  if (ex.type === 'multiple_choice' && answer.type === 'multiple_choice') {
+    return ex.options[answer.choice] ?? '';
+  }
+  if (ex.type === 'fill_blank' && answer.type === 'fill_blank') {
+    return ex.sentence.replace(BLANK, answer.text.trim() || '…');
+  }
+  if (ex.type === 'word_order' && answer.type === 'word_order') {
+    return answer.words.join(' ');
+  }
+  if (ex.type === 'matching' && answer.type === 'matching') {
+    const attempts = answer.mistakes.map(
+      ([s, f]) => `${ex.pairs[s]?.sv ?? '?'} ≠ ${ex.pairs[f]?.fr ?? '?'}`,
+    );
+    return [...new Set(attempts)].join(', ');
+  }
+  return '';
+}

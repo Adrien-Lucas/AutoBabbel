@@ -1,0 +1,152 @@
+import { BLANK } from './describe';
+import { normalize } from './grading';
+import type { Cefr, Exercise, Lesson, WordPair } from './types';
+
+/** The AI answer cannot be used as a lesson at all. */
+export class LessonFormatError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LessonFormatError';
+  }
+}
+
+type Obj = Record<string, unknown>;
+
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.map(str).filter((s) => s !== '') : [];
+
+function pairs(v: unknown): WordPair[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(isObj)
+    .map((p) => ({ sv: str(p.sv), fr: str(p.fr) }))
+    .filter((p) => p.sv !== '' && p.fr !== '');
+}
+
+function unique(items: string[]): boolean {
+  return new Set(items.map(normalize)).size === items.length;
+}
+
+type Draft = Exercise extends infer E ? (E extends Exercise ? Omit<E, 'id'> : never) : never;
+
+/** Returns the cleaned exercise, or `null` when it is unknown or unusable. */
+export function parseExercise(raw: unknown): Draft | null {
+  if (!isObj(raw)) return null;
+  const prompt = str(raw.prompt);
+  const explanation = str(raw.explanation) || undefined;
+
+  switch (raw.type) {
+    case 'note': {
+      const title = str(raw.title);
+      const body = str(raw.body);
+      if (!title || !body) return null;
+      return { type: 'note', prompt, title, body, examples: pairs(raw.examples) };
+    }
+    case 'multiple_choice': {
+      const options = strings(raw.options);
+      const answer = raw.answer;
+      if (!prompt || options.length < 2 || options.length > 6 || !unique(options)) return null;
+      if (typeof answer !== 'number' || !Number.isInteger(answer)) return null;
+      if (answer < 0 || answer >= options.length) return null;
+      return {
+        type: 'multiple_choice',
+        prompt,
+        explanation,
+        question: str(raw.question) || undefined,
+        options,
+        answer,
+      };
+    }
+    case 'fill_blank': {
+      const sentence = str(raw.sentence);
+      const answers = strings(raw.answers);
+      if (!prompt || answers.length === 0) return null;
+      if (sentence.split(BLANK).length !== 2) return null;
+      const options = strings(raw.options);
+      if (options.length > 0) {
+        const accepted = answers.map(normalize);
+        if (options.length < 2 || !unique(options)) return null;
+        if (!options.some((o) => accepted.includes(normalize(o)))) return null;
+      }
+      return {
+        type: 'fill_blank',
+        prompt,
+        explanation,
+        sentence,
+        answers,
+        options: options.length > 0 ? options : undefined,
+        translation: str(raw.translation) || undefined,
+      };
+    }
+    case 'word_order': {
+      const source = str(raw.source);
+      const words = strings(raw.words);
+      if (!prompt || !source || words.length < 2) return null;
+      return {
+        type: 'word_order',
+        prompt,
+        explanation,
+        source,
+        words,
+        distractors: strings(raw.distractors),
+        alternatives: strings(raw.alternatives),
+      };
+    }
+    case 'matching': {
+      const list = pairs(raw.pairs);
+      if (!prompt || list.length < 2 || list.length > 6) return null;
+      if (!unique(list.map((p) => p.sv)) || !unique(list.map((p) => p.fr))) return null;
+      return { type: 'matching', prompt, explanation, pairs: list };
+    }
+    default:
+      // Unknown exercise types are skipped, never fatal.
+      return null;
+  }
+}
+
+export interface ParsedLesson {
+  lesson: Lesson;
+  /** Exercises dropped because their type is unknown or their content unusable. */
+  skipped: number;
+}
+
+/** Turns the raw AI output into a lesson. Throws when nothing usable remains. */
+export function parseLesson(
+  raw: unknown,
+  meta: { day: string; level: Cefr; createdAt?: string },
+): ParsedLesson {
+  if (!isObj(raw)) throw new LessonFormatError('La réponse n’est pas un objet.');
+  const title = str(raw.title);
+  if (!title) throw new LessonFormatError('La leçon n’a pas de titre.');
+  if (!Array.isArray(raw.exercises)) {
+    throw new LessonFormatError('La leçon n’a pas d’exercices.');
+  }
+
+  const exercises: Exercise[] = [];
+  let skipped = 0;
+  for (const item of raw.exercises) {
+    const draft = parseExercise(item);
+    if (draft) exercises.push({ ...draft, id: `e${exercises.length + 1}` } as Exercise);
+    else skipped++;
+  }
+  if (!exercises.some((e) => e.type !== 'note')) {
+    throw new LessonFormatError('La leçon ne contient aucun exercice utilisable.');
+  }
+
+  return {
+    skipped,
+    lesson: {
+      day: meta.day,
+      createdAt: meta.createdAt ?? new Date().toISOString(),
+      level: meta.level,
+      title,
+      theme: str(raw.theme),
+      objectives: strings(raw.objectives),
+      topics: strings(raw.topics),
+      vocabulary: pairs(raw.vocabulary),
+      exercises,
+    },
+  };
+}

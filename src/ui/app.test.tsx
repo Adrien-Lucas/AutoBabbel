@@ -1,0 +1,308 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { describe, expect, it, vi } from 'vitest';
+import type { AiProvider } from '../ai/provider';
+import { App } from '../app';
+import { RAW_LESSON } from '../domain/fixtures';
+import type { Deps } from '../logic/session';
+import { Repo } from '../storage/repo';
+import { MemoryStore } from '../storage/store';
+
+function setup(overrides: Partial<AiProvider> = {}) {
+  const provider: AiProvider = {
+    name: 'demo',
+    generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_LESSON)),
+    generateRecap: vi.fn().mockResolvedValue({
+      summary: 'Bilan du professeur.',
+      mistakes: [{ exerciseId: 'e3', explanation: 'Le å compte.' }],
+      advice: ['Révise les accents.'],
+      weakPoints: ['accents'],
+    }),
+    ...overrides,
+  };
+  const repo = new Repo(new MemoryStore());
+  const clock = { date: new Date(2026, 0, 5, 9) };
+  const deps: Deps = { repo, provider: () => provider, now: () => clock.date };
+  const mount = () => render(<App deps={deps} />);
+  mount();
+  return { provider, repo, clock, mount };
+}
+
+const button = (name: string | RegExp) => screen.findByRole('button', { name });
+const click = async (name: string | RegExp) => fireEvent.click(await button(name));
+
+/** Plays the five-exercise test lesson. `accentSlip` types « fran » instead of « från ». */
+async function playLesson({ accentSlip = false } = {}) {
+  await click('Commencer');
+  await click('Continuer'); // note
+  fireEvent.click(await screen.findByRole('radio', { name: 'Tack' }));
+  await click('Vérifier');
+  await click('Continuer');
+  fireEvent.input(await screen.findByRole('textbox'), { target: { value: accentSlip ? 'fran' : 'från' } });
+  await click('Vérifier');
+  await click('Continuer');
+  const bank = within(await screen.findByTestId('bank'));
+  for (const word of ['Jag', 'heter', 'Anna']) fireEvent.click(bank.getByRole('button', { name: word }));
+  await click('Vérifier');
+  await click('Continuer');
+  for (const [sv, fr] of [['ja', 'oui'], ['nej', 'non'], ['hej', 'salut']]) {
+    fireEvent.click(await button(sv!));
+    fireEvent.click(await button(fr!));
+  }
+  await click('Terminer la leçon');
+  await screen.findByTestId('recap-summary');
+}
+
+describe('home', () => {
+  it('offers to generate when there is no lesson today', async () => {
+    setup();
+    expect(await button('Générer la leçon')).toBeTruthy();
+    expect(screen.getByText('lundi 5 janvier')).toBeTruthy();
+    expect(screen.getByText(/Mode démo/)).toBeTruthy();
+  });
+
+  it('generates the lesson and shows it ready to start', async () => {
+    const { provider } = setup();
+    await click('Générer la leçon');
+    expect(await button('Commencer')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Leçon test' })).toBeTruthy();
+    expect(screen.getByText('Objectif')).toBeTruthy();
+    expect(provider.generateLesson).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a busy state while generating', async () => {
+    let resolve!: (v: unknown) => void;
+    setup({ generateLesson: vi.fn(() => new Promise((r) => (resolve = r))) });
+    await click('Générer la leçon');
+    const busy = (await button('Génération…')) as HTMLButtonElement;
+    expect(busy.disabled).toBe(true);
+    resolve(structuredClone(RAW_LESSON));
+    expect(await button('Commencer')).toBeTruthy();
+  });
+
+  it('shows the error and lets the user retry', async () => {
+    const error = Object.assign(new Error('Clé API refusée. Vérifie-la dans les réglages.'), { name: 'AiError' });
+    const generateLesson = vi.fn().mockRejectedValueOnce(error).mockResolvedValue(structuredClone(RAW_LESSON));
+    setup({ generateLesson });
+    await click('Générer la leçon');
+    expect((await screen.findByRole('alert')).textContent).toContain('Clé API refusée');
+    await click('Réessayer');
+    expect(await button('Commencer')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('explains an unusable AI answer without technical detail', async () => {
+    setup({ generateLesson: vi.fn().mockResolvedValue({ foo: 1 }) });
+    await click('Générer la leçon');
+    expect((await screen.findByRole('alert')).textContent).toBe('L’IA a renvoyé une leçon inutilisable. Réessaie.');
+  });
+});
+
+describe('lesson player', () => {
+  it('keeps Check disabled until there is an answer, then shows feedback', async () => {
+    setup();
+    await click('Générer la leçon');
+    await click('Commencer');
+    await click('Continuer');
+    expect(((await button('Vérifier')) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hej' }));
+    await click('Vérifier');
+    const feedback = await screen.findByRole('status');
+    expect(feedback.dataset.verdict).toBe('wrong');
+    expect(feedback.textContent).toContain('Pas tout à fait');
+    expect(feedback.textContent).toContain('Bonne réponse : Tack');
+    expect(feedback.textContent).toContain('Tack = merci.');
+    expect(screen.queryByRole('button', { name: 'Vérifier' })).toBeNull();
+  });
+
+  it('flags an accent slip as “almost”', async () => {
+    setup();
+    await click('Générer la leçon');
+    await click('Commencer');
+    await click('Continuer');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Tack' }));
+    await click('Vérifier');
+    expect((await screen.findByRole('status')).dataset.verdict).toBe('correct');
+    await click('Continuer');
+    fireEvent.input(await screen.findByRole('textbox'), { target: { value: 'fran' } });
+    await click('Vérifier');
+    const feedback = await screen.findByRole('status');
+    expect(feedback.dataset.verdict).toBe('accent');
+    expect(feedback.textContent).toContain('Presque');
+    expect(feedback.textContent).toContain('Jag kommer från Frankrike.');
+  });
+
+  it('advances the progress bar', async () => {
+    setup();
+    await click('Générer la leçon');
+    await click('Commencer');
+    const bar = () => Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'));
+    expect(bar()).toBe(0);
+    await click('Continuer');
+    await waitFor(() => expect(bar()).toBe(20));
+    fireEvent.click(screen.getByRole('radio', { name: 'Tack' }));
+    await click('Vérifier');
+    await waitFor(() => expect(bar()).toBe(40));
+  });
+
+  it('saves every step: leaving and reopening the app resumes at the same place', async () => {
+    const { mount } = setup();
+    await click('Générer la leçon');
+    await click('Commencer');
+    await click('Continuer');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Hej' }));
+    await click('Vérifier');
+    await screen.findByRole('status');
+
+    cleanup();
+    mount();
+    await click('Continuer'); // home card now says "Continuer"
+    // Back on the answered question, with its feedback, not re-answerable.
+    expect((await screen.findByRole('status')).dataset.verdict).toBe('wrong');
+    expect((screen.getByRole('radio', { name: 'Hej' }) as HTMLButtonElement).disabled).toBe(true);
+    await click('Continuer');
+    expect(await screen.findByRole('textbox')).toBeTruthy();
+  });
+
+  it('can be left with the close button and resumed', async () => {
+    setup();
+    await click('Générer la leçon');
+    await click('Commencer');
+    await click('Continuer');
+    await click('Quitter la leçon');
+    await click('Continuer');
+    expect(await screen.findByRole('radio', { name: 'Tack' })).toBeTruthy();
+  });
+});
+
+describe('recap', () => {
+  it('shows score, summary, mistakes with corrections, advice and weak points', async () => {
+    const { provider } = setup();
+    await click('Générer la leçon');
+    await playLesson({ accentSlip: true });
+    expect(screen.getByLabelText('Score : 3 sur 4')).toBeTruthy();
+    expect(screen.getByTestId('recap-summary').textContent).toBe('Bilan du professeur.');
+    const mistake = document.querySelector('.mistake')!;
+    expect(mistake.textContent).toContain('Jag kommer fran Frankrike.');
+    expect(mistake.textContent).toContain('Jag kommer från Frankrike.');
+    expect(mistake.textContent).toContain('Le å compte.');
+    expect(screen.getByText('Révise les accents.')).toBeTruthy();
+    expect(screen.getByText('accents')).toBeTruthy();
+    expect(provider.generateRecap).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no mistake section after a perfect lesson', async () => {
+    setup({ generateRecap: vi.fn().mockResolvedValue({ summary: 'Parfait.', mistakes: [], advice: [], weakPoints: [] }) });
+    await click('Générer la leçon');
+    await playLesson();
+    expect(screen.getByLabelText('Score : 4 sur 4')).toBeTruthy();
+    expect(screen.queryByText('Tes erreurs')).toBeNull();
+    expect(document.querySelector('.score.perfect')).toBeTruthy();
+  });
+
+  it('still ends the lesson when the AI recap fails', async () => {
+    setup({ generateRecap: vi.fn().mockRejectedValue(new Error('offline')) });
+    await click('Générer la leçon');
+    await playLesson({ accentSlip: true });
+    expect(screen.getByTestId('recap-summary').textContent).toBe('3 bonnes réponses sur 4.');
+    expect(screen.getByText(/n’a pas pu être généré/)).toBeTruthy();
+    expect(document.querySelectorAll('.mistake')).toHaveLength(1);
+  });
+
+  it('returns home with the lesson marked done and stats updated', async () => {
+    setup();
+    await click('Générer la leçon');
+    await playLesson();
+    await click('Terminer');
+    expect(await screen.findByText('Leçon terminée')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Générer la leçon' })).toBeNull();
+    const stats = screen.getByLabelText('Progression');
+    expect(stats.textContent).toContain('1leçon terminée');
+    expect(stats.textContent).toContain('2mots rencontrés');
+    await click('Voir le bilan');
+    expect(await screen.findByTestId('recap-summary')).toBeTruthy();
+  });
+});
+
+describe('one lesson per day', () => {
+  it('offers a new lesson the next day and passes on what was learned', async () => {
+    const { clock, mount, provider } = setup();
+    await click('Générer la leçon');
+    await playLesson({ accentSlip: true });
+    cleanup();
+    clock.date = new Date(2026, 0, 6, 8);
+    mount();
+    expect(await screen.findByText('mardi 6 janvier')).toBeTruthy();
+    await click('Générer la leçon');
+    await button('Commencer');
+    expect(provider.generateLesson).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        lessonsCompleted: 1,
+        coveredTopics: ['salutations', 'articles'],
+        knownVocabulary: ['hej', 'tack'],
+        weakPoints: ['accents'],
+      }),
+    );
+  });
+});
+
+describe('history', () => {
+  it('is empty at first', async () => {
+    setup();
+    await click('Historique');
+    expect(await screen.findByText('Aucune leçon pour l’instant')).toBeTruthy();
+  });
+
+  it('lists lessons and reopens a completed one read-only', async () => {
+    const { clock, mount } = setup();
+    await click('Générer la leçon');
+    await playLesson();
+    cleanup();
+    clock.date = new Date(2026, 0, 6, 8);
+    mount();
+    await click('Générer la leçon');
+    await button('Commencer');
+    await click('Historique');
+    const items = await screen.findAllByRole('button', { name: /Leçon test/ });
+    expect(items).toHaveLength(2);
+    expect(items[0]!.textContent).toContain('mardi 6 janvier');
+    expect(items[0]!.textContent).toContain('En cours');
+    expect((items[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(items[1]!.textContent).toContain('4 / 4');
+    fireEvent.click(items[1]!);
+    expect(await screen.findByText('lundi 5 janvier')).toBeTruthy();
+    await click('Retour');
+    expect(await screen.findByRole('heading', { name: 'Historique' })).toBeTruthy();
+  });
+});
+
+describe('settings', () => {
+  it('saves changes as they are made', async () => {
+    const { repo } = setup();
+    await click('Réglages');
+    fireEvent.change(await screen.findByLabelText(/Mon niveau/), { target: { value: 'B1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Courte' }));
+    fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
+    fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
+    await waitFor(async () =>
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski' }),
+    );
+    await click('Leçon');
+    expect(screen.queryByText(/Mode démo/)).toBeNull();
+  });
+
+  it('resets progress only after confirmation', async () => {
+    const { repo } = setup();
+    await click('Générer la leçon');
+    await playLesson();
+    await click('Terminer');
+    await click('Réglages');
+    await click('Réinitialiser la progression');
+    await click('Annuler');
+    expect(await repo.listLessons()).toHaveLength(1);
+    await click('Réinitialiser la progression');
+    await click('Oui, tout effacer');
+    expect(await button('Générer la leçon')).toBeTruthy();
+    expect(await repo.listLessons()).toEqual([]);
+    expect((await repo.loadSummary()).lessonsCompleted).toBe(0);
+  });
+});

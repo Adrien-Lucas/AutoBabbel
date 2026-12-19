@@ -1,0 +1,65 @@
+import { grade } from './grading';
+import type { Answer, Exercise, GradedExercise, Lesson, LessonRecord } from './types';
+
+export function newRecord(lesson: Lesson): LessonRecord {
+  return { lesson, position: 0, results: {}, status: 'in_progress' };
+}
+
+export function currentExercise(record: LessonRecord): Exercise | undefined {
+  return record.lesson.exercises[record.position];
+}
+
+export function gradedExercises(lesson: Lesson): GradedExercise[] {
+  return lesson.exercises.filter((e): e is GradedExercise => e.type !== 'note');
+}
+
+/** Grades the answer to the current exercise and stores it. A graded exercise cannot be re-answered. */
+export function submitAnswer(record: LessonRecord, answer: Answer): LessonRecord {
+  const exercise = currentExercise(record);
+  if (!exercise || exercise.type === 'note') return record;
+  if (record.status !== 'in_progress' || record.results[exercise.id]) return record;
+  return {
+    ...record,
+    results: { ...record.results, [exercise.id]: { answer, evaluation: grade(exercise, answer) } },
+  };
+}
+
+/** True when the current exercise is a note or has been answered. */
+export function canAdvance(record: LessonRecord): boolean {
+  const exercise = currentExercise(record);
+  if (!exercise) return false;
+  return exercise.type === 'note' || record.results[exercise.id] !== undefined;
+}
+
+export function isLastExercise(record: LessonRecord): boolean {
+  return record.position >= record.lesson.exercises.length - 1;
+}
+
+export function advance(record: LessonRecord): LessonRecord {
+  if (!canAdvance(record) || isLastExercise(record)) return record;
+  return { ...record, position: record.position + 1 };
+}
+
+/** All exercises seen and answered: the recap can be built. */
+export function isFinished(record: LessonRecord): boolean {
+  return isLastExercise(record) && canAdvance(record);
+}
+
+export interface Score {
+  correct: number;
+  total: number;
+}
+
+export function score(record: LessonRecord): Score {
+  const graded = gradedExercises(record.lesson);
+  const correct = graded.filter((e) => record.results[e.id]?.evaluation.correct).length;
+  return { correct, total: graded.length };
+}
+
+/** Share of the lesson already done, between 0 and 1. */
+export function progress(record: LessonRecord): number {
+  const total = record.lesson.exercises.length;
+  if (total === 0) return 0;
+  if (record.status === 'completed') return 1;
+  return (record.position + (canAdvance(record) && currentExercise(record)?.type !== 'note' ? 1 : 0)) / total;
+}

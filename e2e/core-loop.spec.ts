@@ -1,0 +1,173 @@
+import { expect, test } from '@playwright/test';
+import { answer, body, footer, playThrough, start } from './helpers';
+
+test.use({ serviceWorkers: 'block' });
+
+const FIRST = 'Hej! Se présenter';
+const SECOND = 'Fika! Au café';
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 5, 9, 0));
+});
+
+test('generate, play a perfect lesson, read the recap', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('lundi 5 janvier')).toBeVisible();
+  await expect(page.getByText(/Mode démo/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+
+  await playThrough(page, FIRST, () => 'right');
+
+  await expect(page.getByLabel('Score : 8 sur 8')).toBeVisible();
+  await expect(page.getByTestId('recap-summary')).toContainText('Sans faute');
+  await expect(page.getByText('Tes erreurs')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Générer la leçon' })).toHaveCount(0);
+  await expect(page.getByLabel('Progression')).toContainText('1leçon terminée');
+  await expect(page.getByLabel('Progression')).toContainText('7mots rencontrés');
+});
+
+test('mistakes are corrected on the spot and listed in the recap', async ({ page }) => {
+  await start(page);
+  const wrong = new Set(['e2', 'e3', 'e6', 'e7']);
+
+  for (;;) {
+    const id = (await body(page).getAttribute('data-exercise'))!;
+    const type = await body(page).getAttribute('data-type');
+    await answer(page, FIRST, wrong.has(id) ? 'wrong' : 'right');
+    if (type !== 'note') {
+      const feedback = page.getByRole('status');
+      await expect(feedback).toHaveAttribute('data-verdict', wrong.has(id) ? 'wrong' : 'correct');
+      if (id === 'e2') await expect(feedback).toContainText('Bonne réponse : Tack');
+      if (id === 'e6') await expect(feedback).toContainText('Bonne réponse : Jag kommer från Frankrike');
+    }
+    const finish = page.getByRole('button', { name: 'Terminer la leçon' });
+    if (await finish.isVisible()) {
+      await finish.click();
+      break;
+    }
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(body(page)).not.toHaveAttribute('data-exercise', id);
+  }
+
+  await expect(page.getByLabel('Score : 4 sur 8')).toBeVisible();
+  await expect(page.locator('.mistake')).toHaveCount(4);
+  await expect(page.locator('.mistake').nth(2)).toContainText('Je viens de France.');
+  await expect(page.locator('.mistake').nth(2)).toContainText('Jag kommer från Frankrike');
+  await expect(page.getByText('Pour progresser')).toBeVisible();
+  await expect(page.locator('.tag')).toContainText([FIRST]);
+
+  await page.getByText('Toutes tes réponses').click();
+  await expect(page.locator('.answers li')).toHaveCount(8);
+  await expect(page.locator('.answers .ko')).toHaveCount(4);
+});
+
+test('typing without the accent is flagged apart; the å key fixes it', async ({ page }) => {
+  await start(page);
+  // Go to the typed exercise (e7).
+  while ((await body(page).getAttribute('data-exercise')) !== 'e7') {
+    const id = (await body(page).getAttribute('data-exercise'))!;
+    await answer(page, FIRST, 'right');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(body(page)).not.toHaveAttribute('data-exercise', id);
+  }
+  const input = page.getByRole('textbox');
+  await input.pressSequentially('fr');
+  await page.getByRole('button', { name: 'Insérer å' }).click();
+  await expect(input).toBeFocused();
+  await input.pressSequentially('n');
+  await expect(input).toHaveValue('från');
+  await input.press('Enter');
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  // Next typed exercise is e10: answer the previous one is done, check accent verdict on a fresh lesson instead.
+  await expect(body(page)).toHaveAttribute('data-exercise', 'e8');
+});
+
+test('an accent slip gets the “almost” verdict', async ({ page }) => {
+  await start(page);
+  while ((await body(page).getAttribute('data-exercise')) !== 'e7') {
+    const id = (await body(page).getAttribute('data-exercise'))!;
+    await answer(page, FIRST, 'right');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(body(page)).not.toHaveAttribute('data-exercise', id);
+  }
+  await page.getByRole('textbox').fill('Fran');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'accent');
+  await expect(page.getByRole('status')).toContainText('Presque');
+  await expect(footer(page)).toHaveClass(/accent/);
+});
+
+test('progress survives a reload in the middle of a lesson', async ({ page }) => {
+  await start(page);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await answer(page, FIRST, 'wrong');
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'wrong');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(body(page)).toHaveAttribute('data-exercise', 'e2');
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'wrong');
+  await expect(page.getByRole('radio').first()).toBeDisabled();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(body(page)).toHaveAttribute('data-exercise', 'e3');
+});
+
+test('the next day brings a different lesson; the first stays in the history', async ({ page }) => {
+  await start(page);
+  await playThrough(page, FIRST, () => 'right');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  await page.clock.setFixedTime(new Date(2026, 0, 6, 7, 30));
+  await page.reload();
+  await expect(page.getByText('mardi 6 janvier')).toBeVisible();
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await playThrough(page, SECOND, (id) => (id === 'e3' ? 'wrong' : 'right'));
+  await expect(page.getByLabel('Score : 7 sur 8')).toBeVisible();
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  await page.getByRole('button', { name: 'Historique' }).click();
+  const items = page.locator('.history-item');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText(SECOND);
+  await expect(items.nth(0)).toContainText('7 / 8');
+  await expect(items.nth(1)).toContainText(FIRST);
+  await expect(items.nth(1)).toContainText('8 / 8');
+
+  await items.nth(1).click();
+  await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
+  await expect(page.getByText('lundi 5 janvier')).toBeVisible();
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('heading', { name: 'Historique' })).toBeVisible();
+});
+
+test('settings persist and reset clears progress', async ({ page }) => {
+  await start(page);
+  await page.getByRole('button', { name: 'Quitter la leçon' }).click();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByLabel('Mon niveau').selectOption('B1');
+  await page.getByRole('button', { name: 'Longue' }).click();
+  await page.getByLabel('Centres d’intérêt').fill('randonnée');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByLabel('Mon niveau')).toHaveValue('B1');
+  await expect(page.getByRole('button', { name: 'Longue' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Centres d’intérêt')).toHaveValue('randonnée');
+
+  await page.getByRole('button', { name: 'Réinitialiser la progression' }).click();
+  await page.getByRole('button', { name: 'Oui, tout effacer' }).click();
+  await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByLabel('Mon niveau')).toHaveValue('B1');
+});
