@@ -6,7 +6,8 @@ import { DEFAULT_SETTINGS, EMPTY_SUMMARY } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 import { DemoProvider } from './demo';
 import { DEMO_LESSONS } from './demo-lessons';
-import { lessonPrompt, recapPrompt } from './prompts';
+import { parseGrade } from '../domain/grading';
+import { gradePrompt, lessonPrompt, recapPrompt } from './prompts';
 import { generateValidated } from './retry';
 
 const context = (lessonsCompleted = 0) =>
@@ -114,5 +115,56 @@ describe('prompts', () => {
     expect(prompt).toContain('Leçon test');
     expect(prompt).toContain('"exerciseId": "e3"');
     expect(prompt).toContain('"verdict": "accent"');
+  });
+});
+
+describe('DemoProvider grading', () => {
+  const demo = new DemoProvider();
+  const base = { level: 'A1', task: 'Traduire en suédois', source: 'Merci', reference: 'Tack, hej då!' };
+
+  it('accepts the model answer', async () => {
+    expect(parseGrade(await demo.gradeAnswer({ ...base, type: 'translation', answer: 'tack hej då' })).verdict).toBe('correct');
+  });
+  it('treats missing accents as a partial answer', async () => {
+    const grade = parseGrade(await demo.gradeAnswer({ ...base, type: 'translation', answer: 'Tack, hej da' }));
+    expect(grade).toMatchObject({ verdict: 'partial', corrected: 'Tack, hej då!' });
+    expect(grade.comments?.[0]).toContain('accents');
+  });
+  it('rejects anything else and says it is only a demo', async () => {
+    const grade = parseGrade(await demo.gradeAnswer({ ...base, type: 'error_correction', answer: 'Adjö' }));
+    expect(grade).toMatchObject({ verdict: 'wrong', corrected: 'Tack, hej då!' });
+    expect(grade.comments?.[0]).toContain('Mode démo');
+  });
+  it('judges free writing on length only, and says so', async () => {
+    const input = { level: 'A1', type: 'free_writing' as const, task: 'Écris', minWords: 4 };
+    const long = parseGrade(await demo.gradeAnswer({ ...input, answer: 'Hej, jag heter Anna.' }));
+    expect(long.verdict).toBe('correct');
+    expect(long.comments?.[0]).toContain('Mode démo');
+    const short = parseGrade(await demo.gradeAnswer({ ...input, answer: 'Hej' }));
+    expect(short.verdict).toBe('partial');
+    expect(short.comments?.[0]).toContain('1 mots sur les 4');
+  });
+});
+
+describe('grading prompt', () => {
+  it('carries the exercise and the answer, and the three verdicts', () => {
+    const prompt = gradePrompt({ level: 'B1', type: 'free_writing', task: 'Raconte ton week-end.', minWords: 40, answer: 'I helgen åkte jag skidor.' });
+    expect(prompt).toContain('Raconte ton week-end.');
+    expect(prompt).toContain('I helgen åkte jag skidor.');
+    expect(prompt).toContain('niveau B1');
+    for (const verdict of ['"correct"', '"partial"', '"wrong"']) expect(prompt).toContain(verdict);
+  });
+
+  it('the lesson prompt documents the open exercise types', () => {
+    const prompt = lessonPrompt(context());
+    for (const type of ['translation', 'error_correction', 'free_writing']) expect(prompt).toContain(`"${type}"`);
+  });
+});
+
+describe('demo lessons end with open exercises', () => {
+  it.each(DEMO_LESSONS.map((l, i) => [i, l] as const))('lesson %i', (_i, raw) => {
+    const { lesson, skipped } = parseLesson(structuredClone(raw), { day: 'd', level: 'A1' });
+    expect(skipped).toBe(0);
+    expect(lesson.exercises.slice(-3).map((e) => e.type)).toEqual(['translation', 'error_correction', 'free_writing']);
   });
 });

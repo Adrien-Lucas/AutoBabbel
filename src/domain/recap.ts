@@ -14,14 +14,15 @@ export function buildRecapInput(record: LessonRecord): RecapInput {
   const mistakes: RecapMistake[] = [];
   for (const exercise of gradedExercises(record.lesson)) {
     const result = record.results[exercise.id];
-    if (!result || result.evaluation.correct) continue;
+    if (!result || result.evaluation.correct || result.evaluation.verdict === 'pending') continue;
+    const { corrected, comments = [] } = result.evaluation;
     mistakes.push({
       exerciseId: exercise.id,
       question: describeQuestion(exercise),
       given: describeGiven(exercise, result.answer),
-      expected: describeCorrection(exercise, result.answer),
+      expected: corrected ?? describeCorrection(exercise, result.answer),
       verdict: result.evaluation.verdict,
-      explanation: exercise.explanation ?? '',
+      explanation: comments.length > 0 ? comments.join(' ') : (exercise.explanation ?? ''),
     });
   }
   return {

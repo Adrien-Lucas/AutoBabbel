@@ -72,6 +72,43 @@ const exercise = {
       required: ['type', 'prompt', 'pairs'],
       additionalProperties: false,
     },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['translation'] },
+        prompt: { type: 'string' },
+        direction: { type: 'string', enum: ['fr-sv', 'sv-fr'] },
+        source: { type: 'string' },
+        reference: { type: 'string' },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'direction', 'source', 'reference', 'explanation'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['error_correction'] },
+        prompt: { type: 'string' },
+        sentence: { type: 'string' },
+        reference: { type: 'string' },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'sentence', 'reference', 'explanation'],
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['free_writing'] },
+        prompt: { type: 'string' },
+        instructions: { type: 'string' },
+        guidance: { type: 'array', items: { type: 'string' } },
+        minWords: { type: 'integer' },
+      },
+      required: ['type', 'prompt', 'instructions', 'guidance', 'minWords'],
+      additionalProperties: false,
+    },
   ],
 } as const;
 
@@ -106,5 +143,16 @@ export const RECAP_SCHEMA = {
     weakPoints: { type: 'array', items: { type: 'string' } },
   },
   required: ['summary', 'mistakes', 'advice', 'weakPoints'],
+  additionalProperties: false,
+} as const;
+
+export const GRADE_SCHEMA = {
+  type: 'object',
+  properties: {
+    verdict: { type: 'string', enum: ['correct', 'partial', 'wrong'] },
+    corrected: { type: 'string' },
+    comments: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['verdict', 'corrected', 'comments'],
   additionalProperties: false,
 } as const;

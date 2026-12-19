@@ -170,3 +170,107 @@ test('the recap falls back to a local one when the API fails after the lesson', 
   await expect(page.getByText(/n’a pas pu être généré/)).toBeVisible();
   await expect(page.locator('.mistake')).toContainText('sol = soleil.');
 });
+
+const OPEN_LESSON = {
+  ...LESSON,
+  title: 'Leçon à réponses libres',
+  exercises: [
+    { type: 'translation', prompt: 'Traduis en suédois', direction: 'fr-sv', source: 'Il fait beau.', reference: 'Det är soligt.', explanation: 'Det är… = il fait…' },
+    { type: 'free_writing', prompt: 'À toi d’écrire', instructions: 'Décris le temps qu’il fait.', guidance: ['Det är'], minWords: 3 },
+  ],
+};
+
+const isGrade = (call: Call) => JSON.stringify(call.body.messages).includes('Corrige la réponse');
+
+test('open answers are sent to Claude for grading', async ({ page }) => {
+  const calls = await mockApi(page, (call) => {
+    if (isRecap(call)) return { status: 200, json: message(RECAP) };
+    if (!isGrade(call)) return { status: 200, json: message(OPEN_LESSON) };
+    const partial = { verdict: 'partial', corrected: 'Det är fint väder.', comments: ['« väder » est un mot en ett : fint, pas fin.'] };
+    const good = { verdict: 'correct', corrected: 'Det är soligt idag.', comments: ['Essaie d’ajouter la température.'] };
+    return { status: 200, json: message(call.body.messages[0].content.includes('"type": "free_writing"') ? good : partial) };
+  });
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+
+  // Another wording than the model answer: only the AI can judge it.
+  await page.getByRole('textbox').fill('Det är fin väder.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'partial');
+  await expect(page.getByRole('status')).toContainText('Bonne réponse : Det är fint väder.');
+  await expect(page.getByRole('status')).toContainText('fint, pas fin');
+
+  const gradeCall = calls[1]!;
+  expect(gradeCall.body.model).toBe('claude-opus-5-5');
+  expect(gradeCall.body.output_config.effort).toBe('low');
+  expect(JSON.stringify(gradeCall.body.output_config.format)).toContain('verdict');
+  const prompt: string = gradeCall.body.messages[0].content;
+  expect(prompt).toContain('"answer": "Det är fin väder."');
+  expect(prompt).toContain('"reference": "Det är soligt."');
+  expect(prompt).toContain('"level": "A1"');
+
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('textbox').fill('Det är soligt idag.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  await expect(page.getByRole('status')).toContainText('Essaie d’ajouter la température.');
+  await expect(page.getByRole('status')).not.toContainText('Version corrigée');
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+
+  await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
+  // Lesson, two gradings, recap.
+  expect(calls).toHaveLength(4);
+  expect(calls[3]!.body.messages[0].content).toContain('fint, pas fin');
+});
+
+test('the exact model answer is accepted without calling Claude', async ({ page }) => {
+  const calls = await mockApi(page, () => ({ status: 200, json: message(OPEN_LESSON) }));
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('textbox').fill('det är soligt');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  expect(calls).toHaveLength(1);
+});
+
+test('when Claude cannot grade, the answer can be retried or kept for later', async ({ page }) => {
+  let down = true;
+  await mockApi(page, (call) => {
+    if (isRecap(call)) return { status: 200, json: message(RECAP) };
+    if (!isGrade(call)) return { status: 200, json: message(OPEN_LESSON) };
+    return down
+      ? { status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } }
+      : { status: 200, json: message({ verdict: 'wrong', corrected: 'Det är soligt.', comments: ['Contresens.'] }) };
+  });
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+
+  await page.getByRole('textbox').fill('Det regnar.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('alert')).toContainText('La correction n’a pas pu se faire');
+  await page.getByRole('button', { name: 'Corriger plus tard' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'pending');
+
+  // Reloading keeps the saved answer.
+  await page.reload();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByRole('textbox')).toHaveValue('Det regnar.');
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'pending');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  await page.getByRole('textbox').fill('Det är kallt.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  down = false;
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'wrong');
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+
+  // The answer kept for later was corrected when the lesson closed.
+  await expect(page.getByLabel('Score : 0 sur 2')).toBeVisible();
+  await expect(page.locator('.mistake')).toHaveCount(2);
+  await expect(page.getByText(/pas pu être corrigée/)).toHaveCount(0);
+});

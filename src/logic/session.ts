@@ -3,10 +3,11 @@ import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
 import { generateValidated } from '../ai/retry';
 import { dayKey } from '../domain/day';
-import { isFinished, newRecord } from '../domain/progress';
+import { buildGradeInput, parseGrade } from '../domain/grading';
+import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
 import { buildLessonContext, updateSummary } from '../domain/summary';
-import type { LessonRecord, Recap, Settings } from '../domain/types';
+import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord, Recap, Settings } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 import type { Repo } from '../storage/repo';
 
@@ -42,6 +43,34 @@ export async function generateToday(deps: Deps): Promise<LessonRecord> {
   return record;
 }
 
+/** Asks the AI to grade an open answer. Throws when the AI is unreachable or answers nonsense twice. */
+export async function gradeOpenAnswer(
+  deps: Deps,
+  lesson: Lesson,
+  exercise: GradedExercise,
+  answer: Answer,
+): Promise<Evaluation> {
+  const provider = deps.provider(await deps.repo.loadSettings());
+  const input = buildGradeInput(exercise, answer, lesson.level);
+  return generateValidated(() => provider.gradeAnswer(input), parseGrade);
+}
+
+/** Second chance for answers saved without correction. Those that fail again stay pending. */
+async function gradePending(deps: Deps, record: LessonRecord): Promise<LessonRecord> {
+  const results = { ...record.results };
+  for (const exercise of gradedExercises(record.lesson)) {
+    const result = results[exercise.id];
+    if (result?.evaluation.verdict !== 'pending') continue;
+    try {
+      const evaluation = await gradeOpenAnswer(deps, record.lesson, exercise, result.answer);
+      results[exercise.id] = { ...result, evaluation };
+    } catch {
+      // Still unreachable: the answer stays uncorrected and out of the score.
+    }
+  }
+  return { ...record, results };
+}
+
 /**
  * Closes a finished lesson: writes the recap, folds the lesson into the
  * learner summary and stores everything. If the AI recap fails, a plain local
@@ -49,6 +78,7 @@ export async function generateToday(deps: Deps): Promise<LessonRecord> {
  */
 export async function completeLesson(deps: Deps, record: LessonRecord): Promise<LessonRecord> {
   if (record.status === 'completed' || !isFinished(record)) return record;
+  record = await gradePending(deps, record);
 
   const settings = await deps.repo.loadSettings();
   const input = buildRecapInput(record);

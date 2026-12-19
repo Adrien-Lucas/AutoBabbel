@@ -3,6 +3,7 @@ import { FillBlankView } from './FillBlank';
 import { MatchingView } from './Matching';
 import { MultipleChoiceView } from './MultipleChoice';
 import { NoteView } from './Note';
+import { OpenTextView } from './OpenText';
 import type { ExerciseProps } from './types';
 import { WordOrderView } from './WordOrder';
 
@@ -20,5 +21,9 @@ export function ExerciseView(props: ExerciseProps<Exercise>) {
       return <WordOrderView exercise={exercise} {...rest} />;
     case 'matching':
       return <MatchingView exercise={exercise} {...rest} />;
+    case 'translation':
+    case 'error_correction':
+    case 'free_writing':
+      return <OpenTextView exercise={exercise} {...rest} />;
   }
 }

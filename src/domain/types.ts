@@ -64,15 +64,51 @@ export interface MatchingExercise extends ExerciseBase {
   pairs: WordPair[];
 }
 
-export type Exercise =
-  | NoteExercise
+/** Translate a sentence, free text. Graded by the AI. */
+export interface TranslationExercise extends ExerciseBase {
+  type: 'translation';
+  /** `fr-sv`: the learner writes Swedish. `sv-fr`: the learner writes French. */
+  direction: 'fr-sv' | 'sv-fr';
+  source: string;
+  /** A model answer. Other correct translations are accepted by the AI. */
+  reference: string;
+}
+
+/** Find and fix the mistake in a Swedish sentence. Graded by the AI. */
+export interface ErrorCorrectionExercise extends ExerciseBase {
+  type: 'error_correction';
+  /** Swedish sentence containing a mistake. */
+  sentence: string;
+  reference: string;
+}
+
+/** Write a short text following instructions. Graded by the AI. */
+export interface FreeWritingExercise extends ExerciseBase {
+  type: 'free_writing';
+  /** What to write about, in French. */
+  instructions: string;
+  /** Words or structures to use. */
+  guidance: string[];
+  minWords: number;
+}
+
+export type OpenExercise = TranslationExercise | ErrorCorrectionExercise | FreeWritingExercise;
+export type LocalExercise =
   | MultipleChoiceExercise
   | FillBlankExercise
   | WordOrderExercise
   | MatchingExercise;
 
+export type Exercise = NoteExercise | LocalExercise | OpenExercise;
+
 export type ExerciseType = Exercise['type'];
-export type GradedExercise = Exclude<Exercise, NoteExercise>;
+export type GradedExercise = LocalExercise | OpenExercise;
+
+export const OPEN_TYPES = ['translation', 'error_correction', 'free_writing'] as const;
+
+export function isOpen(exercise: Exercise): exercise is OpenExercise {
+  return (OPEN_TYPES as readonly string[]).includes(exercise.type);
+}
 
 export interface Lesson {
   /** Local day key, `YYYY-MM-DD`. One lesson per day. */
@@ -92,14 +128,23 @@ export type Answer =
   | { type: 'fill_blank'; text: string }
   | { type: 'word_order'; words: string[] }
   /** Wrong pairings attempted before all pairs were matched: [svIndex, frIndex]. */
-  | { type: 'matching'; mistakes: [number, number][] };
+  | { type: 'matching'; mistakes: [number, number][] }
+  | { type: OpenExercise['type']; text: string };
 
-/** `accent`: only Swedish diacritics (å, ä, ö) are missing or wrong. */
-export type Verdict = 'correct' | 'accent' | 'wrong';
+/**
+ * `accent`: only Swedish diacritics (å, ä, ö) are missing or wrong.
+ * `partial`: an open answer that is understandable but has real mistakes.
+ * `pending`: an open answer saved without correction because the AI was unreachable.
+ */
+export type Verdict = 'correct' | 'accent' | 'partial' | 'wrong' | 'pending';
 
 export interface Evaluation {
   verdict: Verdict;
   correct: boolean;
+  /** AI grading only: the learner's text, corrected. */
+  corrected?: string;
+  /** AI grading only: one short explanation per mistake, in French. */
+  comments?: string[];
 }
 
 export interface ExerciseResult {

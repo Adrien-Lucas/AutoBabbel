@@ -51,6 +51,43 @@ export const RAW_LESSON = {
   ],
 };
 
+/** A lesson whose three exercises all need the AI. */
+export const RAW_OPEN_LESSON = {
+  title: 'Leçon ouverte',
+  theme: 'Écrire',
+  objectives: [],
+  topics: ['écriture'],
+  vocabulary: [],
+  exercises: [
+    {
+      type: 'translation',
+      prompt: 'Traduis en suédois',
+      direction: 'fr-sv',
+      source: 'Merci, au revoir !',
+      reference: 'Tack, hej då!',
+      explanation: 'tack = merci.',
+    },
+    {
+      type: 'error_correction',
+      prompt: 'Corrige la faute',
+      sentence: 'Jag heter från Frankrike.',
+      reference: 'Jag kommer från Frankrike.',
+      explanation: 'kommer från = venir de.',
+    },
+    {
+      type: 'free_writing',
+      prompt: 'À toi d’écrire',
+      instructions: 'Présente-toi.',
+      guidance: ['Jag heter'],
+      minWords: 4,
+    },
+  ],
+};
+
+export function makeOpenLesson(day = '2026-01-05'): Lesson {
+  return parseLesson(structuredClone(RAW_OPEN_LESSON), { day, level: 'A1', createdAt: '2026-01-05T08:00:00.000Z' }).lesson;
+}
+
 export function makeLesson(day = '2026-01-05'): Lesson {
   return parseLesson(structuredClone(RAW_LESSON), {
     day,

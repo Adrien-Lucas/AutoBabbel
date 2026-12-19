@@ -1,5 +1,5 @@
-import { grade } from './grading';
-import type { Answer, Exercise, GradedExercise, Lesson, LessonRecord } from './types';
+import { gradeLocally } from './grading';
+import type { Answer, Evaluation, Exercise, GradedExercise, Lesson, LessonRecord } from './types';
 
 export function newRecord(lesson: Lesson): LessonRecord {
   return { lesson, position: 0, results: {}, status: 'in_progress' };
@@ -13,15 +13,20 @@ export function gradedExercises(lesson: Lesson): GradedExercise[] {
   return lesson.exercises.filter((e): e is GradedExercise => e.type !== 'note');
 }
 
-/** Grades the answer to the current exercise and stores it. A graded exercise cannot be re-answered. */
-export function submitAnswer(record: LessonRecord, answer: Answer): LessonRecord {
+/** Stores the graded answer to the current exercise. A graded exercise cannot be re-answered. */
+export function recordResult(record: LessonRecord, answer: Answer, evaluation: Evaluation): LessonRecord {
   const exercise = currentExercise(record);
   if (!exercise || exercise.type === 'note') return record;
   if (record.status !== 'in_progress' || record.results[exercise.id]) return record;
-  return {
-    ...record,
-    results: { ...record.results, [exercise.id]: { answer, evaluation: grade(exercise, answer) } },
-  };
+  return { ...record, results: { ...record.results, [exercise.id]: { answer, evaluation } } };
+}
+
+/** Grades on the device and stores the answer. Does nothing when the answer needs the AI. */
+export function submitAnswer(record: LessonRecord, answer: Answer): LessonRecord {
+  const exercise = currentExercise(record);
+  if (!exercise || exercise.type === 'note') return record;
+  const evaluation = gradeLocally(exercise, answer);
+  return evaluation ? recordResult(record, answer, evaluation) : record;
 }
 
 /** True when the current exercise is a note or has been answered. */
@@ -51,7 +56,10 @@ export interface Score {
 }
 
 export function score(record: LessonRecord): Score {
-  const graded = gradedExercises(record.lesson);
+  // Answers left uncorrected (AI unreachable) count neither for nor against.
+  const graded = gradedExercises(record.lesson).filter(
+    (e) => record.results[e.id]?.evaluation.verdict !== 'pending',
+  );
   const correct = graded.filter((e) => record.results[e.id]?.evaluation.correct).length;
   return { correct, total: graded.length };
 }

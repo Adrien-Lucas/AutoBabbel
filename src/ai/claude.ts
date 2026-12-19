@@ -1,8 +1,9 @@
+import type { GradeInput } from '../domain/grading';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
-import { lessonPrompt, recapPrompt, TUTOR_SYSTEM } from './prompts';
+import { gradePrompt, lessonPrompt, recapPrompt, TUTOR_SYSTEM } from './prompts';
 import { AiError, type AiProvider } from './provider';
-import { LESSON_SCHEMA, RECAP_SCHEMA } from './schemas';
+import { GRADE_SCHEMA, LESSON_SCHEMA, RECAP_SCHEMA } from './schemas';
 
 export const CLAUDE_MODEL = 'claude-opus-5-5';
 
@@ -23,6 +24,10 @@ export class ClaudeProvider implements AiProvider {
 
   generateRecap(input: RecapInput): Promise<unknown> {
     return this.ask(recapPrompt(input), RECAP_SCHEMA, 'low');
+  }
+
+  gradeAnswer(input: GradeInput): Promise<unknown> {
+    return this.ask(gradePrompt(input), GRADE_SCHEMA, 'low');
   }
 
   private async ask(prompt: string, schema: { type: 'object' }, effort: Effort): Promise<unknown> {

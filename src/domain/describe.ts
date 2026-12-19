@@ -13,6 +13,12 @@ export function describeQuestion(ex: GradedExercise): string {
       return ex.source;
     case 'matching':
       return ex.prompt;
+    case 'translation':
+      return ex.source;
+    case 'error_correction':
+      return ex.sentence;
+    case 'free_writing':
+      return ex.instructions;
   }
 }
 
@@ -26,6 +32,11 @@ export function describeExpected(ex: GradedExercise): string {
       return ex.words.join(' ');
     case 'matching':
       return ex.pairs.map((p) => `${p.sv} = ${p.fr}`).join(', ');
+    case 'translation':
+    case 'error_correction':
+      return ex.reference;
+    case 'free_writing':
+      return '';
   }
 }
 
@@ -59,5 +70,6 @@ export function describeGiven(ex: GradedExercise, answer: Answer): string {
     );
     return [...new Set(attempts)].join(', ');
   }
+  if ('text' in answer && answer.type === ex.type) return answer.text.trim();
   return '';
 }

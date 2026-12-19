@@ -7,7 +7,7 @@ import {
   type LessonRecord,
   type Settings,
 } from './domain/types';
-import { completeLesson, generateToday, type Deps } from './logic/session';
+import { completeLesson, generateToday, gradeOpenAnswer, type Deps } from './logic/session';
 import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
@@ -136,7 +136,13 @@ export function App({ deps }: { deps: Deps }) {
       )}
 
       {screen.name === 'lesson' && record && (
-        <Player record={record} onRecord={saveRecord} onFinish={finish} onExit={() => setScreen({ name: 'home' })} />
+        <Player
+          record={record}
+          onRecord={saveRecord}
+          onGrade={(exercise, answer) => gradeOpenAnswer(deps, record.lesson, exercise, answer)}
+          onFinish={finish}
+          onExit={() => setScreen({ name: 'home' })}
+        />
       )}
 
       {screen.name === 'finishing' && (

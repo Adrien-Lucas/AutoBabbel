@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { answer, body, playThrough } from './helpers';
+import { answer, body } from './helpers';
 
 // Walks through the app and saves one image per screen in `screenshots/`.
 // Run with `npm run screenshots`, then look at the PNG files.
@@ -63,7 +63,27 @@ test('app walkthrough', async ({ page }) => {
   await shot(page, '12-fill-accent');
   await next(page);
 
-  await playThrough(page, LESSON, () => 'right');
+  while ((await body(page).getAttribute('data-exercise')) !== 'e11') {
+    await answer(page, LESSON, 'right');
+    await next(page);
+  }
+  await shot(page, '12a-translation');
+  await page.getByRole('textbox').fill('Tack, hej da');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await shot(page, '12b-translation-partial');
+  await next(page);
+
+  await shot(page, '12c-error-correction');
+  await answer(page, LESSON, 'right');
+  await next(page);
+
+  await page.getByRole('textbox').fill('Hej! Jag heter Anna');
+  await shot(page, '12d-free-writing');
+  await answer(page, LESSON, 'right');
+  await shot(page, '12e-free-writing-graded');
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await expect(page.getByTestId('recap-summary')).toBeVisible();
   await shot(page, '13-recap');
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.width, height: 2300 });
@@ -83,6 +103,6 @@ test('app walkthrough', async ({ page }) => {
 
 test('component gallery', async ({ page }) => {
   await page.goto('/#gallery');
-  await expect(page.locator('.gallery section')).toHaveCount(14);
+  await expect(page.locator('.gallery section')).toHaveCount(19);
   await shot(page, '00-gallery', true);
 });

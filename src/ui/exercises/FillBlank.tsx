@@ -1,9 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
 import { BLANK } from '../../domain/describe';
 import type { FillBlankExercise } from '../../domain/types';
+import { SwedishKeys } from './SwedishKeys';
 import type { ExerciseProps } from './types';
-
-const SWEDISH_KEYS = ['å', 'ä', 'ö'];
 
 export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseProps<FillBlankExercise>) {
   const given = result?.answer.type === 'fill_blank' ? result.answer.text : '';
@@ -69,32 +68,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
               if (e.key === 'Enter' && text.trim()) onSubmit({ type: 'fill_blank', text });
             }}
           />
-          {!locked && (
-            <div class="keys" aria-label="Lettres suédoises">
-              {SWEDISH_KEYS.map((letter) => (
-                <button
-                  key={letter}
-                  type="button"
-                  class="key"
-                  aria-label={`Insérer ${letter}`}
-                  // Keep the focus (and the phone keyboard) on the input.
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    const el = input.current;
-                    const start = el?.selectionStart ?? text.length;
-                    const end = el?.selectionEnd ?? text.length;
-                    update(text.slice(0, start) + letter + text.slice(end));
-                    requestAnimationFrame(() => {
-                      el?.focus();
-                      el?.setSelectionRange(start + 1, start + 1);
-                    });
-                  }}
-                >
-                  {letter}
-                </button>
-              ))}
-            </div>
-          )}
+          {!locked && <SwedishKeys target={input} value={text} onChange={update} />}
         </>
       )}
     </>

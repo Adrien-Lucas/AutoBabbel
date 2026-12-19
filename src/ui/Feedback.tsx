@@ -1,34 +1,54 @@
 import { describeExpected, describeGiven } from '../domain/describe';
-import type { ExerciseResult, GradedExercise } from '../domain/types';
+import { normalize } from '../domain/grading';
+import { isOpen, type ExerciseResult, type GradedExercise } from '../domain/types';
 import { Icon } from './Icon';
 
 const TITLES = {
   correct: 'Bravo !',
   accent: 'Presque !',
+  partial: 'Pas mal !',
   wrong: 'Pas tout à fait',
+  pending: 'Réponse enregistrée',
 } as const;
 
 /** Verdict, correction and rule shown once an exercise is graded. */
 export function Feedback({ exercise, result }: { exercise: GradedExercise; result: ExerciseResult }) {
-  const { verdict } = result.evaluation;
+  const { verdict, corrected, comments = [] } = result.evaluation;
+  const given = describeGiven(exercise, result.answer);
+  // An open answer shows the learner's own text corrected, not the model answer.
+  const correction = isOpen(exercise) ? (corrected ?? describeExpected(exercise)) : describeExpected(exercise);
+  const changed = correction !== '' && normalize(correction) !== normalize(given);
+
   return (
     <div class="feedback" role="status" data-verdict={verdict}>
       <h3>
-        <Icon name={verdict === 'correct' ? 'check' : 'cross'} />
+        {verdict !== 'pending' && <Icon name={verdict === 'correct' ? 'check' : 'cross'} />}
         {TITLES[verdict]}
       </h3>
+      {verdict === 'pending' && <p>Elle sera corrigée à la fin de la leçon, si l’IA est joignable.</p>}
       {verdict === 'accent' && <p>Attention aux accents : å, ä et ö comptent.</p>}
-      {verdict !== 'correct' &&
-        (exercise.type === 'matching' ? (
-          <p>
-            Tu as hésité sur : <span class="answer">{describeGiven(exercise, result.answer)}</span>
-          </p>
-        ) : (
-          <p>
-            Bonne réponse : <span class="answer" lang="sv">{describeExpected(exercise)}</span>
-          </p>
-        ))}
-      {exercise.explanation && <p>{exercise.explanation}</p>}
+
+      {exercise.type === 'matching' && verdict === 'wrong' && (
+        <p>
+          Tu as hésité sur : <span class="answer">{given}</span>
+        </p>
+      )}
+      {exercise.type !== 'matching' && verdict !== 'pending' && changed && (verdict !== 'correct' || isOpen(exercise)) && (
+        <p>
+          {exercise.type === 'free_writing' ? 'Version corrigée : ' : 'Bonne réponse : '}
+          <span class="answer" lang="sv">{correction}</span>
+        </p>
+      )}
+
+      {comments.length > 0 ? (
+        <ul class="comments">
+          {comments.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+      ) : (
+        verdict !== 'pending' && exercise.explanation && <p>{exercise.explanation}</p>
+      )}
     </div>
   );
 }

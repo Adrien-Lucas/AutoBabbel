@@ -100,6 +100,40 @@ export function parseExercise(raw: unknown): Draft | null {
       if (!unique(list.map((p) => p.sv)) || !unique(list.map((p) => p.fr))) return null;
       return { type: 'matching', prompt, explanation, pairs: list };
     }
+    case 'translation': {
+      const source = str(raw.source);
+      const reference = str(raw.reference);
+      if (!prompt || !source || !reference) return null;
+      return {
+        type: 'translation',
+        prompt,
+        explanation,
+        direction: raw.direction === 'sv-fr' ? 'sv-fr' : 'fr-sv',
+        source,
+        reference,
+      };
+    }
+    case 'error_correction': {
+      const sentence = str(raw.sentence);
+      const reference = str(raw.reference);
+      if (!prompt || !sentence || !reference) return null;
+      // A sentence identical to its correction has nothing to fix.
+      if (normalize(sentence) === normalize(reference)) return null;
+      return { type: 'error_correction', prompt, explanation, sentence, reference };
+    }
+    case 'free_writing': {
+      const instructions = str(raw.instructions);
+      if (!prompt || !instructions) return null;
+      const wanted = typeof raw.minWords === 'number' ? Math.round(raw.minWords) : 10;
+      return {
+        type: 'free_writing',
+        prompt,
+        explanation,
+        instructions,
+        guidance: strings(raw.guidance),
+        minWords: Math.min(150, Math.max(3, wanted)),
+      };
+    }
     default:
       // Unknown exercise types are skipped, never fatal.
       return null;

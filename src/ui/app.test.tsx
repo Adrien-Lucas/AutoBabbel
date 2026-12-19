@@ -17,6 +17,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
       advice: ['Révise les accents.'],
       weakPoints: ['accents'],
     }),
+    gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,
   };
   const repo = new Repo(new MemoryStore());

@@ -14,6 +14,7 @@ export function RecapScreen({ record, onClose, closeLabel }: Props) {
   const { recap, lesson } = record;
   const { correct, total } = score(record);
   if (!recap) return null;
+  const pendingCount = Object.values(record.results).filter((r) => r.evaluation.verdict === 'pending').length;
 
   return (
     <>
@@ -32,6 +33,13 @@ export function RecapScreen({ record, onClose, closeLabel }: Props) {
         </div>
 
         <p data-testid="recap-summary">{recap.summary}</p>
+        {pendingCount > 0 && (
+          <p class="banner">
+            {pendingCount > 1
+              ? `${pendingCount} réponses n’ont pas pu être corrigées et ne comptent pas dans le score.`
+              : 'Une réponse n’a pas pu être corrigée et ne compte pas dans le score.'}
+          </p>
+        )}
         {recap.source === 'local' && (
           <p class="banner">Le bilan détaillé de l’IA n’a pas pu être généré. Voici l’essentiel.</p>
         )}
@@ -42,7 +50,7 @@ export function RecapScreen({ record, onClose, closeLabel }: Props) {
             {recap.mistakes.map((m) => (
               <article class="mistake" key={m.exerciseId}>
                 <p class="q">{m.question}</p>
-                {m.given && <p class={`given ${m.verdict === 'accent' ? 'near' : ''}`}>{m.given}</p>}
+                {m.given && <p class={`given ${m.verdict === 'accent' || m.verdict === 'partial' ? 'near' : ''}`}>{m.given}</p>}
                 <p class="expected" lang="sv">{m.expected}</p>
                 {m.explanation && <p class="why">{m.explanation}</p>}
               </article>
@@ -76,16 +84,19 @@ export function RecapScreen({ record, onClose, closeLabel }: Props) {
           <summary>Toutes tes réponses</summary>
           <ul class="answers">
             {gradedExercises(lesson).map((ex) => {
-              const ok = record.results[ex.id]?.evaluation.correct;
+              const evaluation = record.results[ex.id]?.evaluation;
+              const ok = evaluation?.correct;
+              const pending = evaluation?.verdict === 'pending';
+              const answer = evaluation?.corrected ?? describeExpected(ex);
               return (
                 <li key={ex.id}>
-                  <span class={ok ? 'ok' : 'ko'}>
+                  <span class={pending ? 'muted' : ok ? 'ok' : 'ko'}>
                     <Icon name={ok ? 'check' : 'cross'} size={20} />
                   </span>
                   <span>
                     {describeQuestion(ex)}
                     <br />
-                    <b lang="sv">{describeExpected(ex)}</b>
+                    <b lang="sv">{pending ? 'Non corrigé' : answer}</b>
                   </span>
                 </li>
               );

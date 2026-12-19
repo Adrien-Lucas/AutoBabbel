@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
+import { gradeLocally, PENDING } from '../domain/grading';
 import {
   advance,
   canAdvance,
   currentExercise,
   isLastExercise,
   progress,
-  submitAnswer,
+  recordResult,
 } from '../domain/progress';
-import type { Answer, LessonRecord } from '../domain/types';
+import type { Answer, Evaluation, GradedExercise, LessonRecord } from '../domain/types';
 import { ExerciseView } from './exercises/ExerciseView';
 import { Feedback } from './Feedback';
 import { Icon } from './Icon';
@@ -16,24 +17,52 @@ interface Props {
   record: LessonRecord;
   /** Called with every new state so it can be saved. */
   onRecord: (record: LessonRecord) => void;
+  /** Asks the AI to grade an open answer. Rejects when it cannot. */
+  onGrade: (exercise: GradedExercise, answer: Answer) => Promise<Evaluation>;
   /** Called when the last exercise is done. */
   onFinish: () => void;
   onExit: () => void;
 }
 
-export function Player({ record, onRecord, onFinish, onExit }: Props) {
+const BUTTON_TONE: Record<string, string> = {
+  correct: 'green',
+  wrong: 'red',
+  accent: 'amber',
+  partial: 'amber',
+};
+
+export function Player({ record, onRecord, onGrade, onFinish, onExit }: Props) {
   const exercise = currentExercise(record);
   const [draft, setDraft] = useState<Answer | null>(null);
+  const [grading, setGrading] = useState(false);
+  /** The answer the AI could not grade, kept so it can be retried or deferred. */
+  const [failed, setFailed] = useState<Answer | null>(null);
 
-  useEffect(() => setDraft(null), [exercise?.id]);
+  useEffect(() => {
+    setDraft(null);
+    setFailed(null);
+  }, [exercise?.id]);
 
   if (!exercise) return null;
   const result = exercise.type === 'note' ? undefined : record.results[exercise.id];
   const last = isLastExercise(record);
-
-  const submit = (answer: Answer) => onRecord(submitAnswer(record, answer));
-  const next = () => (last ? onFinish() : onRecord(advance(record)));
   const verdict = result?.evaluation.verdict;
+
+  const submit = async (answer: Answer) => {
+    if (exercise.type === 'note' || grading) return;
+    const local = gradeLocally(exercise, answer);
+    if (local) return onRecord(recordResult(record, answer, local));
+    setGrading(true);
+    setFailed(null);
+    try {
+      onRecord(recordResult(record, answer, await onGrade(exercise, answer)));
+    } catch {
+      setFailed(answer);
+    } finally {
+      setGrading(false);
+    }
+  };
+  const next = () => (last ? onFinish() : onRecord(advance(record)));
 
   return (
     <div class="player">
@@ -58,6 +87,7 @@ export function Player({ record, onRecord, onFinish, onExit }: Props) {
           key={exercise.id}
           exercise={exercise}
           result={result}
+          busy={grading || failed !== null}
           onDraft={setDraft}
           onSubmit={submit}
         />
@@ -65,17 +95,31 @@ export function Player({ record, onRecord, onFinish, onExit }: Props) {
 
       <footer class={`player-foot ${verdict ?? ''}`}>
         {exercise.type !== 'note' && result && <Feedback exercise={exercise} result={result} />}
+
         {canAdvance(record) ? (
-          <button
-            type="button"
-            class={`btn ${verdict === 'correct' ? 'green' : verdict === 'wrong' ? 'red' : verdict === 'accent' ? 'amber' : ''}`}
-            onClick={next}
-          >
+          <button type="button" class={`btn ${BUTTON_TONE[verdict ?? ''] ?? ''}`} onClick={next}>
             {last ? 'Terminer la leçon' : 'Continuer'}
           </button>
+        ) : failed ? (
+          <>
+            <p class="banner error" role="alert">
+              La correction n’a pas pu se faire. Vérifie ta connexion.
+            </p>
+            <button type="button" class="btn" onClick={() => submit(failed)}>
+              Réessayer
+            </button>
+            <button
+              type="button"
+              class="btn ghost"
+              onClick={() => onRecord(recordResult(record, failed, PENDING))}
+            >
+              Corriger plus tard
+            </button>
+          </>
         ) : (
-          <button type="button" class="btn" disabled={!draft} onClick={() => draft && submit(draft)}>
-            Vérifier
+          <button type="button" class="btn" disabled={!draft || grading} onClick={() => draft && submit(draft)}>
+            {grading && <span class="spinner" role="progressbar" aria-label="Correction en cours" />}
+            {grading ? 'Correction…' : 'Vérifier'}
           </button>
         )}
       </footer>

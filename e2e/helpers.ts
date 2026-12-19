@@ -21,6 +21,9 @@ const DEMO_ANSWERS: Record<string, Record<string, string | string[]>> = {
     e8: 'Au revoir !',
     e9: ['Jag', 'heter', 'Erik', 'och', 'jag', 'kommer', 'från', 'Sverige'],
     e10: 'heter',
+    e11: 'Tack, hej då!',
+    e12: 'Jag kommer från Frankrike.',
+    e13: 'Hej! Jag heter Anna och jag kommer från Frankrike.',
   },
   'Fika! Au café': {
     e3: 'ett',
@@ -30,6 +33,9 @@ const DEMO_ANSWERS: Record<string, Record<string, string | string[]>> = {
     e8: 'kostar',
     e9: ['Ett', 'te', 'och', 'en', 'kanelbulle', 'tack'],
     e10: 'mjölk',
+    e11: 'Jag vill ha en kopp kaffe, tack.',
+    e12: 'Jag vill ha ett glas vatten.',
+    e13: 'Hej! Jag vill ha ett te och en kanelbulle, tack. Vad kostar det?',
   },
 };
 
@@ -93,8 +99,15 @@ export async function answer(page: Page, lessonTitle: string, strategy: Strategy
   } else if (type === 'word_order') {
     const words = expected as string[];
     await tapWords(page, strategy === 'right' ? words : [...words].reverse());
+  } else if (type === 'free_writing') {
+    // The demo grader only checks the length, so free writing is always accepted.
+    await main.getByRole('textbox').fill(expected as string);
+  } else {
+    await main.getByRole('textbox').fill(strategy === 'right' ? (expected as string) : 'fel svar');
   }
   await page.getByRole('button', { name: 'Vérifier' }).click();
+  // Open answers are graded asynchronously.
+  await expect(page.getByRole('status')).toBeVisible();
 }
 
 /** Plays the lesson from the current exercise to the recap screen. */

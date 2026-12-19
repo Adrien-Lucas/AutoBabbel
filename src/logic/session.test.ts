@@ -1,18 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
-import { finishedRecord, RAW_LESSON, RIGHT, WRONG } from '../domain/fixtures';
-import { advance, isFinished, submitAnswer } from '../domain/progress';
-import { DEFAULT_SETTINGS, type Answer, type LessonRecord } from '../domain/types';
+import { finishedRecord, makeOpenLesson, RAW_LESSON, RAW_OPEN_LESSON, RIGHT, WRONG } from '../domain/fixtures';
+import { advance, isFinished, recordResult, score, submitAnswer } from '../domain/progress';
+import { DEFAULT_SETTINGS, isOpen, type Answer, type GradedExercise, type LessonRecord } from '../domain/types';
 import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
-import { completeLesson, defaultProvider, generateToday, type Deps } from './session';
+import { completeLesson, defaultProvider, generateToday, gradeOpenAnswer, type Deps } from './session';
 
 function fakeProvider(overrides: Partial<AiProvider> = {}): AiProvider {
   return {
     name: 'demo',
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan IA', mistakes: [], advice: ['c'], weakPoints: ['accents'] }),
+    gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,
   };
 }
@@ -29,6 +30,21 @@ function play(record: LessonRecord, answers: Record<string, Answer>): LessonReco
   for (;;) {
     const exercise = record.lesson.exercises[record.position]!;
     if (exercise.type !== 'note') record = submitAnswer(record, answers[exercise.id]!);
+    if (isFinished(record)) return record;
+    record = advance(record);
+  }
+}
+
+/** Like `play`, and sends open exercises to the AI with a short wrong text. */
+async function playWithAi(deps: Deps, record: LessonRecord, answers: Record<string, Answer>): Promise<LessonRecord> {
+  for (;;) {
+    const exercise = record.lesson.exercises[record.position]!;
+    if (isOpen(exercise)) {
+      const answer: Answer = { type: exercise.type, text: 'fel' };
+      record = recordResult(record, answer, await gradeOpenAnswer(deps, record.lesson, exercise, answer));
+    } else if (exercise.type !== 'note') {
+      record = submitAnswer(record, answers[exercise.id]!);
+    }
     if (isFinished(record)) return record;
     record = advance(record);
   }
@@ -170,9 +186,9 @@ describe('core loop with the demo provider', () => {
         if (ex.type === 'word_order') answers[ex.id] = { type: ex.type, words: [] };
         if (ex.type === 'matching') answers[ex.id] = { type: ex.type, mistakes: [[0, 1]] };
       }
-      const done = await completeLesson(deps, play(record, answers));
+      const done = await completeLesson(deps, await playWithAi(deps, record, answers));
       expect(done.recap?.source).toBe('ai');
-      expect(done.recap?.mistakes.length).toBeGreaterThan(5);
+      expect(done.recap?.mistakes.length).toBeGreaterThan(8);
     }
     expect(new Set(titles.slice(0, 3)).size).toBe(3);
     expect(titles[3]).toBe(titles[0]);
@@ -194,4 +210,71 @@ describe('defaultProvider', () => {
 
 it('fixture helper produces a finished record', () => {
   expect(isFinished(finishedRecord())).toBe(true);
+});
+
+describe('gradeOpenAnswer', () => {
+  const lesson = makeOpenLesson();
+  const [translation] = lesson.exercises as [GradedExercise];
+  const answer: Answer = { type: 'translation', text: 'Tack hej' };
+
+  it('sends the exercise, the level and the answer, and returns the verdict', async () => {
+    const gradeAnswer = vi.fn().mockResolvedValue({ verdict: 'partial', corrected: 'Tack, hej då!', comments: ['Il manque « då ».'] });
+    const { deps } = setup(fakeProvider({ gradeAnswer }));
+    expect(await gradeOpenAnswer(deps, lesson, translation, answer)).toEqual({
+      verdict: 'partial',
+      correct: false,
+      corrected: 'Tack, hej då!',
+      comments: ['Il manque « då ».'],
+    });
+    expect(gradeAnswer).toHaveBeenCalledWith({
+      level: 'A1',
+      type: 'translation',
+      task: 'Traduire en suédois',
+      source: 'Merci, au revoir !',
+      reference: 'Tack, hej då!',
+      answer: 'Tack hej',
+    });
+  });
+
+  it('retries once on a malformed grade, then fails', async () => {
+    const gradeAnswer = vi.fn().mockResolvedValue({ verdict: 'bof' });
+    const { deps } = setup(fakeProvider({ gradeAnswer }));
+    await expect(gradeOpenAnswer(deps, lesson, translation, answer)).rejects.toThrow();
+    expect(gradeAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails when the AI is unreachable', async () => {
+    const { deps } = setup(fakeProvider({ gradeAnswer: vi.fn().mockRejectedValue(new Error('offline')) }));
+    await expect(gradeOpenAnswer(deps, lesson, translation, answer)).rejects.toThrow('offline');
+  });
+});
+
+describe('answers saved without correction', () => {
+  async function finishWithPending(gradeAnswer: AiProvider['gradeAnswer']) {
+    const ctx = setup(fakeProvider({ generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_OPEN_LESSON)), gradeAnswer }));
+    let record = await generateToday(ctx.deps);
+    for (const exercise of record.lesson.exercises) {
+      record = recordResult(record, { type: exercise.type as 'translation', text: 'ett svar' }, { verdict: 'pending', correct: false });
+      if (!isFinished(record)) record = advance(record);
+    }
+    return { ...ctx, done: await completeLesson(ctx.deps, record) };
+  }
+
+  it('are graded when the lesson is completed', async () => {
+    const gradeAnswer = vi.fn().mockResolvedValue({ verdict: 'wrong', corrected: 'Rätt svar', comments: ['Explication.'] });
+    const { done, provider } = await finishWithPending(gradeAnswer);
+    expect(gradeAnswer).toHaveBeenCalledTimes(3);
+    expect(Object.values(done.results).map((r) => r.evaluation.verdict)).toEqual(['wrong', 'wrong', 'wrong']);
+    expect(done.recap?.mistakes).toHaveLength(3);
+    expect(done.recap?.mistakes[0]).toMatchObject({ given: 'ett svar', expected: 'Rätt svar' });
+    expect(provider.generateRecap).toHaveBeenCalledWith(expect.objectContaining({ score: { correct: 0, total: 3 } }));
+  });
+
+  it('stay uncorrected and out of the score when the AI is still unreachable', async () => {
+    const { done } = await finishWithPending(vi.fn().mockRejectedValue(new Error('offline')));
+    expect(done.status).toBe('completed');
+    expect(Object.values(done.results).every((r) => r.evaluation.verdict === 'pending')).toBe(true);
+    expect(done.recap?.mistakes).toEqual([]);
+    expect(score(done)).toEqual({ correct: 0, total: 0 });
+  });
 });

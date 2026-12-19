@@ -21,7 +21,7 @@ test('generate, play a perfect lesson, read the recap', async ({ page }) => {
 
   await playThrough(page, FIRST, () => 'right');
 
-  await expect(page.getByLabel('Score : 8 sur 8')).toBeVisible();
+  await expect(page.getByLabel('Score : 11 sur 11')).toBeVisible();
   await expect(page.getByTestId('recap-summary')).toContainText('Sans faute');
   await expect(page.getByText('Tes erreurs')).toHaveCount(0);
 
@@ -55,7 +55,7 @@ test('mistakes are corrected on the spot and listed in the recap', async ({ page
     await expect(body(page)).not.toHaveAttribute('data-exercise', id);
   }
 
-  await expect(page.getByLabel('Score : 4 sur 8')).toBeVisible();
+  await expect(page.getByLabel('Score : 7 sur 11')).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(4);
   await expect(page.locator('.mistake').nth(2)).toContainText('Je viens de France.');
   await expect(page.locator('.mistake').nth(2)).toContainText('Jag kommer från Frankrike');
@@ -63,7 +63,7 @@ test('mistakes are corrected on the spot and listed in the recap', async ({ page
   await expect(page.locator('.tag')).toContainText([FIRST]);
 
   await page.getByText('Toutes tes réponses').click();
-  await expect(page.locator('.answers li')).toHaveCount(8);
+  await expect(page.locator('.answers li')).toHaveCount(11);
   await expect(page.locator('.answers .ko')).toHaveCount(4);
 });
 
@@ -133,16 +133,16 @@ test('the next day brings a different lesson; the first stays in the history', a
   await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, SECOND, (id) => (id === 'e3' ? 'wrong' : 'right'));
-  await expect(page.getByLabel('Score : 7 sur 8')).toBeVisible();
+  await expect(page.getByLabel('Score : 10 sur 11')).toBeVisible();
   await page.getByRole('button', { name: 'Terminer' }).click();
 
   await page.getByRole('button', { name: 'Historique' }).click();
   const items = page.locator('.history-item');
   await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toContainText(SECOND);
-  await expect(items.nth(0)).toContainText('7 / 8');
+  await expect(items.nth(0)).toContainText('10 / 11');
   await expect(items.nth(1)).toContainText(FIRST);
-  await expect(items.nth(1)).toContainText('8 / 8');
+  await expect(items.nth(1)).toContainText('11 / 11');
 
   await items.nth(1).click();
   await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
@@ -170,4 +170,49 @@ test('settings persist and reset clears progress', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
   await page.getByRole('button', { name: 'Réglages' }).click();
   await expect(page.getByLabel('Mon niveau')).toHaveValue('B1');
+});
+
+test('open answers are graded on the spot: wrong, corrected, and accepted free text', async ({ page }) => {
+  await start(page);
+  while ((await body(page).getAttribute('data-exercise')) !== 'e11') {
+    const id = (await body(page).getAttribute('data-exercise'))!;
+    await answer(page, FIRST, 'right');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(body(page)).not.toHaveAttribute('data-exercise', id);
+  }
+
+  // Translation, with the accent missing: graded by the (demo) AI as partial.
+  await expect(page.getByText('Merci, au revoir !')).toBeVisible();
+  await page.getByRole('textbox').fill('Tack, hej da');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'partial');
+  await expect(page.getByRole('status')).toContainText('Bonne réponse : Tack, hej då!');
+  await expect(footer(page)).toHaveClass(/partial/);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  // Error correction: the field starts with the faulty sentence.
+  const field = page.getByRole('textbox');
+  await expect(field).toHaveValue('Jag heter från Frankrike.');
+  await field.fill('Jag kommer från Frankrike.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  // Free writing: blocked until long enough, Swedish keys work in the text area.
+  const check = page.getByRole('button', { name: 'Vérifier' });
+  await page.getByRole('textbox').pressSequentially('Hej! Jag heter Anna');
+  await expect(page.getByTestId('word-count')).toHaveText('4 / 6 mots');
+  await expect(check).toBeDisabled();
+  await page.getByRole('textbox').pressSequentially(' och jag kommer fr');
+  await page.getByRole('button', { name: 'Insérer å' }).click();
+  await page.getByRole('textbox').pressSequentially('n Frankrike.');
+  await expect(page.getByRole('textbox')).toHaveValue('Hej! Jag heter Anna och jag kommer från Frankrike.');
+  await check.click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+
+  await expect(page.getByLabel('Score : 10 sur 11')).toBeVisible();
+  await expect(page.locator('.mistake')).toHaveCount(1);
+  await expect(page.locator('.mistake')).toContainText('Tack, hej da');
+  await expect(page.locator('.mistake')).toContainText('Tack, hej då!');
 });

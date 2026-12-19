@@ -2,7 +2,7 @@
 
 A personal, installable web app (PWA) for learning Swedish from French: one AI-written lesson a day. See [SPEC.md](SPEC.md) for the full specification.
 
-**Status: milestone 1, the core loop.** Generate today's lesson, play it, get a recap, everything stored on the device. Placement test, streaks, rewards, AI-graded writing and listening come in later milestones.
+**Status: milestones 1 and 2, the core loop and AI grading.** Generate today's lesson, play it, get a recap, everything stored on the device. Lessons include translation, error correction and free writing, corrected by the AI right after each answer; if a correction fails, the answer is kept and corrected again at the end of the lesson. Placement test, streaks, rewards and listening come in later milestones.
 
 ![Home](screenshots/02-home-ready.png) ![Exercise](screenshots/10-word-order-correct.png) ![Recap](screenshots/13-recap.png)
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Without an API key the app runs in **demo mode** with three built-in A1 lessons. Add a Claude API key in Réglages to get AI-generated lessons; the key stays in the browser's IndexedDB and is sent only to the Anthropic API.
+Without an API key the app runs in **demo mode** with three built-in A1 lessons. Demo grading of written answers is crude: it compares with a reference answer, and accepts any free text that is long enough. Add a Claude API key in Réglages to get AI-generated lessons; the key stays in the browser's IndexedDB and is sent only to the Anthropic API.
 
 ## Commands
 
@@ -32,7 +32,7 @@ Without an API key the app runs in **demo mode** with three built-in A1 lessons.
 
 - `src/domain/` — pure logic: types, lesson validation, grading, progress, recap, learner summary
 - `src/ai/` — AI providers (Claude, demo), prompts, output schemas
-- `src/logic/session.ts` — generate today's lesson, complete a lesson
+- `src/logic/session.ts` — generate today's lesson, grade an open answer, complete a lesson
 - `src/storage/` — IndexedDB key-value store and typed repository
 - `src/ui/` — screens and one component per exercise type
 - `e2e/` — Playwright tests and the screenshot walkthrough

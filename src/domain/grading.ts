@@ -1,4 +1,4 @@
-import type { Answer, Evaluation, GradedExercise, Verdict } from './types';
+import { isOpen, type Answer, type Evaluation, type GradedExercise, type Verdict } from './types';
 
 /** Lowercases, drops punctuation and collapses spaces. Keeps diacritics. */
 export function normalize(text: string): string {
@@ -20,7 +20,7 @@ export function stripDiacritics(text: string): string {
  * spacing are ignored. Missing diacritics give `accent`: still a mistake, but
  * reported apart from a wrong word.
  */
-export function gradeText(given: string, accepted: readonly string[]): Verdict {
+export function gradeText(given: string, accepted: readonly string[]): 'correct' | 'accent' | 'wrong' {
   const g = normalize(given);
   if (g === '') return 'wrong';
   const targets = accepted.map(normalize);
@@ -34,6 +34,7 @@ function evaluation(verdict: Verdict): Evaluation {
   return { verdict, correct: verdict === 'correct' };
 }
 
+/** Grades an exercise that has one checkable answer. Open exercises are left `pending`. */
 export function grade(exercise: GradedExercise, answer: Answer): Evaluation {
   if (exercise.type !== answer.type) return evaluation('wrong');
   switch (exercise.type) {
@@ -53,5 +54,104 @@ export function grade(exercise: GradedExercise, answer: Answer): Evaluation {
       return evaluation(
         (answer as { mistakes: unknown[] }).mistakes.length === 0 ? 'correct' : 'wrong',
       );
+    default:
+      return evaluation('pending');
   }
+}
+
+export function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/**
+ * Grades on the device when possible. Returns `null` when the answer needs
+ * the AI: an open exercise whose answer is not word for word the model answer.
+ */
+export function gradeLocally(exercise: GradedExercise, answer: Answer): Evaluation | null {
+  if (!isOpen(exercise)) return grade(exercise, answer);
+  if (exercise.type === 'free_writing' || answer.type !== exercise.type) return null;
+  const text = (answer as { text: string }).text;
+  return gradeText(text, [exercise.reference]) === 'correct' ? evaluation('correct') : null;
+}
+
+export const PENDING: Evaluation = { verdict: 'pending', correct: false };
+
+/** What the AI needs to grade one open answer. */
+export interface GradeInput {
+  level: string;
+  type: 'translation' | 'error_correction' | 'free_writing';
+  /** The instruction given to the learner. */
+  task: string;
+  /** Sentence to translate or to fix. */
+  source?: string;
+  reference?: string;
+  guidance?: string[];
+  minWords?: number;
+  answer: string;
+}
+
+export function buildGradeInput(exercise: GradedExercise, answer: Answer, level: string): GradeInput {
+  const text = 'text' in answer ? answer.text.trim() : '';
+  switch (exercise.type) {
+    case 'translation':
+      return {
+        level,
+        type: exercise.type,
+        task: exercise.direction === 'fr-sv' ? 'Traduire en suédois' : 'Traduire en français',
+        source: exercise.source,
+        reference: exercise.reference,
+        answer: text,
+      };
+    case 'error_correction':
+      return {
+        level,
+        type: exercise.type,
+        task: 'Corriger la faute dans la phrase suédoise',
+        source: exercise.sentence,
+        reference: exercise.reference,
+        answer: text,
+      };
+    case 'free_writing':
+      return {
+        level,
+        type: exercise.type,
+        task: exercise.instructions,
+        guidance: exercise.guidance,
+        minWords: exercise.minWords,
+        answer: text,
+      };
+    default:
+      throw new Error(`Not an open exercise: ${exercise.type}`);
+  }
+}
+
+export class GradeFormatError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GradeFormatError';
+  }
+}
+
+/** Validates the AI's grading of an open answer. */
+export function parseGrade(raw: unknown): Evaluation {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new GradeFormatError('La correction n’est pas un objet.');
+  }
+  const { verdict, corrected, comments } = raw as Record<string, unknown>;
+  if (verdict !== 'correct' && verdict !== 'partial' && verdict !== 'wrong') {
+    throw new GradeFormatError('Verdict inconnu.');
+  }
+  const text = typeof corrected === 'string' ? corrected.trim() : '';
+  if (verdict !== 'correct' && text === '') {
+    throw new GradeFormatError('La correction ne donne pas de version corrigée.');
+  }
+  const list = Array.isArray(comments)
+    ? comments.filter((c): c is string => typeof c === 'string').map((c) => c.trim()).filter(Boolean)
+    : [];
+  return {
+    verdict,
+    correct: verdict === 'correct',
+    corrected: text || undefined,
+    comments: list.slice(0, 6),
+  };
 }

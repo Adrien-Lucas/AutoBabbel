@@ -1,6 +1,6 @@
 import { DEMO_LESSONS } from '../ai/demo-lessons';
 import { grade } from '../domain/grading';
-import type { Answer, Exercise, ExerciseResult, GradedExercise } from '../domain/types';
+import type { Answer, Evaluation, Exercise, ExerciseResult, GradedExercise } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 import { ExerciseView } from './exercises/ExerciseView';
 import { Feedback } from './Feedback';
@@ -15,8 +15,21 @@ function result(exercise: GradedExercise, answer: Answer): ExerciseResult {
   return { answer, evaluation: grade(exercise, answer) };
 }
 
-function Case({ title, exercise, answer }: { title: string; exercise: Exercise; answer?: Answer }) {
-  const res = answer && exercise.type !== 'note' ? result(exercise, answer) : undefined;
+interface CaseProps {
+  title: string;
+  exercise: Exercise;
+  answer?: Answer;
+  /** For AI-graded answers, the verdict to display. */
+  evaluation?: Evaluation;
+}
+
+function Case({ title, exercise, answer, evaluation }: CaseProps) {
+  const res =
+    answer && exercise.type !== 'note'
+      ? evaluation
+        ? { answer, evaluation }
+        : result(exercise, answer)
+      : undefined;
   return (
     <section data-case={title}>
       <h4>{title}</h4>
@@ -53,6 +66,21 @@ export function Gallery() {
       <Case title="word order, wrong" exercise={order} answer={{ type: 'word_order', words: ['Jag', 'heter', 'från'] }} />
       <Case title="matching" exercise={match} />
       <Case title="matching, with mistakes" exercise={match} answer={{ type: 'matching', mistakes: [[0, 1]] }} />
+      <Case title="translation" exercise={pick('translation')} />
+      <Case
+        title="translation, partial"
+        exercise={pick('translation')}
+        answer={{ type: 'translation', text: 'Tack, hej da' }}
+        evaluation={{ verdict: 'partial', correct: false, corrected: 'Tack, hej då!', comments: ['Il manque l’accent : « då », pas « da ».'] }}
+      />
+      <Case title="error correction" exercise={pick('error_correction')} />
+      <Case title="free writing" exercise={pick('free_writing')} />
+      <Case
+        title="free writing, pending"
+        exercise={pick('free_writing')}
+        answer={{ type: 'free_writing', text: 'Hej! Jag heter Anna och jag kommer från Frankrike.' }}
+        evaluation={{ verdict: 'pending', correct: false }}
+      />
     </div>
   );
 }
