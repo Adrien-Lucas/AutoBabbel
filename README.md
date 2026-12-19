@@ -25,6 +25,7 @@ Without an API key the app runs in **demo mode** with three built-in A1 lessons.
 | `npm run e2e` | End-to-end tests in mobile Chromium (Playwright) |
 | `npm run screenshots` | Walks through the app and saves every screen to `screenshots/` |
 | `npm run check` | All of the above |
+| `ANTHROPIC_API_KEY=... npm run live` | Three real, billed calls to the Claude API: a lesson, a correction, a recap |
 
 `http://localhost:5173/#gallery` shows every exercise type in every state on one page.
 

@@ -62,7 +62,9 @@ export class ClaudeProvider implements AiProvider {
         throw new AiError('Clé API refusée. Vérifie-la dans les réglages.', { cause: error });
       }
       if (error instanceof Anthropic.PermissionDeniedError) {
-        throw new AiError('Cette clé API n’a pas accès au modèle.', { cause: error });
+        // Covers a key without access to the model and an organisation network policy.
+        const detail = (error.error as { error?: { message?: string } } | undefined)?.error?.message;
+        throw new AiError(`Accès refusé par le service IA${detail ? ` : ${detail}` : '.'}`, { cause: error });
       }
       if (error instanceof Anthropic.RateLimitError) {
         throw new AiError('Trop de requêtes pour le moment. Réessaie dans une minute.', { cause: error });
