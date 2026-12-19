@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { gradeLocally, PENDING } from '../domain/grading';
 import {
   advance,
@@ -33,17 +33,19 @@ const BUTTON_TONE: Record<string, string> = {
 
 export function Player({ record, onRecord, onGrade, onFinish, onExit }: Props) {
   const exercise = currentExercise(record);
-  const [draft, setDraft] = useState<Answer | null>(null);
   const [grading, setGrading] = useState(false);
+  // Draft and failed answer are tied to their exercise, so moving on can never
+  // wipe an answer given to the next one.
+  const [draftFor, setDraftFor] = useState<{ id: string; answer: Answer | null } | null>(null);
   /** The answer the AI could not grade, kept so it can be retried or deferred. */
-  const [failed, setFailed] = useState<Answer | null>(null);
-
-  useEffect(() => {
-    setDraft(null);
-    setFailed(null);
-  }, [exercise?.id]);
+  const [failedFor, setFailedFor] = useState<{ id: string; answer: Answer } | null>(null);
 
   if (!exercise) return null;
+  const id = exercise.id;
+  const draft = draftFor?.id === id ? draftFor.answer : null;
+  const failed = failedFor?.id === id ? failedFor.answer : null;
+  const setDraft = (answer: Answer | null) => setDraftFor({ id, answer });
+  const setFailed = (answer: Answer | null) => setFailedFor(answer ? { id, answer } : null);
   const result = exercise.type === 'note' ? undefined : record.results[exercise.id];
   const last = isLastExercise(record);
   const verdict = result?.evaluation.verdict;

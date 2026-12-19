@@ -291,6 +291,19 @@ describe('settings', () => {
     expect(screen.queryByText(/Mode démo/)).toBeNull();
   });
 
+  it('shows a diagnostic with today’s lesson and without the API key', async () => {
+    setup();
+    await click('Générer la leçon');
+    await click('Réglages');
+    fireEvent.input(await screen.findByLabelText(/Clé API/), { target: { value: 'sk-ant-secret' } });
+    await click('Copier le diagnostic');
+    const text = ((await screen.findByLabelText('Diagnostic')) as HTMLTextAreaElement).value;
+    const report = JSON.parse(text);
+    expect(report.today.lesson.exercises.length).toBeGreaterThan(0);
+    expect(report.hasKey).toBe(true);
+    expect(text).not.toContain('sk-ant-secret');
+  });
+
   it('resets progress only after confirmation', async () => {
     const { repo } = setup();
     await click('Générer la leçon');

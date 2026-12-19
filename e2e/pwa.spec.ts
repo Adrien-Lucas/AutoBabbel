@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { start } from './helpers';
+import { reload, start } from './helpers';
 
 test('is installable: manifest, icons and theme colour', async ({ page, request }) => {
   await page.goto('/');
@@ -25,7 +25,7 @@ test('works offline after the first visit, with data intact', async ({ page, con
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
 
   await context.setOffline(true);
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole('heading', { name: 'Hej! Se présenter' })).toBeVisible();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page.getByRole('radio', { name: 'Tack' })).toBeVisible();

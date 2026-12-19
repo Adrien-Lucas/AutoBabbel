@@ -104,6 +104,14 @@ export function App({ deps }: { deps: Deps }) {
     setScreen({ name: 'recap', record: done, from: 'lesson' });
   };
 
+  const diagnostic = async () =>
+    JSON.stringify({
+      userAgent: navigator.userAgent,
+      viewport: [window.innerWidth, window.innerHeight],
+      hasKey: settings.apiKey.trim() !== '',
+      today: (await deps.repo.loadLesson(dayKey(deps.now()))) ?? null,
+    });
+
   const changeSettings = (next: Settings) => {
     setSettings(next);
     void deps.repo.saveSettings(next);
@@ -170,7 +178,7 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
 
-      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} />}
+      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

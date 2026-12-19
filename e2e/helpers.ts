@@ -6,6 +6,28 @@ export type Strategy = 'right' | 'wrong';
 export const footer = (page: Page) => page.locator('.player-foot');
 export const body = (page: Page) => page.locator('.player-body');
 
+/**
+ * Reloads once every pending save is on disk. IndexedDB runs write
+ * transactions on a store in order, so when this empty one completes, the
+ * app's earlier ones have too.
+ */
+export async function reload(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('autobabbel', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').get('settings');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+}
+
 export async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Générer la leçon' }).click();

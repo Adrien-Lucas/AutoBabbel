@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, body, footer, playThrough, start } from './helpers';
+import { answer, body, footer, playThrough, reload, start } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -111,7 +111,7 @@ test('progress survives a reload in the middle of a lesson', async ({ page }) =>
   await answer(page, FIRST, 'wrong');
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'wrong');
 
-  await page.reload();
+  await reload(page);
   await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(body(page)).toHaveAttribute('data-exercise', 'e2');
@@ -127,7 +127,7 @@ test('the next day brings a different lesson; the first stays in the history', a
   await page.getByRole('button', { name: 'Terminer' }).click();
 
   await page.clock.setFixedTime(new Date(2026, 0, 6, 7, 30));
-  await page.reload();
+  await reload(page);
   await expect(page.getByText('mardi 6 janvier')).toBeVisible();
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
@@ -159,7 +159,7 @@ test('settings persist and reset clears progress', async ({ page }) => {
   await page.getByRole('button', { name: 'Longue' }).click();
   await page.getByLabel('Centres d’intérêt').fill('randonnée');
 
-  await page.reload();
+  await reload(page);
   await page.getByRole('button', { name: 'Réglages' }).click();
   await expect(page.getByLabel('Mon niveau')).toHaveValue('B1');
   await expect(page.getByRole('button', { name: 'Longue' })).toHaveAttribute('aria-pressed', 'true');

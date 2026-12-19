@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { reload } from './helpers';
 
 // The real Claude code path runs in the browser; only the network is replaced.
 test.use({ serviceWorkers: 'block' });
@@ -255,7 +256,7 @@ test('when Claude cannot grade, the answer can be retried or kept for later', as
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'pending');
 
   // Reloading keeps the saved answer.
-  await page.reload();
+  await reload(page);
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page.getByRole('textbox')).toHaveValue('Det regnar.');
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'pending');

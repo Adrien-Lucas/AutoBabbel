@@ -11,10 +11,24 @@ interface Props {
   settings: Settings;
   onChange: (settings: Settings) => void;
   onReset: () => void;
+  /** Text describing today's lesson and this device, for troubleshooting. Never contains the API key. */
+  diagnostic: () => Promise<string>;
 }
 
-export function SettingsScreen({ settings, onChange, onReset }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [report, setReport] = useState<{ text: string; copied: boolean } | null>(null);
+  const copyDiagnostic = async () => {
+    const text = await diagnostic();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      // No clipboard access: the text is shown below to be copied by hand.
+    }
+    setReport({ text, copied });
+  };
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });
 
   return (
@@ -73,6 +87,20 @@ export function SettingsScreen({ settings, onChange, onReset }: Props) {
       </label>
 
       <div class="spacer" />
+
+      <button type="button" class="btn ghost" onClick={() => void copyDiagnostic()}>
+        Copier le diagnostic
+      </button>
+      {report && (
+        <>
+          <p class="banner" role="status">
+            {report.copied
+              ? 'Diagnostic copié. Colle-le dans la conversation.'
+              : 'Copie impossible : sélectionne le texte ci-dessous et copie-le.'}
+          </p>
+          <textarea class="diagnostic" readOnly aria-label="Diagnostic" value={report.text} onFocus={(e) => e.currentTarget.select()} />
+        </>
+      )}
 
       {confirming ? (
         <div class="card">

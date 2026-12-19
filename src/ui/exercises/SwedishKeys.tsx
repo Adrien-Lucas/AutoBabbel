@@ -22,13 +22,11 @@ export function SwedishKeys({ target, value, onChange }: Props) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             const el = target.current;
-            const start = el?.selectionStart ?? value.length;
-            const end = el?.selectionEnd ?? value.length;
-            onChange(value.slice(0, start) + letter + value.slice(end));
-            requestAnimationFrame(() => {
-              el?.focus();
-              el?.setSelectionRange(start + 1, start + 1);
-            });
+            if (!el) return onChange(value + letter);
+            // Edit the field itself so the cursor lands right after the letter at once.
+            el.setRangeText(letter, el.selectionStart ?? value.length, el.selectionEnd ?? value.length, 'end');
+            el.focus();
+            onChange(el.value);
           }}
         >
           {letter}
