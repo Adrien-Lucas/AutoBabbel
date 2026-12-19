@@ -36,7 +36,12 @@ export class ClaudeProvider implements AiProvider {
       import('@anthropic-ai/sdk/helpers/json-schema'),
     ]);
     // Single-user app: the key is the user's own and never leaves this device.
-    const client = new Anthropic({ apiKey: this.apiKey, dangerouslyAllowBrowser: true });
+    const client = new Anthropic({
+      apiKey: this.apiKey,
+      dangerouslyAllowBrowser: true,
+      // The SDK sends the key as a bearer token, which the API did not accept from a browser.
+      defaultHeaders: { 'x-api-key': this.apiKey },
+    });
 
     try {
       const response = await client.beta.messages.parse({

@@ -79,7 +79,7 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
 
   const lessonCall = calls[0]!;
-  expect(lessonCall.headers['authorization']).toBe('Bearer sk-ant-test-key');
+  expect(lessonCall.headers['x-api-key']).toBe('sk-ant-test-key');
   expect(lessonCall.headers['anthropic-dangerous-direct-browser-access']).toBe('true');
   expect(lessonCall.headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
   expect(lessonCall.body.model).toBe('claude-opus-5-5');
