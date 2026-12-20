@@ -522,7 +522,6 @@ test('the placement test is written and rated by Claude, and a failure can be re
       };
     }
     if (failNextStage) {
-      failNextStage = false;
       return { status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } };
     }
     const target = JSON.parse(prompt.slice(prompt.indexOf('{'), prompt.indexOf('\n\nConsignes'))).targetLevel;
@@ -545,6 +544,7 @@ test('the placement test is written and rated by Claude, and a failure can be re
   failNextStage = true;
   await answerBoth('Étape suivante');
   await expect(page.getByRole('alert')).toContainText('Erreur du service IA');
+  failNextStage = false;
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(page.getByRole('heading', { name: 'Étape B2 question 1' })).toBeVisible();
   await answerBoth('Étape suivante');
@@ -559,4 +559,30 @@ test('the placement test is written and rated by Claude, and a failure can be re
   expect(stages.length).toBeGreaterThanOrEqual(3);
   expect(stages.at(-1)!.body.messages[0].content).toContain('"withFreeWriting": true');
   expect(calls.at(-1)!.body.output_config.format.schema.required).toEqual(['level', 'justification', 'skills']);
+});
+
+const REJECTED = { type: 'error', error: { type: 'invalid_request_error', message: 'output_config.format.schema: too complex' } };
+
+test('a request the API rejects is asked again as plain JSON', async ({ page }) => {
+  const calls = await mockApi(page, (call) =>
+    call.body.output_config?.format
+      ? { status: 400, json: REJECTED }
+      : { status: 200, json: { ...message(LESSON), content: [{ type: 'text', text: `Voici :\n${JSON.stringify(LESSON)}` }] } },
+  );
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
+  expect(calls).toHaveLength(2);
+  expect(String(calls[1]!.body.messages[0].content)).toContain('Réponds uniquement par un objet JSON');
+
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'Copier le diagnostic' }).click();
+  await expect(page.getByLabel('Diagnostic')).toHaveValue(/too complex/);
+});
+
+test('a rejected request shows the reason given by the API', async ({ page }) => {
+  await mockApi(page, () => ({ status: 400, json: REJECTED }));
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Erreur du service IA (400) : output_config.format.schema: too complex');
 });

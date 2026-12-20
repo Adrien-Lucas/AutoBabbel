@@ -32,3 +32,24 @@ export class AiError extends Error {
     this.name = 'AiError';
   }
 }
+
+const LOG_KEY = 'autobabbel:ai-errors';
+
+/** Keeps the last few API error messages for the diagnostic. Never contains the key. */
+export function logAiError(message: string): void {
+  try {
+    const next = [...readAiErrors(), `${new Date().toISOString()} ${message}`.slice(0, 600)].slice(-5);
+    localStorage.setItem(LOG_KEY, JSON.stringify(next));
+  } catch {
+    // Storage unavailable: the log is only an aid.
+  }
+}
+
+export function readAiErrors(): string[] {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]');
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}

@@ -1,3 +1,4 @@
+import { readAiErrors } from './ai/provider';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { dayKey } from './domain/day';
 import {
@@ -187,6 +188,7 @@ export function App({ deps }: { deps: Deps }) {
       userAgent: navigator.userAgent,
       viewport: [window.innerWidth, window.innerHeight],
       hasKey: settings.apiKey.trim() !== '',
+      aiErrors: readAiErrors(),
       today: (await deps.repo.loadLesson(dayKey(deps.now()))) ?? null,
     });
 

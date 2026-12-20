@@ -4,7 +4,7 @@ import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
 import type { ReflectionInput } from '../domain/reflection';
 import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
-import { AiError, type AiProvider, type WriterPlan } from './provider';
+import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
 export const CLAUDE_MODEL = 'claude-opus-5-5';
@@ -57,25 +57,43 @@ export class ClaudeProvider implements AiProvider {
       defaultHeaders: { 'x-api-key': this.apiKey },
     });
 
+    const request = {
+      model: CLAUDE_MODEL,
+      // Thinking counts towards this limit; kept under the size the SDK accepts without streaming.
+      max_tokens: 20000,
+      // If the model declines, the API reruns the request on its default fallback model.
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default' as const,
+      system: TUTOR_SYSTEM,
+    };
+    const check = (stop: string | null) => {
+      if (stop === 'refusal') throw new AiError('L’IA a refusé de répondre à cette demande.');
+      if (stop === 'max_tokens') throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
+    };
+
     try {
-      const response = await client.beta.messages.parse({
-        model: CLAUDE_MODEL,
-        // Thinking counts towards this limit; kept under the size the SDK accepts without streaming.
-        max_tokens: 20000,
-        // If the model declines, the API reruns the request on its default fallback model.
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        system: TUTOR_SYSTEM,
-        messages: [{ role: 'user', content: prompt }],
-        output_config: { effort, format: jsonSchemaOutputFormat(schema) },
-      });
-      if (response.stop_reason === 'refusal') {
-        throw new AiError('L’IA a refusé de répondre à cette demande.');
+      try {
+        const response = await client.beta.messages.parse({
+          ...request,
+          messages: [{ role: 'user', content: prompt }],
+          output_config: { effort, format: jsonSchemaOutputFormat(schema) },
+        });
+        check(response.stop_reason);
+        return response.parsed_output;
+      } catch (error) {
+        if (!(error instanceof Anthropic.BadRequestError)) throw error;
+        // The API rejected the request, possibly the output schema: ask again for plain JSON,
+        // which the app validates itself anyway.
+        logAiError(`400 (format strict) : ${apiMessage(error) ?? error.message}`);
+        const response = await client.beta.messages.create({
+          ...request,
+          messages: [{ role: 'user', content: `${prompt}\n\n${plainJsonInstruction(schema)}` }],
+          output_config: { effort },
+        });
+        check(response.stop_reason);
+        const text = response.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
+        return extractJson(text);
       }
-      if (response.stop_reason === 'max_tokens') {
-        throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
-      }
-      return response.parsed_output;
     } catch (error) {
       if (error instanceof AiError) throw error;
       if (error instanceof Anthropic.AuthenticationError) {
@@ -83,7 +101,7 @@ export class ClaudeProvider implements AiProvider {
       }
       if (error instanceof Anthropic.PermissionDeniedError) {
         // Covers a key without access to the model and an organisation network policy.
-        const detail = (error.error as { error?: { message?: string } } | undefined)?.error?.message;
+        const detail = apiMessage(error);
         throw new AiError(`Accès refusé par le service IA${detail ? ` : ${detail}` : '.'}`, { cause: error });
       }
       if (error instanceof Anthropic.RateLimitError) {
@@ -93,9 +111,32 @@ export class ClaudeProvider implements AiProvider {
         throw new AiError('Connexion impossible. Vérifie ton réseau.', { cause: error });
       }
       if (error instanceof Anthropic.APIError) {
-        throw new AiError(`Erreur du service IA (${error.status ?? '?'}).`, { cause: error });
+        const detail = apiMessage(error);
+        logAiError(`${error.status ?? '?'} : ${detail ?? error.message}`);
+        throw new AiError(`Erreur du service IA (${error.status ?? '?'})${detail ? ` : ${detail}` : '.'}`, { cause: error });
       }
       throw new AiError('La génération a échoué.', { cause: error });
     }
+  }
+}
+
+/** The API's own explanation of an error, when it gave one. */
+function apiMessage(error: { error?: unknown }): string | undefined {
+  return (error.error as { error?: { message?: string } } | undefined)?.error?.message;
+}
+
+export function plainJsonInstruction(schema: object): string {
+  return `Réponds uniquement par un objet JSON valide, sans texte autour ni bloc de code, conforme à ce schéma JSON (toutes les propriétés listées dans "required" sont obligatoires) :\n${JSON.stringify(schema)}`;
+}
+
+/** Reads the JSON object out of a free-text answer. */
+export function extractJson(text: string): unknown {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new AiError('La réponse de l’IA est inutilisable. Réessaie.');
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch (cause) {
+    throw new AiError('La réponse de l’IA est inutilisable. Réessaie.', { cause });
   }
 }
