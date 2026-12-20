@@ -1,3 +1,4 @@
+import { DemoProvider } from '../ai/demo';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { AiProvider } from '../ai/provider';
@@ -17,6 +18,8 @@ function setup(overrides: Partial<AiProvider> = {}) {
       advice: ['Révise les accents.'],
       weakPoints: ['accents'],
     }),
+    generateTestStage: (input) => new DemoProvider().generateTestStage(input),
+    evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,
   };
@@ -76,6 +79,7 @@ describe('home', () => {
     await click('Générer la leçon');
     const busy = (await button('Génération…')) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
+    await waitFor(() => expect(resolve).toBeTypeOf('function'));
     resolve(structuredClone(RAW_LESSON));
     expect(await button('Commencer')).toBeTruthy();
   });

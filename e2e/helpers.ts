@@ -1,3 +1,4 @@
+import { DEMO_TEST_BANK } from '../src/ai/demo-test';
 import { expect, type Page } from '@playwright/test';
 
 /** Solves the exercise on screen from the data the demo lessons are built with. */
@@ -146,4 +147,43 @@ export async function playThrough(page: Page, lessonTitle: string, strategy: (id
     await expect(body(page)).not.toHaveAttribute('data-exercise', id);
   }
   await expect(page.getByTestId('recap-summary')).toBeVisible();
+}
+
+// ---- Placement test (demo mode) ----
+
+const TEST_ANSWERS = Object.values(DEMO_TEST_BANK)
+  .flat()
+  .map(({ exercise }) => {
+    const e = exercise as { options: string[]; answer?: number; answers?: string[] };
+    return { options: e.options, right: e.answers ? e.answers[0]! : e.options[e.answer!]! };
+  });
+
+/** Answers the current demo test question and leaves it on its feedback. */
+export async function answerTest(page: Page, strategy: Strategy) {
+  const main = body(page);
+  const type = await main.getAttribute('data-type');
+  if (type === 'free_writing') {
+    await main.getByRole('textbox').fill('Hej! Jag heter Anna. I går arbetade jag hemma och sedan lagade jag mat.');
+  } else {
+    const radios = main.getByRole('radio');
+    const shown = await radios.allTextContents();
+    const item = TEST_ANSWERS.find((a) => a.options.join('|') === shown.join('|'));
+    if (!item) throw new Error(`Unknown demo test question with options ${shown.join(', ')}`);
+    const index = shown.indexOf(item.right);
+    await radios.nth(strategy === 'right' ? index : (index + 1) % shown.length).click();
+  }
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+}
+
+/** Answers every question of the current stage, stopping on the feedback of the last one. */
+export async function answerStage(page: Page, strategy: Strategy, count = 4) {
+  for (let i = 0; i < count; i++) {
+    await answerTest(page, strategy);
+    if (i < count - 1) {
+      const id = (await body(page).getAttribute('data-exercise'))!;
+      await page.getByRole('button', { name: 'Continuer' }).click();
+      await expect(body(page)).not.toHaveAttribute('data-exercise', id);
+    }
+  }
 }

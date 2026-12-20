@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { answer, body } from './helpers';
+import { answer, answerStage, answerTest, body } from './helpers';
 
 // Walks through the app and saves one image per screen in `screenshots/`.
 // Run with `npm run screenshots`, then look at the PNG files.
@@ -105,4 +105,34 @@ test('component gallery', async ({ page }) => {
   await page.goto('/#gallery');
   await expect(page.locator('.gallery section')).toHaveCount(19);
   await shot(page, '00-gallery', true);
+});
+
+test('placement test walkthrough', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 5, 9, 0));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Quel est ton niveau ?' })).toBeVisible();
+  await shot(page, '20-home-test-invite', true);
+
+  await page.getByRole('button', { name: 'Passer le test' }).click();
+  await expect(body(page)).toHaveAttribute('data-exercise', 't1');
+  await shot(page, '21-test-question');
+  await answerStage(page, 'right');
+  await shot(page, '22-test-stage-end');
+  await page.getByRole('button', { name: 'Étape suivante' }).click();
+  await answerStage(page, 'right', 3);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await answerTest(page, 'wrong');
+  await page.getByRole('button', { name: 'Étape suivante' }).click();
+  await expect(body(page)).toHaveAttribute('data-exercise', 't9');
+  await shot(page, '23-test-hard-question');
+  await answerStage(page, 'wrong', 3);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await answerTest(page, 'right');
+  await page.getByRole('button', { name: 'Voir mon niveau' }).click();
+  await expect(page.getByLabel(/Ton niveau/)).toBeVisible();
+  await shot(page, '24-test-result', true);
+
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await shot(page, '25-settings-level-history', true);
 });

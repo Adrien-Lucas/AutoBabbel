@@ -156,3 +156,42 @@ export const GRADE_SCHEMA = {
   required: ['verdict', 'corrected', 'comments'],
   additionalProperties: false,
 } as const;
+
+const cefr = { type: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] } as const;
+
+export const TEST_STAGE_SCHEMA = {
+  type: 'object',
+  properties: {
+    questions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          level: cefr,
+          skill: { type: 'string', enum: ['grammar', 'vocabulary', 'reading', 'writing'] },
+          exercise,
+        },
+        required: ['level', 'skill', 'exercise'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['questions'],
+  additionalProperties: false,
+} as const;
+
+export const EVALUATION_SCHEMA = {
+  type: 'object',
+  properties: {
+    level: cefr,
+    justification: { type: 'string' },
+    skills: {
+      type: 'object',
+      properties: { grammar: cefr, vocabulary: cefr, reading: cefr, writing: cefr },
+      required: ['grammar', 'vocabulary', 'reading', 'writing'],
+      additionalProperties: false,
+    },
+  },
+  required: ['level', 'justification', 'skills'],
+  additionalProperties: false,
+} as const;

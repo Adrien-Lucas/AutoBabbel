@@ -22,6 +22,10 @@ interface Props {
   /** Called when the last exercise is done. */
   onFinish: () => void;
   onExit: () => void;
+  /** Label of the button after the last exercise. */
+  finishLabel?: string;
+  /** Overrides the progress bar (0 to 1), when more exercises will follow. */
+  progressValue?: number;
 }
 
 const BUTTON_TONE: Record<string, string> = {
@@ -31,7 +35,8 @@ const BUTTON_TONE: Record<string, string> = {
   partial: 'amber',
 };
 
-export function Player({ record, onRecord, onGrade, onFinish, onExit }: Props) {
+export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue }: Props) {
+  const done = progressValue ?? progress(record);
   const exercise = currentExercise(record);
   const [grading, setGrading] = useState(false);
   // Draft and failed answer are tied to their exercise, so moving on can never
@@ -78,9 +83,9 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit }: Props) {
           aria-label="Progression"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(progress(record) * 100)}
+          aria-valuenow={Math.round(done * 100)}
         >
-          <i style={{ width: `${progress(record) * 100}%` }} />
+          <i style={{ width: `${done * 100}%` }} />
         </div>
       </header>
 
@@ -100,7 +105,7 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit }: Props) {
 
         {canAdvance(record) ? (
           <button type="button" class={`btn ${BUTTON_TONE[verdict ?? ''] ?? ''}`} onClick={next}>
-            {last ? 'Terminer la leçon' : 'Continuer'}
+            {last ? (finishLabel ?? 'Terminer la leçon') : 'Continuer'}
           </button>
         ) : failed ? (
           <>

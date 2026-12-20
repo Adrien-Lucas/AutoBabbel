@@ -1,4 +1,7 @@
 import { countWords, gradeText, type GradeInput } from '../domain/grading';
+import { localEstimate, shiftLevel, type EvaluationInput, type StageInput } from '../domain/placement';
+import { CEFR_LEVELS, type Cefr } from '../domain/types';
+import { DEMO_FREE_WRITING, DEMO_TEST_BANK } from './demo-test';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
 import { DEMO_LESSONS } from './demo-lessons';
@@ -79,5 +82,36 @@ export class DemoProvider implements AiProvider {
       corrected: reference,
       comments: ['Mode démo : seule la réponse modèle est acceptée. Avec une clé API, l’IA accepte les autres formulations correctes.'],
     };
+  }
+
+  /** Picks unused built-in questions at the target level, then at the nearest levels. */
+  async generateTestStage(input: StageInput): Promise<unknown> {
+    if (this.delayMs) await wait(this.delayMs);
+    const asked = new Set(input.previous.map((p) => p.question));
+    const text = (e: Record<string, unknown>) => {
+      const main = String(e.type === 'fill_blank' ? e.sentence : e.prompt);
+      return e.type === 'multiple_choice' && e.question ? `${main} — ${String(e.question)}` : main;
+    };
+    const byDistance = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]
+      .map((d) => CEFR_LEVELS[CEFR_LEVELS.indexOf(input.targetLevel) + d])
+      .filter((l): l is Cefr => l !== undefined);
+    const questions: unknown[] = [];
+    const closed = input.withFreeWriting ? input.count - 1 : input.count;
+    for (const level of byDistance) {
+      for (const item of DEMO_TEST_BANK[level]) {
+        if (questions.length >= closed) break;
+        if (!asked.has(text(item.exercise))) questions.push({ level, ...structuredClone(item) });
+      }
+    }
+    if (input.withFreeWriting) {
+      questions.push({ level: shiftLevel(input.targetLevel, 0), ...structuredClone(DEMO_FREE_WRITING) });
+    }
+    return { questions };
+  }
+
+  async evaluateTest(input: EvaluationInput): Promise<unknown> {
+    if (this.delayMs) await wait(this.delayMs);
+    const { level, justification, skills } = localEstimate(input.items, '');
+    return { level, justification, skills };
   }
 }

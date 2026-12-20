@@ -13,9 +13,14 @@ interface Props {
   onGenerate: () => void;
   onOpen: () => void;
   onRecap: () => void;
+  /** `invite`: never tested and not declined. `resume`: a test is in progress. */
+  test?: 'invite' | 'resume';
+  onTest: () => void;
+  onDismissTest: () => void;
 }
 
-export function Home({ day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap }: Props) {
+export function Home(props: Props) {
+  const { day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
   return (
     <div class="screen">
       <header class="brand">
@@ -80,6 +85,26 @@ export function Home({ day, record, summary, demo, generating, error, onGenerate
           <button type="button" class="btn green" onClick={onRecap}>
             Voir le bilan
           </button>
+        </section>
+      )}
+
+      {test && (
+        <section class="card" aria-label="Test de niveau">
+          <span class="eyebrow">Test de niveau</span>
+          <h2>{test === 'resume' ? 'Ton test est en cours' : 'Quel est ton niveau ?'}</h2>
+          <p class="muted">
+            {test === 'resume'
+              ? 'Tes réponses sont enregistrées : reprends où tu t’étais arrêté.'
+              : 'Une dizaine de minutes pour situer ton suédois de A1 à C2 et adapter les leçons.'}
+          </p>
+          <button type="button" class="btn" onClick={onTest}>
+            {test === 'resume' ? 'Reprendre le test' : 'Passer le test'}
+          </button>
+          {test === 'invite' && (
+            <button type="button" class="btn ghost" onClick={onDismissTest}>
+              Plus tard
+            </button>
+          )}
         </section>
       )}
 

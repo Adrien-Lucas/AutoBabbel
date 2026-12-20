@@ -4,6 +4,7 @@ import type { AiProvider } from '../ai/provider';
 import { generateValidated } from '../ai/retry';
 import { dayKey } from '../domain/day';
 import { buildGradeInput, parseGrade } from '../domain/grading';
+import { latestResult } from '../domain/placement';
 import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
 import { buildLessonContext, updateSummary } from '../domain/summary';
@@ -32,7 +33,8 @@ export async function generateToday(deps: Deps): Promise<LessonRecord> {
   const settings = await deps.repo.loadSettings();
   const summary = await deps.repo.loadSummary();
   const provider = deps.provider(settings);
-  const context = buildLessonContext(settings, summary);
+  const lastTest = latestResult(await deps.repo.loadProfile());
+  const context = buildLessonContext(settings, summary, lastTest?.skills);
 
   const { lesson } = await generateValidated(
     () => provider.generateLesson(context),

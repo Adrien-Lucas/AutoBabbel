@@ -1,3 +1,4 @@
+import { DemoProvider } from '../ai/demo';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { AiProvider } from '../ai/provider';
@@ -97,6 +98,8 @@ function app(gradeAnswer: AiProvider['gradeAnswer']) {
     name: 'demo',
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_OPEN_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan.', mistakes: [], advice: [], weakPoints: [] }),
+    generateTestStage: (input) => new DemoProvider().generateTestStage(input),
+    evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer,
   };
   const repo = new Repo(new MemoryStore());

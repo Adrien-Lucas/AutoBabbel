@@ -110,6 +110,9 @@ h1, h2, h3 { text-wrap: balance; }
   padding: 10px 12px; border-radius: 12px; background: var(--red-dark); color: #fff;
   font-size: 13px; font-weight: 600; overflow-wrap: anywhere; pointer-events: none;
 }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lead { font-size: 17px; line-height: 1.5; }
+.loading .btn { align-self: stretch; }
 .diagnostic { width: 100%; min-height: 120px; font: 12px/1.4 ui-monospace, monospace; padding: 10px; border: 2px solid var(--line); border-radius: 12px; }
 .banner.error { background: var(--red-soft); color: var(--red-dark); font-weight: 600; }
 

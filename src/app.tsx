@@ -13,10 +13,22 @@ import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
 import { Player } from './ui/Player';
 import { RecapScreen } from './ui/Recap';
+import { TestResultScreen } from './ui/TestResult';
+import { continueTest, gradeTestAnswer, startTest } from './logic/placement';
+import {
+  EMPTY_PROFILE,
+  stageCount,
+  TEST_STAGES,
+  testProgress,
+  type PlacementResult,
+  type PlacementTest,
+  type Profile,
+} from './domain/placement';
 import { SettingsScreen } from './ui/Settings';
 
 type Screen =
-  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'settings' }
+  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'settings' | 'test' | 'test-loading' }
+  | { name: 'test-result'; result: PlacementResult }
   | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history' };
 
 const TABS: { name: 'home' | 'history' | 'settings'; label: string; icon: IconName }[] = [
@@ -27,6 +39,9 @@ const TABS: { name: 'home' | 'history' | 'settings'; label: string; icon: IconNa
 
 function message(error: unknown): string {
   if (error instanceof Error && error.name === 'AiError') return error.message;
+  if (error instanceof Error && error.name === 'TestFormatError') {
+    return 'L’IA a renvoyé un test inutilisable. Réessaie.';
+  }
   if (error instanceof Error && error.name === 'LessonFormatError') {
     return 'L’IA a renvoyé une leçon inutilisable. Réessaie.';
   }
@@ -43,15 +58,22 @@ export function App({ deps }: { deps: Deps }) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
+  const [test, setTest] = useState<PlacementTest | undefined>();
+  const [testError, setTestError] = useState<string | undefined>();
 
   const load = useCallback(async () => {
     const today = dayKey(deps.now());
-    const [s, sum, rec, all] = await Promise.all([
+    const [s, sum, rec, all, prof, t] = await Promise.all([
       deps.repo.loadSettings(),
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
       deps.repo.listLessons(),
+      deps.repo.loadProfile(),
+      deps.repo.loadTest(),
     ]);
+    setProfile(prof);
+    setTest(t);
     setDay(today);
     setSettings(s);
     setSummary(sum);
@@ -104,6 +126,52 @@ export function App({ deps }: { deps: Deps }) {
     setScreen({ name: 'recap', record: done, from: 'lesson' });
   };
 
+  const openTest = async () => {
+    setTestError(undefined);
+    setScreen({ name: 'test-loading' });
+    try {
+      setTest(await startTest(deps));
+      setScreen({ name: 'test' });
+    } catch (e) {
+      setTestError(message(e));
+    }
+  };
+
+  const saveTest = (next: LessonRecord) => {
+    if (!test) return;
+    const updated = { ...test, record: next };
+    setTest(updated);
+    void deps.repo.saveTest(updated);
+  };
+
+  /** After the last question shown: next stage, or the rating. */
+  const advanceTest = async () => {
+    if (!test) return;
+    setTestError(undefined);
+    setScreen({ name: 'test-loading' });
+    try {
+      await deps.repo.saveTest(test);
+      const step = await continueTest(deps, test);
+      if (step.done) {
+        setTest(undefined);
+        setSettings(await deps.repo.loadSettings());
+        setProfile(await deps.repo.loadProfile());
+        setScreen({ name: 'test-result', result: step.result });
+      } else {
+        setTest(step.test);
+        setScreen({ name: 'test' });
+      }
+    } catch (e) {
+      setTestError(message(e));
+    }
+  };
+
+  const dismissTest = () => {
+    const next = { ...profile, promptDismissed: true };
+    setProfile(next);
+    void deps.repo.saveProfile(next);
+  };
+
   const diagnostic = async () =>
     JSON.stringify({
       userAgent: navigator.userAgent,
@@ -140,6 +208,9 @@ export function App({ deps }: { deps: Deps }) {
           onGenerate={generate}
           onOpen={() => setScreen({ name: 'lesson' })}
           onRecap={() => record && setScreen({ name: 'recap', record, from: 'home' })}
+          test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : undefined}
+          onTest={openTest}
+          onDismissTest={dismissTest}
         />
       )}
 
@@ -151,6 +222,48 @@ export function App({ deps }: { deps: Deps }) {
           onFinish={finish}
           onExit={() => setScreen({ name: 'home' })}
         />
+      )}
+
+      {screen.name === 'test' && test && (
+        <Player
+          record={test.record}
+          onRecord={saveTest}
+          onGrade={(exercise, answer) => gradeTestAnswer(deps, test, exercise, answer)}
+          onFinish={advanceTest}
+          onExit={() => setScreen({ name: 'home' })}
+          finishLabel={stageCount(test) < TEST_STAGES ? 'Étape suivante' : 'Voir mon niveau'}
+          progressValue={testProgress(test)}
+        />
+      )}
+
+      {screen.name === 'test-loading' &&
+        (testError ? (
+          <div class="loading">
+            <p class="banner error" role="alert">
+              {testError}
+            </p>
+            <button type="button" class="btn" onClick={test ? advanceTest : openTest}>
+              Réessayer
+            </button>
+            <button type="button" class="btn ghost" onClick={() => setScreen({ name: 'home' })}>
+              Quitter
+            </button>
+          </div>
+        ) : (
+          <div class="loading" role="status">
+            <span class="spinner big" />
+            <b>
+              {!test
+                ? 'Le professeur prépare ton test…'
+                : stageCount(test) < TEST_STAGES
+                  ? 'Le professeur choisit les questions suivantes…'
+                  : 'Le professeur évalue ton niveau…'}
+            </b>
+          </div>
+        ))}
+
+      {screen.name === 'test-result' && (
+        <TestResultScreen result={screen.result} onClose={() => setScreen({ name: 'home' })} />
       )}
 
       {screen.name === 'finishing' && (
@@ -178,7 +291,7 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
 
-      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} />}
+      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

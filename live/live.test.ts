@@ -1,11 +1,12 @@
 /**
  * Live check against the real Claude API. Not part of `npm test`.
  * Run with: ANTHROPIC_API_KEY=... npm run live
- * It makes three real (billed) calls: one lesson, one correction, one recap.
+ * It makes five real (billed) calls: a lesson, a correction, a recap, a test stage and a test rating.
  */
 import { expect, test } from 'vitest';
 import { ClaudeProvider } from '../src/ai/claude';
 import { buildGradeInput, parseGrade } from '../src/domain/grading';
+import { buildStageInput, parseEvaluation, parseStage } from '../src/domain/placement';
 import { buildRecapInput, parseRecap } from '../src/domain/recap';
 import { buildLessonContext } from '../src/domain/summary';
 import { newRecord } from '../src/domain/progress';
@@ -62,4 +63,27 @@ test.skipIf(!key)('lesson, correction and recap against the real API', async () 
   const recap = parseRecap(await call('recap', () => provider.generateRecap(input)), input);
   console.log(`  recap: ${recap.summary}`);
   expect(recap.summary.length).toBeGreaterThan(0);
-}, 300_000);
+
+  // 4. Placement test: one stage, then a rating of invented answers
+  const stageInput = buildStageInput(undefined, 'B1');
+  const stage = parseStage(await call('test stage', () => provider.generateTestStage(stageInput)), {
+    stage: 1,
+    target: 'B1',
+    firstIndex: 0,
+  });
+  console.log(`  ${stage.exercises.length} questions: ${stage.exercises.map((e) => `${e.type}/${stage.meta[e.id]?.level}`).join(', ')}`);
+  const items = stage.exercises.map((e, i) => ({
+    ...stage.meta[e.id]!,
+    type: e.type as 'multiple_choice',
+    question: e.prompt,
+    expected: 'x',
+    given: i % 2 ? 'x' : 'y',
+    verdict: (i % 2 ? 'correct' : 'wrong') as 'correct' | 'wrong',
+  }));
+  const rating = parseEvaluation(
+    await call('test rating', () => provider.evaluateTest({ stages: 1, targets: ['B1'], items })),
+    items,
+    new Date().toISOString(),
+  );
+  console.log(`  level ${rating.level}: ${rating.justification}`);
+}, 420_000);

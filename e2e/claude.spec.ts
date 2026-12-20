@@ -275,3 +275,67 @@ test('when Claude cannot grade, the answer can be retried or kept for later', as
   await expect(page.locator('.mistake')).toHaveCount(2);
   await expect(page.getByText(/pas pu être corrigée/)).toHaveCount(0);
 });
+
+// ---- Placement test ----
+
+const stage = (prefix: string, level: string) => ({
+  questions: [1, 2].map((n) => ({
+    level,
+    skill: 'grammar',
+    exercise: { type: 'multiple_choice', prompt: `${prefix} question ${n}`, options: ['juste', 'faux'], answer: 0, explanation: '' },
+  })),
+});
+
+test('the placement test is written and rated by Claude, and a failure can be retried', async ({ page }) => {
+  let failNextStage = false;
+  const calls = await mockApi(page, (call) => {
+    const prompt: string = call.body.messages[0].content;
+    if (prompt.includes('vient de terminer un test de niveau')) {
+      return {
+        status: 200,
+        json: message({
+          level: 'B1',
+          justification: 'Tu maîtrises les bases, la subordonnée te freine encore.',
+          skills: { grammar: 'B1', vocabulary: 'B2', reading: 'B1', writing: 'A2' },
+        }),
+      };
+    }
+    if (failNextStage) {
+      failNextStage = false;
+      return { status: 400, json: { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } };
+    }
+    const target = JSON.parse(prompt.slice(prompt.indexOf('{'), prompt.indexOf('\n\nConsignes'))).targetLevel;
+    return { status: 200, json: message(stage(`Étape ${target}`, target)) };
+  });
+  await setKey(page);
+  await page.getByRole('button', { name: 'Passer le test' }).click();
+
+  const answerBoth = async (lastButton: string) => {
+    for (const [i, name] of ['Continuer', lastButton].entries()) {
+      await expect(page.getByRole('heading', { name: `question ${i + 1}` })).toBeVisible();
+      await page.getByRole('radio', { name: 'juste' }).click();
+      await page.getByRole('button', { name: 'Vérifier' }).click();
+      await page.getByRole('button', { name }).click();
+    }
+  };
+
+  // Stage 1 at A2; a perfect score aims stage 2 two levels up.
+  await expect(page.getByRole('heading', { name: 'Étape A2 question 1' })).toBeVisible();
+  failNextStage = true;
+  await answerBoth('Étape suivante');
+  await expect(page.getByRole('alert')).toContainText('Erreur du service IA');
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByRole('heading', { name: 'Étape B2 question 1' })).toBeVisible();
+  await answerBoth('Étape suivante');
+  await expect(page.getByRole('heading', { name: 'Étape C2 question 1' })).toBeVisible();
+  await answerBoth('Voir mon niveau');
+
+  await expect(page.getByLabel('Ton niveau : B1')).toBeVisible();
+  await expect(page.getByText('la subordonnée te freine encore')).toBeVisible();
+  await expect(page.getByText(/Estimation calculée/)).toHaveCount(0);
+
+  const stages = calls.filter((c) => c.body.messages[0].content.startsWith('Écris l\'étape'));
+  expect(stages.length).toBeGreaterThanOrEqual(3);
+  expect(stages.at(-1)!.body.messages[0].content).toContain('"withFreeWriting": true');
+  expect(calls.at(-1)!.body.output_config.format.schema.required).toEqual(['level', 'justification', 'skills']);
+});

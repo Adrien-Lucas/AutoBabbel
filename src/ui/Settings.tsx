@@ -1,3 +1,5 @@
+import { formatDay } from '../domain/day';
+import type { Profile } from '../domain/placement';
 import { useState } from 'preact/hooks';
 import { CEFR_LEVELS, type Cefr, type LessonLength, type Settings } from '../domain/types';
 
@@ -13,9 +15,12 @@ interface Props {
   onReset: () => void;
   /** Text describing today's lesson and this device, for troubleshooting. Never contains the API key. */
   diagnostic: () => Promise<string>;
+  profile: Profile;
+  testInProgress: boolean;
+  onTest: () => void;
 }
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [report, setReport] = useState<{ text: string; copied: boolean } | null>(null);
   const copyDiagnostic = async () => {
@@ -57,8 +62,25 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic }: Prop
             <option key={level} value={level}>{level}</option>
           ))}
         </select>
-        <span class="hint">Le test de niveau arrivera dans une prochaine version.</span>
+        <span class="hint">Choisis-le toi-même, ou laisse le test de niveau le déterminer.</span>
       </label>
+
+      <button type="button" class="btn ghost" onClick={onTest}>
+        {testInProgress ? 'Reprendre le test de niveau' : 'Passer le test de niveau'}
+      </button>
+      {profile.tests.length > 0 && (
+        <section class="history" aria-label="Historique de niveau">
+          {[...profile.tests].reverse().map((t) => (
+            <div class="history-item" key={t.date}>
+              <div class="grow">
+                <b>Niveau {t.level}</b>
+                <span class="muted small">Test du {formatDay(t.date.slice(0, 10))}</span>
+              </div>
+              <span class="pill">{t.score.correct}/{t.score.total}</span>
+            </div>
+          ))}
+        </section>
+      )}
 
       <div class="field">
         <span id="length-label">Durée des leçons</span>

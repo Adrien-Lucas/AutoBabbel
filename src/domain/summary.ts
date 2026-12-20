@@ -80,10 +80,17 @@ export interface LessonContext {
   knownVocabulary: string[];
   weakPoints: string[];
   recentRecaps: LearnerSummary['recentRecaps'];
+  /** Per-skill levels from the last placement test, when one was taken. */
+  skillLevels?: Record<string, string>;
 }
 
-export function buildLessonContext(settings: Settings, summary: LearnerSummary): LessonContext {
+export function buildLessonContext(
+  settings: Settings,
+  summary: LearnerSummary,
+  skillLevels?: Record<string, string>,
+): LessonContext {
   return {
+    ...(skillLevels ? { skillLevels } : {}),
     level: settings.level,
     exerciseCount: EXERCISE_COUNT[settings.lessonLength],
     interests: settings.interests.trim(),
