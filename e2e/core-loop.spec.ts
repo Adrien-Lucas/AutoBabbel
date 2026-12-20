@@ -306,3 +306,42 @@ test('break days protect the streak', async ({ page }) => {
   await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
   await expect(page.locator('.cal-day.break')).not.toHaveCount(0);
 });
+
+test('data can be exported to a file and restored after a wipe', async ({ page }) => {
+  await start(page);
+  await playThrough(page, FIRST, () => 'right');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByLabel('Clé API Claude').fill('sk-ant-secret-key');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exporter mes données' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('autobabbel-2026-01-05.json');
+  await expect(page.getByRole('status')).toContainText('1 leçon, 1 récompense');
+  const path = await download.path();
+  const text = (await import('node:fs')).readFileSync(path, 'utf8');
+  expect(text).not.toContain('sk-ant-secret-key');
+  expect(text).toContain(FIRST);
+
+  await page.getByRole('button', { name: 'Réinitialiser la progression' }).click();
+  await page.getByRole('button', { name: 'Oui, tout effacer' }).click();
+  await expect(page.getByTestId('streak-count')).toHaveText('0 jour');
+
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByLabel('Fichier de sauvegarde').setInputFiles({ name: 'nope.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await expect(page.getByRole('alert')).toHaveText('Ce fichier n’est pas une sauvegarde AutoBabbel.');
+
+  await page.getByLabel('Fichier de sauvegarde').setInputFiles(path);
+  await expect(page.getByTestId('backup-summary')).toContainText('1 leçon, 1 récompense');
+  await page.getByRole('button', { name: 'Oui, restaurer' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sauvegarde restaurée.');
+  await expect(page.getByLabel('Clé API Claude')).toHaveValue('sk-ant-secret-key');
+
+  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
+  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.getByLabel('Récompense du jour')).toContainText('Fika');
+  await page.getByRole('button', { name: 'Historique' }).click();
+  await expect(page.locator('.history-item')).toContainText(FIRST);
+});

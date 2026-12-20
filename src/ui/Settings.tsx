@@ -4,6 +4,7 @@ import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useState } from 'preact/hooks';
 import { cleanBreaks } from '../domain/streak';
+import { backupContents, BackupError, parseBackup, type Backup } from '../storage/backup';
 import { CEFR_LEVELS, type Cefr, type LessonLength, type Settings } from '../domain/types';
 
 const LENGTHS: [LessonLength, string][] = [
@@ -23,6 +24,37 @@ interface Props {
   onTest: () => void;
   /** Today as `YYYY-MM-DD`. */
   today: string;
+  onExport: () => Promise<Backup>;
+  /** Replaces the data of this device. */
+  onImport: (backup: Backup) => Promise<void>;
+}
+
+const LAST_BACKUP = 'autobabbel:last-backup';
+function readLastBackup(): string {
+  try {
+    return localStorage.getItem(LAST_BACKUP) ?? '';
+  } catch {
+    return '';
+  }
+}
+function rememberBackup(day: string) {
+  try {
+    localStorage.setItem(LAST_BACKUP, day);
+  } catch {
+    // Only a reminder.
+  }
+}
+const count = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 const WEEK: [number, string, string][] = [
@@ -35,7 +67,42 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport }: Props) {
+  const [pending, setPending] = useState<Backup | undefined>();
+  const [backupNote, setBackupNote] = useState<{ text: string; error?: boolean } | undefined>();
+  const [lastBackup, setLastBackup] = useState(() => readLastBackup());
+
+  const exportData = async () => {
+    try {
+      const backup = await onExport();
+      download(`autobabbel-${today}.json`, JSON.stringify(backup));
+      rememberBackup(today);
+      setLastBackup(today);
+      const { lessons, rewards } = backupContents(backup);
+      setBackupNote({ text: `Sauvegarde téléchargée : ${count(lessons, 'leçon')}, ${count(rewards, 'récompense')}. Garde ce fichier en lieu sûr.` });
+    } catch {
+      setBackupNote({ text: 'La sauvegarde a échoué.', error: true });
+    }
+  };
+  const pickFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupNote(undefined);
+    try {
+      setPending(parseBackup(await file.text()));
+    } catch (e) {
+      setBackupNote({ text: e instanceof BackupError ? e.message : 'Ce fichier est illisible.', error: true });
+    }
+  };
+  const confirmImport = async () => {
+    if (!pending) return;
+    try {
+      await onImport(pending);
+      setBackupNote({ text: 'Sauvegarde restaurée.' });
+    } catch {
+      setBackupNote({ text: 'La restauration a échoué. Tes données peuvent être incomplètes : réimporte le fichier.', error: true });
+    }
+    setPending(undefined);
+  };
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const breaks = cleanBreaks(settings.breaks, today);
@@ -184,6 +251,53 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         />
         <span class="hint">L’IA s’en sert pour choisir les thèmes des leçons.</span>
       </label>
+
+      <div class="field">
+        <span>Sauvegarde</span>
+        <span class="hint">
+          Tes leçons, ta série et tes récompenses ne sont enregistrées que sur cet appareil. Exporte-les dans un fichier pour
+          les mettre à l’abri ou les reprendre sur un autre appareil. La clé API n’est pas dans le fichier.
+          {lastBackup ? ` Dernière sauvegarde : ${formatDay(lastBackup)}.` : ''}
+        </span>
+        <button type="button" class="btn ghost" onClick={() => void exportData()}>
+          Exporter mes données
+        </button>
+        {pending ? (
+          <div class="card">
+            <b>Remplacer les données de cet appareil ?</b>
+            <span class="muted small" data-testid="backup-summary">
+              Sauvegarde{pending.exportedAt ? ` du ${formatDay(pending.exportedAt.slice(0, 10))}` : ''} :{' '}
+              {count(backupContents(pending).lessons, 'leçon')}, {count(backupContents(pending).rewards, 'récompense')}. Tout ce qui
+              est sur cet appareil sera remplacé, sauf la clé API.
+            </span>
+            <button type="button" class="btn" onClick={() => void confirmImport()}>
+              Oui, restaurer
+            </button>
+            <button type="button" class="btn ghost" onClick={() => setPending(undefined)}>
+              Annuler
+            </button>
+          </div>
+        ) : (
+          <label class="btn ghost file">
+            Importer une sauvegarde
+            <input
+              type="file"
+              accept="application/json,.json"
+              aria-label="Fichier de sauvegarde"
+              onChange={(e) => {
+                const input = e.currentTarget;
+                void pickFile(input.files?.[0]);
+                input.value = '';
+              }}
+            />
+          </label>
+        )}
+        {backupNote && (
+          <p class={`banner ${backupNote.error ? 'error' : ''}`} role={backupNote.error ? 'alert' : 'status'}>
+            {backupNote.text}
+          </p>
+        )}
+      </div>
 
       <div class="spacer" />
 

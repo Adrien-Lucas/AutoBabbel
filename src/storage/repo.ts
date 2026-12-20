@@ -9,6 +9,7 @@ import {
 import { EMPTY_PROFILE, type PlacementTest, type Profile } from '../domain/placement';
 import type { Reward } from '../domain/reward';
 import type { Store } from './store';
+import { exportBackup, importBackup, type Backup } from './backup';
 
 const SETTINGS = 'settings';
 const SUMMARY = 'summary';
@@ -20,6 +21,13 @@ const REWARD = 'reward:';
 /** Typed access to everything the app persists. */
 export class Repo {
   constructor(private readonly store: Store) {}
+
+  exportBackup(now: Date): Promise<Backup> {
+    return exportBackup(this.store, now);
+  }
+  importBackup(backup: Backup): Promise<void> {
+    return importBackup(this.store, backup);
+  }
 
   async loadSettings(): Promise<Settings> {
     return { ...DEFAULT_SETTINGS, ...(await this.store.get<Partial<Settings>>(SETTINGS)) };

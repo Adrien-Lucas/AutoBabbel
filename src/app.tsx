@@ -27,6 +27,7 @@ import {
   type Profile,
 } from './domain/placement';
 import { SettingsScreen } from './ui/Settings';
+import type { Backup } from './storage/backup';
 import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
 import { claimReward, completedDays, streakState } from './logic/rewards';
@@ -231,6 +232,11 @@ export function App({ deps }: { deps: Deps }) {
     void deps.repo.saveSettings(next);
   };
 
+  const restore = async (backup: Backup) => {
+    await deps.repo.importBackup(backup);
+    await load();
+  };
+
   const reset = async () => {
     await deps.repo.resetProgress();
     await load();
@@ -357,7 +363,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && <SettingsScreen today={day} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && <SettingsScreen today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">
