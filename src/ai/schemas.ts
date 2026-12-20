@@ -112,19 +112,44 @@ const exercise = {
   ],
 } as const;
 
+/** `clip` is required so it costs no optional parameter: an empty string means no recording. */
+const withClip = (variant: { properties: object; required: readonly string[] }) => ({
+  ...variant,
+  properties: { ...variant.properties, clip: { type: 'string' } },
+  required: [...variant.required, 'clip'],
+});
+
+const lessonExercise = {
+  anyOf: [
+    ...exercise.anyOf.map((variant) => (variant.properties.type.enum[0] === 'note' ? variant : withClip(variant))),
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['dictation'] },
+        prompt: { type: 'string' },
+        clip: { type: 'string' },
+        translation: { type: 'string' },
+        explanation: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'clip', 'translation', 'explanation'],
+      additionalProperties: false,
+    },
+  ],
+};
+
 export const LESSON_SCHEMA = {
-  type: 'object',
+  type: 'object' as const,
   properties: {
     title: { type: 'string' },
     theme: { type: 'string' },
     objectives: { type: 'array', items: { type: 'string' } },
     topics: { type: 'array', items: { type: 'string' } },
     vocabulary: { type: 'array', items: pair },
-    exercises: { type: 'array', items: exercise },
+    exercises: { type: 'array', items: lessonExercise },
   },
   required: ['title', 'theme', 'objectives', 'topics', 'vocabulary', 'exercises'],
   additionalProperties: false,
-} as const;
+};
 
 export const RECAP_SCHEMA = {
   type: 'object',

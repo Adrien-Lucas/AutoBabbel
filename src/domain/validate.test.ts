@@ -1,3 +1,4 @@
+import { CLIP_MAP } from './fixtures';
 import { describe, expect, it } from 'vitest';
 import { DEMO_LESSONS } from '../ai/demo-lessons';
 import { RAW_LESSON } from './fixtures';
@@ -64,7 +65,7 @@ describe('parseLesson', () => {
 
   it('accepts every built-in demo lesson without skipping anything', () => {
     for (const demo of DEMO_LESSONS) {
-      const { lesson, skipped } = parseLesson(structuredClone(demo), meta);
+      const { lesson, skipped } = parseLesson(structuredClone(demo), meta, CLIP_MAP);
       expect(skipped, lesson.title).toBe(0);
       expect(lesson.exercises.length).toBeGreaterThanOrEqual(8);
       expect(lesson.topics.length).toBeGreaterThan(0);

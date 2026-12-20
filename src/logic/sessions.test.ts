@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
-import { finishedRecord, RAW_LESSON, RAW_OPEN_LESSON, RIGHT, WRONG } from '../domain/fixtures';
+import { CLIPS, finishedRecord, RAW_LESSON, RAW_OPEN_LESSON, RIGHT, WRONG } from '../domain/fixtures';
 import { buildReflectionInput, parsePlan, PlanFormatError, planForWriter } from '../domain/reflection';
 import { EMPTY_PROFILE } from '../domain/placement';
 import { DEFAULT_SETTINGS, EMPTY_SUMMARY, lessonId, type Answer, type LessonRecord } from '../domain/types';
@@ -283,5 +283,64 @@ describe('freedom of form', () => {
     const reading = { type: 'note', prompt: 'Lis', title: 'Dialog', body: 'Hej! Vad heter du?', examples: [] };
     expect(parseLesson({ ...base, exercises: [writing] }, meta).lesson.exercises.map((e) => e.type)).toEqual(['free_writing']);
     expect(parseLesson({ ...base, exercises: [writing, reading, writing] }, meta).lesson.exercises.map((e) => e.type)).toEqual(['free_writing', 'note', 'free_writing']);
+  });
+});
+
+describe('listening in lessons', () => {
+  const LISTENING_LESSON = {
+    ...RAW_LESSON,
+    exercises: [
+      { type: 'multiple_choice', prompt: 'De quoi parle-t-on ?', options: ['a', 'b'], answer: 0, explanation: 'x', clip: '213' },
+      { type: 'dictation', prompt: 'Écris', clip: '213', translation: 'Personne.', explanation: 'e' },
+      { type: 'dictation', prompt: 'Écris', clip: 'inconnu', translation: '', explanation: '' },
+    ],
+  };
+
+  function withClips(overrides: Partial<AiProvider> = {}) {
+    const base = setup({ generateLesson: vi.fn().mockImplementation(async () => structuredClone(LISTENING_LESSON)), ...overrides });
+    const warm = vi.fn();
+    const deps: Deps = { ...base.deps, clips: async () => CLIPS, warm };
+    return { ...base, deps, warm };
+  }
+
+  it('offers recordings to the reflection and the writer, and downloads those the lesson uses', async () => {
+    const { deps, provider, warm } = withClips();
+    const record = await generateToday(deps);
+    const offered = vi.mocked(provider.planLesson).mock.calls[0]![0].audioClips;
+    // Level A1: only the short sentences.
+    expect(offered.map((c) => c.id).sort()).toEqual(['115', '213', '308']);
+    expect(vi.mocked(provider.generateLesson).mock.calls[0]![0].audioClips).toEqual(offered);
+    expect(record.lesson.exercises.map((e) => [e.type, e.audio?.id])).toEqual([['multiple_choice', '213'], ['dictation', '213']]);
+    expect(warm).toHaveBeenCalledWith(['213']);
+  });
+
+  it('stops offering a recording once it was heard in a finished lesson', async () => {
+    const { deps, repo, provider } = withClips();
+    const record = await generateToday(deps);
+    const [first, second] = record.lesson.exercises;
+    const results = {
+      [first!.id]: { answer: { type: 'multiple_choice' as const, choice: 0 }, evaluation: { verdict: 'correct' as const, correct: true } },
+      [second!.id]: { answer: { type: 'dictation' as const, text: 'Ingen var' }, evaluation: { verdict: 'wrong' as const, correct: false } },
+    };
+    await completeLesson(deps, { ...record, position: 1, results });
+    expect((await repo.loadSummary()).heardClips).toEqual(['213']);
+
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, apiKey: 'k', level: 'C1' });
+    await generateToday(deps);
+    const offered = vi.mocked(provider.planLesson).mock.calls[1]![0];
+    expect(offered.audioClips.map((c) => c.id).sort()).toEqual(['115', '213', '308', '900']);
+    // Too few recordings in this tiny index to leave the heard one out; what was written is still reported.
+    expect(offered.recentLessons[0]!.mistakes[0]).toMatchObject({ question: 'Dictée : Écris', given: 'Ingen var', expected: 'Ingen var i lägenheten.' });
+  });
+
+  it('writes lessons without listening when the recordings cannot be listed', async () => {
+    const { deps, provider } = withClips();
+    const silent = { ...RAW_LESSON, exercises: [...LISTENING_LESSON.exercises, ...RAW_LESSON.exercises] };
+    vi.mocked(provider.generateLesson).mockResolvedValue(silent);
+    const record = await generateToday({ ...deps, clips: () => Promise.reject(new Error('offline')) });
+    expect(vi.mocked(provider.generateLesson).mock.calls[0]![0].audioClips).toBeUndefined();
+    // Exercises that need a recording cannot be played and are left out.
+    expect(record.lesson.exercises.some((e) => e.audio || e.type === 'dictation')).toBe(false);
+    expect(record.lesson.exercises.length).toBeGreaterThan(0);
   });
 });

@@ -27,13 +27,20 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       </h3>
       {verdict === 'pending' && <p>Elle sera corrigée à la fin de la leçon, si l’IA est joignable.</p>}
       {verdict === 'accent' && <p>Attention aux accents : å, ä et ö comptent.</p>}
+      {exercise.type === 'dictation' && verdict === 'partial' && <p>Presque tout y est.</p>}
 
       {exercise.type === 'matching' && verdict === 'wrong' && (
         <p>
           Tu as hésité sur : <span class="answer">{given}</span>
         </p>
       )}
-      {exercise.type !== 'matching' && verdict !== 'pending' && changed && (verdict !== 'correct' || isOpen(exercise)) && (
+      {exercise.audio && verdict !== 'pending' && (
+        <p>
+          Tu as entendu : <span class="answer" lang="sv">{exercise.audio.text}</span>
+          {exercise.type === 'dictation' && exercise.translation && <span class="muted"> — {exercise.translation}</span>}
+        </p>
+      )}
+      {exercise.type !== 'matching' && exercise.type !== 'dictation' && verdict !== 'pending' && changed && (verdict !== 'correct' || isOpen(exercise)) && (
         <p>
           {exercise.type === 'free_writing' ? 'Version corrigée : ' : 'Bonne réponse : '}
           <span class="answer" lang="sv">{correction}</span>

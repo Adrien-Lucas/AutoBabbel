@@ -1,3 +1,4 @@
+import { CLIP_MAP } from '../domain/fixtures';
 import { describe, expect, it, vi } from 'vitest';
 import { finishedRecord, RIGHT, WRONG } from '../domain/fixtures';
 import { buildRecapInput, parseRecap } from '../domain/recap';
@@ -163,8 +164,8 @@ describe('grading prompt', () => {
 
 describe('demo lessons end with open exercises', () => {
   it.each(DEMO_LESSONS.map((l, i) => [i, l] as const))('lesson %i', (_i, raw) => {
-    const { lesson, skipped } = parseLesson(structuredClone(raw), { day: 'd', level: 'A1' });
+    const { lesson, skipped } = parseLesson(structuredClone(raw), { day: 'd', level: 'A1' }, CLIP_MAP);
     expect(skipped).toBe(0);
-    expect(lesson.exercises.slice(-3).map((e) => e.type)).toEqual(['translation', 'error_correction', 'free_writing']);
+    expect(lesson.exercises.filter((e) => !e.audio).slice(-3).map((e) => e.type)).toEqual(['translation', 'error_correction', 'free_writing']);
   });
 });

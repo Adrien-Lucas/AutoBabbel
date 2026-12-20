@@ -1,3 +1,4 @@
+import { fetchClips, warmClips } from './domain/listening';
 import { render } from 'preact';
 import { App } from './app';
 import { defaultProvider, type Deps } from './logic/session';
@@ -30,6 +31,8 @@ if (location.hash === '#gallery') {
     repo: new Repo(new IdbStore()),
     provider: defaultProvider,
     now: () => new Date(),
+    clips: fetchClips,
+    warm: warmClips,
   };
   render(<App deps={deps} />, root);
 }

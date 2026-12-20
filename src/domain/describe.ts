@@ -4,7 +4,14 @@ export const BLANK = '___';
 
 /** One-line text of what was asked, for the recap, the history and the AI. */
 export function describeQuestion(ex: GradedExercise): string {
+  const asked = describeAsked(ex);
+  return ex.audio && ex.type !== 'dictation' ? `${asked} (à l’écoute de : « ${ex.audio.text} »)` : asked;
+}
+
+function describeAsked(ex: GradedExercise): string {
   switch (ex.type) {
+    case 'dictation':
+      return `Dictée : ${ex.prompt}`;
     case 'multiple_choice':
       return ex.question ? `${ex.prompt} — ${ex.question}` : ex.prompt;
     case 'fill_blank':
@@ -30,6 +37,8 @@ export function describeExpected(ex: GradedExercise): string {
       return ex.sentence.replace(BLANK, ex.answers[0] ?? '');
     case 'word_order':
       return ex.words.join(' ');
+    case 'dictation':
+      return ex.audio.text;
     case 'matching':
       return ex.pairs.map((p) => `${p.sv} = ${p.fr}`).join(', ');
     case 'translation':

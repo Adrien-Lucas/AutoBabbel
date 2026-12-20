@@ -1,3 +1,4 @@
+import { AUDIO_CREDIT } from '../domain/listening';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useState } from 'preact/hooks';
@@ -123,6 +124,8 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           <textarea class="diagnostic" readOnly aria-label="Diagnostic" value={report.text} onFocus={(e) => e.currentTarget.select()} />
         </>
       )}
+
+      <p class="muted small">{AUDIO_CREDIT}</p>
 
       {confirming ? (
         <div class="card">

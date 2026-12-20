@@ -349,6 +349,7 @@ describe('settings', () => {
   it('shows a diagnostic with today’s lesson and without the API key', async () => {
     setup();
     await click('Générer la leçon');
+    await button('Commencer');
     await click('Réglages');
     fireEvent.input(await screen.findByLabelText(/Clé API/), { target: { value: 'sk-ant-secret' } });
     await click('Copier le diagnostic');

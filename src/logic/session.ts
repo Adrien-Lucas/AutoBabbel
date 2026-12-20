@@ -1,3 +1,4 @@
+import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
 import { ClaudeProvider } from '../ai/claude';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
@@ -18,6 +19,10 @@ export interface Deps {
   /** Picks the AI for the current settings. */
   provider: (settings: Settings) => AiProvider;
   now: () => Date;
+  /** The recordings available for listening exercises. Absent: lessons have none. */
+  clips?: () => Promise<Clip[]>;
+  /** Called with the recordings of a new lesson, to download them ahead. */
+  warm?: (ids: string[]) => void;
 }
 
 export function defaultProvider(settings: Settings): AiProvider {
@@ -44,13 +49,15 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const summary = await deps.repo.loadSummary();
   const profile = await deps.repo.loadProfile();
   const provider = deps.provider(settings);
-  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills);
+  const index = (await deps.clips?.().catch(() => [])) ?? [];
+  const candidates = pickClips(index, settings.level, summary.heardClips ?? []);
+  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, candidates);
 
   let plan: LessonPlan | undefined;
   if (provider.name !== 'demo') {
     onPhase?.('reflecting');
     try {
-      const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day);
+      const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates);
       plan = await generateValidated(() => provider.planLesson(input), parsePlan);
     } catch {
       // No plan: the lesson is written from the compact profile alone.
@@ -61,7 +68,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
     () => (plan ? provider.generateLesson(context, planForWriter(plan)) : provider.generateLesson(context)),
-    (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }),
+    (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }, clipMap(index)),
   );
   if (id !== day) lesson.id = id;
   if (plan) {
@@ -70,6 +77,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   }
   const record = newRecord(lesson);
   await deps.repo.saveLesson(record);
+  deps.warm?.(lessonClips(lesson));
   return record;
 }
 

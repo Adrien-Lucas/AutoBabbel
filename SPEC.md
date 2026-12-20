@@ -52,7 +52,7 @@ AutoBabbel is a personal, single-user mobile app for learning Swedish from Frenc
 | L2 | When no lesson is in progress, a **Generate** button asks the AI to build a lesson script. |
 | L3 | Generation takes into account: current level, per-skill estimates, topics and vocabulary already covered, recurring mistakes, and the previous recaps. |
 | L4 | A lesson includes a mix of new material and review of past mistakes. |
-| L5 | A lesson targets roughly 10–15 minutes (about 8–12 exercises), and contains at least one listening exercise when an audio source is available. |
+| L5 | A lesson targets roughly 10–15 minutes (about 8–12 exercises), and may include listening exercises on real recordings (§7), when the AI judges they serve the lesson. |
 | L6 | The whole script is generated up front, so the lesson can then be played without waiting between exercises (except for AI-graded answers). |
 | L7 | One lesson a day is the habit, but once it is finished the user can generate another, as many times as wanted. Only one lesson is in progress at a time; it can be resumed after closing the app. |
 | L8 | Past lessons can be reopened read-only, with answers, corrections and recap. |
@@ -163,18 +163,19 @@ Visual style follows the Babbel/Duolingo conventions: large touch targets, one t
 
 ## 7. Listening content
 
-Listening exercises use existing recordings that come with a transcript. The app selects a clip matching the user's level; the AI writes the questions from the transcript.
+Listening exercises use existing recordings that come with a transcript.
 
-Candidate sources, to be confirmed for licence and technical access before implementation:
+**In use: FLEURS (Google), Swedish part, CC BY 4.0.** 949 read sentences of 4 to 22 words (news and encyclopedia style, several speakers, normal speed) are shipped with the app as compressed audio (25 MB in all, loaded one clip at a time) with an index of their transcripts. For each lesson the app draws 16 recordings short enough for the level and not heard yet, and gives their transcripts to the AI, which decides whether and how to use them. Any exercise except a note can be done on a recording (the transcript stays hidden until the answer), and a dictation exercise is corrected on the device word by word. Because the sentences are demanding, the task is adapted to the level, not the recording. A lesson's recordings are downloaded when it is generated so it can be played offline.
 
-| Source | Content | Notes |
-|--------|---------|-------|
-| Tatoeba | Single sentences with audio, many with French translations | Per-sentence Creative Commons licences. Best fit for A1–B1 and dictation. Clips are fetched individually, so no bulk download. |
-| Mozilla Common Voice (Swedish) | Short read sentences with transcripts | CC0. Large dataset to be subset ahead of time. Variable recording quality. |
-| Wikimedia Commons / Lingua Libre | Single-word pronunciations | Free licences. Good for vocabulary. |
-| Sveriges Radio — Radio Sweden på lätt svenska | Daily news in easy Swedish with text | Open API for non-commercial use. Best fit for B1+. Copyrighted: stream, do not redistribute. |
-| 8 Sidor | Easy-Swedish news, read aloud | Copyrighted: stream, do not redistribute. |
-| LibriVox (Swedish) | Public-domain audiobooks, source texts available | Older language. Suitable for B2+. |
+Other sources, as checked in December 2026:
+
+| Source | Finding |
+|--------|---------|
+| Tatoeba | Checked: only 206 Swedish sentences have audio, two words long on average, one speaker, no reuse licence. Not usable. |
+| Mozilla Common Voice (Swedish) | CC0, short everyday sentences: the best fit for beginners. Not checked: the dataset needs an account to download and could not be fetched. Could be added to the shipped corpus the same way as FLEURS. |
+| Wikimedia Commons / Lingua Libre | Single-word pronunciations under free licences. Not checked. Would suit vocabulary and sound discrimination. |
+| Sveriges Radio — Radio Sweden på lätt svenska | Easy-Swedish news. Not checked; copyrighted, and exact transcripts are uncertain. |
+| 8 Sidor, LibriVox | Not checked. |
 
 | ID | Requirement |
 |----|-------------|

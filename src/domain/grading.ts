@@ -30,6 +30,37 @@ export function gradeText(given: string, accepted: readonly string[]): 'correct'
   return 'wrong';
 }
 
+/** Longest common run of words, in order, between two word lists. */
+function commonWords(a: string[], b: string[]): number {
+  const row = new Array<number>(b.length + 1).fill(0);
+  for (const wa of a) {
+    let diagonal = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j]!;
+      row[j] = wa === b[j - 1] ? diagonal + 1 : Math.max(above, row[j - 1]!);
+      diagonal = above;
+    }
+  }
+  return row[b.length]!;
+}
+
+/**
+ * Compares what was typed with what the recording says. Case, punctuation and
+ * hyphens are ignored. `partial` when at least 70 % of the words are there in
+ * order, diacritics aside.
+ */
+export function gradeDictation(given: string, transcript: string): 'correct' | 'accent' | 'partial' | 'wrong' {
+  const words = (t: string) => normalize(t.replace(/[-–—]/g, ' ')).split(' ').filter(Boolean);
+  const g = words(given);
+  const t = words(transcript);
+  if (g.length === 0) return 'wrong';
+  if (g.join(' ') === t.join(' ')) return 'correct';
+  const bare = (list: string[]) => list.map(stripDiacritics);
+  if (bare(g).join(' ') === bare(t).join(' ')) return 'accent';
+  const ratio = commonWords(bare(g), bare(t)) / Math.max(g.length, t.length);
+  return ratio >= 0.7 ? 'partial' : 'wrong';
+}
+
 function evaluation(verdict: Verdict): Evaluation {
   return { verdict, correct: verdict === 'correct' };
 }
@@ -50,6 +81,8 @@ export function grade(exercise: GradedExercise, answer: Answer): Evaluation {
       // Tiles carry their own spelling, so an accent slip cannot happen here.
       return evaluation(gradeText(given, accepted) === 'correct' ? 'correct' : 'wrong');
     }
+    case 'dictation':
+      return evaluation(gradeDictation((answer as { text: string }).text, exercise.audio.text));
     case 'matching':
       return evaluation(
         (answer as { mistakes: unknown[] }).mistakes.length === 0 ? 'correct' : 'wrong',

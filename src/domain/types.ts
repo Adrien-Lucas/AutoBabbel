@@ -10,7 +10,16 @@ export interface WordPair {
   fr: string;
 }
 
+/** A recording attached to an exercise. The transcript stays hidden until the exercise is answered. */
+export interface AudioClip {
+  id: string;
+  text: string;
+  seconds: number;
+}
+
 interface ExerciseBase {
+  /** When present, the exercise is done by ear: a player is shown above it. */
+  audio?: AudioClip;
   /** Assigned by the app when the lesson is validated. */
   id: string;
   /** Instruction shown above the exercise, in French. */
@@ -64,6 +73,14 @@ export interface MatchingExercise extends ExerciseBase {
   pairs: WordPair[];
 }
 
+/** Write down what the recording says. Graded on the device, word by word. */
+export interface DictationExercise extends ExerciseBase {
+  type: 'dictation';
+  audio: AudioClip;
+  /** French translation of the recording, shown with the correction. */
+  translation?: string;
+}
+
 /** Translate a sentence, free text. Graded by the AI. */
 export interface TranslationExercise extends ExerciseBase {
   type: 'translation';
@@ -97,7 +114,8 @@ export type LocalExercise =
   | MultipleChoiceExercise
   | FillBlankExercise
   | WordOrderExercise
-  | MatchingExercise;
+  | MatchingExercise
+  | DictationExercise;
 
 export type Exercise = NoteExercise | LocalExercise | OpenExercise;
 
@@ -137,6 +155,7 @@ export type Answer =
   | { type: 'word_order'; words: string[] }
   /** Wrong pairings attempted before all pairs were matched: [svIndex, frIndex]. */
   | { type: 'matching'; mistakes: [number, number][] }
+  | { type: 'dictation'; text: string }
   | { type: OpenExercise['type']; text: string };
 
 /**
@@ -218,6 +237,8 @@ export interface LearnerSummary {
   recentRecaps: { day: string; title: string; score: string; summary: string }[];
   /** The AI tutor's private running notes on the learner, rewritten at each reflection. */
   notebook?: string;
+  /** Recordings already played in finished lessons, oldest first. */
+  heardClips?: string[];
 }
 
 export const EMPTY_SUMMARY: LearnerSummary = {

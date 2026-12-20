@@ -1,3 +1,5 @@
+import { AudioPlayer } from './AudioPlayer';
+import { DictationView } from './Dictation';
 import type { Exercise } from '../../domain/types';
 import { FillBlankView } from './FillBlank';
 import { MatchingView } from './Matching';
@@ -9,6 +11,16 @@ import { WordOrderView } from './WordOrder';
 
 /** Picks the renderer for an exercise type. A new type needs one line here. */
 export function ExerciseView(props: ExerciseProps<Exercise>) {
+  const { audio } = props.exercise;
+  return (
+    <>
+      {audio && <AudioPlayer clip={audio} />}
+      <Silent {...props} />
+    </>
+  );
+}
+
+function Silent(props: ExerciseProps<Exercise>) {
   const { exercise, ...rest } = props;
   switch (exercise.type) {
     case 'note':
@@ -21,6 +33,8 @@ export function ExerciseView(props: ExerciseProps<Exercise>) {
       return <WordOrderView exercise={exercise} {...rest} />;
     case 'matching':
       return <MatchingView exercise={exercise} {...rest} />;
+    case 'dictation':
+      return <DictationView exercise={exercise} {...rest} />;
     case 'translation':
     case 'error_correction':
     case 'free_writing':

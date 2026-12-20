@@ -50,8 +50,16 @@ export function Gallery() {
   const chips = pick('fill_blank', 0);
   const order = pick('word_order');
   const match = pick('matching');
+  const clip = { id: '213', text: 'Ingen var i lägenheten.', seconds: 3 };
+  const heard: Exercise = { ...mc, id: 'l1', audio: clip, prompt: 'Écoute. De quoi parle-t-on ?', question: undefined, options: ['D’un appartement vide', 'D’un restaurant complet'], answer: 0 };
+  const dictation: Exercise = { id: 'l2', type: 'dictation', prompt: 'Écris ce que tu entends', audio: clip, translation: 'Personne n’était dans l’appartement.', explanation: 'Le « ä » de lägenheten est long.' };
   return (
     <div class="gallery">
+      <Case title="listening, multiple choice" exercise={heard} />
+      <Case title="listening, answered" exercise={heard} answer={{ type: 'multiple_choice', choice: 0 }} />
+      <Case title="dictation" exercise={dictation} />
+      <Case title="dictation, partial" exercise={dictation} answer={{ type: 'dictation', text: 'Ingen var i lagenhet' }} />
+      <Case title="dictation, correct" exercise={dictation} answer={{ type: 'dictation', text: 'ingen var i lägenheten' }} />
       <Case title="note" exercise={pick('note', 1)} />
       <Case title="multiple choice" exercise={mc} />
       <Case title="multiple choice, correct" exercise={mc} answer={{ type: 'multiple_choice', choice: 0 }} />

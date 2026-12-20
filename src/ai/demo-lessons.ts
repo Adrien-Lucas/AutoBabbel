@@ -390,6 +390,21 @@ export const DEMO_LESSONS: unknown[] = [
         guidance: ['Jag är … år gammal', 'Hur gammal är du?'],
         minWords: 8,
       },
+      {
+        type: 'multiple_choice',
+        prompt: 'Écoute un vrai enregistrement. De quoi parle-t-on ?',
+        clip: '213',
+        options: ['D’un appartement vide', 'D’un restaurant complet', 'D’un train en retard'],
+        answer: 0,
+        explanation: '« ingen » = personne, « lägenheten » = l’appartement.',
+      },
+      {
+        type: 'dictation',
+        prompt: 'Réécoute et écris la phrase',
+        clip: '213',
+        translation: 'Personne n’était dans l’appartement.',
+        explanation: '« lägenheten » : le « ä » est long, et le « g » se prononce « g » dur.',
+      },
     ],
   },
 ];

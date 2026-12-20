@@ -1,6 +1,6 @@
 import { BLANK } from './describe';
 import { normalize } from './grading';
-import type { Cefr, Exercise, Lesson, WordPair } from './types';
+import type { AudioClip, Cefr, Exercise, Lesson, WordPair } from './types';
 
 /** The AI answer cannot be used as a lesson at all. */
 export class LessonFormatError extends Error {
@@ -31,9 +31,33 @@ function unique(items: string[]): boolean {
 
 type Draft = Exercise extends infer E ? (E extends Exercise ? Omit<E, 'id'> : never) : never;
 
-/** Returns the cleaned exercise, or `null` when it is unknown or unusable. */
-export function parseExercise(raw: unknown): Draft | null {
+/**
+ * Returns the cleaned exercise, or `null` when it is unknown or unusable.
+ * `clips` are the recordings an exercise may refer to by its `clip` field: an
+ * exercise built on a recording that does not exist is unusable.
+ */
+export function parseExercise(raw: unknown, clips?: ReadonlyMap<string, AudioClip>): Draft | null {
   if (!isObj(raw)) return null;
+  const wanted = str(raw.clip);
+  const audio = wanted ? clips?.get(wanted) : undefined;
+  if (wanted && !audio) return null;
+  if (raw.type === 'dictation') {
+    const prompt = str(raw.prompt);
+    if (!audio || !prompt) return null;
+    return {
+      type: 'dictation',
+      prompt,
+      audio,
+      translation: str(raw.translation) || undefined,
+      explanation: str(raw.explanation) || undefined,
+    };
+  }
+  const draft = parseSilent(raw);
+  // A note is read, not listened to.
+  return draft && audio && draft.type !== 'note' ? { ...draft, audio } : draft;
+}
+
+function parseSilent(raw: Obj): Draft | null {
   const prompt = str(raw.prompt);
   const explanation = str(raw.explanation) || undefined;
 
@@ -150,6 +174,7 @@ export interface ParsedLesson {
 export function parseLesson(
   raw: unknown,
   meta: { day: string; level: Cefr; createdAt?: string },
+  clips?: ReadonlyMap<string, AudioClip>,
 ): ParsedLesson {
   if (!isObj(raw)) throw new LessonFormatError('La réponse n’est pas un objet.');
   const title = str(raw.title);
@@ -161,7 +186,7 @@ export function parseLesson(
   const exercises: Exercise[] = [];
   let skipped = 0;
   for (const item of raw.exercises) {
-    const draft = parseExercise(item);
+    const draft = parseExercise(item, clips);
     if (draft) exercises.push({ ...draft, id: `e${exercises.length + 1}` } as Exercise);
     else skipped++;
   }

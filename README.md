@@ -2,7 +2,9 @@
 
 A personal, installable web app (PWA) for learning Swedish from French: AI-written lessons, one a day or more. See [SPEC.md](SPEC.md) for the full specification.
 
-**Status: milestones 1 to 3.** The core loop (generate today's lesson, play it, get a recap, everything stored on the device), AI grading of translation, error correction and free writing, and the placement test. Before each lesson the AI first reviews the learner's record (recent lessons with every mistake and written text, test results, its own running notes) and plans the lesson; several lessons can be done in a day and an unfinished one can be dropped. Streaks, rewards and listening come in later milestones.
+**Status: milestones 1 to 3 and listening.** The core loop (generate today's lesson, play it, get a recap, everything stored on the device), AI grading of translation, error correction and free writing, and the placement test. Before each lesson the AI first reviews the learner's record (recent lessons with every mistake and written text, test results, its own running notes) and plans the lesson; several lessons can be done in a day and an unfinished one can be dropped. Lessons can include listening on real recordings: the AI is offered recordings suited to the level, any exercise can be done by ear, and dictations are corrected on the device. Streaks and rewards come in a later milestone.
+
+The recordings in `public/audio/` are 949 Swedish sentences from the [FLEURS](https://huggingface.co/datasets/google/fleurs) corpus (Google), licensed CC BY 4.0, re-encoded to Opus. `public/audio/index.json` lists their transcripts.
 
 The placement test has three stages of four questions. Each stage aims at a level chosen from the answers to the previous one, the last question is a short free text, and the AI then rates the level from A1 to C2 with a justification and an estimate per skill. If the AI cannot rate, the app estimates the level itself and says so. The result sets the level used for lessons and is kept in a level history. Listening is not tested yet.
 

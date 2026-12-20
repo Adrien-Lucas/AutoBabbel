@@ -1,3 +1,5 @@
+import { lessonClips } from './listening';
+import type { AudioClip } from './types';
 import { normalize } from './grading';
 import { score } from './progress';
 import {
@@ -38,6 +40,8 @@ function mergeVocabulary(known: WordPair[], added: WordPair[]): WordPair[] {
   return out.slice(-MAX_VOCABULARY);
 }
 
+const MAX_HEARD = 600;
+
 /** Folds a completed lesson into the learner summary. Size stays bounded. */
 export function updateSummary(
   summary: LearnerSummary,
@@ -61,6 +65,7 @@ export function updateSummary(
   return {
     ...summary,
     lessonsCompleted: summary.lessonsCompleted + 1,
+    heardClips: [...new Set([...(summary.heardClips ?? []), ...lessonClips(lesson)])].slice(-MAX_HEARD),
     topics: mergeStrings(summary.topics, lesson.topics, MAX_TOPICS),
     vocabulary: mergeVocabulary(summary.vocabulary, lesson.vocabulary),
     weakPoints: weakPoints.slice(0, MAX_WEAK_POINTS),
@@ -83,14 +88,18 @@ export interface LessonContext {
   recentRecaps: LearnerSummary['recentRecaps'];
   /** Per-skill levels from the last placement test, when one was taken. */
   skillLevels?: Record<string, string>;
+  /** Recordings the lesson may use for listening exercises. */
+  audioClips?: AudioClip[];
 }
 
 export function buildLessonContext(
   settings: Settings,
   summary: LearnerSummary,
   skillLevels?: Record<string, string>,
+  audioClips: AudioClip[] = [],
 ): LessonContext {
   return {
+    ...(audioClips.length > 0 ? { audioClips } : {}),
     ...(skillLevels ? { skillLevels } : {}),
     level: settings.level,
     exerciseCount: EXERCISE_COUNT[settings.lessonLength],

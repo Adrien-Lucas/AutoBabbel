@@ -150,9 +150,17 @@ test('teacher note on a lesson written by the AI', async ({ page }) => {
   await shot(page, '19-home-teacher-note');
 });
 
+test('listening exercises', async ({ page }) => {
+  await page.goto('/#gallery');
+  const cases = ['listening, multiple choice', 'listening, answered', 'dictation', 'dictation, partial'];
+  for (const [i, name] of cases.entries()) {
+    await page.locator(`[data-case="${name}"]`).screenshot({ path: `${DIR}/26${'abcd'[i]}-${name.replace(/[, ]+/g, '-')}.png` });
+  }
+});
+
 test('component gallery', async ({ page }) => {
   await page.goto('/#gallery');
-  await expect(page.locator('.gallery section')).toHaveCount(19);
+  await expect(page.locator('.gallery section')).toHaveCount(24);
   await shot(page, '00-gallery', true);
 });
 

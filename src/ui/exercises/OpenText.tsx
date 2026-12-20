@@ -27,7 +27,8 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
     <>
       <h2 class="prompt">{exercise.prompt}</h2>
 
-      {exercise.type === 'translation' && (
+      {/* Translating by ear: the sentence is only heard until the answer is in. */}
+      {exercise.type === 'translation' && !(exercise.audio && exercise.direction === 'sv-fr' && !result) && (
         <p class="source" lang={exercise.direction === 'fr-sv' ? 'fr' : 'sv'}>{exercise.source}</p>
       )}
       {exercise.type === 'error_correction' && (

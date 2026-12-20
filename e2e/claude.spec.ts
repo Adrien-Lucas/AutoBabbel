@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { reload } from './helpers';
+import { body, reload } from './helpers';
 
 // The real Claude code path runs in the browser; only the network is replaced.
 test.use({ serviceWorkers: 'block' });
@@ -252,6 +252,63 @@ test('the lesson is still written when the reflection fails', async ({ page }) =
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
   await expect(page.getByText('Le mot du professeur')).toHaveCount(0);
+});
+
+const LISTENING_LESSON = {
+  ...LESSON,
+  title: 'Leçon à l’écoute',
+  exercises: [
+    { type: 'multiple_choice', prompt: 'Écoute. De quoi parle-t-on ?', options: ['D’un appartement', 'D’un train'], answer: 0, explanation: 'lägenheten = l’appartement.', clip: '213' },
+    { type: 'dictation', prompt: 'Écris ce que tu entends', clip: '213', translation: 'Personne n’était dans l’appartement.', explanation: 'Le « ä » est long.' },
+    { type: 'dictation', prompt: 'Enregistrement inventé', clip: 'does-not-exist', translation: '', explanation: '' },
+  ],
+};
+
+test('listening: the AI picks real recordings, the app plays them and corrects a dictation', async ({ page }) => {
+  const plans: Call[] = [];
+  const calls = await mockApi(page, (call) => ({ status: 200, json: message(isRecap(call) ? RECAP : LISTENING_LESSON) }), plans);
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: 'Leçon à l’écoute' })).toBeVisible();
+
+  // Both calls were offered real recordings with their transcript, short ones at A1.
+  const offered = JSON.parse(String(plans[0]!.body.messages[0].content).split('Dossier (JSON) :')[1]!.split('\n\nCe que contient')[0]!).audioClips;
+  expect(offered.length).toBe(16);
+  expect(offered.every((c: { text: string }) => c.text.split(' ').length <= 9)).toBe(true);
+  const written: string = calls[0]!.body.messages[0].content;
+  expect(written).toContain(`"id": "${offered[0].id}"`);
+  expect(written).toContain('"dictation"');
+  expect(JSON.stringify(calls[0]!.body.output_config.format)).toContain('clip');
+
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  // The recording really plays, and nothing shows what is said.
+  await expect(body(page)).not.toContainText('lägenheten');
+  await page.getByRole('button', { name: 'Écouter' }).click();
+  await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.3);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lentement' }).click();
+  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(0.7);
+
+  await page.getByRole('radio', { name: 'D’un appartement' }).click();
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toContainText('Tu as entendu : Ingen var i lägenheten.');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  await page.getByRole('textbox').fill('Ingen var lägenheten');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'partial');
+  await expect(page.getByRole('status')).toContainText('Personne n’était dans l’appartement.');
+  // The exercise on an invented recording was dropped: this was the last one.
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
+  expect(calls[1]!.body.messages[0].content).toContain('Dictée');
+
+  // The recording is not offered again.
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
+  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
+  const again = JSON.parse(String(plans[1]!.body.messages[0].content).split('Dossier (JSON) :')[1]!.split('\n\nCe que contient')[0]!).audioClips;
+  expect(again.map((c: { id: string }) => c.id)).not.toContain('213');
 });
 
 const OPEN_LESSON = {

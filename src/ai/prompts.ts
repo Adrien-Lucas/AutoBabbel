@@ -32,6 +32,18 @@ Les trois types suivants sont à réponse libre, et c'est toi qui corrigeras la 
 
 Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
 
+const LISTENING = `Écoute. Le profil contient audioClips : de vrais enregistrements de locuteurs suédois, avec pour chacun son id, sa transcription exacte (text) et sa durée. Ce sont des phrases d'actualité ou d'encyclopédie, dites à vitesse normale : elles sont souvent plus difficiles que le niveau de l'élève. C'est donc la tâche que tu adaptes au niveau, pas l'enregistrement : un débutant peut repérer un mot, un nom, un nombre ou le sujet général ; un élève avancé peut tout écrire ou tout traduire.
+
+- Tous les types d'exercices sauf "note" ont un champ clip : mets-y l'id d'un enregistrement pour que l'exercice se fasse à l'oreille, ou une chaîne vide pour un exercice sans audio. Avec un clip, l'application affiche un lecteur (réécoute libre, vitesse normale ou lente), garde la transcription cachée, puis la montre après la réponse.
+- N'écris donc jamais dans prompt, question ou options ce qui donnerait la réponse en la lisant. Avec "translation" (direction "sv-fr") et un clip, source est la transcription exacte : l'application la cache. Avec "fill_blank" et un clip, sentence est la transcription dont un mot est remplacé par "___".
+- "dictation" : prompt, clip (obligatoire), translation (la traduction française de l'enregistrement), explanation (ce qu'il faut remarquer à l'oreille : liaison, voyelle longue, mot avalé…). L'élève écrit ce qu'il entend ; l'application corrige mot à mot.
+- Un même enregistrement peut servir à plusieurs exercices de suite (comprendre d'abord, écrire ensuite). N'utilise que les id de audioClips.
+- L'élève veut entraîner son oreille régulièrement, mais rien n'est obligatoire : utilise un enregistrement quand il sert cette leçon, et laisse l'audio de côté sinon.`;
+
+const LISTENING_FOR_PLAN = `
+
+Écoute : audioClips liste de vrais enregistrements de locuteurs suédois (phrases d'actualité ou d'encyclopédie, à vitesse normale, souvent plus difficiles que le niveau de l'élève) disponibles pour cette leçon. Tout exercice peut se faire à l'oreille sur l'un d'eux, et il existe une dictée corrigée mot à mot. C'est la tâche qu'on adapte au niveau, pas l'enregistrement. L'élève veut entraîner son oreille régulièrement ; à toi de juger quand et comment, et de citer les id retenus dans guidance.`;
+
 export function lessonPrompt(context: LessonContext, plan?: WriterPlan): string {
   return `Écris la prochaine leçon.
 
@@ -58,7 +70,9 @@ Les seules contraintes :
 - Les formats disponibles sont ceux décrits ci-dessous, tels quels : l'application ne sait rien afficher d'autre.
 - Renseigne topics (les notions réellement travaillées, en français) et vocabulary (les mots nouveaux de la leçon, s'il y en a).
 
-${EXERCISE_FORMATS}`;
+${EXERCISE_FORMATS}${context.audioClips?.length ? `
+
+${LISTENING}` : ''}`;
 }
 
 export function recapPrompt(input: RecapInput): string {
@@ -140,7 +154,7 @@ Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as to
 
 Le thème, la quantité de nouveau, la part de révision, la forme : tout cela découle de ton diagnostic. Une leçon peut être entièrement de la consolidation, ou revenir exprès sur un thème déjà vu, ou n'introduire qu'un seul point et le creuser, si c'est ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
-L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.
+L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}
 
 Réponds avec :
 - assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.

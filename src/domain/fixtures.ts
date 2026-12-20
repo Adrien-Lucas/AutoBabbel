@@ -1,3 +1,4 @@
+import { clipMap, type Clip } from './listening';
 import { grade } from './grading';
 import { newRecord } from './progress';
 import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord } from './types';
@@ -135,3 +136,12 @@ function gradeFor(record: LessonRecord, id: string, answer: Answer): Evaluation 
   const exercise = record.lesson.exercises.find((e) => e.id === id) as GradedExercise;
   return grade(exercise, answer);
 }
+
+/** The recordings the tests know about. `213` is the one the demo lesson plays. */
+export const CLIPS: Clip[] = [
+  { id: '213', text: 'Ingen var i lägenheten.', words: 4, seconds: 3 },
+  { id: '308', text: 'Han dog i Osaka på tisdagen.', words: 6, seconds: 4 },
+  { id: '115', text: 'Det är det största köpet i eBays historia.', words: 8, seconds: 6.4 },
+  { id: '900', text: 'De flesta av de specifikt baltiska kryssningarna inkluderar ett längre uppehåll i Sankt Petersburg.', words: 15, seconds: 9 },
+];
+export const CLIP_MAP = clipMap(CLIPS);

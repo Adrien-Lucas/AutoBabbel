@@ -324,3 +324,12 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Listening */
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--blue-soft); }
+.audio audio { display: none; }
+.audio-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid var(--blue); background: var(--card); color: var(--blue); font-weight: 800; font-size: 16px; }
+.audio-btn.main { background: var(--blue); color: #fff; box-shadow: 0 3px 0 var(--blue-dark); flex: 1; justify-content: center; }
+.audio-btn.main.playing { background: var(--blue-dark); }
+.audio-btn:active { transform: translateY(1px); }
+.audio .error { flex-basis: 100%; color: var(--red-dark); }
