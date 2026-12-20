@@ -61,6 +61,10 @@ const PLAN = {
 };
 
 const isPlan = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Avant d');
+const isReward = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Récompense du jour');
+const REWARD = { kind: 'history', title: 'Gustav Vasa', sv: 'Gustav Vasa blev kung år 1523.', fr: 'Gustave Vasa est devenu roi en 1523.' };
+/** Reward requests seen by the mocked API. */
+const rewardCalls: Call[] = [];
 
 /**
  * Replaces the Claude API. The reflection that precedes each lesson is
@@ -79,6 +83,10 @@ async function mockApi(
     if (isPlan(call)) {
       plans.push(call);
       return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(message(PLAN)) });
+    }
+    if (isReward(call)) {
+      rewardCalls.push(call);
+      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(message(REWARD)) });
     }
     calls.push(call);
     const { status, json } = respond(call, calls.length - 1);
@@ -585,4 +593,30 @@ test('a rejected request shows the reason given by the API', async ({ page }) =>
   await setKey(page);
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('alert')).toHaveText('Erreur du service IA (400) : output_config.format.schema: too complex');
+});
+
+test('the reward of the day is written by Claude after the lesson', async ({ page }) => {
+  rewardCalls.length = 0;
+  await mockApi(page, (call) => ({ status: 200, json: message(isRecap(call) ? RECAP : LESSON) }));
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('radio', { name: 'sol' }).click();
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('textbox').fill('är');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+
+  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
+  await expect(page.getByRole('heading', { name: 'Gustav Vasa' })).toBeVisible();
+  expect(rewardCalls).toHaveLength(1);
+  const prompt = String(rewardCalls[0]!.body.messages[0].content);
+  expect(prompt).toContain('faits bien établis');
+  expect(rewardCalls[0]!.body.output_config.effort).toBe('low');
+
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Collection' }).click();
+  await expect(page.getByText('Gustav Vasa blev kung år 1523.')).toBeVisible();
 });

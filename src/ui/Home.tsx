@@ -3,6 +3,10 @@ import { formatDay } from '../domain/day';
 import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
+import type { Reward } from '../domain/reward';
+import type { CalendarDay } from '../domain/streak';
+import { RewardCard } from './Reward';
+import { StreakCard, type StreakView } from './Streak';
 
 interface Props {
   day: string;
@@ -22,6 +26,13 @@ interface Props {
   test?: 'invite' | 'resume';
   onTest: () => void;
   onDismissTest: () => void;
+  streak: StreakView;
+  weeks: CalendarDay[][];
+  /** Today's reward, once unlocked. */
+  reward?: Reward;
+  claiming: boolean;
+  rewardError?: string;
+  onClaim: () => void;
 }
 
 export function Home(props: Props) {
@@ -43,6 +54,8 @@ export function Home(props: Props) {
           {error}
         </p>
       )}
+
+      <StreakCard streak={props.streak} weeks={props.weeks} />
 
       {record?.status === 'in_progress' && (
         <section class="card hero" aria-label="Leçon du jour">
@@ -131,6 +144,28 @@ export function Home(props: Props) {
             {generating ? 'Génération…' : error ? 'Réessayer' : another ? 'Nouvelle leçon' : 'Générer la leçon'}
           </button>
         </section>
+      )}
+
+      {props.reward ? (
+        <section aria-label="Récompense du jour">
+          <RewardCard reward={props.reward} />
+        </section>
+      ) : (
+        props.streak.doneToday && (
+          <section class="card" aria-label="Récompense du jour">
+            <span class="eyebrow">Récompense du jour</span>
+            <p class="muted">Ta leçon d’aujourd’hui t’a débloqué un petit texte sur la Suède.</p>
+            {props.rewardError && (
+              <p class="banner error" role="alert">
+                {props.rewardError}
+              </p>
+            )}
+            <button type="button" class="btn ghost" disabled={props.claiming} onClick={props.onClaim}>
+              {props.claiming ? <span class="spinner" /> : <Icon name="gift" />}
+              {props.claiming ? 'Un instant…' : 'Découvrir ma récompense'}
+            </button>
+          </section>
+        )
       )}
 
       {test && (

@@ -15,6 +15,7 @@ function fakeProvider(overrides: Partial<AiProvider> = {}): AiProvider {
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan IA', mistakes: [], advice: ['c'], weakPoints: ['accents'] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
+    generateReward: (input) => new DemoProvider().generateReward(input),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,

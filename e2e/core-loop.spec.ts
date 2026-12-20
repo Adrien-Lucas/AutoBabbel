@@ -247,3 +247,62 @@ test('open answers are graded on the spot: wrong, corrected, and accepted free t
   await expect(page.locator('.mistake')).toContainText('Tack, hej da');
   await expect(page.locator('.mistake')).toContainText('Tack, hej då!');
 });
+
+test('a streak builds day after day, with a reward each day and a calendar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('streak-count')).toHaveText('0 jour');
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await playThrough(page, FIRST, () => 'right');
+  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
+  await expect(page.getByRole('heading', { name: 'Fika', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.getByLabel('Récompense du jour')).toContainText('Fika är en paus');
+
+  await page.clock.setFixedTime(new Date(2026, 0, 6, 8, 0));
+  await reload(page);
+  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.getByText('Fais ta leçon aujourd’hui pour garder ta série.')).toBeVisible();
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await playThrough(page, SECOND, () => 'right');
+  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 2 jours');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await expect(page.getByTestId('streak-count')).toHaveText('2 jours');
+  await expect(page.locator('.cal-day.done')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Collection' }).click();
+  await expect(page.locator('.reward')).toHaveCount(2);
+  await expect(page.locator('.reward').nth(1)).toContainText('Fika');
+
+  // Two days later, one scheduled day was missed.
+  await page.clock.setFixedTime(new Date(2026, 0, 8, 8, 0));
+  await reload(page);
+  await expect(page.getByTestId('streak-count')).toHaveText('0 jour');
+  await expect(page.getByText('Record 2')).toBeVisible();
+  await expect(page.locator('.cal-day.missed')).toHaveCount(1);
+});
+
+test('break days protect the streak', async ({ page }) => {
+  await start(page);
+  await playThrough(page, FIRST, () => 'right');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'Mardi' }).click();
+  await page.getByLabel('Début de la pause').fill('2026-01-07');
+  await page.getByLabel('Fin de la pause').fill('2026-01-08');
+  await page.getByRole('button', { name: 'Ajouter cette pause' }).click();
+  await expect(page.getByText('Du mercredi 7 janvier au jeudi 8 janvier')).toBeVisible();
+
+  await page.clock.setFixedTime(new Date(2026, 0, 8, 8, 0));
+  await reload(page);
+  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.getByText('Jour de pause : ta série est à l’abri.')).toBeVisible();
+
+  await page.clock.setFixedTime(new Date(2026, 0, 9, 8, 0));
+  await reload(page);
+  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.locator('.cal-day.break')).not.toHaveCount(0);
+});

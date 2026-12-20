@@ -10,6 +10,7 @@ import { latestResult } from '../domain/placement';
 import { buildReflectionInput, parsePlan, planForWriter, type LessonPlan } from '../domain/reflection';
 import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
+import { advance, streakFromHistory } from '../domain/streak';
 import { buildLessonContext, updateSummary } from '../domain/summary';
 import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord, Recap, Settings } from '../domain/types';
 import { parseLesson } from '../domain/validate';
@@ -152,7 +153,13 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
     recap,
   };
   const summary = await deps.repo.loadSummary();
-  await deps.repo.saveSummary(updateSummary(summary, completed, recap));
+  // Read before this lesson is saved as completed, so today is not counted twice.
+  const before = summary.streak ?? streakFromHistory(
+    (await deps.repo.listLessons()).filter((l) => l.status === 'completed').map((l) => l.lesson.day),
+    settings,
+  );
+  const streak = advance(before, dayKey(deps.now()), settings);
+  await deps.repo.saveSummary({ ...updateSummary(summary, completed, recap), streak });
   await deps.repo.saveLesson(completed);
   return completed;
 }

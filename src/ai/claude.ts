@@ -1,3 +1,6 @@
+import type { RewardInput } from '../domain/reward';
+import { rewardPrompt } from './reward-prompt';
+import { REWARD_SCHEMA } from './reward-schema';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { RecapInput } from '../domain/recap';
@@ -42,6 +45,10 @@ export class ClaudeProvider implements AiProvider {
 
   evaluateTest(input: EvaluationInput): Promise<unknown> {
     return this.ask(evaluationPrompt(input), EVALUATION_SCHEMA, 'medium');
+  }
+
+  generateReward(input: RewardInput): Promise<unknown> {
+    return this.ask(rewardPrompt(input), REWARD_SCHEMA, 'low');
   }
 
   private async ask(prompt: string, schema: { type: 'object' }, effort: Effort): Promise<unknown> {

@@ -96,12 +96,22 @@ test('app walkthrough', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Terminer' }).click();
   await shot(page, '15-home-done');
+  await page.setViewportSize({ width: size.width, height: 1500 });
+  await shot(page, '15b-home-streak-full');
+  await page.setViewportSize(size);
+
+  await page.getByRole('button', { name: 'Collection' }).click();
+  await shot(page, '15c-collection');
 
   await page.getByRole('button', { name: 'Historique' }).click();
   await shot(page, '16-history');
 
   await page.getByRole('button', { name: 'Réglages' }).click();
   await shot(page, '17-settings');
+  await page.getByRole('button', { name: 'Dimanche' }).click();
+  await page.setViewportSize({ width: size.width, height: 1900 });
+  await shot(page, '17b-settings-full');
+  await page.setViewportSize(size);
 });
 
 test('teacher note on a lesson written by the AI', async ({ page }) => {

@@ -2,6 +2,7 @@ import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { LessonPlan, ReflectionInput } from '../domain/reflection';
 import type { RecapInput } from '../domain/recap';
+import type { RewardInput } from '../domain/reward';
 import type { LessonContext } from '../domain/summary';
 
 export type WriterPlan = Omit<LessonPlan, 'notebook' | 'assessment'>;
@@ -23,6 +24,8 @@ export interface AiProvider {
   generateTestStage(input: StageInput): Promise<unknown>;
   /** Rates a finished placement test. */
   evaluateTest(input: EvaluationInput): Promise<unknown>;
+  /** Writes the day's reward: a short piece about Sweden or Swedish. */
+  generateReward(input: RewardInput): Promise<unknown>;
 }
 
 /** A failure worth showing to the user as-is, in French. */

@@ -100,6 +100,7 @@ function app(gradeAnswer: AiProvider['gradeAnswer']) {
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_OPEN_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan.', mistakes: [], advice: [], weakPoints: [] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
+    generateReward: (input) => new DemoProvider().generateReward(input),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer,
   };

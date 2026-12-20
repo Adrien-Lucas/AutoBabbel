@@ -7,6 +7,7 @@ import {
   type Settings,
 } from '../domain/types';
 import { EMPTY_PROFILE, type PlacementTest, type Profile } from '../domain/placement';
+import type { Reward } from '../domain/reward';
 import type { Store } from './store';
 
 const SETTINGS = 'settings';
@@ -14,6 +15,7 @@ const SUMMARY = 'summary';
 const LESSON = 'lesson:';
 const PROFILE = 'profile';
 const TEST = 'test';
+const REWARD = 'reward:';
 
 /** Typed access to everything the app persists. */
 export class Repo {
@@ -77,6 +79,19 @@ export class Repo {
     return this.store.delete(TEST);
   }
 
+  loadReward(day: string): Promise<Reward | undefined> {
+    return this.store.get<Reward>(REWARD + day);
+  }
+  saveReward(reward: Reward): Promise<void> {
+    return this.store.set(REWARD + reward.day, reward);
+  }
+  /** Every unlocked reward, most recent first. */
+  async listRewards(): Promise<Reward[]> {
+    const keys = await this.store.keys(REWARD);
+    const rewards = await Promise.all(keys.map((k) => this.store.get<Reward>(k)));
+    return rewards.filter((r): r is Reward => r !== undefined).sort((a, b) => b.day.localeCompare(a.day));
+  }
+
   /** Every stored lesson, most recent first. */
   async listLessons(): Promise<LessonRecord[]> {
     const keys = await this.store.keys(LESSON);
@@ -86,9 +101,10 @@ export class Repo {
       .sort((a, b) => b.lesson.day.localeCompare(a.lesson.day) || rank(b) - rank(a));
   }
 
-  /** Erases lessons, learner summary, tests and level history. Settings are kept. */
+  /** Erases lessons, learner summary, streak, rewards, tests and level history. Settings are kept. */
   async resetProgress(): Promise<void> {
     for (const key of await this.store.keys(LESSON)) await this.store.delete(key);
+    for (const key of await this.store.keys(REWARD)) await this.store.delete(key);
     await this.store.delete(SUMMARY);
     await this.store.delete(PROFILE);
     await this.store.delete(TEST);

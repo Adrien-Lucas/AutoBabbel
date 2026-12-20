@@ -177,6 +177,7 @@ describe('a lesson with listening in the app', () => {
       generateRecap: vi.fn().mockRejectedValue(new Error('no')),
       gradeAnswer: vi.fn(),
       generateTestStage: (i) => demo.generateTestStage(i),
+      generateReward: (i) => demo.generateReward(i),
       evaluateTest: (i) => demo.evaluateTest(i),
     };
     const warm = vi.fn();

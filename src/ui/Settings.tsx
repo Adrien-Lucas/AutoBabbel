@@ -3,6 +3,7 @@ import { AUDIO_CREDIT } from '../domain/listening';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useState } from 'preact/hooks';
+import { cleanBreaks } from '../domain/streak';
 import { CEFR_LEVELS, type Cefr, type LessonLength, type Settings } from '../domain/types';
 
 const LENGTHS: [LessonLength, string][] = [
@@ -20,9 +21,36 @@ interface Props {
   profile: Profile;
   testInProgress: boolean;
   onTest: () => void;
+  /** Today as `YYYY-MM-DD`. */
+  today: string;
 }
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest }: Props) {
+const WEEK: [number, string, string][] = [
+  [1, 'L', 'Lundi'],
+  [2, 'M', 'Mardi'],
+  [3, 'M', 'Mercredi'],
+  [4, 'J', 'Jeudi'],
+  [5, 'V', 'Vendredi'],
+  [6, 'S', 'Samedi'],
+  [0, 'D', 'Dimanche'],
+];
+
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today }: Props) {
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const breaks = cleanBreaks(settings.breaks, today);
+  const toggleDay = (d: number) => {
+    const next = settings.breakDays.includes(d) ? settings.breakDays.filter((x) => x !== d) : [...settings.breakDays, d];
+    // At least one day of the week stays a lesson day.
+    if (next.length < 7) onChange({ ...settings, breakDays: next });
+  };
+  const validBreak = from >= today && to >= from;
+  const addBreak = () => {
+    if (!validBreak) return;
+    onChange({ ...settings, breaks: cleanBreaks([...breaks, { from, to }], today) });
+    setFrom('');
+    setTo('');
+  };
   const [confirming, setConfirming] = useState(false);
   const [report, setReport] = useState<{ text: string; copied: boolean } | null>(null);
   const copyDiagnostic = async () => {
@@ -98,6 +126,53 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
             </button>
           ))}
         </div>
+      </div>
+
+      <div class="field">
+        <span id="break-label">Jours de pause</span>
+        <div class="segmented" role="group" aria-labelledby="break-label">
+          {WEEK.map(([d, short, full]) => (
+            <button key={d} type="button" aria-label={full} aria-pressed={settings.breakDays.includes(d)} onClick={() => toggleDay(d)}>
+              {short}
+            </button>
+          ))}
+        </div>
+        <span class="hint">
+          Ces jours-là, pas de leçon attendue : ta série ne se casse pas et n’avance pas. Une leçon faite quand même est un bonus.
+        </span>
+      </div>
+
+      <div class="field">
+        <span>Pauses ponctuelles</span>
+        {breaks.map((b) => (
+          <div class="history-item" key={b.from + b.to}>
+            <span class="grow">
+              {b.from === b.to ? `Le ${formatDay(b.from)}` : `Du ${formatDay(b.from)} au ${formatDay(b.to)}`}
+            </span>
+            <button
+              type="button"
+              class="link"
+              aria-label={`Supprimer la pause du ${formatDay(b.from)}`}
+              onClick={() => onChange({ ...settings, breaks: breaks.filter((x) => x !== b) })}
+            >
+              Supprimer
+            </button>
+          </div>
+        ))}
+        <div class="dates">
+          <label>
+            <span class="small muted">Du</span>
+            <input type="date" aria-label="Début de la pause" min={today} value={from} onInput={(e) => { setFrom(e.currentTarget.value); if (!to || to < e.currentTarget.value) setTo(e.currentTarget.value); }} />
+          </label>
+          <label>
+            <span class="small muted">Au</span>
+            <input type="date" aria-label="Fin de la pause" min={from || today} value={to} onInput={(e) => setTo(e.currentTarget.value)} />
+          </label>
+        </div>
+        <button type="button" class="btn ghost" disabled={!validBreak} onClick={addBreak}>
+          Ajouter cette pause
+        </button>
+        <span class="hint">Vacances, déplacement… Une pause se déclare à l’avance, à partir d’aujourd’hui.</span>
       </div>
 
       <label class="field">

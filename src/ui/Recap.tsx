@@ -3,14 +3,20 @@ import { formatDay } from '../domain/day';
 import { gradedExercises, score } from '../domain/progress';
 import type { LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
+import type { Reward } from '../domain/reward';
+import { RewardCard } from './Reward';
 
 interface Props {
   record: LessonRecord;
   onClose: () => void;
   closeLabel: string;
+  /** The reward of the lesson's day, if unlocked. */
+  reward?: Reward;
+  /** Streak to celebrate, right after the lesson. */
+  streak?: number;
 }
 
-export function RecapScreen({ record, onClose, closeLabel }: Props) {
+export function RecapScreen({ record, onClose, closeLabel, reward, streak }: Props) {
   const { recap, lesson } = record;
   const { correct, total } = score(record);
   if (!recap) return null;
@@ -77,6 +83,19 @@ export function RecapScreen({ record, onClose, closeLabel }: Props) {
                 <span class="tag" key={w}>{w}</span>
               ))}
             </div>
+          </>
+        )}
+
+        {(reward || (streak ?? 0) > 0) && (
+          <>
+            <h2 class="section-title">Ta récompense</h2>
+            {(streak ?? 0) > 0 && (
+              <p class="streak-line" data-testid="recap-streak">
+                <Icon name="flame" size={22} />
+                Série de {streak} jour{(streak ?? 0) > 1 ? 's' : ''}
+              </p>
+            )}
+            {reward && <RewardCard reward={reward} />}
           </>
         )}
 

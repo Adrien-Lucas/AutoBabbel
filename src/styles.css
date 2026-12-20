@@ -151,7 +151,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Tab bar */
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--card); border-top: 2px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -338,3 +338,31 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 .news-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .news audio { width: 100%; }
 .news a { color: var(--blue); font-weight: 700; }
+
+/* Streak */
+.streak-head { display: flex; align-items: center; gap: 12px; }
+.streak-head .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.streak-head b { font-size: 24px; font-weight: 800; line-height: 1.1; }
+.streak-head .pill { font-weight: 800; color: var(--amber); background: var(--amber-soft); border-radius: 999px; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.flame { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--bg); color: var(--muted); flex: none; }
+.flame.lit { background: var(--amber-soft); color: #e8590c; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; justify-items: center; }
+.cal-head { font-size: 12px; font-weight: 800; color: var(--muted); }
+.cal-day { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); border: 2px solid transparent; }
+.cal-day.done { background: var(--green); color: #fff; }
+.cal-day.missed { background: var(--red-soft); color: var(--red-dark); }
+.cal-day.break { border-style: dashed; border-color: var(--line); }
+.cal-day.today { border-color: var(--blue); color: var(--blue-dark); }
+.cal-day.none { opacity: 0.45; }
+.streak-line { display: flex; align-items: center; gap: 8px; font-weight: 800; color: #c2410c; }
+
+/* Rewards */
+.reward { background: linear-gradient(160deg, #fff7df, #ffeeb8); border: 2px solid var(--yellow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; color: #3b2c00; }
+.reward.milestone { background: linear-gradient(160deg, var(--blue), #2b7be8); border-color: var(--yellow); color: #fff; }
+.reward h3 { font-size: 20px; font-weight: 800; }
+.reward p { font-size: 17px; line-height: 1.5; }
+.reward details p { font-size: 15px; margin-top: 6px; }
+.reward summary { font-size: 14px; font-weight: 700; cursor: pointer; }
+.reward .muted { color: inherit; opacity: 0.7; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dates label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

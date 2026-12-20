@@ -27,15 +27,20 @@ import {
   type Profile,
 } from './domain/placement';
 import { SettingsScreen } from './ui/Settings';
+import type { Reward } from './domain/reward';
+import { calendar, currentStreak, isBreak } from './domain/streak';
+import { claimReward, completedDays, streakState } from './logic/rewards';
+import { RewardsScreen } from './ui/Reward';
 
 type Screen =
-  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'settings' | 'test' | 'test-loading' }
+  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'rewards' | 'settings' | 'test' | 'test-loading' }
   | { name: 'test-result'; result: PlacementResult }
-  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history' };
+  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number };
 
-const TABS: { name: 'home' | 'history' | 'settings'; label: string; icon: IconName }[] = [
+const TABS: { name: 'home' | 'history' | 'rewards' | 'settings'; label: string; icon: IconName }[] = [
   { name: 'home', label: 'Leçon', icon: 'home' },
   { name: 'history', label: 'Historique', icon: 'list' },
+  { name: 'rewards', label: 'Collection', icon: 'gift' },
   { name: 'settings', label: 'Réglages', icon: 'gear' },
 ];
 
@@ -64,17 +69,22 @@ export function App({ deps }: { deps: Deps }) {
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [test, setTest] = useState<PlacementTest | undefined>();
   const [testError, setTestError] = useState<string | undefined>();
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [claiming, setClaiming] = useState(false);
+  const [rewardError, setRewardError] = useState<string | undefined>();
 
   const load = useCallback(async () => {
     const today = dayKey(deps.now());
-    const [s, sum, rec, all, prof, t] = await Promise.all([
+    const [s, sum, rec, all, prof, t, rw] = await Promise.all([
       deps.repo.loadSettings(),
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
       deps.repo.listLessons(),
       deps.repo.loadProfile(),
       deps.repo.loadTest(),
+      deps.repo.listRewards(),
     ]);
+    setRewards(rw);
     setProfile(prof);
     setTest(t);
     setDay(today);
@@ -132,9 +142,33 @@ export function App({ deps }: { deps: Deps }) {
     setScreen({ name: 'finishing' });
     const done = await completeLesson(deps, record);
     setRecord(done);
-    setSummary(await deps.repo.loadSummary());
-    setLessons(await deps.repo.listLessons());
-    setScreen({ name: 'recap', record: done, from: 'lesson' });
+    const sum = await deps.repo.loadSummary();
+    const all = await deps.repo.listLessons();
+    setSummary(sum);
+    setLessons(all);
+    // The reward is a bonus: a failure here never blocks the recap, and it can be claimed from the home screen.
+    try {
+      await claimReward(deps);
+      setRewards(await deps.repo.listRewards());
+    } catch {
+      // Left for the home screen.
+    }
+    const today = dayKey(deps.now());
+    const state = streakState(sum, all, settings);
+    setScreen({ name: 'recap', record: done, from: 'lesson', streak: state.lastDay === today ? currentStreak(state, today, settings) : 0 });
+  };
+
+  const claim = async () => {
+    setClaiming(true);
+    setRewardError(undefined);
+    try {
+      await claimReward(deps);
+      setRewards(await deps.repo.listRewards());
+    } catch (e) {
+      setRewardError(e instanceof Error && e.name === 'AiError' ? e.message : 'La récompense n’a pas pu être écrite. Réessaie.');
+    } finally {
+      setClaiming(false);
+    }
   };
 
   const openTest = async () => {
@@ -205,7 +239,15 @@ export function App({ deps }: { deps: Deps }) {
 
   if (!ready) return <div class="shell" aria-busy="true" />;
 
-  const showTabs = screen.name === 'home' || screen.name === 'history' || screen.name === 'settings';
+  const showTabs = screen.name === 'home' || screen.name === 'history' || screen.name === 'rewards' || screen.name === 'settings';
+  const done = new Set(completedDays(lessons));
+  const state = streakState(summary, lessons, settings);
+  const streak = {
+    current: currentStreak(state, day, settings),
+    best: state.best,
+    doneToday: done.has(day),
+    breakToday: isBreak(day, settings),
+  };
 
   return (
     <div class="shell">
@@ -225,6 +267,12 @@ export function App({ deps }: { deps: Deps }) {
           test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : undefined}
           onTest={openTest}
           onDismissTest={dismissTest}
+          streak={streak}
+          weeks={calendar(day, done, settings)}
+          reward={rewards.find((r) => r.day === day)}
+          claiming={claiming}
+          rewardError={rewardError}
+          onClaim={claim}
         />
       )}
 
@@ -290,6 +338,8 @@ export function App({ deps }: { deps: Deps }) {
       {screen.name === 'recap' && (
         <RecapScreen
           record={screen.record}
+          reward={rewards.find((r) => r.day === screen.record.lesson.day)}
+          streak={screen.streak}
           closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
           onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
         />
@@ -305,7 +355,9 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
 
-      {screen.name === 'settings' && <SettingsScreen settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
+
+      {screen.name === 'settings' && <SettingsScreen today={day} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

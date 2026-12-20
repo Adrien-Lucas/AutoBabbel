@@ -20,6 +20,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
       weakPoints: ['accents'],
     }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
+    generateReward: (input) => new DemoProvider().generateReward(input),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,
@@ -340,7 +341,7 @@ describe('settings', () => {
     fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
     fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
     await waitFor(async () =>
-      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski' }),
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [] }),
     );
     await click('Leçon');
     expect(screen.queryByText(/Mode démo/)).toBeNull();

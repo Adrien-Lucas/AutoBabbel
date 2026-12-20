@@ -1,3 +1,4 @@
+import type { BreakRange, StreakState } from './streak';
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Cefr = (typeof CEFR_LEVELS)[number];
 
@@ -229,6 +230,10 @@ export interface Settings {
   level: Cefr;
   lessonLength: LessonLength;
   interests: string;
+  /** Weekdays off, 0 = Sunday … 6 = Saturday. */
+  breakDays: number[];
+  /** One-off breaks declared in advance. */
+  breaks: BreakRange[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -236,6 +241,8 @@ export const DEFAULT_SETTINGS: Settings = {
   level: 'A1',
   lessonLength: 'normal',
   interests: '',
+  breakDays: [],
+  breaks: [],
 };
 
 export interface WeakPoint {
@@ -255,6 +262,8 @@ export interface LearnerSummary {
   notebook?: string;
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
+  /** Absent on data older than the streak: rebuilt from the lesson history. */
+  streak?: StreakState;
 }
 
 export const EMPTY_SUMMARY: LearnerSummary = {

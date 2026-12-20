@@ -1,10 +1,9 @@
+import type { RewardInput } from '../domain/reward';
 import { countWords, gradeText, type GradeInput } from '../domain/grading';
 import { localEstimate, shiftLevel, type EvaluationInput, type StageInput } from '../domain/placement';
 import { CEFR_LEVELS, type Cefr } from '../domain/types';
-import { DEMO_FREE_WRITING, DEMO_TEST_BANK } from './demo-test';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
-import { DEMO_LESSONS } from './demo-lessons';
 import type { AiProvider } from './provider';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -22,6 +21,7 @@ export class DemoProvider implements AiProvider {
 
   async generateLesson(context: LessonContext): Promise<unknown> {
     if (this.delayMs) await wait(this.delayMs);
+    const { DEMO_LESSONS } = await import('./demo-lessons');
     const lesson = DEMO_LESSONS[context.lessonsCompleted % DEMO_LESSONS.length];
     return structuredClone(lesson);
   }
@@ -91,6 +91,7 @@ export class DemoProvider implements AiProvider {
 
   /** Picks unused built-in questions at the target level, then at the nearest levels. */
   async generateTestStage(input: StageInput): Promise<unknown> {
+    const { DEMO_FREE_WRITING, DEMO_TEST_BANK } = await import('./demo-test');
     if (this.delayMs) await wait(this.delayMs);
     const asked = new Set(input.previous.map((p) => p.question));
     const text = (e: Record<string, unknown>) => {
@@ -118,5 +119,16 @@ export class DemoProvider implements AiProvider {
     if (this.delayMs) await wait(this.delayMs);
     const { level, justification, skills } = localEstimate(input.items, '');
     return { level, justification, skills };
+  }
+
+  async generateReward(input: RewardInput): Promise<unknown> {
+    // Built-in content is loaded on demand: with an API key it is never needed.
+    const { DEMO_REWARDS } = await import('./demo-rewards');
+    if (this.delayMs) await wait(this.delayMs);
+    const seen = new Set(input.previous);
+    return DEMO_REWARDS.find((r) => !seen.has(r.title)) ?? {
+      ...DEMO_REWARDS[input.previous.length % DEMO_REWARDS.length]!,
+      title: `${DEMO_REWARDS[input.previous.length % DEMO_REWARDS.length]!.title} (${input.previous.length + 1})`,
+    };
   }
 }
