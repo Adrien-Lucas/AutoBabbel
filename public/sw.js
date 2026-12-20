@@ -64,3 +64,90 @@ self.addEventListener('fetch', (event) => {
     })(),
   );
 });
+
+// Lesson reminder. A push arrives at the hour chosen in the app; the reminder
+// is shown only if it still makes sense on this device: reminders on, no
+// lesson finished today, not a break day.
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function readStore(run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('autobabbel', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const request = run(open.result.transaction('kv', 'readonly').objectStore('kv'));
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    };
+  });
+}
+
+async function reminderWanted(now) {
+  const today = dayKey(now);
+  const settings = (await readStore((s) => s.get('settings'))) ?? {};
+  if (!settings.reminder?.enabled) return false;
+  if ((settings.breakDays ?? []).includes(now.getDay())) return false;
+  if ((settings.breaks ?? []).some((b) => b.from <= today && today <= b.to)) return false;
+  const lessons = await readStore((s) => s.getAll(IDBKeyRange.bound(`lesson:${today}`, `lesson:${today}\uffff`)));
+  return !lessons.some((l) => l.status === 'completed');
+}
+
+async function reminderText(now) {
+  const summary = (await readStore((s) => s.get('summary'))) ?? {};
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const streak = summary.streak;
+  // Only the plain case is announced: a lesson yesterday, none yet today.
+  return streak && streak.count > 0 && streak.lastDay === dayKey(yesterday)
+    ? `Ta série de ${streak.count} jour${streak.count > 1 ? 's' : ''} t’attend : fais ta leçon du jour.`
+    : 'Ta leçon du jour t’attend.';
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    (async () => {
+      let data = {};
+      try {
+        data = event.data?.json() ?? {};
+      } catch {
+        // An unreadable payload is treated as a plain reminder.
+      }
+      const now = new Date();
+      let show = true;
+      let body = 'Ta leçon du jour t’attend.';
+      try {
+        if (data.test) body = 'Test réussi : les rappels arrivent bien sur ce téléphone.';
+        else {
+          show = await reminderWanted(now);
+          if (show) body = await reminderText(now);
+        }
+      } catch {
+        // Storage unreadable: better a reminder too many than none.
+      }
+      if (!show) return;
+      try {
+        await self.registration.showNotification('C’est l’heure du suédois !', {
+          body,
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          tag: 'lesson-reminder',
+          lang: 'fr',
+        });
+      } catch {
+        // Permission was withdrawn since the reminder was set up.
+      }
+    })(),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (windows[0]) return windows[0].focus();
+      return self.clients.openWindow('./');
+    })(),
+  );
+});

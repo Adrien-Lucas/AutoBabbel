@@ -67,7 +67,7 @@ export function backupContents(backup: Backup): { lessons: number; rewards: numb
   };
 }
 
-/** Replaces the device's data with the backup. The API key of this device is kept. */
+/** Replaces the device's data with the backup. The API key and the reminder of this device are kept. */
 export async function importBackup(store: Store, backup: Backup): Promise<void> {
   const current = (await store.get<Record<string, unknown>>('settings')) ?? {};
   const apiKey = typeof current.apiKey === 'string' ? current.apiKey : '';
@@ -75,5 +75,7 @@ export async function importBackup(store: Store, backup: Backup): Promise<void> 
   for (const [key, value] of Object.entries(backup.data)) {
     if (key !== 'settings') await store.set(key, value);
   }
-  await store.set('settings', { ...(backup.data.settings as object | undefined), apiKey });
+  // The reminder is tied to a device: this one keeps its own, a new one starts without.
+  const reminder = current.reminder ?? { enabled: false, hour: 19 };
+  await store.set('settings', { ...(backup.data.settings as object | undefined), apiKey, reminder });
 }

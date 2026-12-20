@@ -9,6 +9,7 @@ import {
 import { EMPTY_PROFILE, type PlacementTest, type Profile } from '../domain/placement';
 import type { Reward } from '../domain/reward';
 import type { Store } from './store';
+import type { PushState } from '../logic/reminders';
 import { exportBackup, importBackup, type Backup } from './backup';
 
 const SETTINGS = 'settings';
@@ -17,6 +18,7 @@ const LESSON = 'lesson:';
 const PROFILE = 'profile';
 const TEST = 'test';
 const REWARD = 'reward:';
+const PUSH = 'push';
 
 /** Typed access to everything the app persists. */
 export class Repo {
@@ -85,6 +87,16 @@ export class Repo {
   }
   clearTest(): Promise<void> {
     return this.store.delete(TEST);
+  }
+
+  loadPush(): Promise<PushState | undefined> {
+    return this.store.get<PushState>(PUSH);
+  }
+  savePush(state: PushState): Promise<void> {
+    return this.store.set(PUSH, state);
+  }
+  clearPush(): Promise<void> {
+    return this.store.delete(PUSH);
   }
 
   loadReward(day: string): Promise<Reward | undefined> {

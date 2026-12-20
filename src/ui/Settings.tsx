@@ -27,6 +27,133 @@ interface Props {
   onExport: () => Promise<Backup>;
   /** Replaces the data of this device. */
   onImport: (backup: Backup) => Promise<void>;
+  reminder: ReminderControls;
+}
+
+export interface ReminderControls {
+  supported: boolean;
+  /** The subscription the sender knows no longer works on this device. */
+  stale: boolean;
+  /** Asks for permission and subscribes. Rejects with a message in French. */
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+  /** The text to paste into the repository secret. */
+  config: () => Promise<string>;
+  test: () => Promise<void>;
+}
+
+function ReminderSection({ settings, onChange, reminder }: { settings: Settings; onChange: (s: Settings) => void; reminder: ReminderControls }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; error?: boolean } | undefined>();
+  const [shown, setShown] = useState<string | undefined>();
+  const on = settings.reminder.enabled;
+
+  const run = async (action: () => Promise<void>, done?: string) => {
+    setBusy(true);
+    setNote(undefined);
+    try {
+      await action();
+      if (done) setNote({ text: done });
+    } catch (e) {
+      setNote({ text: e instanceof Error && e.name === 'ReminderError' ? e.message : 'Cela n’a pas fonctionné. Réessaie.', error: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copy = () =>
+    run(async () => {
+      const text = await reminder.config();
+      try {
+        await navigator.clipboard.writeText(text);
+        setShown(undefined);
+        setNote({ text: 'Configuration copiée. Colle-la dans le secret REMINDER_CONFIG du dépôt GitHub.' });
+      } catch {
+        setShown(text);
+        setNote({ text: 'Copie impossible : sélectionne le texte ci-dessous et copie-le.' });
+      }
+    });
+
+  return (
+    <div class="field">
+      <span id="reminder-label">Rappel quotidien</span>
+      {!reminder.supported ? (
+        <span class="hint">Ce navigateur ne sait pas recevoir de notifications pour cette app.</span>
+      ) : !on ? (
+        <>
+          <span class="hint">
+            Une notification à l’heure de ton choix si la leçon du jour n’est pas faite. Pas de rappel les jours de pause.
+          </span>
+          <button
+            type="button"
+            class="btn ghost"
+            disabled={busy}
+            onClick={() => void run(async () => {
+              await reminder.enable();
+              onChange({ ...settings, reminder: { ...settings.reminder, enabled: true } });
+            })}
+          >
+            Activer le rappel
+          </button>
+        </>
+      ) : (
+        <>
+          {reminder.stale && (
+            <p class="banner error" role="alert">
+              Ce téléphone ne reçoit plus les rappels. Désactive puis réactive le rappel, et recopie la configuration.
+            </p>
+          )}
+          <label class="inline">
+            <span>Heure du rappel</span>
+            <select
+              aria-label="Heure du rappel"
+              value={settings.reminder.hour}
+              onChange={(e) => onChange({ ...settings, reminder: { ...settings.reminder, hour: Number(e.currentTarget.value) } })}
+            >
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={h}>{h} h</option>
+              ))}
+            </select>
+          </label>
+          <ol class="steps">
+            <li>Copie la configuration ci-dessous.</li>
+            <li>
+              Dans le dépôt GitHub de l’app : Settings, Secrets and variables, Actions, New repository secret. Nom :{' '}
+              <code>REMINDER_CONFIG</code>, valeur : le texte copié.
+            </li>
+            <li>À refaire après avoir changé l’heure ou les jours de pause, ou réactivé le rappel.</li>
+          </ol>
+          <button type="button" class="btn ghost" disabled={busy} onClick={() => void copy()}>
+            Copier la configuration
+          </button>
+          {shown && <textarea class="diagnostic" readOnly aria-label="Configuration du rappel" value={shown} onFocus={(e) => e.currentTarget.select()} />}
+          <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, 'Notification envoyée : regarde en haut de l’écran.')}>
+            Tester l’affichage
+          </button>
+          <button
+            type="button"
+            class="link"
+            disabled={busy}
+            onClick={() => void run(async () => {
+              await reminder.disable();
+              setShown(undefined);
+              onChange({ ...settings, reminder: { ...settings.reminder, enabled: false } });
+            })}
+          >
+            Désactiver le rappel
+          </button>
+          <span class="hint">
+            La configuration contient une clé secrète propre à ce téléphone : ne la colle nulle part ailleurs. Le rappel part
+            dans l’heure choisie, parfois avec du retard.
+          </span>
+        </>
+      )}
+      {note && (
+        <p class={`banner ${note.error ? 'error' : ''}`} role={note.error ? 'alert' : 'status'}>
+          {note.text}
+        </p>
+      )}
+    </div>
+  );
 }
 
 const LAST_BACKUP = 'autobabbel:last-backup';
@@ -67,7 +194,7 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport, reminder }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
   const [backupNote, setBackupNote] = useState<{ text: string; error?: boolean } | undefined>();
   const [lastBackup, setLastBackup] = useState(() => readLastBackup());
@@ -241,6 +368,8 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         </button>
         <span class="hint">Vacances, déplacement… Une pause se déclare à l’avance, à partir d’aujourd’hui.</span>
       </div>
+
+      <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
 
       <label class="field">
         <span>Centres d’intérêt</span>

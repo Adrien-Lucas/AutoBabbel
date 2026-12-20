@@ -234,6 +234,8 @@ export interface Settings {
   breakDays: number[];
   /** One-off breaks declared in advance. */
   breaks: BreakRange[];
+  /** Daily reminder, sent as a push during that hour (0-23, local time). */
+  reminder: { enabled: boolean; hour: number };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -243,6 +245,7 @@ export const DEFAULT_SETTINGS: Settings = {
   interests: '',
   breakDays: [],
   breaks: [],
+  reminder: { enabled: false, hour: 19 },
 };
 
 export interface WeakPoint {

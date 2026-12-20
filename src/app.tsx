@@ -26,7 +26,8 @@ import {
   type PlacementTest,
   type Profile,
 } from './domain/placement';
-import { SettingsScreen } from './ui/Settings';
+import { SettingsScreen, type ReminderControls } from './ui/Settings';
+import { disableReminder, enableReminder, reminderAlive, reminderConfig, ReminderError, remindersSupported, testNotification } from './logic/reminders';
 import type { Backup } from './storage/backup';
 import { suggestRetest } from './domain/retest';
 import { learn, loadTimes, saveTimes } from './domain/genprogress';
@@ -73,6 +74,7 @@ export function App({ deps }: { deps: Deps }) {
   const [test, setTest] = useState<PlacementTest | undefined>();
   const [testError, setTestError] = useState<string | undefined>();
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [reminderStale, setReminderStale] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [rewardError, setRewardError] = useState<string | undefined>();
 
@@ -88,6 +90,11 @@ export function App({ deps }: { deps: Deps }) {
       deps.repo.listRewards(),
     ]);
     setRewards(rw);
+    // A reminder that is on needs a live subscription on this device.
+    if (s.reminder.enabled && remindersSupported()) {
+      const push = await deps.repo.loadPush();
+      setReminderStale(!push || !(await reminderAlive(push)));
+    }
     setProfile(prof);
     setTest(t);
     setDay(today);
@@ -256,6 +263,22 @@ export function App({ deps }: { deps: Deps }) {
     void deps.repo.saveSettings(next);
   };
 
+  const reminder: ReminderControls = {
+    supported: remindersSupported(),
+    stale: reminderStale,
+    enable: async () => {
+      await enableReminder(deps.repo);
+      setReminderStale(false);
+    },
+    disable: () => disableReminder(deps.repo),
+    config: async () => {
+      const push = await deps.repo.loadPush();
+      if (!push) throw new ReminderError('Le rappel n’est pas activé sur cet appareil.');
+      return reminderConfig(push, settings, Intl.DateTimeFormat().resolvedOptions().timeZone, new URL('./', location.href).href);
+    },
+    test: testNotification,
+  };
+
   const restore = async (backup: Backup) => {
     await deps.repo.importBackup(backup);
     await load();
@@ -388,7 +411,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && <SettingsScreen today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && <SettingsScreen reminder={reminder} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

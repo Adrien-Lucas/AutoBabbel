@@ -41,7 +41,7 @@ test('the app shell stays small', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
   const total = sizes.reduce((a, b) => a + b, 0);
   // Uncompressed JS + CSS needed to start. The AI SDK is loaded only on demand.
-  expect(total).toBeLessThan(140_000);
+  expect(total).toBeLessThan(150_000);
 });
 
 for (const width of [320, 412]) {

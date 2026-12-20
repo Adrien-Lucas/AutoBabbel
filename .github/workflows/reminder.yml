@@ -1,0 +1,48 @@
+name: Lesson reminder
+
+# Every hour: the script sends the reminder only during the hour chosen in the
+# app, read from the REMINDER_CONFIG secret. Runs can start late on GitHub.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification now
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminder
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send the reminder if it is time
+        env:
+          REMINDER_CONFIG: ${{ secrets.REMINDER_CONFIG }}
+          REMINDER_TEST: ${{ inputs.test }}
+        run: |
+          if [ -z "$REMINDER_CONFIG" ]; then
+            echo "No REMINDER_CONFIG secret: reminders are not set up."
+            exit 0
+          fi
+          # Run from an empty folder, so only the push library is installed.
+          mkdir "$RUNNER_TEMP/reminder"
+          cp scripts/send-reminder.mjs "$RUNNER_TEMP/reminder/"
+          cd "$RUNNER_TEMP/reminder"
+          npm init -y > /dev/null
+          npm install --no-package-lock --ignore-scripts --silent web-push@3.6.7
+          node send-reminder.mjs
