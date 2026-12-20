@@ -28,6 +28,7 @@ import {
 } from './domain/placement';
 import { SettingsScreen } from './ui/Settings';
 import type { Backup } from './storage/backup';
+import { suggestRetest } from './domain/retest';
 import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
 import { claimReward, completedDays, streakState } from './logic/rewards';
@@ -212,8 +213,9 @@ export function App({ deps }: { deps: Deps }) {
     }
   };
 
+  const retest = suggestRetest(lessons, settings.level, profile);
   const dismissTest = () => {
-    const next = { ...profile, promptDismissed: true };
+    const next = { ...profile, promptDismissed: true, ...(retest ? { retestDismissedAt: deps.now().toISOString() } : {}) };
     setProfile(next);
     void deps.repo.saveProfile(next);
   };
@@ -270,7 +272,8 @@ export function App({ deps }: { deps: Deps }) {
           onGenerate={generate}
           onOpen={() => setScreen({ name: 'lesson' })}
           onRecap={() => record && setScreen({ name: 'recap', record, from: 'home' })}
-          test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : undefined}
+          test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : retest ? 'retest' : undefined}
+          retest={retest}
           onTest={openTest}
           onDismissTest={dismissTest}
           streak={streak}

@@ -164,3 +164,34 @@ describe('recap after a lesson', () => {
     expect(screen.getByRole('heading', { name: 'Fika' })).toBeTruthy();
   });
 });
+
+describe('retest suggestion on the home screen', () => {
+  it('appears after four perfect lessons, can be declined, and comes back later', async () => {
+    const { repo, lesson, nextDay, mount } = setup();
+    await repo.saveProfile({ tests: [], promptDismissed: true });
+    for (let i = 0; i < 3; i++) {
+      await lesson();
+      nextDay();
+    }
+    mount();
+    await screen.findByTestId('streak-count');
+    expect(screen.queryByLabelText('Test de niveau')).toBeNull();
+
+    await lesson();
+    mount();
+    expect((await screen.findByTestId('test-card-text')).textContent).toContain('100 % de bonnes réponses sur tes 4 dernières leçons');
+    expect(screen.getByRole('heading', { name: 'Prêt pour le niveau suivant ?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Refaire le test' })).toBeTruthy();
+
+    await click('Plus tard');
+    await waitFor(() => expect(screen.queryByLabelText('Test de niveau')).toBeNull());
+    expect((await repo.loadProfile()).retestDismissedAt).toBeTruthy();
+
+    for (let i = 0; i < 4; i++) {
+      nextDay();
+      await lesson();
+    }
+    mount();
+    expect(await screen.findByRole('button', { name: 'Refaire le test' })).toBeTruthy();
+  });
+});

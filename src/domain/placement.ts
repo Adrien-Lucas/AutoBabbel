@@ -57,6 +57,8 @@ export interface Profile {
   tests: PlacementResult[];
   /** The first-launch invitation to take the test was declined. */
   promptDismissed: boolean;
+  /** When the suggestion to retake the test was last declined. */
+  retestDismissedAt?: string;
 }
 
 export const EMPTY_PROFILE: Profile = { tests: [], promptDismissed: false };

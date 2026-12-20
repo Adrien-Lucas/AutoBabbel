@@ -4,6 +4,7 @@ import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
 import type { Reward } from '../domain/reward';
+import type { RetestSuggestion } from '../domain/retest';
 import type { CalendarDay } from '../domain/streak';
 import { RewardCard } from './Reward';
 import { StreakCard, type StreakView } from './Streak';
@@ -22,8 +23,9 @@ interface Props {
   phase?: 'reflecting' | 'writing';
   /** Abandons the unfinished lesson. */
   onDrop: () => void;
-  /** `invite`: never tested and not declined. `resume`: a test is in progress. */
-  test?: 'invite' | 'resume';
+  /** `invite`: never tested and not declined. `resume`: a test is in progress. `retest`: recent lessons point to another level. */
+  test?: 'invite' | 'resume' | 'retest';
+  retest?: RetestSuggestion;
   onTest: () => void;
   onDismissTest: () => void;
   streak: StreakView;
@@ -171,16 +173,28 @@ export function Home(props: Props) {
       {test && (
         <section class="card" aria-label="Test de niveau">
           <span class="eyebrow">Test de niveau</span>
-          <h2>{test === 'resume' ? 'Ton test est en cours' : 'Quel est ton niveau ?'}</h2>
-          <p class="muted">
+          <h2>
+            {test === 'resume'
+              ? 'Ton test est en cours'
+              : test === 'retest'
+                ? props.retest?.direction === 'up'
+                  ? 'Prêt pour le niveau suivant ?'
+                  : 'Et si on ajustait ton niveau ?'
+                : 'Quel est ton niveau ?'}
+          </h2>
+          <p class="muted" data-testid="test-card-text">
             {test === 'resume'
               ? 'Tes réponses sont enregistrées : reprends où tu t’étais arrêté.'
-              : 'Une dizaine de minutes pour situer ton suédois de A1 à C2 et adapter les leçons.'}
+              : test === 'retest' && props.retest
+                ? props.retest.direction === 'up'
+                  ? `${props.retest.percent} % de bonnes réponses sur tes ${props.retest.lessons} dernières leçons : elles sont peut-être devenues trop faciles. Refais le test pour vérifier ton niveau.`
+                  : `${props.retest.percent} % de bonnes réponses sur tes ${props.retest.lessons} dernières leçons : elles sont peut-être trop difficiles. Refais le test pour retrouver le bon niveau.`
+                : 'Une dizaine de minutes pour situer ton suédois de A1 à C2 et adapter les leçons.'}
           </p>
           <button type="button" class="btn" onClick={onTest}>
-            {test === 'resume' ? 'Reprendre le test' : 'Passer le test'}
+            {test === 'resume' ? 'Reprendre le test' : test === 'retest' ? 'Refaire le test' : 'Passer le test'}
           </button>
-          {test === 'invite' && (
+          {(test === 'invite' || test === 'retest') && (
             <button type="button" class="btn ghost" onClick={onDismissTest}>
               Plus tard
             </button>
