@@ -16,7 +16,7 @@ Règles de fond :
 
 const EXERCISE_FORMATS = `Types d'exercices disponibles (champ "type") :
 
-- "note" : courte leçon, rien à répondre. Champs : prompt (ex. "À retenir"), title, body (2 à 4 phrases en français), examples (liste de {sv, fr}).
+- "note" : un écran sans réponse à donner, à lire sur un téléphone. Il sert à ce que tu veux : expliquer une règle, présenter du vocabulaire, donner un court texte ou un dialogue suédois à lire, un point de culture, une astuce de mémorisation, un rappel après une série d'erreurs. Champs : prompt (l'intitulé court de l'écran), title, body (le texte, aussi long que nécessaire et pas plus), examples (liste de {sv, fr}, peut être vide).
 - "multiple_choice" : prompt (la consigne ou la question), question (optionnel : le mot ou la phrase sur lequel porte la question), options (2 à 4 choix tous différents), answer (indice de la bonne option, à partir de 0), explanation.
 - "fill_blank" : prompt, sentence (phrase suédoise contenant exactement une fois "___"), answers (toutes les réponses acceptées, la meilleure en premier), options (optionnel : 2 à 4 choix dont une réponse acceptée ; sans options l'élève tape sa réponse), translation (la phrase complète en français), explanation.
 - "word_order" : prompt, source (la phrase en français), words (les mots suédois dans le bon ordre, sans ponctuation), distractors (0 à 2 mots en trop), alternatives (autres phrases complètes acceptées, si l'ordre peut varier), explanation.
@@ -28,7 +28,7 @@ Les trois types suivants sont à réponse libre, et c'est toi qui corrigeras la 
 
 - "translation" : prompt, direction ("fr-sv" si l'élève écrit en suédois, "sv-fr" s'il écrit en français), source (la phrase à traduire), reference (une traduction modèle), explanation.
 - "error_correction" : prompt, sentence (une phrase suédoise contenant une seule faute, typique d'un francophone à ce niveau), reference (la phrase corrigée), explanation (la règle enfreinte).
-- "free_writing" : prompt (ex. "À toi d'écrire"), instructions (ce que l'élève doit écrire, en français, précis et concret), guidance (0 à 4 mots ou structures à réutiliser), minWords (longueur minimale adaptée au niveau : 8 à 15 en A1, jusqu'à 120 en C1).
+- "free_writing" : prompt (intitulé court), instructions (ce que l'élève doit écrire, en français, précis et concret), guidance (0 à 4 mots ou structures à réutiliser), minWords (longueur minimale que tu juges adaptée à l'élève et à la tâche).
 
 Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
 
@@ -43,19 +43,20 @@ ${
     ? `Plan de la leçon, que tu as arrêté après avoir relu tout le dossier de l'élève (JSON) :
 ${JSON.stringify(plan, null, 2)}
 
-Suis ce plan : son thème, ses objectifs, ses points nouveaux (newPoints), ce qu'il fait réviser (review), son niveau de difficulté par rapport aux leçons précédentes (difficulty) et ses consignes (guidance). Il prime sur les consignes générales ci-dessous quand elles divergent.
+Écris la leçon que ce plan décrit. Il prime sur tout le reste.
 `
-    : ''
+    : `Tu n'as pas de plan pour cette leçon : décide toi-même, à partir du profil, de ce dont cet élève a besoin maintenant.
+`
 }
-Consignes :
-- Niveau visé : ${context.level}. Environ ${context.exerciseCount} exercices, pour 10 à 15 minutes.
-- Choisis un thème nouveau par rapport à coveredTopics${context.interests ? ', en tenant compte des centres d’intérêt' : ''}.
-- Mélange du nouveau et de la révision : reprends du vocabulaire de knownVocabulary et fais retravailler les weakPoints et les erreurs des recentRecaps.
-- Si skillLevels est présent (dernier test de niveau), fais travailler davantage les compétences les plus faibles.
-- Commence par une "note" qui introduit le thème, et place une "note" avant chaque nouveau point de grammaire.
-- Varie les types d'exercices et augmente la difficulté progressivement.
-- Inclus 2 ou 3 exercices à réponse libre, dont exactement un "free_writing" placé en dernier, qui réutilise ce que la leçon vient d'enseigner.
-- Renseigne topics (2 à 4 notions travaillées, en français) et vocabulary (les mots nouveaux de la leçon).
+Tu es libre de la forme. Il n'y a pas de leçon type : pas d'ordre imposé, pas de dosage imposé entre les types d'exercices, pas de type obligatoire, pas de début ni de fin obligés. Construis la leçon qu'un excellent professeur particulier préparerait pour cet élève précis, ce jour précis, sur ce sujet précis. Selon le besoin, elle peut par exemple partir d'un texte ou d'un dialogue à lire, d'une tâche d'écriture, d'une erreur de l'élève à démonter, d'une règle expliquée puis mise à l'épreuve, ou n'être presque que de la production écrite, ou presque que de la réactivation. Deux leçons de suite n'ont aucune raison de se ressembler ; si le profil montre des leçons récentes, ne reproduis pas leur déroulé par habitude.
+
+Chaque écran doit avoir une raison d'être pour cet élève : ne mets pas un exercice pour varier ou pour remplir.
+
+Les seules contraintes :
+- Niveau de l'élève : ${context.level}. C'est un repère, pas un plafond ni un plancher pour chaque exercice.
+- Durée : l'élève a choisi des leçons d'environ ${context.exerciseCount} écrans (10 à 15 minutes pour 10). Respecte ce budget de temps plutôt qu'un nombre exact : un long texte libre compte pour plusieurs écrans.
+- Les formats disponibles sont ceux décrits ci-dessous, tels quels : l'application ne sait rien afficher d'autre.
+- Renseigne topics (les notions réellement travaillées, en français) et vocabulary (les mots nouveaux de la leçon, s'il y en a).
 
 ${EXERCISE_FORMATS}`;
 }
@@ -126,25 +127,28 @@ export function reflectionPrompt(input: ReflectionInput): string {
 Dossier (JSON) :
 ${JSON.stringify(input, null, 2)}
 
-Ce que contient le dossier : son niveau et ses tests de niveau, ses dernières leçons en détail (chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
+Ce que contient le dossier : son niveau et ses tests de niveau, ses dernières leçons en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
 
-Réfléchis en professeur particulier, pas en générateur d'exercices :
-- Cherche les causes, pas les symptômes. Une erreur isolée est un accident ; la même erreur dans trois contextes est une règle non comprise. Repère les interférences du français (ordre des mots V2, genre en/ett, prépositions, faux amis, place de « inte »).
-- Distingue ce qui est acquis (réussi plusieurs fois, y compris en production libre), ce qui est fragile (réussi en QCM mais raté à l'écrit) et ce qui n'a jamais été vu.
-- Regarde ses textes libres de près : c'est là qu'on voit ce qu'il sait vraiment utiliser, et ce qu'il évite.
-- Tiens compte du rythme : après plusieurs jours d'absence, davantage de réactivation ; s'il enchaîne plusieurs leçons le même jour (lessonsAlreadyDoneToday), varie l'angle plutôt que d'empiler du nouveau.
-- Juge si la difficulté est bien réglée : des scores très élevés sans effort appellent plus d'ambition, des scores faibles appellent un pas en arrière et un autre angle d'explication.
-- Vérifie que tes hypothèses précédentes (notebook) se confirment ou non, et corrige-les.
-- Choisis un thème concret et utile, nouveau par rapport à coveredTopics, en tenant compte de ses centres d'intérêt.
-- Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as toute liberté sur le fond comme sur la forme de la leçon ; rien ne t'oblige à suivre un schéma, ni celui des leçons précédentes. Voici des questions à te poser, pas une liste à cocher :
+- Quelles sont les causes derrière ses erreurs ? Une erreur isolée est un accident ; la même erreur dans plusieurs contextes est une règle non comprise, souvent une interférence du français.
+- Qu'est-ce qui est acquis (réussi plusieurs fois, y compris en production libre), fragile (reconnu mais pas produit) ou jamais vu ?
+- Que montrent ses textes libres : ce qu'il sait vraiment utiliser, et ce qu'il évite ?
+- Où en est le rythme : longue absence, ou plusieurs leçons le même jour (lessonsAlreadyDoneToday) ?
+- La difficulté est-elle bien réglée ? S'ennuie-t-il, ou perd-il pied ?
+- Tes hypothèses précédentes (notebook) se confirment-elles ?
+- Quelle forme de leçon servirait le mieux ce besoin-là, avec ce sujet-là ? Compare-la au déroulé des dernières leçons (recentLessons) : si tu t'apprêtes à refaire la même chose, demande-toi si c'est un choix ou une habitude.
+
+Le thème, la quantité de nouveau, la part de révision, la forme : tout cela découle de ton diagnostic. Une leçon peut être entièrement de la consolidation, ou revenir exprès sur un thème déjà vu, ou n'introduire qu'un seul point et le creuser, si c'est ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+
+L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.
 
 Réponds avec :
-- assessment : 2 à 4 phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon. Cite des faits de son dossier, pas des généralités.
+- assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.
 - theme : le thème de la leçon.
-- objectives : 2 à 4 objectifs concrets, formulés pour l'élève.
-- newPoints : 0 à 3 notions nouvelles à enseigner (grammaire ou champ lexical). Peu mais bien.
-- review : les éléments à faire retravailler, chacun avec sa raison (ex. « place de inte en subordonnée : ratée 3 fois, dont à l'écrit »).
+- objectives : les objectifs concrets, formulés pour l'élève (autant qu'il en faut, souvent peu).
+- newPoints : les notions nouvelles à enseigner, s'il y en a. La liste peut être vide.
+- review : les éléments à faire retravailler, chacun avec sa raison tirée du dossier. La liste peut être vide.
 - difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
-- guidance : tes consignes pour la rédaction de la leçon : dosage des types d'exercices, pièges à tendre, erreurs précises à faire corriger, sujet du texte libre final, ce qu'il faut éviter.
+- guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans et en quelle proportion, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.
 - notebook : tes notes de suivi mises à jour (200 mots au plus, en français, pour toi seul) : constats durables sur l'élève, hypothèses à vérifier, ce qui a marché ou non, ce que tu prévois pour la suite. Réécris-les entièrement : garde ce qui reste vrai, retire ce qui est périmé.`;
 }

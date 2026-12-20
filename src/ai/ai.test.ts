@@ -104,7 +104,7 @@ describe('prompts', () => {
     expect(prompt).toContain('"level": "A1"');
     expect(prompt).toContain('randonnée');
     expect(prompt).toContain('articles en / ett');
-    expect(prompt).toContain('Environ 10 exercices');
+    expect(prompt).toContain('environ 10 écrans');
     for (const type of ['note', 'multiple_choice', 'fill_blank', 'word_order', 'matching']) {
       expect(prompt).toContain(`"${type}"`);
     }

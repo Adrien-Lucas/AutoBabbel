@@ -29,6 +29,8 @@ export interface ReflectionInput {
     theme: string;
     level: string;
     topics: string[];
+    /** The lesson's screens in order, by type, so the AI can see and avoid a routine. */
+    shape: string[];
     score: string;
     mistakes: { question: string; given: string; expected: string; verdict: string; explanation: string }[];
     writing: { task: string; text: string; verdict: string; corrected?: string; comments?: string[] }[];
@@ -65,6 +67,7 @@ function describeLesson(record: LessonRecord): ReflectionInput['recentLessons'][
     theme: lesson.theme,
     level: lesson.level,
     topics: lesson.topics,
+    shape: lesson.exercises.map((e) => e.type),
     score: `${s.correct}/${s.total}`,
     mistakes: buildRecapInput(record).mistakes.map(({ question, given, expected, verdict, explanation }) => ({
       question,

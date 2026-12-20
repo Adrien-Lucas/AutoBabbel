@@ -7,6 +7,9 @@ import { EMPTY_PROFILE } from '../domain/placement';
 import { DEFAULT_SETTINGS, EMPTY_SUMMARY, lessonId, type Answer, type LessonRecord } from '../domain/types';
 import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
+import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
+import { buildLessonContext } from '../domain/summary';
+import { parseLesson } from '../domain/validate';
 import { completeLesson, dropLesson, generateToday, type Deps } from './session';
 
 const PLAN = {
@@ -149,6 +152,7 @@ describe('reflection before writing', () => {
     expect(input.recentLessons).toHaveLength(1);
     expect(input.recentLessons[0]).toMatchObject({ day: '2026-01-05', title: 'Leçon test', recap: 'Bilan IA', advice: ['Relis.'] });
     expect(input.recentLessons[0]!.mistakes.length).toBeGreaterThan(0);
+    expect(input.recentLessons[0]!.shape).toEqual(['note', 'multiple_choice', 'fill_blank', 'word_order', 'matching']);
     expect(input.recentLessons[0]!.mistakes[0]).toEqual(
       expect.objectContaining({ question: expect.any(String), given: expect.any(String), expected: expect.any(String) }),
     );
@@ -248,5 +252,36 @@ describe('parsePlan', () => {
 
   it.each([null, 'texte', [], {}, { assessment: 'ok', theme: ' ' }, { theme: 'x' }])('rejects %j', (raw) => {
     expect(() => parsePlan(raw)).toThrow(PlanFormatError);
+  });
+});
+
+describe('freedom of form', () => {
+  const context = buildLessonContext(DEFAULT_SETTINGS, EMPTY_SUMMARY);
+  const reflection = reflectionPrompt(buildReflectionInput(DEFAULT_SETTINGS, EMPTY_SUMMARY, EMPTY_PROFILE, [], '2026-01-05'));
+
+  it.each([
+    ['with a plan', lessonPrompt(context, planForWriter(parsePlan(PLAN)))],
+    ['without a plan', lessonPrompt(context)],
+    ['reflection', reflection],
+  ])('imposes no lesson template (%s)', (_, prompt) => {
+    for (const rule of [/Commence par/i, /placé en dernier/i, /exactement un "free_writing"/i, /2 ou 3 exercices/i, /Varie les types/i, /texte libre final/i, /2 à 4 (objectifs|phrases)/, /0 à 3/]) {
+      expect(prompt).not.toMatch(rule);
+    }
+  });
+
+  it('tells the writer the form is free and the plan comes first', () => {
+    const prompt = lessonPrompt(context, planForWriter(parsePlan(PLAN)));
+    expect(prompt).toContain('Tu es libre de la forme');
+    expect(prompt).toContain('Il prime sur tout le reste');
+    expect(prompt).toContain(PLAN.guidance);
+  });
+
+  it('accepts lessons of any shape', () => {
+    const base = { title: 'Libre', theme: 't', objectives: [], topics: [], vocabulary: [] };
+    const meta = { day: '2026-01-05', level: 'A1' as const, createdAt: '2026-01-05T08:00:00.000Z' };
+    const writing = { type: 'free_writing', prompt: 'Écris', instructions: 'Raconte ta journée.', guidance: [], minWords: 40 };
+    const reading = { type: 'note', prompt: 'Lis', title: 'Dialog', body: 'Hej! Vad heter du?', examples: [] };
+    expect(parseLesson({ ...base, exercises: [writing] }, meta).lesson.exercises.map((e) => e.type)).toEqual(['free_writing']);
+    expect(parseLesson({ ...base, exercises: [writing, reading, writing] }, meta).lesson.exercises.map((e) => e.type)).toEqual(['free_writing', 'note', 'free_writing']);
   });
 });
