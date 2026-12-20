@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { formatDay } from '../domain/day';
 import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
@@ -13,6 +14,10 @@ interface Props {
   onGenerate: () => void;
   onOpen: () => void;
   onRecap: () => void;
+  /** Step of the generation in progress. */
+  phase?: 'reflecting' | 'writing';
+  /** Abandons the unfinished lesson. */
+  onDrop: () => void;
   /** `invite`: never tested and not declined. `resume`: a test is in progress. */
   test?: 'invite' | 'resume';
   onTest: () => void;
@@ -21,6 +26,8 @@ interface Props {
 
 export function Home(props: Props) {
   const { day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
+  const [dropping, setDropping] = useState(false);
+  const another = record?.status === 'completed';
   return (
     <div class="screen">
       <header class="brand">
@@ -30,22 +37,6 @@ export function Home(props: Props) {
           <p class="muted small">{formatDay(day)}</p>
         </div>
       </header>
-
-      {!record && (
-        <section class="card hero" aria-label="Leçon du jour">
-          <span class="eyebrow">Leçon du jour</span>
-          <h2>{generating ? 'Ta leçon se prépare…' : 'Prêt pour ta leçon de suédois ?'}</h2>
-          <p class="muted">
-            {generating
-              ? 'Le professeur choisit le thème et écrit les exercices.'
-              : 'Une leçon sur mesure, d’après ton niveau et tes dernières erreurs.'}
-          </p>
-          <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
-            {generating ? <span class="spinner" role="progressbar" aria-label="Génération en cours" /> : <Icon name="spark" />}
-            {generating ? 'Génération…' : error ? 'Réessayer' : 'Générer la leçon'}
-          </button>
-        </section>
-      )}
 
       {error && (
         <p class="banner error" role="alert">
@@ -58,6 +49,12 @@ export function Home(props: Props) {
           <span class="eyebrow">Leçon du jour · {record.lesson.level}</span>
           <h2>{record.lesson.title}</h2>
           {record.lesson.theme && <p class="muted">{record.lesson.theme}</p>}
+          {record.lesson.teacherNote && (
+            <div class="teacher-note">
+              <b>Le mot du professeur</b>
+              <p>{record.lesson.teacherNote}</p>
+            </div>
+          )}
           {record.lesson.objectives.length > 0 && (
             <ul class="objectives">
               {record.lesson.objectives.map((o) => (
@@ -72,6 +69,28 @@ export function Home(props: Props) {
             {progress(record) > 0 || record.position > 0 ? 'Continuer' : 'Commencer'}
             <Icon name="arrow" />
           </button>
+          {dropping ? (
+            <div class="confirm">
+              <p class="small">Abandonner cette leçon ? Tes réponses seront effacées.</p>
+              <button
+                type="button"
+                class="btn ghost"
+                onClick={() => {
+                  setDropping(false);
+                  props.onDrop();
+                }}
+              >
+                Oui, abandonner
+              </button>
+              <button type="button" class="link" onClick={() => setDropping(false)}>
+                Annuler
+              </button>
+            </div>
+          ) : (
+            <button type="button" class="link" onClick={() => setDropping(true)}>
+              Abandonner cette leçon
+            </button>
+          )}
         </section>
       )}
 
@@ -80,10 +99,36 @@ export function Home(props: Props) {
           <span class="eyebrow">Leçon terminée</span>
           <h2>{record.lesson.title}</h2>
           <p>
-            {score(record).correct} bonnes réponses sur {score(record).total}. À demain pour la suite !
+            {score(record).correct} bonnes réponses sur {score(record).total}.
           </p>
           <button type="button" class="btn green" onClick={onRecap}>
             Voir le bilan
+          </button>
+        </section>
+      )}
+
+      {(!record || another) && (
+        <section class="card hero" aria-label={another ? 'Nouvelle leçon' : 'Leçon du jour'}>
+          <span class="eyebrow">{another ? 'Encore une ?' : 'Leçon du jour'}</span>
+          <h2>
+            {generating
+              ? 'Ta leçon se prépare…'
+              : another
+                ? 'Envie de continuer ?'
+                : 'Prêt pour ta leçon de suédois ?'}
+          </h2>
+          <p class="muted">
+            {generating
+              ? props.phase === 'reflecting'
+                ? 'Le professeur relit ton parcours et tes dernières erreurs. Cela peut prendre une minute ou deux.'
+                : 'Le professeur écrit les exercices.'
+              : another
+                ? 'Tu peux faire autant de leçons que tu veux dans la journée.'
+                : 'Une leçon sur mesure, d’après ton niveau et tes dernières erreurs.'}
+          </p>
+          <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
+            {generating ? <span class="spinner" role="progressbar" aria-label="Génération en cours" /> : <Icon name="spark" />}
+            {generating ? 'Génération…' : error ? 'Réessayer' : another ? 'Nouvelle leçon' : 'Générer la leçon'}
           </button>
         </section>
       )}

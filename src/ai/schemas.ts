@@ -195,3 +195,21 @@ export const EVALUATION_SCHEMA = {
   required: ['level', 'justification', 'skills'],
   additionalProperties: false,
 } as const;
+
+const stringList = { type: 'array', items: { type: 'string' } } as const;
+
+export const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    assessment: { type: 'string' },
+    theme: { type: 'string' },
+    objectives: stringList,
+    newPoints: stringList,
+    review: stringList,
+    difficulty: { type: 'string', enum: ['easier', 'same', 'harder'] },
+    guidance: { type: 'string' },
+    notebook: { type: 'string' },
+  },
+  required: ['assessment', 'theme', 'objectives', 'newPoints', 'review', 'difficulty', 'guidance', 'notebook'],
+  additionalProperties: false,
+} as const;

@@ -49,12 +49,37 @@ interface Call {
   body: Record<string, any>;
 }
 
-async function mockApi(page: Page, respond: (call: Call, index: number) => { status: number; json: unknown }) {
+const PLAN = {
+  assessment: 'Tu maîtrises les salutations ; on passe à la météo en revoyant « är ».',
+  theme: 'La météo',
+  objectives: ['Dire le temps qu’il fait'],
+  newPoints: ['det är + adjectif'],
+  review: ['verbe är : raté 1 fois'],
+  difficulty: 'same',
+  guidance: 'Un texte libre sur le temps du jour.',
+  notebook: 'Carnet : élève motivé, oublie les accents.',
+};
+
+const isPlan = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Avant d');
+
+/**
+ * Replaces the Claude API. The reflection that precedes each lesson is
+ * answered with PLAN and kept in `plans`, so `calls` holds only the rest.
+ */
+async function mockApi(
+  page: Page,
+  respond: (call: Call, index: number) => { status: number; json: unknown },
+  plans: Call[] = [],
+) {
   const calls: Call[] = [];
   await page.route('https://api.anthropic.com/**', async (route: Route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const call = { headers: await request.allHeaders(), body: request.postDataJSON() };
+    if (isPlan(call)) {
+      plans.push(call);
+      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(message(PLAN)) });
+    }
     calls.push(call);
     const { status, json } = respond(call, calls.length - 1);
     await route.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(json) });
@@ -85,7 +110,7 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   expect(lessonCall.headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
   expect(lessonCall.body.model).toBe('claude-opus-5-5');
   expect(lessonCall.body.fallbacks).toBe('default');
-  expect(lessonCall.body.output_config.effort).toBe('medium');
+  expect(lessonCall.body.output_config.effort).toBe('high');
   expect(lessonCall.body.output_config.format.type).toBe('json_schema');
   expect(JSON.stringify(lessonCall.body.output_config.format)).toContain('word_order');
   expect(lessonCall.body.system).toContain('professeur de suédois');
@@ -170,6 +195,63 @@ test('the recap falls back to a local one when the API fails after the lesson', 
   await expect(page.getByTestId('recap-summary')).toHaveText('1 bonnes réponses sur 2.');
   await expect(page.getByText(/n’a pas pu être généré/)).toBeVisible();
   await expect(page.locator('.mistake')).toContainText('sol = soleil.');
+});
+
+test('the teacher reflects on the whole record before writing each lesson', async ({ page }) => {
+  const plans: Call[] = [];
+  const calls = await mockApi(page, (call) => ({ status: 200, json: message(isRecap(call) ? RECAP : LESSON) }), plans);
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByText('Le mot du professeur')).toBeVisible();
+  await expect(page.locator('.teacher-note')).toContainText('on passe à la météo');
+
+  expect(plans).toHaveLength(1);
+  expect(plans[0]!.body.output_config.effort).toBe('high');
+  expect(JSON.stringify(plans[0]!.body.output_config.format)).toContain('notebook');
+  expect(plans[0]!.body.messages[0].content).toContain('"recentLessons": []');
+  // The writer gets the plan, not the private notebook.
+  const written: string = calls[0]!.body.messages[0].content;
+  expect(written).toContain('Un texte libre sur le temps du jour.');
+  expect(written).not.toContain('Carnet :');
+
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('radio', { name: 'pluie' }).click();
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('textbox').fill('är');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  // A second lesson the same day: the reflection now reads the first one and its own notebook.
+  await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
+  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
+  expect(plans).toHaveLength(2);
+  const dossier: string = plans[1]!.body.messages[0].content;
+  expect(dossier).toContain('"lessonsAlreadyDoneToday": 1');
+  expect(dossier).toContain('Carnet : élève motivé');
+  expect(dossier).toContain('Leçon venue de Claude');
+  expect(dossier).toContain('"given": "pluie"');
+  expect(dossier).toContain('Bilan écrit par Claude.');
+});
+
+test('the lesson is still written when the reflection fails', async ({ page }) => {
+  await page.route('https://api.anthropic.com/**', async (route: Route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const plan = isPlan({ headers: {}, body: request.postDataJSON() });
+    await route.fulfill({
+      status: plan ? 400 : 200,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(plan ? { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } : message(LESSON)),
+    });
+  });
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
+  await expect(page.getByText('Le mot du professeur')).toHaveCount(0);
 });
 
 const OPEN_LESSON = {

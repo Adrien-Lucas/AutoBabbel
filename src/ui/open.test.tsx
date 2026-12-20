@@ -96,6 +96,7 @@ describe('free writing', () => {
 function app(gradeAnswer: AiProvider['gradeAnswer']) {
   const provider: AiProvider = {
     name: 'demo',
+    planLesson: vi.fn().mockResolvedValue(null),
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_OPEN_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan.', mistakes: [], advice: [], weakPoints: [] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),

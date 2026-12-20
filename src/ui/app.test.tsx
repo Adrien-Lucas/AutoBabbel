@@ -11,6 +11,7 @@ import { MemoryStore } from '../storage/store';
 function setup(overrides: Partial<AiProvider> = {}) {
   const provider: AiProvider = {
     name: 'demo',
+    planLesson: vi.fn().mockResolvedValue(null),
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({
       summary: 'Bilan du professeur.',
@@ -228,7 +229,57 @@ describe('recap', () => {
   });
 });
 
-describe('one lesson per day', () => {
+describe('several lessons a day', () => {
+  it('offers another lesson once today’s is finished, with the teacher’s note', async () => {
+    const planLesson = vi.fn().mockResolvedValue({ assessment: 'Tu progresses bien sur les salutations.', theme: 'Suite', notebook: 'ok' });
+    const { provider } = setup({ name: 'claude', planLesson });
+    await click('Générer la leçon');
+    expect(await screen.findByText('Tu progresses bien sur les salutations.')).toBeTruthy();
+    expect(screen.getByText('Le mot du professeur')).toBeTruthy();
+    await playLesson();
+    await click('Terminer');
+    expect(await screen.findByText('Envie de continuer ?')).toBeTruthy();
+    await click('Nouvelle leçon');
+    await button('Commencer');
+    expect(provider.generateLesson).toHaveBeenCalledTimes(2);
+    expect(planLesson).toHaveBeenLastCalledWith(expect.objectContaining({ lessonsAlreadyDoneToday: 1 }));
+    await click('Historique');
+    expect(await screen.findAllByText('Leçon test')).toHaveLength(2);
+  });
+
+  it('drops the current lesson only after confirmation', async () => {
+    const { repo, provider } = setup();
+    await click('Générer la leçon');
+    await click('Abandonner cette leçon');
+    await click('Annuler');
+    expect(await repo.listLessons()).toHaveLength(1);
+    await click('Abandonner cette leçon');
+    await click('Oui, abandonner');
+    await button('Générer la leçon');
+    expect(await repo.listLessons()).toHaveLength(0);
+    await click('Générer la leçon');
+    await button('Commencer');
+    expect(provider.generateLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it('says what the teacher is doing while generating', async () => {
+    let plan!: (v: unknown) => void;
+    let write!: (v: unknown) => void;
+    setup({
+      name: 'claude',
+      planLesson: vi.fn(() => new Promise((r) => (plan = r))),
+      generateLesson: vi.fn(() => new Promise((r) => (write = r))),
+    });
+    await click('Générer la leçon');
+    expect(await screen.findByText(/relit ton parcours/)).toBeTruthy();
+    plan({ assessment: 'Bien.', theme: 'x' });
+    expect(await screen.findByText('Le professeur écrit les exercices.')).toBeTruthy();
+    write(structuredClone(RAW_LESSON));
+    await button('Commencer');
+  });
+});
+
+describe('the next day', () => {
   it('offers a new lesson the next day and passes on what was learned', async () => {
     const { clock, mount, provider } = setup();
     await click('Générer la leçon');

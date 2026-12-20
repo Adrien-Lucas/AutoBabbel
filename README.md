@@ -1,8 +1,8 @@
 # AutoBabbel
 
-A personal, installable web app (PWA) for learning Swedish from French: one AI-written lesson a day. See [SPEC.md](SPEC.md) for the full specification.
+A personal, installable web app (PWA) for learning Swedish from French: AI-written lessons, one a day or more. See [SPEC.md](SPEC.md) for the full specification.
 
-**Status: milestones 1 to 3.** The core loop (generate today's lesson, play it, get a recap, everything stored on the device), AI grading of translation, error correction and free writing, and the placement test. Streaks, rewards and listening come in later milestones.
+**Status: milestones 1 to 3.** The core loop (generate today's lesson, play it, get a recap, everything stored on the device), AI grading of translation, error correction and free writing, and the placement test. Before each lesson the AI first reviews the learner's record (recent lessons with every mistake and written text, test results, its own running notes) and plans the lesson; several lessons can be done in a day and an unfinished one can be dropped. Streaks, rewards and listening come in later milestones.
 
 The placement test has three stages of four questions. Each stage aims at a level chosen from the answers to the previous one, the last question is a short free text, and the AI then rates the level from A1 to C2 with a justification and an estimate per skill. If the AI cannot rate, the app estimates the level itself and says so. The result sets the level used for lessons and is kept in a level history. Listening is not tested yet.
 
@@ -27,7 +27,7 @@ Without an API key the app runs in **demo mode** with three built-in A1 lessons.
 | `npm run e2e` | End-to-end tests in mobile Chromium (Playwright) |
 | `npm run screenshots` | Walks through the app and saves every screen to `screenshots/` |
 | `npm run check` | All of the above |
-| `ANTHROPIC_API_KEY=... npm run live` | Five real, billed calls to the Claude API: a lesson, a correction, a recap, a test stage and a test rating |
+| `ANTHROPIC_API_KEY=... npm run live` | Six real, billed calls to the Claude API: a reflection, a lesson, a correction, a recap, a test stage and a test rating |
 
 `http://localhost:5173/#gallery` shows every exercise type in every state on one page.
 
@@ -35,7 +35,7 @@ Without an API key the app runs in **demo mode** with three built-in A1 lessons.
 
 - `src/domain/` — pure logic: types, lesson validation, grading, progress, recap, learner summary
 - `src/ai/` — AI providers (Claude, demo), prompts, output schemas
-- `src/logic/session.ts` — generate today's lesson, grade an open answer, complete a lesson
+- `src/logic/session.ts` — reflect then generate a lesson, drop one, grade an open answer, complete a lesson (the reflection's input and plan are in `src/domain/reflection.ts`)
 - `src/logic/placement.ts` — start, continue and rate the placement test (rules in `src/domain/placement.ts`)
 - `src/storage/` — IndexedDB key-value store and typed repository
 - `src/ui/` — screens and one component per exercise type

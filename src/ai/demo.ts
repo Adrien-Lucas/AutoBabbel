@@ -15,6 +15,11 @@ export class DemoProvider implements AiProvider {
 
   constructor(private readonly delayMs = 0) {}
 
+  /** The demo has no tutor: the app skips the reflection for it. */
+  async planLesson(): Promise<unknown> {
+    return null;
+  }
+
   async generateLesson(context: LessonContext): Promise<unknown> {
     if (this.delayMs) await wait(this.delayMs);
     const lesson = DEMO_LESSONS[context.lessonsCompleted % DEMO_LESSONS.length];

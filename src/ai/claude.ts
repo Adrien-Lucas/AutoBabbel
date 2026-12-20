@@ -2,13 +2,14 @@ import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
-import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
-import { AiError, type AiProvider } from './provider';
-import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
+import type { ReflectionInput } from '../domain/reflection';
+import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
+import { AiError, type AiProvider, type WriterPlan } from './provider';
+import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
 export const CLAUDE_MODEL = 'claude-opus-5-5';
 
-type Effort = 'low' | 'medium';
+type Effort = 'low' | 'medium' | 'high';
 
 /**
  * Calls the Claude API straight from the device with the user's own key.
@@ -19,8 +20,12 @@ export class ClaudeProvider implements AiProvider {
 
   constructor(private readonly apiKey: string) {}
 
-  generateLesson(context: LessonContext): Promise<unknown> {
-    return this.ask(lessonPrompt(context), LESSON_SCHEMA, 'medium');
+  planLesson(input: ReflectionInput): Promise<unknown> {
+    return this.ask(reflectionPrompt(input), PLAN_SCHEMA, 'high');
+  }
+
+  generateLesson(context: LessonContext, plan?: WriterPlan): Promise<unknown> {
+    return this.ask(lessonPrompt(context, plan), LESSON_SCHEMA, 'high');
   }
 
   generateRecap(input: RecapInput): Promise<unknown> {
@@ -55,7 +60,8 @@ export class ClaudeProvider implements AiProvider {
     try {
       const response = await client.beta.messages.parse({
         model: CLAUDE_MODEL,
-        max_tokens: 16000,
+        // Thinking counts towards this limit; kept under the size the SDK accepts without streaming.
+        max_tokens: 20000,
         // If the model declines, the API reruns the request on its default fallback model.
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',

@@ -110,6 +110,13 @@ h1, h2, h3 { text-wrap: balance; }
   padding: 10px 12px; border-radius: 12px; background: var(--red-dark); color: #fff;
   font-size: 13px; font-weight: 600; overflow-wrap: anywhere; pointer-events: none;
 }
+.teacher-note { background: rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
+.teacher-note b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 4px; }
+.teacher-note p { margin: 0; }
+.link { background: none; border: 0; padding: 8px; font: inherit; font-size: 15px; font-weight: 700; color: inherit; text-decoration: underline; opacity: 0.9; align-self: center; }
+.confirm { display: flex; flex-direction: column; gap: 8px; }
+.confirm p { margin: 0; text-align: center; }
+.card.hero .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); box-shadow: none; }
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lead { font-size: 17px; line-height: 1.5; }
 .loading .btn { align-self: stretch; }

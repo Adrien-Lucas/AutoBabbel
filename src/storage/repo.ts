@@ -1,6 +1,7 @@
 import {
   DEFAULT_SETTINGS,
   EMPTY_SUMMARY,
+  lessonId,
   type LearnerSummary,
   type LessonRecord,
   type Settings,
@@ -32,11 +33,30 @@ export class Repo {
     return this.store.set(SUMMARY, summary);
   }
 
-  loadLesson(day: string): Promise<LessonRecord | undefined> {
-    return this.store.get<LessonRecord>(LESSON + day);
+  /** Lessons of one day, oldest first. */
+  async lessonsOf(day: string): Promise<LessonRecord[]> {
+    const keys = (await this.store.keys(LESSON + day)).filter((k) => k === LESSON + day || k.startsWith(`${LESSON}${day}#`));
+    const records = await Promise.all(keys.map((k) => this.store.get<LessonRecord>(k)));
+    return records
+      .filter((r): r is LessonRecord => r !== undefined)
+      .sort((a, b) => rank(a) - rank(b));
+  }
+  /** The most recent lesson of a day. */
+  async loadLesson(day: string): Promise<LessonRecord | undefined> {
+    return (await this.lessonsOf(day)).pop();
+  }
+  /** An id no lesson of that day uses: the day itself, then `day#2`, `day#3`… */
+  async nextLessonId(day: string): Promise<string> {
+    const taken = (await this.store.keys(LESSON + day)).map((k) => k.slice(LESSON.length));
+    if (!taken.includes(day)) return day;
+    const numbers = taken.map((id) => Number(id.split('#')[1] ?? 1)).filter((n) => Number.isFinite(n));
+    return `${day}#${Math.max(1, ...numbers) + 1}`;
   }
   saveLesson(record: LessonRecord): Promise<void> {
-    return this.store.set(LESSON + record.lesson.day, record);
+    return this.store.set(LESSON + lessonId(record.lesson), record);
+  }
+  deleteLesson(record: LessonRecord): Promise<void> {
+    return this.store.delete(LESSON + lessonId(record.lesson));
   }
 
   async loadProfile(): Promise<Profile> {
@@ -59,9 +79,11 @@ export class Repo {
 
   /** Every stored lesson, most recent first. */
   async listLessons(): Promise<LessonRecord[]> {
-    const keys = (await this.store.keys(LESSON)).sort().reverse();
+    const keys = await this.store.keys(LESSON);
     const records = await Promise.all(keys.map((k) => this.store.get<LessonRecord>(k)));
-    return records.filter((r): r is LessonRecord => r !== undefined);
+    return records
+      .filter((r): r is LessonRecord => r !== undefined)
+      .sort((a, b) => b.lesson.day.localeCompare(a.lesson.day) || rank(b) - rank(a));
   }
 
   /** Erases lessons, learner summary, tests and level history. Settings are kept. */
@@ -71,4 +93,9 @@ export class Repo {
     await this.store.delete(PROFILE);
     await this.store.delete(TEST);
   }
+}
+
+/** Position of a lesson within its day: 1 for `2026-01-05`, 2 for `2026-01-05#2`. */
+function rank(record: LessonRecord): number {
+  return Number(lessonId(record.lesson).split('#')[1] ?? 1);
 }

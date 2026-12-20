@@ -32,6 +32,9 @@ test('app walkthrough', async ({ page }) => {
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
   await shot(page, '02-home-ready');
+  await page.getByRole('button', { name: 'Abandonner cette leçon' }).click();
+  await shot(page, '02b-home-drop-confirm');
+  await page.getByRole('button', { name: 'Annuler' }).click();
 
   await page.getByRole('button', { name: 'Commencer' }).click();
   await shot(page, '03-note');
@@ -99,6 +102,52 @@ test('app walkthrough', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Réglages' }).click();
   await shot(page, '17-settings');
+});
+
+test('teacher note on a lesson written by the AI', async ({ page }) => {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+  const plan = {
+    assessment:
+      'Tu es à l’aise avec les salutations, mais « en » et « ett » te coûtent encore des points et tes phrases restent très courtes. Aujourd’hui on commande au café : tu reverras le genre des noms et tu écriras trois phrases de suite.',
+    theme: 'Au café',
+    notebook: 'Genre des noms fragile.',
+  };
+  const lesson = {
+    title: 'På kafé',
+    theme: 'Commander au café',
+    objectives: ['Commander une boisson', 'Revoir en / ett'],
+    topics: ['café'],
+    vocabulary: [{ sv: 'kaffe', fr: 'café' }],
+    exercises: [
+      { type: 'note', prompt: 'À retenir', title: 'Jag vill ha…', body: 'Jag vill ha en kaffe = je voudrais un café.', examples: [] },
+      { type: 'multiple_choice', prompt: 'Que veut dire « kaffe » ?', options: ['café', 'thé'], answer: 0, explanation: 'kaffe = café.' },
+    ],
+  };
+  let hold: (() => void) | undefined;
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const isPlan = String(request.postDataJSON().messages[0].content).startsWith('Avant d');
+    if (isPlan) await new Promise<void>((resolve) => (hold = resolve));
+    const text = JSON.stringify(isPlan ? plan : lesson);
+    await route.fulfill({
+      status: 200,
+      headers: cors,
+      contentType: 'application/json',
+      body: JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }),
+    });
+  });
+  await page.clock.setFixedTime(new Date(2026, 0, 5, 9, 0));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByLabel('Clé API Claude').fill('sk-ant-test-key');
+  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByText(/relit ton parcours/)).toBeVisible();
+  await shot(page, '18-home-reflecting');
+  hold!();
+  await expect(page.getByText('Le mot du professeur')).toBeVisible();
+  await shot(page, '19-home-teacher-note');
 });
 
 test('component gallery', async ({ page }) => {

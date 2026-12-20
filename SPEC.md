@@ -8,7 +8,7 @@ AutoBabbel is a personal, single-user mobile app for learning Swedish from Frenc
 
 ### Goals
 
-- One short, personalised lesson per day.
+- One short, personalised lesson per day, with more on demand.
 - Lessons adapt to the user's CEFR level, past lessons and past mistakes.
 - More varied exercise types than Babbel/Duolingo, including open-ended writing.
 - Listening practice from real Swedish audio with transcripts.
@@ -31,12 +31,12 @@ AutoBabbel is a personal, single-user mobile app for learning Swedish from Frenc
 | C3 | Mobile first (portrait phone). Desktop is not a target. |
 | C4 | Interface and explanations are in French; learning content is in Swedish. |
 | C5 | All AI-generated content is text. Audio comes only from existing recordings (§7). |
-| C6 | Running cost is limited to LLM API usage: one lesson generation plus grading calls per day. |
+| C6 | Running cost is limited to LLM API usage: a reflection and a lesson generation per lesson, plus grading calls. |
 
 ## 3. Core concepts
 
 - **Learner profile** — current CEFR level (A1–C2), per-skill estimates (reading, writing, listening, grammar, vocabulary), known weak points, settings.
-- **Lesson** — an ordered script of exercises generated once per day, with a theme and learning objectives.
+- **Lesson** — an ordered script of exercises generated on demand (usually once a day), with a theme and learning objectives.
 - **Exercise** — one step of a lesson: a prompt, an expected answer or grading rubric, and the user's answer with its evaluation.
 - **Recap** — the end-of-lesson summary of mistakes and advice.
 - **History** — every past lesson, answer, evaluation and recap. It is the input for future generation.
@@ -49,14 +49,17 @@ AutoBabbel is a personal, single-user mobile app for learning Swedish from Frenc
 | ID | Requirement |
 |----|-------------|
 | L1 | The home screen shows today's state: no lesson yet, lesson in progress, or lesson completed. |
-| L2 | When no lesson exists for today, a **Generate** button asks the AI to build today's lesson script. |
+| L2 | When no lesson is in progress, a **Generate** button asks the AI to build a lesson script. |
 | L3 | Generation takes into account: current level, per-skill estimates, topics and vocabulary already covered, recurring mistakes, and the previous recaps. |
 | L4 | A lesson includes a mix of new material and review of past mistakes. |
 | L5 | A lesson targets roughly 10–15 minutes (about 8–12 exercises), and contains at least one listening exercise when an audio source is available. |
 | L6 | The whole script is generated up front, so the lesson can then be played without waiting between exercises (except for AI-graded answers). |
-| L7 | One lesson per day. An in-progress lesson can be resumed after closing the app. |
+| L7 | One lesson a day is the habit, but once it is finished the user can generate another, as many times as wanted. Only one lesson is in progress at a time; it can be resumed after closing the app. |
 | L8 | Past lessons can be reopened read-only, with answers, corrections and recap. |
 | L9 | If generation fails, the user sees a clear error and can retry. Nothing is lost. |
+| L10 | An unfinished lesson can be dropped after confirmation: it and its answers are erased and leave no trace in the history or the learner's record. A new one can then be generated. |
+| L11 | Generation has two steps. First the AI reviews the learner's record (level and per-skill estimates, recent lessons with every mistake and every written text and its correction, recurring weak points, test results, time since the last lesson, lessons already done today, and its own notebook) and produces a plan: an assessment, a theme, objectives, new points, points to review, a difficulty adjustment. Then it writes the lesson from that plan. The assessment is shown to the learner on the lesson card. If the first step fails, the lesson is written without a plan. |
+| L12 | The AI keeps a short notebook about the learner, rewritten at each reflection and stored on the device, so that observations carry over beyond the recent lessons. |
 
 ### 4.2 Exercise types
 

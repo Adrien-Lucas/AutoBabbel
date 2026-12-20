@@ -5,6 +5,7 @@ import { generateValidated } from '../ai/retry';
 import { dayKey } from '../domain/day';
 import { buildGradeInput, parseGrade } from '../domain/grading';
 import { latestResult } from '../domain/placement';
+import { buildReflectionInput, parsePlan, planForWriter, type LessonPlan } from '../domain/reflection';
 import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
 import { buildLessonContext, updateSummary } from '../domain/summary';
@@ -24,25 +25,58 @@ export function defaultProvider(settings: Settings): AiProvider {
   return key ? new ClaudeProvider(key) : new DemoProvider(700);
 }
 
-/** Today's lesson: the stored one if it exists, otherwise a newly generated one. */
-export async function generateToday(deps: Deps): Promise<LessonRecord> {
+export type GenerationPhase = 'reflecting' | 'writing';
+
+/**
+ * The lesson to play now: the unfinished one of today if there is one,
+ * otherwise a new lesson. A day can hold several lessons.
+ *
+ * With the AI, a new lesson is written in two steps: the tutor first reads the
+ * learner's whole file and decides what the lesson should be, then writes it.
+ * If the reflection fails, the lesson is written without a plan.
+ */
+export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhase) => void): Promise<LessonRecord> {
   const day = dayKey(deps.now());
-  const existing = await deps.repo.loadLesson(day);
-  if (existing) return existing;
+  const latest = await deps.repo.loadLesson(day);
+  if (latest?.status === 'in_progress') return latest;
 
   const settings = await deps.repo.loadSettings();
   const summary = await deps.repo.loadSummary();
+  const profile = await deps.repo.loadProfile();
   const provider = deps.provider(settings);
-  const lastTest = latestResult(await deps.repo.loadProfile());
-  const context = buildLessonContext(settings, summary, lastTest?.skills);
+  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills);
 
+  let plan: LessonPlan | undefined;
+  if (provider.name !== 'demo') {
+    onPhase?.('reflecting');
+    try {
+      const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day);
+      plan = await generateValidated(() => provider.planLesson(input), parsePlan);
+    } catch {
+      // No plan: the lesson is written from the compact profile alone.
+    }
+  }
+
+  onPhase?.('writing');
+  const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
-    () => provider.generateLesson(context),
+    () => (plan ? provider.generateLesson(context, planForWriter(plan)) : provider.generateLesson(context)),
     (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }),
   );
+  if (id !== day) lesson.id = id;
+  if (plan) {
+    lesson.teacherNote = plan.assessment;
+    if (plan.notebook) await deps.repo.saveSummary({ ...summary, notebook: plan.notebook });
+  }
   const record = newRecord(lesson);
   await deps.repo.saveLesson(record);
   return record;
+}
+
+/** Abandons an unfinished lesson. Nothing of it is kept; finished lessons cannot be dropped. */
+export async function dropLesson(deps: Deps, record: LessonRecord): Promise<void> {
+  if (record.status === 'completed') return;
+  await deps.repo.deleteLesson(record);
 }
 
 /** Asks the AI to grade an open answer. Throws when the AI is unreachable or answers nonsense twice. */

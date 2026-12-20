@@ -5,9 +5,10 @@ import {
   EMPTY_SUMMARY,
   type LearnerSummary,
   type LessonRecord,
+  lessonId,
   type Settings,
 } from './domain/types';
-import { completeLesson, generateToday, gradeOpenAnswer, type Deps } from './logic/session';
+import { completeLesson, dropLesson, generateToday, gradeOpenAnswer, type Deps, type GenerationPhase } from './logic/session';
 import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
@@ -57,6 +58,7 @@ export function App({ deps }: { deps: Deps }) {
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [generating, setGenerating] = useState(false);
+  const [phase, setPhase] = useState<GenerationPhase | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [test, setTest] = useState<PlacementTest | undefined>();
@@ -102,13 +104,21 @@ export function App({ deps }: { deps: Deps }) {
     setGenerating(true);
     setError(undefined);
     try {
-      setRecord(await generateToday(deps));
+      setRecord(await generateToday(deps, setPhase));
       setLessons(await deps.repo.listLessons());
     } catch (e) {
       setError(message(e));
     } finally {
       setGenerating(false);
+      setPhase(undefined);
     }
+  };
+
+  const drop = async () => {
+    if (!record) return;
+    await dropLesson(deps, record);
+    setRecord(await deps.repo.loadLesson(day));
+    setLessons(await deps.repo.listLessons());
   };
 
   const saveRecord = (next: LessonRecord) => {
@@ -204,6 +214,8 @@ export function App({ deps }: { deps: Deps }) {
           summary={summary}
           demo={!settings.apiKey}
           generating={generating}
+          phase={phase}
+          onDrop={drop}
           error={error}
           onGenerate={generate}
           onOpen={() => setScreen({ name: 'lesson' })}
@@ -285,7 +297,7 @@ export function App({ deps }: { deps: Deps }) {
         <HistoryScreen
           lessons={lessons}
           onOpen={(d) => {
-            const found = lessons.find((l) => l.lesson.day === d);
+            const found = lessons.find((l) => lessonId(l.lesson) === d);
             if (found) setScreen({ name: 'recap', record: found, from: 'history' });
           }}
         />

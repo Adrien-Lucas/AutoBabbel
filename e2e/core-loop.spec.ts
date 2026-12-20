@@ -151,6 +151,37 @@ test('the next day brings a different lesson; the first stays in the history', a
   await expect(page.getByRole('heading', { name: 'Historique' })).toBeVisible();
 });
 
+test('a second lesson the same day, and dropping one', async ({ page }) => {
+  await start(page);
+  await playThrough(page, FIRST, () => 'right');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  await expect(page.getByText('Envie de continuer ?')).toBeVisible();
+  await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
+  await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
+
+  // Dropping asks first, and survives a reload.
+  await page.getByRole('button', { name: 'Abandonner cette leçon' }).click();
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await page.getByRole('button', { name: 'Abandonner cette leçon' }).click();
+  await page.getByRole('button', { name: 'Oui, abandonner' }).click();
+  await expect(page.getByRole('button', { name: 'Nouvelle leçon' })).toBeVisible();
+  await reload(page);
+  await page.getByRole('button', { name: 'Historique' }).click();
+  await expect(page.locator('.history-item')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
+  await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await playThrough(page, SECOND, () => 'right');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: 'Historique' }).click();
+  const items = page.locator('.history-item');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText(SECOND);
+  await expect(items.nth(1)).toContainText(FIRST);
+});
+
 test('settings persist and reset clears progress', async ({ page }) => {
   await start(page);
   await page.getByRole('button', { name: 'Quitter la leçon' }).click();

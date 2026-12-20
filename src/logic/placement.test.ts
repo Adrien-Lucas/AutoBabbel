@@ -13,6 +13,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
   const demo = new DemoProvider();
   const provider: AiProvider = {
     name: 'claude',
+    planLesson: vi.fn().mockResolvedValue(null),
     generateLesson: vi.fn(),
     generateRecap: vi.fn(),
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: 'ok', comments: [] }),

@@ -1,8 +1,8 @@
 import { formatDay } from '../domain/day';
 import { score } from '../domain/progress';
-import type { LessonRecord } from '../domain/types';
+import { lessonId, type LessonRecord } from '../domain/types';
 
-export function HistoryScreen({ lessons, onOpen }: { lessons: LessonRecord[]; onOpen: (day: string) => void }) {
+export function HistoryScreen({ lessons, onOpen }: { lessons: LessonRecord[]; onOpen: (id: string) => void }) {
   return (
     <div class="screen">
       <h1 class="screen-title">Historique</h1>
@@ -18,11 +18,11 @@ export function HistoryScreen({ lessons, onOpen }: { lessons: LessonRecord[]; on
             const s = score(record);
             return (
               <button
-                key={record.lesson.day}
+                key={lessonId(record.lesson)}
                 type="button"
                 class="history-item"
                 disabled={!done}
-                onClick={() => onOpen(record.lesson.day)}
+                onClick={() => onOpen(lessonId(record.lesson))}
               >
                 <span class="grow">
                   <b>{record.lesson.title}</b>

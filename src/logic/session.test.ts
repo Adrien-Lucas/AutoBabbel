@@ -11,6 +11,7 @@ import { completeLesson, defaultProvider, generateToday, gradeOpenAnswer, type D
 function fakeProvider(overrides: Partial<AiProvider> = {}): AiProvider {
   return {
     name: 'demo',
+    planLesson: vi.fn().mockResolvedValue(null),
     generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_LESSON)),
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan IA', mistakes: [], advice: ['c'], weakPoints: ['accents'] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),

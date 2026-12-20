@@ -1,0 +1,252 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DemoProvider } from '../ai/demo';
+import type { AiProvider } from '../ai/provider';
+import { finishedRecord, RAW_LESSON, RAW_OPEN_LESSON, RIGHT, WRONG } from '../domain/fixtures';
+import { buildReflectionInput, parsePlan, PlanFormatError, planForWriter } from '../domain/reflection';
+import { EMPTY_PROFILE } from '../domain/placement';
+import { DEFAULT_SETTINGS, EMPTY_SUMMARY, lessonId, type Answer, type LessonRecord } from '../domain/types';
+import { Repo } from '../storage/repo';
+import { MemoryStore } from '../storage/store';
+import { completeLesson, dropLesson, generateToday, type Deps } from './session';
+
+const PLAN = {
+  assessment: 'Tu confonds encore en et ett : on y revient avec le thème du café.',
+  theme: 'Au café',
+  objectives: ['Commander une boisson'],
+  newPoints: ['vill ha'],
+  review: ['en / ett : raté 2 fois'],
+  difficulty: 'same',
+  guidance: 'Deux exercices sur en / ett, texte libre : commander.',
+  notebook: 'Élève régulier. Genre des noms fragile.',
+};
+
+function setup(overrides: Partial<AiProvider> = {}) {
+  const demo = new DemoProvider();
+  const provider: AiProvider = {
+    name: 'claude',
+    planLesson: vi.fn().mockResolvedValue(structuredClone(PLAN)),
+    generateLesson: vi.fn().mockImplementation(async () => structuredClone(RAW_LESSON)),
+    generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan IA', mistakes: [], advice: ['Relis.'], weakPoints: ['en / ett'] }),
+    gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'partial', corrected: 'Tack, hej då!', comments: ['Accent manquant.'] }),
+    generateTestStage: (input) => demo.generateTestStage(input),
+    evaluateTest: (input) => demo.evaluateTest(input),
+    ...overrides,
+  };
+  const repo = new Repo(new MemoryStore());
+  const clock = { date: new Date(2026, 0, 5, 9) };
+  const deps: Deps = { repo, provider: () => provider, now: () => clock.date };
+  return { deps, repo, provider, clock };
+}
+
+/** Answers the fixture lesson and closes it. */
+async function finish(deps: Deps, record: LessonRecord, answers: Record<string, Answer> = RIGHT) {
+  const played = finishedRecord(answers, record.lesson.day);
+  return completeLesson(deps, { ...played, lesson: record.lesson });
+}
+
+describe('several lessons a day', () => {
+  it('returns the unfinished lesson instead of writing another', async () => {
+    const { deps, provider } = setup();
+    const first = await generateToday(deps);
+    expect(await generateToday(deps)).toEqual(first);
+    expect(provider.generateLesson).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes another lesson the same day once the first is finished', async () => {
+    const { deps, repo, clock } = setup();
+    const first = await generateToday(deps);
+    await finish(deps, first);
+    clock.date = new Date(2026, 0, 5, 14);
+    const second = await generateToday(deps);
+    expect(lessonId(first.lesson)).toBe('2026-01-05');
+    expect(lessonId(second.lesson)).toBe('2026-01-05#2');
+    expect(second.status).toBe('in_progress');
+    expect(await repo.loadLesson('2026-01-05')).toEqual(second);
+    expect((await repo.listLessons()).map((l) => lessonId(l.lesson))).toEqual(['2026-01-05#2', '2026-01-05']);
+
+    await finish(deps, second);
+    clock.date = new Date(2026, 0, 5, 20);
+    expect(lessonId((await generateToday(deps)).lesson)).toBe('2026-01-05#3');
+    expect((await repo.loadSummary()).lessonsCompleted).toBe(2);
+  });
+
+  it('keeps the lessons of other days apart', async () => {
+    const { deps, repo, clock } = setup();
+    await finish(deps, await generateToday(deps));
+    await generateToday(deps);
+    clock.date = new Date(2026, 0, 6, 9);
+    expect(await repo.loadLesson('2026-01-06')).toBeUndefined();
+    expect(lessonId((await generateToday(deps)).lesson)).toBe('2026-01-06');
+    expect(await repo.lessonsOf('2026-01-05')).toHaveLength(2);
+  });
+});
+
+describe('dropLesson', () => {
+  it('erases an unfinished lesson, so a new one can be written', async () => {
+    const { deps, repo, provider } = setup();
+    const first = await generateToday(deps);
+    await dropLesson(deps, first);
+    expect(await repo.listLessons()).toEqual([]);
+    expect((await repo.loadSummary()).lessonsCompleted).toBe(0);
+    const again = await generateToday(deps);
+    expect(lessonId(again.lesson)).toBe('2026-01-05');
+    expect(provider.generateLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls back on the finished lesson of the day when the second one is dropped', async () => {
+    const { deps, repo } = setup();
+    const first = await finish(deps, await generateToday(deps));
+    await dropLesson(deps, await generateToday(deps));
+    expect(await repo.loadLesson('2026-01-05')).toEqual(first);
+  });
+
+  it('never erases a finished lesson', async () => {
+    const { deps, repo } = setup();
+    const done = await finish(deps, await generateToday(deps));
+    await dropLesson(deps, done);
+    expect(await repo.listLessons()).toHaveLength(1);
+  });
+});
+
+describe('reflection before writing', () => {
+  it('plans first, writes from the plan, and keeps the note and the notebook', async () => {
+    const { deps, repo, provider } = setup();
+    const phases: string[] = [];
+    const record = await generateToday(deps, (p) => phases.push(p));
+    expect(phases).toEqual(['reflecting', 'writing']);
+    expect(provider.planLesson).toHaveBeenCalledWith(
+      expect.objectContaining({ today: '2026-01-05', lessonsCompleted: 0, daysSinceLastLesson: null, recentLessons: [], notebook: '' }),
+    );
+    const [, plan] = vi.mocked(provider.generateLesson).mock.calls[0]!;
+    expect(plan).toEqual({
+      theme: 'Au café',
+      objectives: ['Commander une boisson'],
+      newPoints: ['vill ha'],
+      review: ['en / ett : raté 2 fois'],
+      difficulty: 'same',
+      guidance: 'Deux exercices sur en / ett, texte libre : commander.',
+    });
+    expect(record.lesson.teacherNote).toBe(PLAN.assessment);
+    expect((await repo.loadSummary()).notebook).toBe(PLAN.notebook);
+  });
+
+  it('gives the next reflection the detail of past lessons and its own notebook', async () => {
+    const { deps, repo, provider, clock } = setup();
+    await finish(deps, await generateToday(deps), { ...RIGHT, ...WRONG });
+    expect((await repo.loadSummary()).notebook).toBe(PLAN.notebook);
+
+    clock.date = new Date(2026, 0, 8, 9);
+    await generateToday(deps);
+    const input = vi.mocked(provider.planLesson).mock.calls[1]![0];
+    expect(input).toMatchObject({
+      today: '2026-01-08',
+      lessonsCompleted: 1,
+      daysSinceLastLesson: 3,
+      lessonsAlreadyDoneToday: 0,
+      notebook: PLAN.notebook,
+      weakPoints: [{ label: 'en / ett', count: 1 }],
+    });
+    expect(input.recentLessons).toHaveLength(1);
+    expect(input.recentLessons[0]).toMatchObject({ day: '2026-01-05', title: 'Leçon test', recap: 'Bilan IA', advice: ['Relis.'] });
+    expect(input.recentLessons[0]!.mistakes.length).toBeGreaterThan(0);
+    expect(input.recentLessons[0]!.mistakes[0]).toEqual(
+      expect.objectContaining({ question: expect.any(String), given: expect.any(String), expected: expect.any(String) }),
+    );
+  });
+
+  it('counts the lessons already done today', async () => {
+    const { deps, provider } = setup();
+    await finish(deps, await generateToday(deps));
+    await generateToday(deps);
+    expect(vi.mocked(provider.planLesson).mock.calls[1]![0]).toMatchObject({ lessonsAlreadyDoneToday: 1, daysSinceLastLesson: 0 });
+  });
+
+  it('writes the lesson without a plan when the reflection fails', async () => {
+    const { deps, repo, provider } = setup({ planLesson: vi.fn().mockRejectedValue(new Error('offline')) });
+    const record = await generateToday(deps);
+    expect(record.lesson.teacherNote).toBeUndefined();
+    expect(vi.mocked(provider.generateLesson).mock.calls[0]).toHaveLength(1);
+    expect((await repo.loadSummary()).notebook).toBeUndefined();
+  });
+
+  it('retries an unusable plan once, then goes on without it', async () => {
+    const planLesson = vi.fn().mockResolvedValue({ theme: '' });
+    const { deps } = setup({ planLesson });
+    expect((await generateToday(deps)).lesson.title).toBe('Leçon test');
+    expect(planLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips the reflection in demo mode', async () => {
+    const { deps, provider } = setup({ name: 'demo' });
+    const phases: string[] = [];
+    const record = await generateToday(deps, (p) => phases.push(p));
+    expect(provider.planLesson).not.toHaveBeenCalled();
+    expect(phases).toEqual(['writing']);
+    expect(record.lesson.teacherNote).toBeUndefined();
+  });
+
+  it('keeps the notebook when a lesson is completed', async () => {
+    const { deps, repo } = setup();
+    await finish(deps, await generateToday(deps));
+    expect(await repo.loadSummary()).toMatchObject({ lessonsCompleted: 1, notebook: PLAN.notebook });
+  });
+});
+
+describe('buildReflectionInput', () => {
+  it('includes the texts the learner wrote, with their correction', async () => {
+    const { deps, repo, provider } = setup({ generateLesson: vi.fn().mockResolvedValue(structuredClone(RAW_OPEN_LESSON)) });
+    const record = await generateToday(deps);
+    const [first] = record.lesson.exercises;
+    const answer: Answer = { type: 'translation', text: 'Tack, hej da' };
+    const evaluation = { verdict: 'partial' as const, correct: false, corrected: 'Tack, hej då!', comments: ['Accent manquant.'] };
+    const played: LessonRecord = {
+      ...record,
+      position: record.lesson.exercises.length - 1,
+      results: Object.fromEntries(record.lesson.exercises.map((e) => [e.id, { answer, evaluation }])),
+    };
+    await completeLesson(deps, played);
+    expect(provider.gradeAnswer).not.toHaveBeenCalled();
+    const input = buildReflectionInput(DEFAULT_SETTINGS, await repo.loadSummary(), EMPTY_PROFILE, await repo.listLessons(), '2026-01-05');
+    expect(first?.type).toBe('translation');
+    expect(input.recentLessons[0]!.writing[0]).toEqual({
+      task: expect.any(String),
+      text: 'Tack, hej da',
+      verdict: 'partial',
+      corrected: 'Tack, hej då!',
+      comments: ['Accent manquant.'],
+    });
+  });
+
+  it('ignores unfinished lessons, keeps the six most recent, and adds test results', () => {
+    const lessons = Array.from({ length: 8 }, (_, i) => {
+      const record = finishedRecord(RIGHT, `2026-01-0${i + 1}`);
+      const lesson = { ...record.lesson, createdAt: `2026-01-0${i + 1}T08:00:00.000Z` };
+      return { ...record, lesson, status: i === 7 ? ('in_progress' as const) : ('completed' as const) };
+    });
+    const profile = {
+      ...EMPTY_PROFILE,
+      tests: [{ date: '2026-01-02T10:00:00.000Z', level: 'A2' as const, justification: 'ok', source: 'ai' as const, score: { correct: 8, total: 12 }, skills: { grammar: 'A2' as const, vocabulary: 'B1' as const, reading: 'A2' as const, writing: 'A1' as const } }],
+    };
+    const input = buildReflectionInput({ ...DEFAULT_SETTINGS, interests: ' ski ' }, EMPTY_SUMMARY, profile, lessons.reverse(), '2026-01-10');
+    expect(input.recentLessons.map((l) => l.day)).toEqual(['2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07']);
+    expect(input.daysSinceLastLesson).toBe(3);
+    expect(input.interests).toBe('ski');
+    expect(input.skillLevels).toEqual({ grammar: 'A2', vocabulary: 'B1', reading: 'A2', writing: 'A1' });
+    expect(input.placementTests).toEqual([expect.objectContaining({ date: '2026-01-02', level: 'A2', justification: 'ok' })]);
+  });
+});
+
+describe('parsePlan', () => {
+  it('cleans a plan and hides the notebook from the writer', () => {
+    const plan = parsePlan({ ...PLAN, difficulty: 'impossible', objectives: ['a', '', 3, 'b'], notebook: 'x'.repeat(5000) });
+    expect(plan.difficulty).toBe('same');
+    expect(plan.objectives).toEqual(['a', 'b']);
+    expect(plan.notebook).toHaveLength(2500);
+    expect(planForWriter(plan)).not.toHaveProperty('notebook');
+    expect(planForWriter(plan)).not.toHaveProperty('assessment');
+  });
+
+  it.each([null, 'texte', [], {}, { assessment: 'ok', theme: ' ' }, { theme: 'x' }])('rejects %j', (raw) => {
+    expect(() => parsePlan(raw)).toThrow(PlanFormatError);
+  });
+});

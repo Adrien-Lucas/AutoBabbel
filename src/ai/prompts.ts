@@ -1,5 +1,7 @@
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
+import type { ReflectionInput } from '../domain/reflection';
+import type { WriterPlan } from './provider';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
 
@@ -30,12 +32,21 @@ Les trois types suivants sont à réponse libre, et c'est toi qui corrigeras la 
 
 Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
 
-export function lessonPrompt(context: LessonContext): string {
-  return `Écris la leçon du jour.
+export function lessonPrompt(context: LessonContext, plan?: WriterPlan): string {
+  return `Écris la prochaine leçon.
 
 Profil de l'élève (JSON) :
 ${JSON.stringify(context, null, 2)}
 
+${
+  plan
+    ? `Plan de la leçon, que tu as arrêté après avoir relu tout le dossier de l'élève (JSON) :
+${JSON.stringify(plan, null, 2)}
+
+Suis ce plan : son thème, ses objectifs, ses points nouveaux (newPoints), ce qu'il fait réviser (review), son niveau de difficulté par rapport aux leçons précédentes (difficulty) et ses consignes (guidance). Il prime sur les consignes générales ci-dessous quand elles divergent.
+`
+    : ''
+}
 Consignes :
 - Niveau visé : ${context.level}. Environ ${context.exerciseCount} exercices, pour 10 à 15 minutes.
 - Choisis un thème nouveau par rapport à coveredTopics${context.interests ? ', en tenant compte des centres d’intérêt' : ''}.
@@ -107,4 +118,33 @@ ${JSON.stringify(input, null, 2)}
 - justification : 2 à 3 phrases en français, adressées à l'élève (tu), qui s'appuient sur ses réponses : ce qui est acquis, ce qui bloque le niveau suivant.
 - skills : une estimation par compétence (grammar, vocabulary, reading, writing). Quand une compétence a peu de réponses, reste proche du niveau global.
 Le test est court : en cas de doute entre deux niveaux, choisis le plus bas.`;
+}
+
+export function reflectionPrompt(input: ReflectionInput): string {
+  return `Avant d'écrire la prochaine leçon, relis le dossier complet de ton élève et décide ce dont il a besoin maintenant.
+
+Dossier (JSON) :
+${JSON.stringify(input, null, 2)}
+
+Ce que contient le dossier : son niveau et ses tests de niveau, ses dernières leçons en détail (chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
+
+Réfléchis en professeur particulier, pas en générateur d'exercices :
+- Cherche les causes, pas les symptômes. Une erreur isolée est un accident ; la même erreur dans trois contextes est une règle non comprise. Repère les interférences du français (ordre des mots V2, genre en/ett, prépositions, faux amis, place de « inte »).
+- Distingue ce qui est acquis (réussi plusieurs fois, y compris en production libre), ce qui est fragile (réussi en QCM mais raté à l'écrit) et ce qui n'a jamais été vu.
+- Regarde ses textes libres de près : c'est là qu'on voit ce qu'il sait vraiment utiliser, et ce qu'il évite.
+- Tiens compte du rythme : après plusieurs jours d'absence, davantage de réactivation ; s'il enchaîne plusieurs leçons le même jour (lessonsAlreadyDoneToday), varie l'angle plutôt que d'empiler du nouveau.
+- Juge si la difficulté est bien réglée : des scores très élevés sans effort appellent plus d'ambition, des scores faibles appellent un pas en arrière et un autre angle d'explication.
+- Vérifie que tes hypothèses précédentes (notebook) se confirment ou non, et corrige-les.
+- Choisis un thème concret et utile, nouveau par rapport à coveredTopics, en tenant compte de ses centres d'intérêt.
+- Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+
+Réponds avec :
+- assessment : 2 à 4 phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon. Cite des faits de son dossier, pas des généralités.
+- theme : le thème de la leçon.
+- objectives : 2 à 4 objectifs concrets, formulés pour l'élève.
+- newPoints : 0 à 3 notions nouvelles à enseigner (grammaire ou champ lexical). Peu mais bien.
+- review : les éléments à faire retravailler, chacun avec sa raison (ex. « place de inte en subordonnée : ratée 3 fois, dont à l'écrit »).
+- difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
+- guidance : tes consignes pour la rédaction de la leçon : dosage des types d'exercices, pièges à tendre, erreurs précises à faire corriger, sujet du texte libre final, ce qu'il faut éviter.
+- notebook : tes notes de suivi mises à jour (200 mots au plus, en français, pour toi seul) : constats durables sur l'élève, hypothèses à vérifier, ce qui a marché ou non, ce que tu prévois pour la suite. Réécris-les entièrement : garde ce qui reste vrai, retire ce qui est périmé.`;
 }

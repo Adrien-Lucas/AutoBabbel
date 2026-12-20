@@ -8,7 +8,9 @@ import { ClaudeProvider } from '../src/ai/claude';
 import { buildGradeInput, parseGrade } from '../src/domain/grading';
 import { buildStageInput, parseEvaluation, parseStage } from '../src/domain/placement';
 import { buildRecapInput, parseRecap } from '../src/domain/recap';
+import { EMPTY_PROFILE } from '../src/domain/placement';
 import { buildLessonContext } from '../src/domain/summary';
+import { buildReflectionInput, parsePlan, planForWriter } from '../src/domain/reflection';
 import { newRecord } from '../src/domain/progress';
 import { DEFAULT_SETTINGS, EMPTY_SUMMARY, isOpen, type Answer, type LessonRecord } from '../src/domain/types';
 import { parseLesson } from '../src/domain/validate';
@@ -35,7 +37,11 @@ test.skipIf(!key)('lesson, correction and recap against the real API', async () 
 
   // 1. Lesson
   const context = buildLessonContext(settings, EMPTY_SUMMARY);
-  const raw = (await call('lesson', () => provider.generateLesson(context))) as { exercises?: unknown[] };
+  const dossier = buildReflectionInput(settings, EMPTY_SUMMARY, EMPTY_PROFILE, [], '2026-01-05');
+  const plan = parsePlan(await call('reflection', () => provider.planLesson(dossier)));
+  console.log(`  note: ${plan.assessment}`);
+  console.log(`  theme: ${plan.theme}; notebook: ${plan.notebook.length} characters`);
+  const raw = (await call('lesson', () => provider.generateLesson(context, planForWriter(plan)))) as { exercises?: unknown[] };
   const { lesson } = parseLesson(raw, { day: '2026-01-05', level: settings.level, createdAt: new Date().toISOString() });
   const types = lesson.exercises.map((e) => e.type);
   console.log(`  "${lesson.title}" — kept ${lesson.exercises.length} of ${raw.exercises?.length ?? '?'} exercises`);

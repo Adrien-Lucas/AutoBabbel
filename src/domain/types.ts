@@ -106,13 +106,21 @@ export type GradedExercise = LocalExercise | OpenExercise;
 
 export const OPEN_TYPES = ['translation', 'error_correction', 'free_writing'] as const;
 
+export function lessonId(lesson: Lesson): string {
+  return lesson.id ?? lesson.day;
+}
+
 export function isOpen(exercise: Exercise): exercise is OpenExercise {
   return (OPEN_TYPES as readonly string[]).includes(exercise.type);
 }
 
 export interface Lesson {
-  /** Local day key, `YYYY-MM-DD`. One lesson per day. */
+  /** Storage id. Absent on the first lesson of a day, whose id is the day itself. */
+  id?: string;
+  /** Local day key, `YYYY-MM-DD`. A day can hold several lessons. */
   day: string;
+  /** The tutor's word to the learner on why this lesson, from the reflection before writing it. */
+  teacherNote?: string;
   createdAt: string;
   level: Cefr;
   title: string;
@@ -208,6 +216,8 @@ export interface LearnerSummary {
   vocabulary: WordPair[];
   weakPoints: WeakPoint[];
   recentRecaps: { day: string; title: string; score: string; summary: string }[];
+  /** The AI tutor's private running notes on the learner, rewritten at each reflection. */
+  notebook?: string;
 }
 
 export const EMPTY_SUMMARY: LearnerSummary = {

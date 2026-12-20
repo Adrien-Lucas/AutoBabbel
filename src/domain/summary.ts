@@ -59,6 +59,7 @@ export function updateSummary(
 
   const s = score(record);
   return {
+    ...summary,
     lessonsCompleted: summary.lessonsCompleted + 1,
     topics: mergeStrings(summary.topics, lesson.topics, MAX_TOPICS),
     vocabulary: mergeVocabulary(summary.vocabulary, lesson.vocabulary),
