@@ -1,3 +1,4 @@
+import { NEWS_CREDIT } from '../domain/news';
 import { AUDIO_CREDIT } from '../domain/listening';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
@@ -125,7 +126,9 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         </>
       )}
 
-      <p class="muted small">{AUDIO_CREDIT}</p>
+      <p class="muted small">
+        {AUDIO_CREDIT} {NEWS_CREDIT}
+      </p>
 
       {confirming ? (
         <div class="card">

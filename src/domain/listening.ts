@@ -49,9 +49,9 @@ export function clipMap(index: readonly Clip[]): Map<string, AudioClip> {
   return new Map(index.map(({ id, text, seconds }) => [id, { id, text, seconds }]));
 }
 
-/** Ids of the recordings a lesson plays, each once. */
+/** Ids of the recordings and news bulletins a lesson plays, each once. */
 export function lessonClips(lesson: Lesson): string[] {
-  return [...new Set(lesson.exercises.flatMap((e) => (e.audio ? [e.audio.id] : [])))];
+  return [...new Set(lesson.exercises.flatMap((e) => (e.audio ? [e.audio.id] : e.news ? [e.news.id] : [])))];
 }
 
 /** Reads the index served with the app. No index means lessons without listening. */
@@ -68,5 +68,6 @@ export async function fetchClips(): Promise<Clip[]> {
 
 /** Downloads a lesson's recordings ahead, so the service worker can serve them offline. */
 export function warmClips(ids: readonly string[]): void {
-  for (const id of ids) void fetch(clipUrl(id)).catch(() => undefined);
+  // News bulletins are streamed from Sveriges Radio, not stored.
+  for (const id of ids.filter((i) => !i.startsWith('sr-'))) void fetch(clipUrl(id)).catch(() => undefined);
 }

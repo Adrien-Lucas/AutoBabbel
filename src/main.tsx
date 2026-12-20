@@ -1,3 +1,4 @@
+import { fetchNews } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
 import { render } from 'preact';
 import { App } from './app';
@@ -33,6 +34,7 @@ if (location.hash === '#gallery') {
     now: () => new Date(),
     clips: fetchClips,
     warm: warmClips,
+    news: fetchNews,
   };
   render(<App deps={deps} />, root);
 }

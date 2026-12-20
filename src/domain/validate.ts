@@ -1,6 +1,6 @@
 import { BLANK } from './describe';
 import { normalize } from './grading';
-import type { AudioClip, Cefr, Exercise, Lesson, WordPair } from './types';
+import type { AudioClip, NewsBroadcast, Cefr, Exercise, Lesson, WordPair } from './types';
 
 /** The AI answer cannot be used as a lesson at all. */
 export class LessonFormatError extends Error {
@@ -36,7 +36,11 @@ type Draft = Exercise extends infer E ? (E extends Exercise ? Omit<E, 'id'> : ne
  * `clips` are the recordings an exercise may refer to by its `clip` field: an
  * exercise built on a recording that does not exist is unusable.
  */
-export function parseExercise(raw: unknown, clips?: ReadonlyMap<string, AudioClip>): Draft | null {
+export function parseExercise(
+  raw: unknown,
+  clips?: ReadonlyMap<string, AudioClip>,
+  broadcasts?: ReadonlyMap<string, NewsBroadcast>,
+): Draft | null {
   if (!isObj(raw)) return null;
   const wanted = str(raw.clip);
   const audio = wanted ? clips?.get(wanted) : undefined;
@@ -52,9 +56,13 @@ export function parseExercise(raw: unknown, clips?: ReadonlyMap<string, AudioCli
       explanation: str(raw.explanation) || undefined,
     };
   }
+  const bulletin = str(raw.news);
+  const news = bulletin ? broadcasts?.get(bulletin) : undefined;
+  if (bulletin && !news) return null;
   const draft = parseSilent(raw);
-  // A note is read, not listened to.
-  return draft && audio && draft.type !== 'note' ? { ...draft, audio } : draft;
+  // A note is read, not listened to. One sound per exercise: a recording comes before a bulletin.
+  if (!draft || draft.type === 'note') return draft;
+  return audio ? { ...draft, audio } : news ? { ...draft, news } : draft;
 }
 
 function parseSilent(raw: Obj): Draft | null {
@@ -175,6 +183,7 @@ export function parseLesson(
   raw: unknown,
   meta: { day: string; level: Cefr; createdAt?: string },
   clips?: ReadonlyMap<string, AudioClip>,
+  broadcasts?: ReadonlyMap<string, NewsBroadcast>,
 ): ParsedLesson {
   if (!isObj(raw)) throw new LessonFormatError('La réponse n’est pas un objet.');
   const title = str(raw.title);
@@ -186,7 +195,7 @@ export function parseLesson(
   const exercises: Exercise[] = [];
   let skipped = 0;
   for (const item of raw.exercises) {
-    const draft = parseExercise(item, clips);
+    const draft = parseExercise(item, clips, broadcasts);
     if (draft) exercises.push({ ...draft, id: `e${exercises.length + 1}` } as Exercise);
     else skipped++;
   }

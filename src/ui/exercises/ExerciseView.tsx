@@ -1,3 +1,4 @@
+import { NewsPlayer } from './NewsPlayer';
 import { AudioPlayer } from './AudioPlayer';
 import { DictationView } from './Dictation';
 import type { Exercise } from '../../domain/types';
@@ -11,10 +12,11 @@ import { WordOrderView } from './WordOrder';
 
 /** Picks the renderer for an exercise type. A new type needs one line here. */
 export function ExerciseView(props: ExerciseProps<Exercise>) {
-  const { audio } = props.exercise;
+  const { audio, news } = props.exercise;
   return (
     <>
       {audio && <AudioPlayer clip={audio} />}
+      {news && <NewsPlayer news={news} />}
       <Silent {...props} />
     </>
   );

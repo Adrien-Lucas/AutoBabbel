@@ -10,6 +10,7 @@ import { MemoryStore } from '../storage/store';
 import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
 import { buildLessonContext } from '../domain/summary';
 import { parseLesson } from '../domain/validate';
+import { SR_EPISODES } from '../domain/news.fixture';
 import { completeLesson, dropLesson, generateToday, type Deps } from './session';
 
 const PLAN = {
@@ -342,5 +343,56 @@ describe('listening in lessons', () => {
     // Exercises that need a recording cannot be played and are left out.
     expect(record.lesson.exercises.some((e) => e.audio || e.type === 'dictation')).toBe(false);
     expect(record.lesson.exercises.length).toBeGreaterThan(0);
+  });
+});
+
+describe('news in lessons', () => {
+  const NEWS_LESSON = {
+    ...RAW_LESSON,
+    exercises: [
+      { type: 'multiple_choice', prompt: 'Quels sujets ?', options: ['a', 'b'], answer: 0, explanation: 'x', clip: '', news: 'sr-2907963' },
+      { type: 'multiple_choice', prompt: 'Journal inconnu', options: ['a', 'b'], answer: 0, explanation: 'x', clip: '', news: 'sr-0' },
+      ...RAW_LESSON.exercises,
+    ],
+  };
+  const at = new Date(1797623700000 + 40 * 3_600_000);
+
+  it('offers the latest bulletins, attaches the chosen one, and does not offer it again', async () => {
+    const base = setup({ generateLesson: vi.fn().mockImplementation(async () => structuredClone(NEWS_LESSON)) });
+    const news = vi.fn().mockResolvedValue(SR_EPISODES);
+    const warm = vi.fn();
+    const deps: Deps = { ...base.deps, now: () => at, news, warm };
+    const record = await generateToday(deps);
+    const offered = vi.mocked(base.provider.planLesson).mock.calls[0]![0].news;
+    expect(offered.map((n) => n.id)).toEqual(['sr-2907963', 'sr-2907816']);
+    expect(vi.mocked(base.provider.generateLesson).mock.calls[0]![0].news).toEqual(offered);
+    const [first] = record.lesson.exercises;
+    expect(first!.news).toMatchObject({ id: 'sr-2907963', audioUrl: expect.stringContaining('.mp3') });
+    expect(record.lesson.exercises.filter((e) => e.news)).toHaveLength(1);
+    expect(warm).toHaveBeenCalledWith(['sr-2907963']);
+
+    const results = Object.fromEntries(
+      record.lesson.exercises
+        .filter((e) => e.type !== 'note')
+        .map((e) => [e.id, { answer: { type: 'multiple_choice' as const, choice: 0 }, evaluation: { verdict: 'correct' as const, correct: true } }]),
+    );
+    await completeLesson(deps, { ...record, results, position: record.lesson.exercises.length - 1 });
+    expect((await base.repo.loadSummary()).heardClips).toEqual(['sr-2907963']);
+    await generateToday(deps);
+    expect(vi.mocked(base.provider.planLesson).mock.calls[1]![0].news.map((n) => n.id)).not.toContain('sr-2907963');
+  });
+
+  it('writes the lesson without news when Sveriges Radio cannot be reached', async () => {
+    const base = setup();
+    const record = await generateToday({ ...base.deps, now: () => at, news: () => Promise.reject(new Error('offline')) });
+    expect(vi.mocked(base.provider.generateLesson).mock.calls[0]![0].news).toBeUndefined();
+    expect(record.lesson.title).toBe('Leçon test');
+  });
+
+  it('does not ask for the news in demo mode', async () => {
+    const base = setup({ name: 'demo' });
+    const news = vi.fn();
+    await generateToday({ ...base.deps, news });
+    expect(news).not.toHaveBeenCalled();
   });
 });

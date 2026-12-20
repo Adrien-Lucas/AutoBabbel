@@ -1,5 +1,5 @@
 import { lessonClips } from './listening';
-import type { AudioClip } from './types';
+import type { AudioClip, NewsBroadcast } from './types';
 import { normalize } from './grading';
 import { score } from './progress';
 import {
@@ -90,15 +90,25 @@ export interface LessonContext {
   skillLevels?: Record<string, string>;
   /** Recordings the lesson may use for listening exercises. */
   audioClips?: AudioClip[];
+  /** News bulletins the lesson may be built on. Only their summary is known. */
+  news?: NewsOffer[];
 }
+
+/** What the AI is told about a bulletin. */
+export type NewsOffer = Pick<NewsBroadcast, 'id' | 'program' | 'date' | 'summary' | 'seconds'>;
+
+export const newsOffers = (list: readonly NewsBroadcast[]): NewsOffer[] =>
+  list.map(({ id, program, date, summary, seconds }) => ({ id, program, date, summary, seconds }));
 
 export function buildLessonContext(
   settings: Settings,
   summary: LearnerSummary,
   skillLevels?: Record<string, string>,
   audioClips: AudioClip[] = [],
+  news: readonly NewsBroadcast[] = [],
 ): LessonContext {
   return {
+    ...(news.length > 0 ? { news: newsOffers(news) } : {}),
     ...(audioClips.length > 0 ? { audioClips } : {}),
     ...(skillLevels ? { skillLevels } : {}),
     level: settings.level,

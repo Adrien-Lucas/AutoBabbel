@@ -5,6 +5,7 @@ export const BLANK = '___';
 /** One-line text of what was asked, for the recap, the history and the AI. */
 export function describeQuestion(ex: GradedExercise): string {
   const asked = describeAsked(ex);
+  if (ex.news) return `${asked} (à l’écoute du journal ${ex.news.program} du ${ex.news.date}, résumé : « ${ex.news.summary} »)`;
   return ex.audio && ex.type !== 'dictation' ? `${asked} (à l’écoute de : « ${ex.audio.text} »)` : asked;
 }
 

@@ -167,6 +167,8 @@ Listening exercises use existing recordings that come with a transcript.
 
 **In use: FLEURS (Google), Swedish part, CC BY 4.0.** 949 read sentences of 4 to 22 words (news and encyclopedia style, several speakers, normal speed) are shipped with the app as compressed audio (25 MB in all, loaded one clip at a time) with an index of their transcripts. For each lesson the app draws 16 recordings short enough for the level and not heard yet, and gives their transcripts to the AI, which decides whether and how to use them. Any exercise except a note can be done on a recording (the transcript stays hidden until the answer), and a dictation exercise is corrected on the device word by word. Because the sentences are demanding, the task is adapted to the level, not the recording. A lesson's recordings are downloaded when it is generated so it can be played offline.
 
+**In use for news: Klartext, Sveriges Radio.** Klartext is a five-minute news bulletin in simple Swedish, aired on weekdays. When a lesson is generated with the AI, the app asks Sveriges Radio's open API for the latest bulletins and offers the AI the two most recent ones not listened to yet (at most six days old), with their official summary of the day's stories. The API provides the audio and that summary, but no transcript, so the AI only asks what the summary lets it know for certain, or asks the learner to retell what was understood; the grader is told the same. The audio is streamed from Sveriges Radio, never stored or republished by the app. The API is documented by Sveriges Radio as no longer maintained: if it stops answering, lessons are written without news.
+
 Other sources, as checked in December 2026:
 
 | Source | Finding |
@@ -174,7 +176,7 @@ Other sources, as checked in December 2026:
 | Tatoeba | Checked: only 206 Swedish sentences have audio, two words long on average, one speaker, no reuse licence. Not usable. |
 | Mozilla Common Voice (Swedish) | CC0, short everyday sentences: the best fit for beginners. Not checked: the dataset needs an account to download and could not be fetched. Could be added to the shipped corpus the same way as FLEURS. |
 | Wikimedia Commons / Lingua Libre | Single-word pronunciations under free licences. Not checked. Would suit vocabulary and sound discrimination. |
-| Sveriges Radio — Radio Sweden på lätt svenska | Easy-Swedish news. Not checked; copyrighted, and exact transcripts are uncertain. |
+| Sveriges Radio — Radio Sweden på lätt svenska | Checked: ten-minute daily bulletin, audio available through the same API, but its description only names the authors, so there is nothing to build questions on. The website refuses automated access. |
 | 8 Sidor, LibriVox | Not checked. |
 
 | ID | Requirement |

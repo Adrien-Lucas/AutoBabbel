@@ -1,3 +1,4 @@
+import { parseNews } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
 import { ClaudeProvider } from '../ai/claude';
 import { DemoProvider } from '../ai/demo';
@@ -23,6 +24,8 @@ export interface Deps {
   clips?: () => Promise<Clip[]>;
   /** Called with the recordings of a new lesson, to download them ahead. */
   warm?: (ids: string[]) => void;
+  /** The raw answer of Sveriges Radio's API listing its latest news bulletins. */
+  news?: () => Promise<unknown>;
 }
 
 export function defaultProvider(settings: Settings): AiProvider {
@@ -51,13 +54,18 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const provider = deps.provider(settings);
   const index = (await deps.clips?.().catch(() => [])) ?? [];
   const candidates = pickClips(index, settings.level, summary.heardClips ?? []);
-  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, candidates);
+  // The built-in demo lessons are fixed: no need to ask for today's news.
+  const news =
+    provider.name === 'demo' || !deps.news
+      ? []
+      : parseNews(await deps.news().catch(() => null), deps.now(), summary.heardClips ?? []);
+  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, candidates, news);
 
   let plan: LessonPlan | undefined;
   if (provider.name !== 'demo') {
     onPhase?.('reflecting');
     try {
-      const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates);
+      const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates, news);
       plan = await generateValidated(() => provider.planLesson(input), parsePlan);
     } catch {
       // No plan: the lesson is written from the compact profile alone.
@@ -68,7 +76,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
     () => (plan ? provider.generateLesson(context, planForWriter(plan)) : provider.generateLesson(context)),
-    (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }, clipMap(index)),
+    (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }, clipMap(index), new Map(news.map((n) => [n.id, n]))),
   );
   if (id !== day) lesson.id = id;
   if (plan) {

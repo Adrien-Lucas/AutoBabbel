@@ -112,11 +112,11 @@ const exercise = {
   ],
 } as const;
 
-/** `clip` is required so it costs no optional parameter: an empty string means no recording. */
+/** `clip` and `news` are required so they cost no optional parameter: an empty string means none. */
 const withClip = (variant: { properties: object; required: readonly string[] }) => ({
   ...variant,
-  properties: { ...variant.properties, clip: { type: 'string' } },
-  required: [...variant.required, 'clip'],
+  properties: { ...variant.properties, clip: { type: 'string' }, news: { type: 'string' } },
+  required: [...variant.required, 'clip', 'news'],
 });
 
 const lessonExercise = {

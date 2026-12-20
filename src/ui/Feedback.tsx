@@ -34,6 +34,11 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           Tu as hésité sur : <span class="answer">{given}</span>
         </p>
       )}
+      {exercise.news && verdict !== 'pending' && (
+        <p>
+          Résumé de Sveriges Radio : <span class="answer" lang="sv">{exercise.news.summary}</span>
+        </p>
+      )}
       {exercise.audio && verdict !== 'pending' && (
         <p>
           Tu as entendu : <span class="answer" lang="sv">{exercise.audio.text}</span>

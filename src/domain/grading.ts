@@ -120,10 +120,22 @@ export interface GradeInput {
   reference?: string;
   guidance?: string[];
   minWords?: number;
+  /** The exercise was done by ear on this recording: its exact words. */
+  heard?: string;
+  /** The exercise is about a news bulletin of which only this official summary is known. */
+  newsSummary?: string;
   answer: string;
 }
 
 export function buildGradeInput(exercise: GradedExercise, answer: Answer, level: string): GradeInput {
+  return {
+    ...gradeInput(exercise, answer, level),
+    ...(exercise.audio ? { heard: exercise.audio.text } : {}),
+    ...(exercise.news ? { newsSummary: exercise.news.summary } : {}),
+  };
+}
+
+function gradeInput(exercise: GradedExercise, answer: Answer, level: string): GradeInput {
   const text = 'text' in answer ? answer.text.trim() : '';
   switch (exercise.type) {
     case 'translation':

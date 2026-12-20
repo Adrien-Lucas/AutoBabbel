@@ -17,7 +17,23 @@ export interface AudioClip {
   seconds: number;
 }
 
+/** A news bulletin from Sveriges Radio, streamed from its site. Only its official summary is known, not what is said word for word. */
+export interface NewsBroadcast {
+  /** `sr-` followed by the episode id. */
+  id: string;
+  program: string;
+  title: string;
+  /** Day it was aired, `YYYY-MM-DD`. */
+  date: string;
+  summary: string;
+  seconds: number;
+  audioUrl: string;
+  pageUrl: string;
+}
+
 interface ExerciseBase {
+  /** When present, the exercise is about this news bulletin, to be listened to first. */
+  news?: NewsBroadcast;
   /** When present, the exercise is done by ear: a player is shown above it. */
   audio?: AudioClip;
   /** Assigned by the app when the lesson is validated. */

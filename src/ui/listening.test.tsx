@@ -123,6 +123,50 @@ describe('other exercises by ear', () => {
   });
 });
 
+describe('news bulletin', () => {
+  const bulletin = {
+    id: 'sr-1',
+    program: 'Klartext',
+    title: 'Klartext',
+    date: '2026-12-18',
+    summary: 'Årets influensavaccin fungerar sämre än vanligt.',
+    seconds: 300,
+    audioUrl: 'https://static-cdn.sr.se/a.mp3',
+    pageUrl: 'https://www.sverigesradio.se/avsnitt/1',
+  };
+  const onNews = { ...silent, audio: undefined, news: bulletin, id: 'n1' } as Exercise;
+  const question = { ...heard, audio: undefined, news: bulletin, id: 'n2' } as Exercise;
+
+  it('streams the bulletin from Sveriges Radio with the browser controls, without its summary', () => {
+    const { container } = view(onNews);
+    const audio = container.querySelector('.news audio') as HTMLAudioElement;
+    expect(audio.getAttribute('src')).toBe('https://static-cdn.sr.se/a.mp3');
+    expect(audio.controls).toBe(true);
+    expect(audio.getAttribute('preload')).toBe('none');
+    expect(container.textContent).toContain('Klartext · Sveriges Radio');
+    expect(container.textContent).toContain('18 décembre');
+    expect(container.textContent).toContain('5 min');
+    expect(container.textContent).not.toContain('influensavaccin');
+    expect(screen.getByRole('link', { name: 'Ouvrir sur sverigesradio.se' }).getAttribute('href')).toBe(bulletin.pageUrl);
+    expect(container.querySelector('.audio')).toBeNull();
+  });
+
+  it('resumes where the previous exercise on the same bulletin stopped', () => {
+    const first = view(question);
+    const audio = first.container.querySelector('.news audio') as HTMLAudioElement;
+    audio.currentTime = 42;
+    fireEvent.timeUpdate(audio);
+    first.unmount();
+    const next = view(onNews);
+    expect((next.container.querySelector('.news audio') as HTMLAudioElement).currentTime).toBe(42);
+  });
+
+  it('shows the official summary once the question is answered', () => {
+    view(question, { type: 'multiple_choice', choice: 0 });
+    expect(screen.getByRole('status').textContent).toContain('Résumé de Sveriges Radio : Årets influensavaccin fungerar sämre än vanligt.');
+  });
+});
+
 describe('a lesson with listening in the app', () => {
   it('plays through a listening question and a dictation, and credits the recordings', async () => {
     const demo = new DemoProvider();

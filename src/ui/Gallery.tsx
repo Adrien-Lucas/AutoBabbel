@@ -52,9 +52,30 @@ export function Gallery() {
   const match = pick('matching');
   const clip = { id: '213', text: 'Ingen var i lägenheten.', seconds: 3 };
   const heard: Exercise = { ...mc, id: 'l1', audio: clip, prompt: 'Écoute. De quoi parle-t-on ?', question: undefined, options: ['D’un appartement vide', 'D’un restaurant complet'], answer: 0 };
+  const onNews: Exercise = {
+    ...mc,
+    id: 'n1',
+    prompt: 'Écoute le journal. Quel sujet n’est pas traité aujourd’hui ?',
+    question: undefined,
+    options: ['Le vaccin contre la grippe', 'Le prix de l’électricité', 'Le chien de service de l’année'],
+    answer: 1,
+    explanation: 'Les trois sujets du jour : le vaccin, un artiste, et le chien Scott.',
+    news: {
+      id: 'sr-2907963',
+      program: 'Klartext',
+      title: 'Klartext',
+      date: '2026-12-18',
+      summary: 'Årets influensavaccin fungerar sämre än vanligt. Konstnären Henrik Pätzke berättar om sitt skapande. Scott är årets tjänstehund.',
+      seconds: 300,
+      audioUrl: 'https://static-cdn.sr.se/laddahem/podradio/2026/12/klartext.mp3',
+      pageUrl: 'https://www.sverigesradio.se/avsnitt/2907963',
+    },
+  };
   const dictation: Exercise = { id: 'l2', type: 'dictation', prompt: 'Écris ce que tu entends', audio: clip, translation: 'Personne n’était dans l’appartement.', explanation: 'Le « ä » de lägenheten est long.' };
   return (
     <div class="gallery">
+      <Case title="news" exercise={onNews} />
+      <Case title="news, answered" exercise={onNews} answer={{ type: 'multiple_choice', choice: 0 }} />
       <Case title="listening, multiple choice" exercise={heard} />
       <Case title="listening, answered" exercise={heard} answer={{ type: 'multiple_choice', choice: 0 }} />
       <Case title="dictation" exercise={dictation} />

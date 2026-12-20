@@ -40,6 +40,17 @@ const LISTENING = `Écoute. Le profil contient audioClips : de vrais enregistrem
 - Un même enregistrement peut servir à plusieurs exercices de suite (comprendre d'abord, écrire ensuite). N'utilise que les id de audioClips.
 - L'élève veut entraîner son oreille régulièrement, mais rien n'est obligatoire : utilise un enregistrement quand il sert cette leçon, et laisse l'audio de côté sinon.`;
 
+const NEWS = `Actualité du jour. Le profil contient news : les derniers journaux « Klartext » de Sveriges Radio (cinq minutes d'actualité en suédois simple, dit posément), que l'élève n'a pas encore écoutés. Pour chacun tu as son id, sa date, sa durée et summary : le résumé officiel des sujets traités. Tu n'as PAS la transcription : tu ne sais pas ce qui est dit mot pour mot.
+
+- Tous les types d'exercices sauf "note" et "dictation" ont un champ news : mets-y l'id d'un journal pour que l'exercice porte sur son écoute, ou une chaîne vide. L'application affiche alors le lecteur du journal (pause, retour en arrière) au-dessus de l'exercice, sans montrer le résumé, puis le montre après la réponse. Un exercice ne peut pas avoir à la fois clip et news.
+- Ne pose que des questions dont tu connais la réponse avec certitude grâce au résumé (quels sujets sont traités, ce qui est annoncé sur tel sujet) ou qui demandent à l'élève ce qu'il a compris (texte libre : raconter une des nouvelles, donner son avis). N'invente aucun détail du journal : ni chiffre, ni nom, ni citation qui ne figure pas dans le résumé.
+- Une écoute de cinq minutes se prépare : une "note" avant (sans champ news) peut annoncer les sujets en français ou donner le vocabulaire utile, selon ce que tu veux lui laisser découvrir. Plusieurs exercices de suite peuvent porter sur le même journal ; le lecteur garde sa position.
+- Compte l'écoute dans le budget de temps de la leçon. Ce n'est pas pour tous les jours ni pour tous les niveaux : propose-le quand cela sert l'élève, et pour un débutant demande seulement de reconnaître les sujets ou quelques mots.`;
+
+const NEWS_FOR_PLAN = `
+
+Actualité : news liste les derniers journaux « Klartext » de Sveriges Radio (cinq minutes d'actualité du jour en suédois simple) que l'élève n'a pas encore écoutés, avec le résumé officiel de leurs sujets. Tu n'as pas leur transcription. Une leçon peut s'appuyer sur l'un d'eux pour une compréhension orale : préparer l'écoute, vérifier les sujets compris, faire raconter une nouvelle. L'élève aime travailler sur l'actualité, mais pas forcément tous les jours : à toi de juger, et de citer l'id retenu dans guidance.`;
+
 const LISTENING_FOR_PLAN = `
 
 Écoute : audioClips liste de vrais enregistrements de locuteurs suédois (phrases d'actualité ou d'encyclopédie, à vitesse normale, souvent plus difficiles que le niveau de l'élève) disponibles pour cette leçon. Tout exercice peut se faire à l'oreille sur l'un d'eux, et il existe une dictée corrigée mot à mot. C'est la tâche qu'on adapte au niveau, pas l'enregistrement. L'élève veut entraîner son oreille régulièrement ; à toi de juger quand et comment, et de citer les id retenus dans guidance.`;
@@ -72,7 +83,7 @@ Les seules contraintes :
 
 ${EXERCISE_FORMATS}${context.audioClips?.length ? `
 
-${LISTENING}` : ''}`;
+${LISTENING}` : ''}${context.news?.length ? `\n\n${NEWS}` : ''}`;
 }
 
 export function recapPrompt(input: RecapInput): string {
@@ -96,6 +107,8 @@ Critères :
 - "translation" : la réponse est juste si elle rend fidèlement le sens de source dans une langue correcte. reference est un exemple, pas la seule réponse possible : accepte toute traduction correcte et naturelle.
 - "error_correction" : la réponse est juste si la faute de source est corrigée et qu'aucune autre n'a été ajoutée.
 - "free_writing" : juge le texte au niveau ${input.level}. Il doit répondre à task, compter au moins minWords mots et être compréhensible. N'exige pas ce qui dépasse le niveau.
+- Si heard est présent, l'exercice s'est fait à l'oreille : heard est ce que l'élève a entendu, mot pour mot.
+- Si newsSummary est présent, l'élève répond après avoir écouté un journal radio dont tu ne connais que ce résumé officiel. Juge la langue et la cohérence avec le résumé ; ne sanctionne pas un détail que tu ne peux pas vérifier, et ne le confirme pas non plus.
 - Ignore la casse et la ponctuation finale. Des accents manquants (å, ä, ö) sont une vraie faute.
 
 Réponds avec :
@@ -154,7 +167,7 @@ Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as to
 
 Le thème, la quantité de nouveau, la part de révision, la forme : tout cela découle de ton diagnostic. Une leçon peut être entièrement de la consolidation, ou revenir exprès sur un thème déjà vu, ou n'introduire qu'un seul point et le creuser, si c'est ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
-L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}
+L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}${input.news.length > 0 ? NEWS_FOR_PLAN : ''}
 
 Réponds avec :
 - assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.

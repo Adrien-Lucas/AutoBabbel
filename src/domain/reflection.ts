@@ -1,8 +1,9 @@
+import { newsOffers, type NewsOffer } from './summary';
 import { describeGiven, describeQuestion } from './describe';
 import { gradedExercises, score } from './progress';
 import { latestResult, type Profile } from './placement';
 import { buildRecapInput } from './recap';
-import { EXERCISE_COUNT, isOpen, lessonId, type AudioClip, type LearnerSummary, type LessonRecord, type Settings } from './types';
+import { EXERCISE_COUNT, isOpen, lessonId, type AudioClip, type NewsBroadcast, type LearnerSummary, type LessonRecord, type Settings } from './types';
 
 const RECENT_LESSONS = 6;
 const MAX_NOTEBOOK = 2500;
@@ -23,6 +24,8 @@ export interface ReflectionInput {
   weakPoints: { label: string; count: number; lastSeen: string }[];
   /** Recordings available for listening exercises in the next lesson. */
   audioClips: AudioClip[];
+  /** News bulletins available for a listening comprehension. Only their summary is known. */
+  news: NewsOffer[];
   placementTests: { date: string; level: string; justification: string; skills: Record<string, string> }[];
   /** Most recent last. Full detail: every mistake and every text the learner wrote. */
   recentLessons: {
@@ -92,6 +95,7 @@ export function buildReflectionInput(
   lessons: LessonRecord[],
   today: string,
   audioClips: AudioClip[] = [],
+  news: readonly NewsBroadcast[] = [],
 ): ReflectionInput {
   const completed = lessons
     .filter((l) => l.status === 'completed')
@@ -111,6 +115,7 @@ export function buildReflectionInput(
     knownVocabulary: summary.vocabulary.slice(-200).map((p) => p.sv),
     weakPoints: summary.weakPoints.slice(0, 12),
     audioClips,
+    news: newsOffers(news),
     placementTests: profile.tests.slice(-2).map(({ date, level, justification, skills: s }) => ({
       date: date.slice(0, 10),
       level,

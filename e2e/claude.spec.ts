@@ -311,6 +311,88 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   expect(again.map((c: { id: string }) => c.id)).not.toContain('213');
 });
 
+test('news: the latest Sveriges Radio bulletin is offered, played and questioned from its summary', async ({ page }) => {
+  const aired = Date.now() - 20 * 3_600_000;
+  const episode = (id: number, at: number, description: string) => ({
+    id,
+    title: 'Klartext – nyheter på ett enklare sätt',
+    description,
+    url: `https://www.sverigesradio.se/avsnitt/${id}`,
+    publishdateutc: `/Date(${at})/`,
+    listenpodfile: { duration: 300, url: `https://static-cdn.sr.se/laddahem/podradio/klartext_${id}.mp3` },
+  });
+  const summary = 'Årets influensavaccin fungerar sämre än vanligt. Scott är årets tjänstehund.';
+  let asked = 0;
+  await page.route('https://api.sr.se/**', async (route) => {
+    asked++;
+    await route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify({ episodes: [episode(11, aired, summary), episode(10, aired - 7_200_000, summary), episode(9, aired - 86_400_000, 'Elen är dyr just nu. Israel har fått en ny premiärminister.')] }),
+    });
+  });
+  await page.route('https://static-cdn.sr.se/**', (route) => route.fulfill({ path: 'public/audio/fleurs/213.ogg', contentType: 'audio/ogg' }));
+
+  const NEWS_LESSON = {
+    ...LESSON,
+    title: 'Les nouvelles du jour',
+    exercises: [
+      { type: 'note', prompt: 'Avant d’écouter', title: 'Le journal Klartext', body: 'Écoute les cinq minutes en entier.', examples: [] },
+      { type: 'multiple_choice', prompt: 'Quel animal est à l’honneur ?', options: ['Un chien', 'Un chat'], answer: 0, explanation: 'tjänstehund = chien de service.', clip: '', news: 'sr-11' },
+      { type: 'free_writing', prompt: 'Raconte', instructions: 'Raconte une des nouvelles en suédois.', guidance: [], minWords: 3, clip: '', news: 'sr-11' },
+    ],
+  };
+  const plans: Call[] = [];
+  const calls = await mockApi(
+    page,
+    (call) => {
+      if (isRecap(call)) return { status: 200, json: message(RECAP) };
+      if (isGrade(call)) return { status: 200, json: message({ verdict: 'correct', corrected: 'Vaccinet fungerar sämre i år.', comments: [] }) };
+      return { status: 200, json: message(NEWS_LESSON) };
+    },
+    plans,
+  );
+  await setKey(page);
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: 'Les nouvelles du jour' })).toBeVisible();
+  expect(asked).toBe(1);
+
+  // The AI was offered the two distinct bulletins with their summaries, not the audio address.
+  const dossier: string = plans[0]!.body.messages[0].content;
+  expect(dossier).toContain('"id": "sr-11"');
+  expect(dossier).toContain('"id": "sr-9"');
+  expect(dossier).not.toContain('"id": "sr-10"');
+  expect(calls[0]!.body.messages[0].content).toContain(summary);
+  expect(calls[0]!.body.messages[0].content).not.toContain('static-cdn');
+
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const player = page.locator('.news audio');
+  await expect(player).toHaveAttribute('src', 'https://static-cdn.sr.se/laddahem/podradio/klartext_11.mp3');
+  await expect(body(page)).not.toContainText('influensavaccin');
+  await player.evaluate((a: HTMLAudioElement) => a.play());
+  await expect.poll(() => player.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.3);
+  await page.getByRole('radio', { name: 'Un chien' }).click();
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toContainText(`Résumé de Sveriges Radio : ${summary}`);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+
+  await page.getByRole('textbox').fill('Vaccinet fungerar sämre i år.');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
+  // The grader knows it only has the summary.
+  expect(calls[1]!.body.messages[0].content).toContain(`"newsSummary": "${summary}"`);
+  await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await page.getByRole('button', { name: 'Terminer' }).click();
+
+  // Next lesson: that bulletin is no longer offered.
+  await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
+  await expect.poll(() => plans.length).toBe(2);
+  expect(plans[1]!.body.messages[0].content).not.toContain('"id": "sr-11"');
+  expect(plans[1]!.body.messages[0].content).toContain('"id": "sr-9"');
+});
+
 const OPEN_LESSON = {
   ...LESSON,
   title: 'Leçon à réponses libres',
