@@ -369,3 +369,6 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 
 .btn.file { position: relative; cursor: pointer; }
 .btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; }
+
+.gen-progress { display: flex; align-items: center; gap: 12px; }
+.gen-progress b { font-size: 18px; font-weight: 800; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }

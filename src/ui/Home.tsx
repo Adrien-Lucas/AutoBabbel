@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { generationPercent, loadTimes } from '../domain/genprogress';
 import { formatDay } from '../domain/day';
 import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
@@ -35,6 +36,30 @@ interface Props {
   claiming: boolean;
   rewardError?: string;
   onClaim: () => void;
+}
+
+/** Estimated progress of the generation in progress, from the time earlier ones took. */
+function GenerationProgress({ phase, demo }: { phase?: 'reflecting' | 'writing'; demo: boolean }) {
+  const [times] = useState(() => loadTimes(demo ? 'demo' : 'ai'));
+  const [since, setSince] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setSince(Date.now());
+    setNow(Date.now());
+  }, [phase]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+  const percent = generationPercent(phase, now - since, times, !demo);
+  return (
+    <div class="gen-progress">
+      <div class="bar" role="progressbar" aria-label="Avancement de la génération" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+        <i style={{ width: `${percent}%` }} />
+      </div>
+      <b data-testid="generation-percent">{percent} %</b>
+    </div>
+  );
 }
 
 export function Home(props: Props) {
@@ -141,8 +166,9 @@ export function Home(props: Props) {
                 ? 'Tu peux faire autant de leçons que tu veux dans la journée.'
                 : 'Une leçon sur mesure, d’après ton niveau et tes dernières erreurs.'}
           </p>
+          {generating && <GenerationProgress phase={props.phase} demo={demo} />}
           <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
-            {generating ? <span class="spinner" role="progressbar" aria-label="Génération en cours" /> : <Icon name="spark" />}
+            {generating ? <span class="spinner" aria-hidden="true" /> : <Icon name="spark" />}
             {generating ? 'Génération…' : error ? 'Réessayer' : another ? 'Nouvelle leçon' : 'Générer la leçon'}
           </button>
         </section>

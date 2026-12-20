@@ -29,6 +29,7 @@ import {
 import { SettingsScreen } from './ui/Settings';
 import type { Backup } from './storage/backup';
 import { suggestRetest } from './domain/retest';
+import { learn, loadTimes, saveTimes } from './domain/genprogress';
 import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
 import { claimReward, completedDays, streakState } from './logic/rewards';
@@ -116,8 +117,29 @@ export function App({ deps }: { deps: Deps }) {
   const generate = async () => {
     setGenerating(true);
     setError(undefined);
+    const kind = settings.apiKey.trim() ? 'ai' : 'demo';
+    // Time each step, to refine the progress estimate of the next generations.
+    const started = Date.now();
+    let reflectedAt: number | undefined;
+    let wroteAt = started;
+    let wrote = false;
+    const onPhase = (p: GenerationPhase) => {
+      if (p === 'reflecting') reflectedAt = Date.now();
+      else {
+        wroteAt = Date.now();
+        wrote = true;
+      }
+      setPhase(p);
+    };
     try {
-      setRecord(await generateToday(deps, setPhase));
+      const next = await generateToday(deps, onPhase);
+      setRecord(next);
+      if (wrote && kind === 'ai') {
+        saveTimes(kind, learn(loadTimes(kind), {
+          reflecting: reflectedAt === undefined ? undefined : wroteAt - reflectedAt,
+          writing: Date.now() - wroteAt,
+        }));
+      }
       setLessons(await deps.repo.listLessons());
     } catch (e) {
       setError(message(e));

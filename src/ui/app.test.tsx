@@ -81,9 +81,13 @@ describe('home', () => {
     await click('Générer la leçon');
     const busy = (await button('Génération…')) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
+    const bar = screen.getByRole('progressbar', { name: 'Avancement de la génération' });
+    expect(screen.getByTestId('generation-percent').textContent).toBe(`${bar.getAttribute('aria-valuenow')} %`);
+    await waitFor(() => expect(Number(bar.getAttribute('aria-valuenow'))).toBeGreaterThan(0), { timeout: 3000 });
     await waitFor(() => expect(resolve).toBeTypeOf('function'));
     resolve(structuredClone(RAW_LESSON));
     expect(await button('Commencer')).toBeTruthy();
+    expect(screen.queryByTestId('generation-percent')).toBeNull();
   });
 
   it('shows the error and lets the user retry', async () => {

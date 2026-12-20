@@ -30,6 +30,8 @@ test('app walkthrough', async ({ page }) => {
   await shot(page, '01-home-empty');
 
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByTestId('generation-percent')).toBeVisible();
+  await shot(page, '01b-home-generating');
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
   await shot(page, '02-home-ready');
   await page.getByRole('button', { name: 'Abandonner cette leçon' }).click();
