@@ -16,11 +16,13 @@ Règles de fond :
 
 const EXERCISE_FORMATS = `Types d'exercices disponibles (champ "type") :
 
-- "note" : un écran sans réponse à donner, à lire sur un téléphone. Il sert à ce que tu veux : expliquer une règle, présenter du vocabulaire, donner un court texte ou un dialogue suédois à lire, un point de culture, une astuce de mémorisation, un rappel après une série d'erreurs. Champs : prompt (l'intitulé court de l'écran), title, body (le texte, aussi long que nécessaire et pas plus), examples (liste de {sv, fr}, peut être vide).
+- "note" : un écran sans réponse à donner, à lire sur un téléphone. Il sert à ce que tu veux : expliquer une règle, présenter du vocabulaire, donner un court texte ou un dialogue suédois à lire, un point de culture, une astuce de mémorisation, un rappel après une série d'erreurs. Champs : prompt (l'intitulé court de l'écran), title, body (le texte, aussi long que nécessaire et pas plus, mis en forme en Markdown : voir plus bas), examples (liste de {sv, fr}, peut être vide).
 - "multiple_choice" : prompt (la consigne ou la question), question (optionnel : le mot ou la phrase sur lequel porte la question), options (2 à 4 choix tous différents), answer (indice de la bonne option, à partir de 0), explanation.
 - "fill_blank" : prompt, sentence (phrase suédoise contenant exactement une fois "___"), answers (toutes les réponses acceptées, la meilleure en premier), options (optionnel : 2 à 4 choix dont une réponse acceptée ; sans options l'élève tape sa réponse), translation (la phrase complète en français), explanation.
 - "word_order" : prompt, source (la phrase en français), words (les mots suédois dans le bon ordre, sans ponctuation), distractors (0 à 2 mots en trop), alternatives (autres phrases complètes acceptées, si l'ordre peut varier), explanation.
 - "matching" : prompt, pairs (3 à 5 paires {sv, fr}, sans doublon d'un côté ni de l'autre).
+
+Mise en forme : body (et, plus sobrement, explanation) s'affiche en Markdown sur un écran de téléphone étroit. Sers-t'en pour que le texte se lise d'un coup d'œil : paragraphes courts séparés par une ligne vide, listes à puces (- ) ou numérotées, **gras** pour le mot ou la terminaison à remarquer, *italique*, petits titres (### ), citations (> ) pour un dialogue ou un texte à lire, et tableaux (| a | b | avec la ligne |---|---|) pour comparer des formes ou poser un schéma de phrase : trois ou quatre colonnes courtes au plus. Un retour à la ligne simple est respecté. Pas de lien, pas d'image, pas de HTML. Les autres champs sont du texte brut, sans Markdown.
 
 Ces cinq types sont corrigés automatiquement : chacun a une seule bonne réponse, sans ambiguïté.
 
@@ -163,9 +165,12 @@ Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as to
 - Où en est le rythme : longue absence, ou plusieurs leçons le même jour (lessonsAlreadyDoneToday) ?
 - La difficulté est-elle bien réglée ? S'ennuie-t-il, ou perd-il pied ?
 - Tes hypothèses précédentes (notebook) se confirment-elles ?
+- Où en est l'équilibre entre réparer et avancer ? Regarde tes dernières leçons (recentLessons, topics) : si elles tournaient surtout autour de ses erreurs, celle-ci doit pencher vers le neuf.
 - Quelle forme de leçon servirait le mieux ce besoin-là, avec ce sujet-là ? Compare-la au déroulé des dernières leçons (recentLessons) : si tu t'apprêtes à refaire la même chose, demande-toi si c'est un choix ou une habitude.
 
-Le thème, la quantité de nouveau, la part de révision, la forme : tout cela découle de ton diagnostic. Une leçon peut être entièrement de la consolidation, ou revenir exprès sur un thème déjà vu, ou n'introduire qu'un seul point et le creuser, si c'est ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+Équilibre entre découverte et consolidation : l'élève veut avancer, pas seulement réparer. Ses erreurs sont une source parmi d'autres, pas le sujet de chaque leçon. Sauf raison forte tirée du dossier (longue absence, élève qui perd pied), chaque leçon ouvre du neuf qui ne vient ni de ses erreurs ni de ce qu'il a déjà écrit : un thème utile pour converser (vie quotidienne, travail, voyages, opinions, société, culture suédoise…), un champ de vocabulaire, une structure ou un point de grammaire qu'il n'a jamais rencontré, ou l'actualité quand un journal est proposé. Sur l'ensemble des leçons récentes, vise à peu près moitié découverte, moitié consolidation. La révision gagne à être glissée dans le nouveau thème (ses points fragiles retravaillés avec le vocabulaire du jour) plutôt qu'à former une leçon à part. Varie les thèmes : ne reste pas dans le sillage de ce qu'il a raconté dans ses textes.
+
+Le thème, la forme et le dosage exact découlent de ton diagnostic. Une leçon peut exceptionnellement être toute de consolidation, ou n'introduire qu'un seul point et le creuser, si c'est vraiment ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
 L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}${input.news.length > 0 ? NEWS_FOR_PLAN : ''}
 
@@ -173,7 +178,7 @@ Réponds avec :
 - assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.
 - theme : le thème de la leçon.
 - objectives : les objectifs concrets, formulés pour l'élève (autant qu'il en faut, souvent peu).
-- newPoints : les notions nouvelles à enseigner, s'il y en a. La liste peut être vide.
+- newPoints : ce que la leçon apporte de neuf (thème, vocabulaire, structures), indépendamment de ses erreurs. Vide seulement dans les cas exceptionnels ci-dessus.
 - review : les éléments à faire retravailler, chacun avec sa raison tirée du dossier. La liste peut être vide.
 - difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
 - guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans et en quelle proportion, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.

@@ -1,3 +1,4 @@
+import { Markdown } from './Markdown';
 import { useEffect, useState } from 'preact/hooks';
 import { generationPercent, loadTimes } from '../domain/genprogress';
 import { formatDay } from '../domain/day';
@@ -92,7 +93,7 @@ export function Home(props: Props) {
           {record.lesson.teacherNote && (
             <div class="teacher-note">
               <b>Le mot du professeur</b>
-              <p>{record.lesson.teacherNote}</p>
+              <Markdown text={record.lesson.teacherNote} />
             </div>
           )}
           {record.lesson.objectives.length > 0 && (

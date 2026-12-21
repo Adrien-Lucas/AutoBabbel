@@ -1,3 +1,4 @@
+import type { NoteExercise } from '../domain/types';
 import { DEMO_LESSONS } from '../ai/demo-lessons';
 import { grade } from '../domain/grading';
 import type { Answer, Evaluation, Exercise, ExerciseResult, GradedExercise } from '../domain/types';
@@ -44,6 +45,33 @@ function Case({ title, exercise, answer, evaluation }: CaseProps) {
 }
 
 /** Every exercise type in its main states, for visual review. Open with `#gallery`. */
+const RICH_NOTE: NoteExercise = {
+  id: 'rich',
+  type: 'note',
+  prompt: 'Lis attentivement : c’est l’outil de toute la leçon.',
+  title: 'Deux moules, une seule question',
+  body: `Chaque proposition suédoise entre dans l'un de ces **deux moules**. Si tu reconnais le moule, la place de *inte* est réglée.
+
+### Les deux moules
+
+| Moule | Ordre | Exemple |
+|---|---|---|
+| Principale | verbe, sujet, **inte** | I år firar vi **inte** jul. |
+| Subordonnée | sujet, **inte**, verbe | …eftersom vi **inte** firar jul. |
+
+\`inte\`, \`aldrig\`, \`ofta\` et \`tyvärr\` vont tous dans la même case.
+
+C'est le mot qui ouvre la proposition qui choisit le moule :
+- och, men, eller, för → moule **principale**
+- att, eftersom, när, om → moule **subordonnée**
+
+> Attention au piège : *för* et *eftersom* veulent tous les deux dire « parce que ».
+
+1. Repère le mot d'ouverture.
+2. Choisis le moule.`,
+  examples: [{ sv: 'Jag vet att han inte kommer.', fr: 'Je sais qu’il ne vient pas.' }],
+};
+
 export function Gallery() {
   const mc = pick('multiple_choice');
   const typed = pick('fill_blank', 1);
@@ -82,6 +110,7 @@ export function Gallery() {
       <Case title="dictation, partial" exercise={dictation} answer={{ type: 'dictation', text: 'Ingen var i lagenhet' }} />
       <Case title="dictation, correct" exercise={dictation} answer={{ type: 'dictation', text: 'ingen var i lägenheten' }} />
       <Case title="note" exercise={pick('note', 1)} />
+      <Case title="note, markdown" exercise={RICH_NOTE} />
       <Case title="multiple choice" exercise={mc} />
       <Case title="multiple choice, correct" exercise={mc} answer={{ type: 'multiple_choice', choice: 0 }} />
       <Case title="multiple choice, wrong" exercise={pick('multiple_choice', 1)} answer={{ type: 'multiple_choice', choice: 2 }} />

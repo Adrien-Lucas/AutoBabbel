@@ -1,3 +1,4 @@
+import { inline, Markdown } from './Markdown';
 import { describeExpected, describeGiven } from '../domain/describe';
 import { normalize } from '../domain/grading';
 import { isOpen, type ExerciseResult, type GradedExercise } from '../domain/types';
@@ -55,11 +56,11 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       {comments.length > 0 ? (
         <ul class="comments">
           {comments.map((c) => (
-            <li key={c}>{c}</li>
+            <li key={c}>{inline(c)}</li>
           ))}
         </ul>
       ) : (
-        verdict !== 'pending' && exercise.explanation && <p>{exercise.explanation}</p>
+        verdict !== 'pending' && exercise.explanation && <Markdown text={exercise.explanation} />
       )}
     </div>
   );

@@ -1,6 +1,5 @@
 import { parseNews } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
-import { ClaudeProvider } from '../ai/claude';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
 import { generateValidated } from '../ai/retry';
@@ -29,9 +28,28 @@ export interface Deps {
   news?: () => Promise<unknown>;
 }
 
+/**
+ * The Claude provider, loaded with its prompts only when the AI is first
+ * called: none of it is needed to start the app.
+ */
+function lazyClaude(key: string): AiProvider {
+  let loaded: Promise<AiProvider> | undefined;
+  const real = () => (loaded ??= import('../ai/claude').then((m) => new m.ClaudeProvider(key)));
+  return {
+    name: 'claude',
+    planLesson: async (input) => (await real()).planLesson(input),
+    generateLesson: async (context, plan) => (await real()).generateLesson(context, plan),
+    generateRecap: async (input) => (await real()).generateRecap(input),
+    gradeAnswer: async (input) => (await real()).gradeAnswer(input),
+    generateTestStage: async (input) => (await real()).generateTestStage(input),
+    evaluateTest: async (input) => (await real()).evaluateTest(input),
+    generateReward: async (input) => (await real()).generateReward(input),
+  };
+}
+
 export function defaultProvider(settings: Settings): AiProvider {
   const key = settings.apiKey.trim();
-  return key ? new ClaudeProvider(key) : new DemoProvider(700);
+  return key ? lazyClaude(key) : new DemoProvider(700);
 }
 
 export type GenerationPhase = 'reflecting' | 'writing';
