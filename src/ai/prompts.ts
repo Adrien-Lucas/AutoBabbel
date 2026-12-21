@@ -150,6 +150,33 @@ ${JSON.stringify(input, null, 2)}
 Le test est court : en cas de doute entre deux niveaux, choisis le plus bas.`;
 }
 
+const NEW_MATERIAL = `du neuf qui ne vient ni de ses erreurs ni de ce qu'il a déjà écrit : un thème utile pour converser (vie quotidienne, travail, voyages, opinions, société, culture suédoise…), un champ de vocabulaire, une structure ou un point de grammaire qu'il n'a jamais rencontré, ou l'actualité quand un journal est proposé`;
+
+/** The learner's setting, 0 (pure consolidation) to 10 (all new), turned into a brief for the reflection. */
+export function balance(novelty: number): string {
+  const head = `Équilibre entre découverte et consolidation : l'élève l'a réglé lui-même, sur ${novelty} sur une échelle de 0 (consolidation pure) à 10 (nouveauté totale). Respecte ce réglage : c'est son choix, pas une suggestion.`;
+  if (novelty <= 0) {
+    return `${head} Il veut de la consolidation pure : la leçon ne retravaille que ce qu'il a déjà vu (ses erreurs, ses points fragiles, les thèmes et le vocabulaire connus), sans notion ni thème nouveaux. newPoints reste vide.`;
+  }
+  if (novelty >= 10) {
+    return `${head} Il veut de la nouveauté totale : toute la leçon est ${NEW_MATERIAL}. Ne construis pas la leçon autour de ses erreurs passées ; corrige-les seulement si elles reviennent dans ses réponses. review reste vide.`;
+  }
+  const share = novelty * 10;
+  const dose =
+    novelty === 5
+      ? `Sur l'ensemble des leçons récentes, vise à peu près moitié découverte, moitié consolidation.`
+      : `Vise environ ${share} % de découverte et ${100 - share} % de consolidation, sur cette leçon comme sur l'ensemble des leçons récentes.`;
+  const lean =
+    novelty < 4
+      ? ` La consolidation domine : pars de ses erreurs et de ses points fragiles, et n'ouvre qu'un peu de neuf.`
+      : novelty > 6
+        ? ` La découverte domine : ses erreurs passées ne sont pas le sujet de la leçon, seulement un fil qu'on reprend au passage.`
+        : ` Ses erreurs sont une source parmi d'autres, pas le sujet de chaque leçon.`;
+  return `${head} ${dose}${lean} La part de découverte, c'est ${NEW_MATERIAL}. La révision gagne à être glissée dans le nouveau thème (ses points fragiles retravaillés avec le vocabulaire du jour) plutôt qu'à former une leçon à part. Varie les thèmes : ne reste pas dans le sillage de ce qu'il a raconté dans ses textes.
+
+Le thème et la forme découlent de ton diagnostic ; le dosage, de son réglage.`;
+}
+
 export function reflectionPrompt(input: ReflectionInput): string {
   return `Avant d'écrire la prochaine leçon, relis le dossier complet de ton élève et décide ce dont il a besoin maintenant.
 
@@ -165,12 +192,10 @@ Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as to
 - Où en est le rythme : longue absence, ou plusieurs leçons le même jour (lessonsAlreadyDoneToday) ?
 - La difficulté est-elle bien réglée ? S'ennuie-t-il, ou perd-il pied ?
 - Tes hypothèses précédentes (notebook) se confirment-elles ?
-- Où en est l'équilibre entre réparer et avancer ? Regarde tes dernières leçons (recentLessons, topics) : si elles tournaient surtout autour de ses erreurs, celle-ci doit pencher vers le neuf.
+- Où en est l'équilibre entre réparer et avancer, par rapport au réglage de l'élève (novelty) ? Regarde tes dernières leçons (recentLessons, topics) : si elles s'en sont écartées, celle-ci corrige le tir.
 - Quelle forme de leçon servirait le mieux ce besoin-là, avec ce sujet-là ? Compare-la au déroulé des dernières leçons (recentLessons) : si tu t'apprêtes à refaire la même chose, demande-toi si c'est un choix ou une habitude.
 
-Équilibre entre découverte et consolidation : l'élève veut avancer, pas seulement réparer. Ses erreurs sont une source parmi d'autres, pas le sujet de chaque leçon. Sauf raison forte tirée du dossier (longue absence, élève qui perd pied), chaque leçon ouvre du neuf qui ne vient ni de ses erreurs ni de ce qu'il a déjà écrit : un thème utile pour converser (vie quotidienne, travail, voyages, opinions, société, culture suédoise…), un champ de vocabulaire, une structure ou un point de grammaire qu'il n'a jamais rencontré, ou l'actualité quand un journal est proposé. Sur l'ensemble des leçons récentes, vise à peu près moitié découverte, moitié consolidation. La révision gagne à être glissée dans le nouveau thème (ses points fragiles retravaillés avec le vocabulaire du jour) plutôt qu'à former une leçon à part. Varie les thèmes : ne reste pas dans le sillage de ce qu'il a raconté dans ses textes.
-
-Le thème, la forme et le dosage exact découlent de ton diagnostic. Une leçon peut exceptionnellement être toute de consolidation, ou n'introduire qu'un seul point et le creuser, si c'est vraiment ce qu'il lui faut. Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+${balance(input.novelty)} Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
 L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}${input.news.length > 0 ? NEWS_FOR_PLAN : ''}
 
@@ -178,7 +203,7 @@ Réponds avec :
 - assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.
 - theme : le thème de la leçon.
 - objectives : les objectifs concrets, formulés pour l'élève (autant qu'il en faut, souvent peu).
-- newPoints : ce que la leçon apporte de neuf (thème, vocabulaire, structures), indépendamment de ses erreurs. Vide seulement dans les cas exceptionnels ci-dessus.
+- newPoints : ce que la leçon apporte de neuf (thème, vocabulaire, structures), indépendamment de ses erreurs. Vide seulement si son réglage demande de la consolidation pure.
 - review : les éléments à faire retravailler, chacun avec sa raison tirée du dossier. La liste peut être vide.
 - difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
 - guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans et en quelle proportion, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.

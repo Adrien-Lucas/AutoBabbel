@@ -236,6 +236,8 @@ export interface Settings {
   breaks: BreakRange[];
   /** Daily reminder, sent as a push during that hour (0-23, local time). */
   reminder: { enabled: boolean; hour: number };
+  /** Share of new material in lessons, 0 (pure consolidation) to 10 (all new). */
+  novelty: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -246,6 +248,7 @@ export const DEFAULT_SETTINGS: Settings = {
   breakDays: [],
   breaks: [],
   reminder: { enabled: false, hour: 19 },
+  novelty: 5,
 };
 
 export interface WeakPoint {

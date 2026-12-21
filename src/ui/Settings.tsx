@@ -184,6 +184,16 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** What the lesson-content slider means at each of its eleven positions. */
+export function noveltyLabel(value: number): string {
+  if (value <= 0) return 'Consolidation pure : uniquement ce que tu as déjà vu et tes erreurs.';
+  if (value >= 10) return 'Nouveauté totale : que des thèmes et des notions jamais vus.';
+  if (value === 5) return 'Équilibré : moitié nouveautés, moitié consolidation.';
+  return value < 5
+    ? `Surtout de la consolidation : environ ${value * 10} % de nouveautés.`
+    : `Surtout des nouveautés : environ ${value * 10} % de nouveautés.`;
+}
+
 const WEEK: [number, string, string][] = [
   [1, 'L', 'Lundi'],
   [2, 'M', 'Mardi'],
@@ -367,6 +377,26 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           Ajouter cette pause
         </button>
         <span class="hint">Vacances, déplacement… Une pause se déclare à l’avance, à partir d’aujourd’hui.</span>
+      </div>
+
+      <div class="field">
+        <span id="novelty-label">Contenu des leçons</span>
+        <input
+          type="range"
+          class="slider"
+          min={0}
+          max={10}
+          step={1}
+          aria-labelledby="novelty-label"
+          aria-valuetext={noveltyLabel(settings.novelty)}
+          value={settings.novelty}
+          onInput={(e) => set({ novelty: Number(e.currentTarget.value) })}
+        />
+        <div class="slider-ends">
+          <span>Consolidation</span>
+          <span>Nouveauté</span>
+        </div>
+        <span class="hint" data-testid="novelty-text">{noveltyLabel(settings.novelty)}</span>
       </div>
 
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />

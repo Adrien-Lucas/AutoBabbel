@@ -14,6 +14,8 @@ export interface ReflectionInput {
   level: string;
   skillLevels?: Record<string, string>;
   interests: string;
+  /** The learner's chosen share of new material, 0 (pure consolidation) to 10 (all new). */
+  novelty: number;
   exerciseCount: number;
   lessonsCompleted: number;
   /** `null` before the first lesson. */
@@ -107,6 +109,7 @@ export function buildReflectionInput(
     level: settings.level,
     ...(skills ? { skillLevels: skills } : {}),
     interests: settings.interests.trim(),
+    novelty: clampNovelty(settings.novelty),
     exerciseCount: EXERCISE_COUNT[settings.lessonLength],
     lessonsCompleted: summary.lessonsCompleted,
     daysSinceLastLesson: last ? daysBetween(last.lesson.day, today) : null,
@@ -179,4 +182,9 @@ export function parsePlan(raw: unknown): LessonPlan {
 export function planForWriter(plan: LessonPlan): Omit<LessonPlan, 'notebook' | 'assessment'> {
   const { theme, objectives, newPoints, review, difficulty, guidance } = plan;
   return { theme, objectives, newPoints, review, difficulty, guidance };
+}
+
+export function clampNovelty(value: unknown): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 5;
+  return Math.max(0, Math.min(10, n));
 }

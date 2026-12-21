@@ -104,3 +104,15 @@ describe('daily reminder settings', () => {
     expect(screen.getByRole('alert').textContent).toContain('ne reçoit plus les rappels');
   });
 });
+
+describe('lesson content slider in the settings', () => {
+  it('starts in the middle and saves the chosen position', async () => {
+    const { saved } = setup();
+    const slider = screen.getByRole('slider', { name: 'Contenu des leçons' }) as HTMLInputElement;
+    expect([slider.min, slider.max, slider.value]).toEqual(['0', '10', '5']);
+    expect(screen.getByTestId('novelty-text').textContent).toContain('Équilibré');
+    fireEvent.input(slider, { target: { value: '8' } });
+    await waitFor(() => expect(saved.at(-1)?.novelty).toBe(8));
+    expect(screen.getByTestId('novelty-text').textContent).toContain('80 % de nouveautés');
+  });
+});

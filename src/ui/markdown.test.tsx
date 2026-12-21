@@ -1,8 +1,9 @@
 import { render } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
-import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
+import { balance, lessonPrompt, reflectionPrompt } from '../ai/prompts';
 import { EMPTY_PROFILE } from '../domain/placement';
-import { buildReflectionInput } from '../domain/reflection';
+import { buildReflectionInput, clampNovelty } from '../domain/reflection';
+import { noveltyLabel } from './Settings';
 import { buildLessonContext } from '../domain/summary';
 import { DEFAULT_SETTINGS, EMPTY_SUMMARY } from '../domain/types';
 import { Markdown, parseBlocks } from './Markdown';
@@ -76,5 +77,47 @@ describe('prompts', () => {
     expect(prompt).toContain('moitié découverte, moitié consolidation');
     expect(prompt).toContain('ni de ses erreurs');
     expect(prompt).toContain('actualité');
+  });
+});
+
+describe('lesson content setting', () => {
+  const prompt = (novelty: number) =>
+    reflectionPrompt(buildReflectionInput({ ...DEFAULT_SETTINGS, novelty }, EMPTY_SUMMARY, EMPTY_PROFILE, [], '2026-01-05'));
+
+  it('is balanced by default', () => {
+    expect(DEFAULT_SETTINGS.novelty).toBe(5);
+    expect(prompt(5)).toContain('réglé lui-même, sur 5 sur une échelle de 0');
+  });
+
+  it('asks for pure consolidation at 0 and for nothing but new material at 10', () => {
+    expect(prompt(0)).toContain('consolidation pure : la leçon ne retravaille que ce qu\'il a déjà vu');
+    expect(prompt(0)).toContain('newPoints reste vide');
+    expect(prompt(10)).toContain('nouveauté totale : toute la leçon est du neuf');
+    expect(prompt(10)).toContain('review reste vide');
+  });
+
+  it('gives the share in between and says which side leads', () => {
+    expect(prompt(2)).toContain('environ 20 % de découverte et 80 % de consolidation');
+    expect(prompt(2)).toContain('La consolidation domine');
+    expect(prompt(8)).toContain('environ 80 % de découverte et 20 % de consolidation');
+    expect(prompt(8)).toContain('La découverte domine');
+  });
+
+  it('gives a different brief at each of the eleven positions and tolerates odd values', () => {
+    expect(new Set(Array.from({ length: 11 }, (_, n) => balance(n))).size).toBe(11);
+    expect(clampNovelty(undefined)).toBe(5);
+    expect(clampNovelty(42)).toBe(10);
+    expect(clampNovelty(-3)).toBe(0);
+    expect(clampNovelty(6.6)).toBe(7);
+  });
+});
+
+describe('lesson content slider', () => {
+  it('describes each position in words', () => {
+    expect(noveltyLabel(0)).toContain('Consolidation pure');
+    expect(noveltyLabel(5)).toContain('Équilibré');
+    expect(noveltyLabel(10)).toContain('Nouveauté totale');
+    expect(noveltyLabel(3)).toContain('30 % de nouveautés');
+    expect(noveltyLabel(7)).toContain('Surtout des nouveautés');
   });
 });

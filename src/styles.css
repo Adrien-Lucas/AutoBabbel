@@ -394,3 +394,6 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 .md th { background: var(--blue-soft); color: var(--blue-dark); font-weight: 800; }
 .player-foot .md, .teacher-note .md { font-size: inherit; gap: 8px; }
 .teacher-note .md code, .teacher-note .md th { background: rgba(255, 255, 255, 0.2); color: inherit; }
+
+.field input.slider { padding: 0; min-height: 44px; border: 0; background: none; accent-color: var(--blue); }
+.slider-ends { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); margin-top: -6px; }
