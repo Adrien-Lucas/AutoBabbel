@@ -1,3 +1,5 @@
+import type { LastLesson } from '../domain/home';
+import type { Card } from '../domain/review';
 import { Markdown } from './Markdown';
 import { useEffect, useState } from 'preact/hooks';
 import { generationPercent, loadTimes } from '../domain/genprogress';
@@ -23,6 +25,8 @@ interface Props {
   onRecap: () => void;
   /** Step of the generation in progress. */
   phase?: 'reflecting' | 'writing';
+  /** Share of the lesson already written, 0 to 1, when the AI reports it. */
+  written?: number;
   /** Abandons the unfinished lesson. */
   onDrop: () => void;
   /** `invite`: never tested and not declined. `resume`: a test is in progress. `retest`: recent lessons point to another level. */
@@ -37,13 +41,18 @@ interface Props {
   claiming: boolean;
   rewardError?: string;
   onClaim: () => void;
+  /** A word from the review deck, the same all day. */
+  word?: Card;
+  /** The latest finished lesson of a previous day. */
+  last?: LastLesson;
+  onLast: (record: LessonRecord) => void;
   /** Words due for review today. */
   review: number;
   onReview: () => void;
 }
 
 /** Estimated progress of the generation in progress, from the time earlier ones took. */
-function GenerationProgress({ phase, demo }: { phase?: 'reflecting' | 'writing'; demo: boolean }) {
+function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | 'writing'; demo: boolean; written?: number }) {
   const [times] = useState(() => loadTimes(demo ? 'demo' : 'ai'));
   const [since, setSince] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
@@ -55,7 +64,7 @@ function GenerationProgress({ phase, demo }: { phase?: 'reflecting' | 'writing';
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
   }, []);
-  const percent = generationPercent(phase, now - since, times, !demo);
+  const percent = generationPercent(phase, now - since, times, !demo, written);
   return (
     <div class="gen-progress">
       <div class="bar" role="progressbar" aria-label="Avancement de la génération" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
@@ -170,7 +179,7 @@ export function Home(props: Props) {
                 ? 'Tu peux faire autant de leçons que tu veux dans la journée.'
                 : 'Une leçon sur mesure, d’après ton niveau et tes dernières erreurs.'}
           </p>
-          {generating && <GenerationProgress phase={props.phase} demo={demo} />}
+          {generating && <GenerationProgress phase={props.phase} demo={demo} written={props.written} />}
           <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
             {generating ? <span class="spinner" aria-hidden="true" /> : <Icon name="spark" />}
             {generating ? 'Génération…' : error ? 'Réessayer' : another ? 'Nouvelle leçon' : 'Générer la leçon'}
@@ -244,6 +253,29 @@ export function Home(props: Props) {
         </section>
       )}
 
+      {props.word && <WordOfTheDay key={props.word.sv} card={props.word} />}
+
+      {props.last && (
+        <section class="card" aria-label="La dernière fois">
+          <h2>La dernière fois</h2>
+          <p>
+            <b>{props.last.record.lesson.title}</b>
+            <span class="muted"> · {formatDay(props.last.record.lesson.day)} · {props.last.score}</span>
+          </p>
+          {props.last.learned.length > 0 && (
+            <ul class="learned">
+              {props.last.learned.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+          )}
+          {props.last.advice && <p class="small muted">Conseil : {props.last.advice}</p>}
+          <button type="button" class="text-link" onClick={() => props.onLast(props.last!.record)}>
+            Revoir le bilan
+          </button>
+        </section>
+      )}
+
       <section class="stats" aria-label="Progression">
         <div class="stat">
           <b>{summary.lessonsCompleted}</b>
@@ -262,5 +294,25 @@ export function Home(props: Props) {
         </p>
       )}
     </div>
+  );
+}
+
+/** A word to recall: the translation shows on demand, so it is a tiny exercise and not a label. */
+function WordOfTheDay({ card }: { card: Card }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <section class="card word-of-day" aria-label="Mot du jour">
+      <h2>Mot du jour</h2>
+      <p class="word" lang="sv">
+        {card.sv}
+      </p>
+      {shown ? (
+        <p class="muted">{card.fr}</p>
+      ) : (
+        <button type="button" class="text-link" onClick={() => setShown(true)}>
+          Tu t’en souviens ? Voir la traduction
+        </button>
+      )}
+    </section>
   );
 }

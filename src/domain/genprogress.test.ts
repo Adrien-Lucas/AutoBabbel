@@ -62,3 +62,15 @@ describe('learned durations', () => {
     expect(loadTimes('ai')).toEqual(DEFAULT_TIMES.ai);
   });
 });
+
+describe('the share actually written', () => {
+  const times = { reflecting: 40_000, writing: 60_000 };
+  it('moves the percentage ahead of the clock, never back', () => {
+    const byClock = generationPercent('writing', 6_000, times, true);
+    expect(generationPercent('writing', 6_000, times, true, 0.5)).toBeGreaterThan(byClock);
+    expect(generationPercent('writing', 6_000, times, true, 0.5)).toBe(70);
+    expect(generationPercent('writing', 50_000, times, true, 0.1)).toBe(generationPercent('writing', 50_000, times, true));
+    expect(generationPercent('writing', 1_000, times, true, 3)).toBe(99);
+    expect(generationPercent('reflecting', 1_000, times, true, 0.9)).toBe(generationPercent('reflecting', 1_000, times, true));
+  });
+});

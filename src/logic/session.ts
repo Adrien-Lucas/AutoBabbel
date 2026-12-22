@@ -1,3 +1,4 @@
+import { focusPlan, type Focus } from '../domain/focus';
 import type { Remote } from './remote';
 import { learnerTurns, parseReply, type Line } from '../domain/conversation';
 import type { ConversationExercise } from '../domain/types';
@@ -46,7 +47,7 @@ function lazyClaude(key: string): AiProvider {
   return {
     name: 'claude',
     planLesson: async (input) => (await real()).planLesson(input),
-    generateLesson: async (context, plan) => (await real()).generateLesson(context, plan),
+    generateLesson: async (context, plan, onText) => (await real()).generateLesson(context, plan, onText),
     generateRecap: async (input) => (await real()).generateRecap(input),
     gradeAnswer: async (input) => (await real()).gradeAnswer(input),
     generateTestStage: async (input) => (await real()).generateTestStage(input),
@@ -62,6 +63,14 @@ export function defaultProvider(settings: Settings): AiProvider {
   return key ? lazyClaude(key) : new DemoProvider(700);
 }
 
+function parsePlanOrNone(raw: unknown): LessonPlan | undefined {
+  try {
+    return parsePlan(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 export type GenerationPhase = 'reflecting' | 'writing';
 
 /**
@@ -72,7 +81,17 @@ export type GenerationPhase = 'reflecting' | 'writing';
  * learner's whole file and decides what the lesson should be, then writes it.
  * If the reflection fails, the lesson is written without a plan.
  */
-export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhase) => void): Promise<LessonRecord> {
+export interface GenerateOptions {
+  /** A practice session on one recurring mistake, in place of the tutor's own choice. */
+  focus?: Focus;
+  /** Told how many characters of the lesson have been written so far. */
+  onWritten?: (chars: number) => void;
+}
+
+/** A reflection is reused for this long when the writing that followed it did not finish. */
+const PLAN_KEPT_MS = 3 * 3600 * 1000;
+
+export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhase) => void, options: GenerateOptions = {}): Promise<LessonRecord> {
   const day = dayKey(deps.now());
   const latest = await deps.repo.loadLesson(day);
   if (latest?.status === 'in_progress') return latest;
@@ -99,13 +118,18 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, candidates, news);
 
   let plan: LessonPlan | undefined;
-  if (provider.name !== 'demo') {
+  const { focus } = options;
+  // An interrupted generation (page reloaded, connection lost) resumes from its reflection.
+  const kept = focus ? undefined : await deps.repo.loadPendingPlan();
+  if (kept && kept.day === day && deps.now().getTime() - Date.parse(kept.at) < PLAN_KEPT_MS) plan = parsePlanOrNone(kept.plan);
+  if (provider.name !== 'demo' && !plan && !focus) {
     const hard = hardWords(await deps.repo.loadCards(day));
     onPhase?.('reflecting');
     try {
       const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates, news);
       if (hard.length > 0) input.hardWords = hard;
       plan = await generateValidated(() => provider.planLesson(input), parsePlan);
+      await deps.repo.savePendingPlan({ day, at: deps.now().toISOString(), plan });
     } catch {
       // No plan: the lesson is written from the compact profile alone.
     }
@@ -114,7 +138,11 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   onPhase?.('writing');
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
-    () => (plan ? provider.generateLesson(context, planForWriter(plan)) : provider.generateLesson(context)),
+    () => {
+      const writerPlan = focus ? focusPlan(focus) : plan ? planForWriter(plan) : undefined;
+      if (options.onWritten) return provider.generateLesson(context, writerPlan, options.onWritten);
+      return writerPlan ? provider.generateLesson(context, writerPlan) : provider.generateLesson(context);
+    },
     (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }, clipMap(index), new Map(news.map((n) => [n.id, n]))),
   );
   if (id !== day) lesson.id = id;
@@ -124,6 +152,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   }
   const record = newRecord(lesson);
   await deps.repo.saveLesson(record);
+  if (plan) await deps.repo.clearPendingPlan();
   deps.warm?.(lessonClips(lesson));
   return record;
 }

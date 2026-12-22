@@ -246,6 +246,8 @@ export interface LessonRecord {
   position: number;
   results: Record<string, ExerciseResult>;
   status: 'in_progress' | 'completed';
+  /** When the learner first acted in the lesson. Absent on lessons older than this field. */
+  startedAt?: string;
   completedAt?: string;
   recap?: Recap;
 }

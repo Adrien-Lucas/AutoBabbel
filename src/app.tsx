@@ -1,4 +1,7 @@
-import { fetchPrepared, sendDossier, syncStatus } from './logic/sync';
+import { lastLesson, wordOfTheDay } from './domain/home';
+import type { Focus } from './domain/focus';
+import { loadLessonChars, saveLessonChars } from './domain/genprogress';
+import { fetchBackup, fetchPrepared, lastRemoteBackup, sendBackup, sendDossier, syncStatus } from './logic/sync';
 import { revealWord } from './logic/words';
 import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './domain/review';
 import { Review } from './ui/Review';
@@ -34,6 +37,7 @@ import {
 import type { PreparedControls, ReminderControls } from './ui/Settings';
 
 /** The settings screen is not needed to start: it is fetched just after, or when first opened. */
+const loadProgressPage = () => import('./ui/Progress').then((m) => m.ProgressPage);
 const loadSettingsScreen = () => import('./ui/Settings').then((m) => m.SettingsScreen);
 type SettingsScreenType = Awaited<ReturnType<typeof loadSettingsScreen>>;
 import { disableReminder, enableReminder, reminderAlive, reminderConfig, ReminderError, remindersSupported, testNotification } from './logic/reminders';
@@ -46,13 +50,14 @@ import { claimReward, completedDays, streakState } from './logic/rewards';
 import { RewardsScreen } from './ui/Reward';
 
 type Screen =
-  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
+  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'progress' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
   | { name: 'test-result'; result: PlacementResult }
   | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number };
 
-const TABS: { name: 'home' | 'history' | 'rewards' | 'settings'; label: string; icon: IconName }[] = [
+const TABS: { name: 'home' | 'history' | 'progress' | 'rewards' | 'settings'; label: string; icon: IconName }[] = [
   { name: 'home', label: 'Leçon', icon: 'home' },
   { name: 'history', label: 'Historique', icon: 'list' },
+  { name: 'progress', label: 'Progrès', icon: 'chart' },
   { name: 'rewards', label: 'Collection', icon: 'gift' },
   { name: 'settings', label: 'Réglages', icon: 'gear' },
 ];
@@ -78,6 +83,7 @@ export function App({ deps }: { deps: Deps }) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [generating, setGenerating] = useState(false);
   const [phase, setPhase] = useState<GenerationPhase | undefined>();
+  const [written, setWritten] = useState(0);
   const [error, setError] = useState<string | undefined>();
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [test, setTest] = useState<PlacementTest | undefined>();
@@ -85,11 +91,15 @@ export function App({ deps }: { deps: Deps }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
+  const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
   useEffect(() => {
     if (!ready || SettingsScreen) return;
-    const fetchIt = () => void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
+    const fetchIt = () => {
+      void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
+      void loadProgressPage().then((c) => setProgressPage(() => c)).catch(() => undefined);
+    };
     // At once when the screen is wanted; otherwise shortly after start, so it also works offline later.
-    if (screen.name === 'settings') return fetchIt();
+    if (screen.name === 'settings' || screen.name === 'progress') return fetchIt();
     const timer = setTimeout(fetchIt, 2500);
     return () => clearTimeout(timer);
   }, [ready, screen.name, SettingsScreen]);
@@ -154,9 +164,12 @@ export function App({ deps }: { deps: Deps }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [day, deps, load]);
 
-  const generate = async () => {
+  const generate = async (focus?: Focus) => {
     setGenerating(true);
     setError(undefined);
+    setWritten(0);
+    const expected = loadLessonChars();
+    let chars = 0;
     const kind = settings.apiKey.trim() ? 'ai' : 'demo';
     // Time each step, to refine the progress estimate of the next generations.
     const started = Date.now();
@@ -172,8 +185,15 @@ export function App({ deps }: { deps: Deps }) {
       setPhase(p);
     };
     try {
-      const next = await generateToday(deps, onPhase);
+      const next = await generateToday(deps, onPhase, {
+        focus,
+        onWritten: (n) => {
+          chars = n;
+          setWritten(n / expected);
+        },
+      });
       setRecord(next);
+      if (!focus) saveLessonChars(chars);
       if (wrote && kind === 'ai') {
         saveTimes(kind, learn(loadTimes(kind), {
           reflecting: reflectedAt === undefined ? undefined : wroteAt - reflectedAt,
@@ -196,7 +216,8 @@ export function App({ deps }: { deps: Deps }) {
     setLessons(await deps.repo.listLessons());
   };
 
-  const saveRecord = (next: LessonRecord) => {
+  const saveRecord = (changed: LessonRecord) => {
+    const next = changed.startedAt ? changed : { ...changed, startedAt: deps.now().toISOString() };
     setRecord(next);
     void deps.repo.saveLesson(next);
   };
@@ -212,7 +233,7 @@ export function App({ deps }: { deps: Deps }) {
     setSummary(sum);
     setLessons(all);
     setCards(await deps.repo.loadCards(dayKey(deps.now())));
-    void sendDossier(deps);
+    void sendDossier(deps).then(() => sendBackup(deps));
     // The reward is a bonus: a failure here never blocks the recap, and it can be claimed from the home screen.
     try {
       await claimReward(deps);
@@ -302,9 +323,12 @@ export function App({ deps }: { deps: Deps }) {
   const prepared: PreparedControls = {
     available: deps.remote !== undefined && deps.remote({ ...settings, githubToken: settings.githubToken || 'x' }) !== undefined,
     status: syncStatus(),
+    lastBackup: lastRemoteBackup(),
+    restore: () => fetchBackup(deps),
     send: async () => {
       await deps.repo.saveSettings(settings);
       await sendDossier(deps, true);
+      await sendBackup(deps, true);
       return syncStatus() ?? { at: '', ok: false, message: 'Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.' };
     },
   };
@@ -358,9 +382,13 @@ export function App({ deps }: { deps: Deps }) {
           demo={!settings.apiKey}
           generating={generating}
           phase={phase}
+          written={written}
+          word={wordOfTheDay(cards, day)}
+          last={lastLesson(lessons, day)}
+          onLast={(found) => setScreen({ name: 'recap', record: found, from: 'home' })}
           onDrop={drop}
           error={error}
-          onGenerate={generate}
+          onGenerate={() => generate()}
           onOpen={() => setScreen({ name: 'lesson' })}
           onRecap={() => record && setScreen({ name: 'recap', record, from: 'home' })}
           test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : retest ? 'retest' : undefined}
@@ -480,6 +508,29 @@ export function App({ deps }: { deps: Deps }) {
           onOpen={(d) => {
             const found = lessons.find((l) => lessonId(l.lesson) === d);
             if (found) setScreen({ name: 'recap', record: found, from: 'history' });
+          }}
+        />
+      )}
+
+      {screen.name === 'progress' && ProgressPage && (
+        <ProgressPage
+          lessons={lessons}
+          cards={cards}
+          tests={profile.tests}
+          weakPoints={summary.weakPoints}
+          level={settings.level}
+          onPractise={
+            settings.apiKey.trim() && !generating && record?.status !== 'in_progress'
+              ? (focus) => {
+                  setScreen({ name: 'home' });
+                  void generate(focus);
+                }
+              : undefined
+          }
+          onForget={(label) => {
+            const next = { ...summary, weakPoints: summary.weakPoints.filter((w) => w.label !== label) };
+            setSummary(next);
+            void deps.repo.saveSummary(next);
           }}
         />
       )}

@@ -1,3 +1,4 @@
+import { ProgressScreen } from './Progress';
 import type { Line } from '../domain/conversation';
 import { Review } from './Review';
 import { WordSheet } from './WordSheet';
@@ -129,6 +130,35 @@ export function Gallery() {
         answer={{ type: 'conversation', lines: talkLines }}
         evaluation={{ verdict: 'partial', correct: false, corrected: 'En kaffe, tack.\nVad kostar det?', comments: ['« kaffe » est un nom en -en : en kaffe.'] }}
       />
+      <section data-case="progress">
+        <h4>progress</h4>
+        <ProgressScreen
+          level="A2"
+          stats={{
+            lessons: 14,
+            activeDays: 11,
+            minutes: 172,
+            correct: 131,
+            total: 168,
+            byType: [
+              { type: 'translation', label: 'Traduction', correct: 9, total: 20 },
+              { type: 'word_order', label: 'Ordre des mots', correct: 17, total: 26 },
+              { type: 'dictation', label: 'Dictée', correct: 8, total: 11 },
+              { type: 'multiple_choice', label: 'Choix multiple', correct: 52, total: 58 },
+            ],
+            scores: [55, 60, 72, 48, 80, 75, 90, 66, 85, 70, 92, 88, 79, 95].map((percent, i) => ({ id: String(i), day: `2026-12-${String(i + 5).padStart(2, '0')}`, title: 'Leçon', percent })),
+            words: { total: 96, fresh: 18, learning: 41, known: 37 },
+            levels: [{ date: '2026-12-01', level: 'A1' }, { date: '2026-12-15', level: 'A2' }],
+          }}
+          latest={{ date: '2026-12-15T09:00:00.000Z', level: 'A2', justification: '', skills: { grammar: 'A2', vocabulary: 'A2', reading: 'B1', writing: 'A1' }, source: 'ai', score: { correct: 8, total: 12 } }}
+          notebook={[
+            { label: 'Ordre des mots après un adverbe (règle V2)', count: 5, lastSeen: '2026-12-18', examples: [{ question: 'Traduis', given: 'Idag jag äter fisk', expected: 'Idag äter jag fisk' }] },
+            { label: 'en / ett', count: 2, lastSeen: '2026-12-16', examples: [] },
+          ]}
+          onPractise={noop}
+          onForget={noop}
+        />
+      </section>
       <section data-case="review">
         <h4>review</h4>
         <div style={{ height: '420px', display: 'flex' }}>

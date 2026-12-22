@@ -304,6 +304,8 @@ describe('the next day', () => {
         knownVocabulary: ['hej', 'tack'],
         weakPoints: ['accents'],
       }),
+      undefined,
+      expect.any(Function),
     );
   });
 });

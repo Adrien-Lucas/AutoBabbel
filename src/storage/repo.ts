@@ -24,11 +24,30 @@ const PUSH = 'push';
 const REVIEW = 'review';
 
 /** Typed access to everything the app persists. */
+const PENDING_PLAN = 'pending-plan';
+
+export interface PendingPlan {
+  day: string;
+  at: string;
+  plan: unknown;
+}
+
 export class Repo {
   constructor(private readonly store: Store) {}
 
   exportBackup(now: Date): Promise<Backup> {
     return exportBackup(this.store, now);
+  }
+  /** The reflection of a generation whose writing has not finished yet. */
+  async loadPendingPlan(): Promise<PendingPlan | undefined> {
+    const raw = await this.store.get<PendingPlan>(PENDING_PLAN);
+    return raw && typeof raw.day === 'string' && typeof raw.at === 'string' ? raw : undefined;
+  }
+  savePendingPlan(pending: PendingPlan): Promise<void> {
+    return this.store.set(PENDING_PLAN, pending);
+  }
+  clearPendingPlan(): Promise<void> {
+    return this.store.delete(PENDING_PLAN);
   }
   /** The copy of the learner's file sent away for lessons prepared ahead. */
   buildDossier(now: Date): Promise<Backup> {
@@ -145,6 +164,7 @@ export class Repo {
 
   async resetProgress(): Promise<void> {
     await this.store.delete(REVIEW);
+    await this.store.delete(PENDING_PLAN);
     for (const key of await this.store.keys(LESSON)) await this.store.delete(key);
     for (const key of await this.store.keys(REWARD)) await this.store.delete(key);
     await this.store.delete(SUMMARY);

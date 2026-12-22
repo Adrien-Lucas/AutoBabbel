@@ -1,3 +1,4 @@
+import { BackupError, parseBackup, type Backup } from '../storage/backup';
 import { dayKey } from '../domain/day';
 import { dossierFingerprint } from '../storage/dossier';
 import { adoptPrepared, parsePrepared } from './prepare';
@@ -6,6 +7,7 @@ import type { Deps } from './session';
 const SENT = 'autobabbel:dossier-sent';
 const SEEN = 'autobabbel:prepared-seen';
 const STATUS = 'autobabbel:sync-status';
+const BACKED_UP = 'autobabbel:backup-sent';
 
 export interface SyncStatus {
   at: string;
@@ -84,4 +86,45 @@ export async function fetchPrepared(deps: Deps): Promise<boolean> {
     report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : 'La leçon préparée n’a pas pu être lue.');
     return false;
   }
+}
+
+/** The day of the last backup stored in the repository, if any. */
+export function lastRemoteBackup(): string | undefined {
+  return read(BACKED_UP).split('|')[0] || undefined;
+}
+
+/**
+ * Stores a full backup in the repository: at most once a day, and only when
+ * something changed. `force` skips both conditions. Never throws.
+ */
+export async function sendBackup(deps: Deps, force = false): Promise<boolean> {
+  const remote = deps.remote?.(await deps.repo.loadSettings());
+  if (!remote) return false;
+  try {
+    const today = dayKey(deps.now());
+    const backup = await deps.repo.exportBackup(deps.now());
+    const fingerprint = mark(JSON.stringify(backup.data));
+    const [day, sent] = read(BACKED_UP).split('|');
+    if (!force && (day === today || sent === fingerprint)) return false;
+    await remote.uploadBackup(JSON.stringify(backup));
+    write(BACKED_UP, `${today}|${fingerprint}`);
+    return true;
+  } catch {
+    // The next opening of the app tries again.
+    return false;
+  }
+}
+
+/** The backup stored in the repository. Throws a message for the learner when there is none or it cannot be read. */
+export async function fetchBackup(deps: Deps): Promise<Backup> {
+  const remote = deps.remote?.(await deps.repo.loadSettings());
+  if (!remote) throw new BackupError('Ajoute d’abord ton jeton GitHub ci-dessus.');
+  let text: string | undefined;
+  try {
+    text = await remote.downloadBackup();
+  } catch (error) {
+    throw new BackupError(error instanceof Error && error.name === 'RemoteError' ? error.message : 'La sauvegarde n’a pas pu être lue.');
+  }
+  if (text === undefined) throw new BackupError('Aucune sauvegarde sur GitHub pour l’instant.');
+  return parseBackup(text);
 }

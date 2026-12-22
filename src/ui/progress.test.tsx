@@ -1,0 +1,95 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { finishedRecord, RIGHT, WRONG } from '../domain/fixtures';
+import { lastLesson, wordOfTheDay } from '../domain/home';
+import type { Card } from '../domain/review';
+import { buildNotebook, buildStats, focusOf, lessonMinutes } from '../domain/stats';
+import type { LessonRecord } from '../domain/types';
+import { ProgressScreen } from './Progress';
+
+afterEach(cleanup);
+
+const card = (sv: string, box: number): Card => ({ sv, fr: `fr-${sv}`, box, due: '2026-01-01', lapses: 0, source: 'lesson' });
+const CARDS = [card('hej', 0), card('tack', 1), card('en bok', 3), card('ett hus', 5)];
+
+function lesson(day: string, answers = RIGHT, extra: Partial<LessonRecord> = {}): LessonRecord {
+  const record = finishedRecord(answers, day);
+  return { ...record, lesson: { ...record.lesson, day, id: day }, status: 'completed', completedAt: `${day}T10:20:00.000Z`, ...extra };
+}
+
+const RECAP = { source: 'ai' as const, summary: '', advice: ['Relis les articles.'], weakPoints: ['Ordre des mots (V2)'], mistakes: [{ exerciseId: 'e1', question: 'Traduis', given: 'Idag jag äter', expected: 'Idag äter jag', verdict: 'partial' as const, explanation: '' }] };
+
+describe('statistics', () => {
+  it('counts lessons, days, answers and words', () => {
+    const lessons = [lesson('2026-12-01'), lesson('2026-12-02', WRONG), { ...lesson('2026-12-03'), status: 'in_progress' as const }];
+    const stats = buildStats(lessons, CARDS, []);
+    expect(stats.lessons).toBe(2);
+    expect(stats.activeDays).toBe(2);
+    expect(stats.total).toBeGreaterThan(0);
+    expect(stats.correct).toBeLessThan(stats.total);
+    expect(stats.scores.map((s) => s.percent)).toEqual([100, 0]);
+    expect(stats.words).toEqual({ total: 4, fresh: 1, learning: 1, known: 2 });
+    expect(stats.byType[0]!.correct / stats.byType[0]!.total).toBeLessThanOrEqual(stats.byType[stats.byType.length - 1]!.correct / stats.byType[stats.byType.length - 1]!.total);
+  });
+
+  it('times a lesson from the first action, within bounds', () => {
+    expect(lessonMinutes(lesson('2026-12-01', RIGHT, { startedAt: '2026-12-01T10:08:00.000Z' }))).toBe(12);
+    expect(lessonMinutes(lesson('2026-12-01', RIGHT, { startedAt: '2026-12-01T01:00:00.000Z' }))).toBe(45);
+    expect(lessonMinutes(lesson('2026-12-01'))).toBe(10);
+  });
+});
+
+describe('error notebook', () => {
+  const points = [
+    { label: 'accents', count: 1, lastSeen: '2026-12-01' },
+    { label: 'ordre des mots (V2)', count: 3, lastSeen: '2026-12-02' },
+  ];
+  const lessons = [lesson('2026-12-02', WRONG, { recap: RECAP })];
+
+  it('lists the most frequent mistake first, with what was written', () => {
+    const notebook = buildNotebook(points, lessons);
+    expect(notebook.map((n) => n.label)).toEqual(['ordre des mots (V2)', 'accents']);
+    expect(notebook[0]!.examples).toEqual([{ question: 'Traduis', given: 'Idag jag äter', expected: 'Idag äter jag' }]);
+    expect(notebook[1]!.examples).toEqual([]);
+    expect(focusOf(notebook[0]!)).toEqual({ rule: 'ordre des mots (V2)', examples: notebook[0]!.examples });
+  });
+
+  it('opens a rule, starts a practice session on it, or drops it', () => {
+    const onPractise = vi.fn();
+    const onForget = vi.fn();
+    render(<ProgressScreen stats={buildStats(lessons, CARDS, [])} notebook={buildNotebook(points, lessons)} level="A2" onPractise={onPractise} onForget={onForget} />);
+    expect(screen.getByText('3 fois')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /ordre des mots/ }));
+    expect(screen.getByText('Idag jag äter')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }));
+    expect(onPractise).toHaveBeenCalledWith(expect.objectContaining({ rule: 'ordre des mots (V2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'C’est acquis' }));
+    expect(onForget).toHaveBeenCalledWith('ordre des mots (V2)');
+  });
+
+  it('offers no practice without the AI, and says what to do before the first lesson', () => {
+    render(<ProgressScreen stats={buildStats([], [], [])} notebook={buildNotebook(points, [])} level="A1" onForget={vi.fn()} />);
+    expect(screen.getByText('Termine une première leçon pour voir tes progrès ici.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /accents/ }));
+    expect(screen.queryByRole('button', { name: 'S’entraîner' })).toBeNull();
+  });
+});
+
+describe('home reminders', () => {
+  it('picks the same word all day and another the next', () => {
+    const today = wordOfTheDay(CARDS, '2026-12-22');
+    expect(wordOfTheDay([...CARDS].reverse(), '2026-12-22')).toEqual(today);
+    const week = new Set(['22', '23', '24', '25', '26', '27', '28'].map((d) => wordOfTheDay(CARDS, `2026-12-${d}`)!.sv));
+    expect(week.size).toBeGreaterThan(1);
+    expect(wordOfTheDay([], '2026-12-22')).toBeUndefined();
+  });
+
+  it('recalls the latest lesson finished before today', () => {
+    const lessons = [lesson('2026-12-20'), lesson('2026-12-21', WRONG, { recap: RECAP }), lesson('2026-12-22')];
+    const last = lastLesson(lessons, '2026-12-22')!;
+    expect(last.record.lesson.day).toBe('2026-12-21');
+    expect(last.advice).toBe('Relis les articles.');
+    expect(last.score).toMatch(/^0\//);
+    expect(lastLesson([lesson('2026-12-22')], '2026-12-22')).toBeUndefined();
+  });
+});

@@ -44,6 +44,27 @@ function message(payload: unknown) {
   };
 }
 
+/** Answers like the API: as a stream of events when the request asked for one. */
+function reply(route: Route, body: Record<string, any> | null, status: number, json: any) {
+  if (status !== 200 || !body?.stream || json?.type !== 'message') {
+    return route.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(json) });
+  }
+  const text: string = json.content[0]?.text ?? '';
+  const half = Math.ceil(text.length / 2);
+  const events: [string, unknown][] = [
+    ['message_start', { type: 'message_start', message: { ...json, content: [], stop_reason: null } }],
+    ...(text ? ([
+    ['content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: text.slice(0, half) } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: text.slice(half) } }],
+    ['content_block_stop', { type: 'content_block_stop', index: 0 }],
+    ] as [string, unknown][]) : []),
+    ['message_delta', { type: 'message_delta', delta: { stop_reason: json.stop_reason, stop_sequence: null }, usage: { output_tokens: 10 } }],
+    ['message_stop', { type: 'message_stop' }],
+  ];
+  return route.fulfill({ status: 200, headers: CORS, contentType: 'text/event-stream', body: events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join('') });
+}
+
 interface Call {
   headers: Record<string, string>;
   body: Record<string, any>;
@@ -82,15 +103,15 @@ async function mockApi(
     const call = { headers: await request.allHeaders(), body: request.postDataJSON() };
     if (isPlan(call)) {
       plans.push(call);
-      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(message(PLAN)) });
+      return reply(route, call.body, 200, message(PLAN));
     }
     if (isReward(call)) {
       rewardCalls.push(call);
-      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(message(REWARD)) });
+      return reply(route, call.body, 200, message(REWARD));
     }
     calls.push(call);
     const { status, json } = respond(call, calls.length - 1);
-    await route.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(json) });
+    await reply(route, call.body, status, json);
   });
   return calls;
 }
@@ -249,12 +270,7 @@ test('the lesson is still written when the reflection fails', async ({ page }) =
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const plan = isPlan({ headers: {}, body: request.postDataJSON() });
-    await route.fulfill({
-      status: plan ? 400 : 200,
-      headers: CORS,
-      contentType: 'application/json',
-      body: JSON.stringify(plan ? { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } : message(LESSON)),
-    });
+    await reply(route, request.postDataJSON(), plan ? 400 : 200, plan ? { type: 'error', error: { type: 'invalid_request_error', message: 'nope' } } : message(LESSON));
   });
   await setKey(page);
   await page.getByRole('button', { name: 'Générer la leçon' }).click();

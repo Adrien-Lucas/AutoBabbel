@@ -37,8 +37,12 @@ export interface PreparedControls {
   /** False when the app is not served from a GitHub Pages address. */
   available: boolean;
   status?: SyncStatus;
-  /** Sends the learner's file now and reports the result. */
+  /** Sends the learner's file and a full backup now, and reports the result. */
   send: () => Promise<SyncStatus>;
+  /** Day of the last backup stored on GitHub. */
+  lastBackup?: string;
+  /** The backup stored on GitHub. Rejects with a message for the learner. */
+  restore: () => Promise<Backup>;
 }
 
 export interface ReminderControls {
@@ -458,6 +462,14 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
             )}
           </>
         )}
+        {prepared && prepared.available && settings.githubToken && (
+          <>
+            <span class="hint">
+              Une sauvegarde complète part aussi dans ton dépôt, une fois par jour.
+              {prepared.lastBackup ? ` Dernière : ${formatDay(prepared.lastBackup)}.` : ''}
+            </span>
+          </>
+        )}
         {prepared && !prepared.available && settings.githubToken && (
           <span class="hint">Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.</span>
         )}
@@ -499,6 +511,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
             </button>
           </div>
         ) : (
+          <>
           <label class="btn ghost file">
             Importer une sauvegarde
             <input
@@ -512,6 +525,23 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
               }}
             />
           </label>
+            {prepared && prepared.available && settings.githubToken && (
+              <button
+              type="button"
+              class="btn ghost"
+              onClick={async () => {
+                setBackupNote(undefined);
+                try {
+                  setPending(await prepared.restore());
+                } catch (e) {
+                  setBackupNote({ text: e instanceof BackupError ? e.message : 'La sauvegarde n’a pas pu être lue.', error: true });
+                }
+              }}
+            >
+              Restaurer depuis GitHub
+              </button>
+            )}
+          </>
         )}
         {backupNote && (
           <p class={`banner ${backupNote.error ? 'error' : ''}`} role={backupNote.error ? 'alert' : 'status'}>

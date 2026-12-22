@@ -8,10 +8,15 @@ export interface Remote {
   upload(text: string): Promise<void>;
   /** The latest prepared lesson, or nothing when there is none. */
   download(): Promise<unknown>;
+  /** Stores a full backup. */
+  uploadBackup(text: string): Promise<void>;
+  /** The stored backup as text, or nothing when there is none. */
+  downloadBackup(): Promise<string | undefined>;
 }
 
 export const DOSSIER_PATH = 'data/dossier.json';
 export const PREPARED_PATH = 'data/prepared.json';
+export const BACKUP_PATH = 'data/backup.json';
 
 export class RemoteError extends Error {
   constructor(message: string) {
@@ -49,28 +54,35 @@ export function githubRemote(token: string, repo: string, request: typeof fetch 
       throw new RemoteError('GitHub est injoignable. Vérifie ta connexion.');
     }
   };
+  const put = async (path: string, text: string, message: string) => {
+    // Replacing a file needs the identifier of the version it replaces.
+    const current = await call(url(path), { headers: headers('application/vnd.github.object+json') });
+    if (!current.ok && current.status !== 404) throw new RemoteError(explain(current.status));
+    const sha = current.ok ? ((await current.json()) as { sha?: string }).sha : undefined;
+    const response = await call(url(path), {
+      method: 'PUT',
+      headers: { ...headers('application/vnd.github+json'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, content: utf8ToBase64(text), ...(sha ? { sha } : {}) }),
+    });
+    if (!response.ok) throw new RemoteError(explain(response.status));
+  };
+  const get = async (path: string) => {
+    const response = await call(url(path), { headers: headers('application/vnd.github.raw+json') });
+    if (response.status === 404) return undefined;
+    if (!response.ok) throw new RemoteError(explain(response.status));
+    return response.text();
+  };
   return {
-    async upload(text) {
-      // Replacing a file needs the identifier of the version it replaces.
-      const current = await call(url(DOSSIER_PATH), { headers: headers('application/vnd.github.object+json') });
-      if (!current.ok && current.status !== 404) throw new RemoteError(explain(current.status));
-      const sha = current.ok ? ((await current.json()) as { sha?: string }).sha : undefined;
-      const put = await call(url(DOSSIER_PATH), {
-        method: 'PUT',
-        headers: { ...headers('application/vnd.github+json'), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Update the learner file', content: utf8ToBase64(text), ...(sha ? { sha } : {}) }),
-      });
-      if (!put.ok) throw new RemoteError(explain(put.status));
-    },
+    upload: (text) => put(DOSSIER_PATH, text, 'Update the learner file'),
     async download() {
-      const response = await call(url(PREPARED_PATH), { headers: headers('application/vnd.github.raw+json') });
-      if (response.status === 404) return undefined;
-      if (!response.ok) throw new RemoteError(explain(response.status));
+      const text = await get(PREPARED_PATH);
       try {
-        return await response.json();
+        return text === undefined ? undefined : JSON.parse(text);
       } catch {
         return undefined;
       }
     },
+    uploadBackup: (text) => put(BACKUP_PATH, text, 'Update the backup'),
+    downloadBackup: () => get(BACKUP_PATH),
   };
 }

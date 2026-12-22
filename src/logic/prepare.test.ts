@@ -11,7 +11,7 @@ import { MemoryStore } from '../storage/store';
 import { adoptPrepared, parsePrepared, prepareLesson, type Prepared } from './prepare';
 import { DOSSIER_PATH, githubRemote, PREPARED_PATH, repoFromLocation, type Remote } from './remote';
 import type { Deps } from './session';
-import { fetchPrepared, sendDossier, syncStatus } from './sync';
+import { fetchBackup, fetchPrepared, lastRemoteBackup, sendBackup, sendDossier, syncStatus } from './sync';
 
 const NOW = new Date(2026, 11, 22, 8, 30);
 const TODAY = dayKey(NOW);
@@ -153,7 +153,7 @@ describe('keeping the phone and the mailbox in step', () => {
 
   it('sends the file only when it changed', async () => {
     const upload = vi.fn().mockResolvedValue(undefined);
-    const { repo, deps } = await setup({ upload, download: vi.fn() });
+    const { repo, deps } = await setup({ upload, download: vi.fn(), uploadBackup: vi.fn(), downloadBackup: vi.fn() });
     expect(await sendDossier(deps)).toBe(true);
     expect(await sendDossier(deps)).toBe(false);
     await repo.saveLesson(newRecord({ ...makeLesson(), id: `${TODAY}-1`, day: TODAY }));
@@ -164,7 +164,7 @@ describe('keeping the phone and the mailbox in step', () => {
   });
 
   it('reports a failure without throwing, and does nothing without a mailbox', async () => {
-    const failing = await setup({ upload: vi.fn().mockRejectedValue(Object.assign(new Error('GitHub refuse le jeton : il est faux ou expiré.'), { name: 'RemoteError' })), download: vi.fn() });
+    const failing = await setup({ upload: vi.fn().mockRejectedValue(Object.assign(new Error('GitHub refuse le jeton : il est faux ou expiré.'), { name: 'RemoteError' })), download: vi.fn(), uploadBackup: vi.fn(), downloadBackup: vi.fn() });
     expect(await sendDossier(failing.deps)).toBe(false);
     expect(syncStatus()).toMatchObject({ ok: false, message: 'GitHub refuse le jeton : il est faux ou expiré.' });
     const none = await setup(undefined);
@@ -176,11 +176,39 @@ describe('keeping the phone and the mailbox in step', () => {
     const source = await phone();
     const p = await prepared(source.store);
     const download = vi.fn().mockResolvedValue(JSON.parse(JSON.stringify(p)));
-    const { repo, deps } = await setup({ upload: vi.fn(), download });
+    const { repo, deps } = await setup({ upload: vi.fn(), download, uploadBackup: vi.fn(), downloadBackup: vi.fn() });
     expect(await fetchPrepared(deps)).toBe(true);
     expect((await repo.loadLesson(TODAY))?.lesson.id).toBe(p.record.lesson.id);
     expect(await fetchPrepared(deps)).toBe(false);
     download.mockRejectedValue(new Error('offline'));
     expect(await fetchPrepared(deps)).toBe(false);
+  });
+});
+
+describe('the backup kept on GitHub', () => {
+  it('is stored once a day, in full, and can be read back', async () => {
+    const { store, repo } = await phone();
+    for (let d = 1; d <= 12; d++) {
+      const day = `2026-12-${String(d).padStart(2, '0')}`;
+      await repo.saveLesson({ ...newRecord({ ...makeLesson(), id: `${day}-1`, day }), status: 'completed' });
+    }
+    let stored: string | undefined;
+    const uploadBackup = vi.fn(async (text: string) => void (stored = text));
+    let now = NOW;
+    const deps = { repo, provider: () => new DemoProvider(), now: () => now, remote: () => ({ upload: vi.fn(), download: vi.fn(), uploadBackup, downloadBackup: async () => stored }) } as unknown as Deps;
+    await expect(fetchBackup(deps)).rejects.toThrow('Aucune sauvegarde sur GitHub');
+    expect(await sendBackup(deps)).toBe(true);
+    expect(lastRemoteBackup()).toBe(TODAY);
+    expect(stored).not.toContain('github_pat_secret');
+    expect(stored).not.toContain('sk-secret');
+    // Same day: not again, even after a change. Next day without change: not either.
+    await repo.saveLesson(newRecord({ ...makeLesson(), id: `${TODAY}-1`, day: TODAY }));
+    expect(await sendBackup(deps)).toBe(false);
+    expect(await sendBackup(deps, true)).toBe(true);
+    now = new Date(NOW.getTime() + 24 * 3600 * 1000);
+    expect(await sendBackup(deps)).toBe(false);
+    const backup = await fetchBackup(deps);
+    expect(Object.keys(backup.data).filter((k) => k.startsWith('lesson:'))).toHaveLength(13);
+    void store;
   });
 });

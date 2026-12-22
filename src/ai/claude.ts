@@ -31,8 +31,8 @@ export class ClaudeProvider implements AiProvider {
     return this.ask(reflectionPrompt(input), PLAN_SCHEMA, 'high');
   }
 
-  generateLesson(context: LessonContext, plan?: WriterPlan): Promise<unknown> {
-    return this.ask(lessonPrompt(context, plan), LESSON_SCHEMA, 'high');
+  generateLesson(context: LessonContext, plan?: WriterPlan, onText?: (chars: number) => void): Promise<unknown> {
+    return this.ask(lessonPrompt(context, plan), LESSON_SCHEMA, 'high', onText);
   }
 
   generateRecap(input: RecapInput): Promise<unknown> {
@@ -63,7 +63,8 @@ export class ClaudeProvider implements AiProvider {
     return this.ask(conversePrompt(input), REPLY_SCHEMA, 'low');
   }
 
-  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort): Promise<unknown> {
+  /** With `onText`, the answer is received as it is written and its length so far is reported. */
+  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort, onText?: (chars: number) => void): Promise<unknown> {
     const [{ default: Anthropic }, { jsonSchemaOutputFormat }] = await Promise.all([
       import('@anthropic-ai/sdk'),
       import('@anthropic-ai/sdk/helpers/json-schema'),
@@ -92,6 +93,24 @@ export class ClaudeProvider implements AiProvider {
 
     try {
       try {
+        if (onText) {
+          try {
+            let chars = 0;
+            const stream = client.beta.messages.stream({
+              ...request,
+              messages: [{ role: 'user', content: prompt }],
+              output_config: { effort, format: jsonSchemaOutputFormat(schema) },
+            });
+            stream.on('text', (delta) => onText((chars += delta.length)));
+            const final = await stream.finalMessage();
+            check(final.stop_reason);
+            return extractJson(final.content.map((block) => (block.type === 'text' ? block.text : '')).join(''));
+          } catch (error) {
+            if (error instanceof AiError || error instanceof Anthropic.APIError) throw error;
+            // The answer could not be read as it came: ask again the plain way.
+            onText(0);
+          }
+        }
         const response = await client.beta.messages.parse({
           ...request,
           messages: [{ role: 'user', content: prompt }],

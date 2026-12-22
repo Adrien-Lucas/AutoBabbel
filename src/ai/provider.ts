@@ -18,7 +18,8 @@ export interface AiProvider {
   /** Reads the learner's file and decides what the next lesson should be. */
   planLesson(input: ReflectionInput): Promise<unknown>;
   /** Writes the lesson, following the plan when there is one. */
-  generateLesson(context: LessonContext, plan?: WriterPlan): Promise<unknown>;
+  /** `onText` is told how many characters of the lesson have been written so far, when the AI can tell. */
+  generateLesson(context: LessonContext, plan?: WriterPlan, onText?: (chars: number) => void): Promise<unknown>;
   generateRecap(input: RecapInput): Promise<unknown>;
   /** Grades one open answer: translation, error correction or free writing. */
   gradeAnswer(input: GradeInput): Promise<unknown>;

@@ -399,3 +399,58 @@ describe('news in lessons', () => {
     expect(news).not.toHaveBeenCalled();
   });
 });
+
+describe('an interrupted generation', () => {
+  const NOW = new Date(2026, 5, 2, 9, 0);
+  const plan = { assessment: 'Bilan.', theme: 'La météo', objectives: ['Dire le temps'], newPoints: [], review: [], difficulty: 'same', guidance: 'Court.', notebook: '' };
+
+  function world() {
+    const repo = new Repo(new MemoryStore());
+    let fail = true;
+    const provider = Object.assign(new DemoProvider(), {
+      name: 'claude',
+      planLesson: vi.fn().mockResolvedValue(plan),
+      generateLesson: vi.fn(async () => {
+        if (fail) throw new Error('Connexion impossible. Vérifie ton réseau.');
+        return RAW_LESSON;
+      }),
+    });
+    let now = NOW;
+    const deps = { repo, provider: () => provider, now: () => now } as unknown as Deps;
+    return { repo, provider, deps, recover: () => (fail = false), later: (ms: number) => (now = new Date(NOW.getTime() + ms)) };
+  }
+
+  it('resumes from its reflection instead of thinking again', async () => {
+    const w = world();
+    await expect(generateToday(w.deps)).rejects.toThrow('Connexion impossible');
+    expect((await w.repo.loadPendingPlan())?.day).toBe('2026-06-02');
+    w.recover();
+    const phases: string[] = [];
+    const record = await generateToday(w.deps, (p) => phases.push(p));
+    expect(w.provider.planLesson).toHaveBeenCalledTimes(1);
+    expect(phases).toEqual(['writing']);
+    expect(record.lesson.teacherNote).toBe('Bilan.');
+    expect(await w.repo.loadPendingPlan()).toBeUndefined();
+  });
+
+  it('thinks again when the kept reflection is too old', async () => {
+    const w = world();
+    await expect(generateToday(w.deps)).rejects.toThrow();
+    w.recover();
+    w.later(4 * 3600 * 1000);
+    await generateToday(w.deps);
+    expect(w.provider.planLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes a practice session on one rule without reflecting, and reports the writing', async () => {
+    const w = world();
+    w.recover();
+    const onWritten = vi.fn();
+    await generateToday(w.deps, undefined, { focus: { rule: 'ordre des mots (V2)', examples: [{ question: 'Traduis', given: 'Idag jag äter', expected: 'Idag äter jag' }] }, onWritten });
+    expect(w.provider.planLesson).not.toHaveBeenCalled();
+    const [, writerPlan, progress] = w.provider.generateLesson.mock.calls[0] as unknown as [unknown, { theme: string; guidance: string }, unknown];
+    expect(writerPlan.theme).toBe('Entraînement : ordre des mots (V2)');
+    expect(writerPlan.guidance).toContain('« Idag jag äter » au lieu de « Idag äter jag »');
+    expect(progress).toBe(onWritten);
+  });
+});
