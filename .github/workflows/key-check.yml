@@ -25,3 +25,22 @@ jobs:
           curl -sS -m 30 -o models.json "https://api.anthropic.com/v1/models?limit=100" -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01"
           python3 -c "import json; [print('MODEL:', m['id'], m.get('created_at','')[:10]) for m in json.load(open('models.json')).get('data', [])]" || true
           [ "$status" = "200" ]
+      - name: Check that the small model accepts the app's kind of request
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_KEY }}
+        run: |
+          mkdir probe && cd probe && npm init -y > /dev/null
+          npm install --no-package-lock --ignore-scripts --silent @anthropic-ai/sdk@1.23.0
+          cat > probe.mjs <<'JS'
+          import Anthropic from '@anthropic-ai/sdk';
+          import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
+          const schema = { type: 'object', properties: { sv: { type: 'string' }, fr: { type: 'string' }, note: { type: 'string' } }, required: ['sv', 'fr', 'note'], additionalProperties: false };
+          const started = Date.now();
+          const r = await new Anthropic().beta.messages.parse({
+            model: 'claude-haiku-5-5', max_tokens: 20000, system: 'Tu es un professeur de suédois pour un francophone.',
+            messages: [{ role: 'user', content: 'Dans « Han har inte hört av sig på en vecka », explique le mot « hört » : forme de dictionnaire (sv), traduction (fr), courte note.' }],
+            output_config: { effort: 'low', format: jsonSchemaOutputFormat(schema) },
+          });
+          console.log('HAIKU', r.stop_reason, Date.now() - started, 'ms', JSON.stringify(r.usage.output_tokens), JSON.stringify(r.parsed_output));
+          JS
+          node probe.mjs

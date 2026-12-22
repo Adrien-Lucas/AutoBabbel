@@ -169,6 +169,8 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
 
   expect(calls).toHaveLength(2);
   const recapCall = calls[1]!;
+  expect(recapCall.body.model).toBe('claude-haiku-5-5');
+  expect(recapCall.body.fallbacks).toBeUndefined();
   expect(recapCall.body.output_config.effort).toBe('low');
   expect(recapCall.body.messages[0].content).toContain('"verdict": "accent"');
 });

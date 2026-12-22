@@ -15,6 +15,9 @@ import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPro
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
+/** Writes the recap, explains a touched word and plays the partner in a conversation. */
+export const LIGHT_MODEL = 'claude-haiku-5-5';
+
 /** Used when no model is given: the app's default choice. */
 export const CLAUDE_MODEL = MODEL_IDS.sonnet;
 
@@ -46,7 +49,7 @@ export class ClaudeProvider implements AiProvider {
   }
 
   generateRecap(input: RecapInput): Promise<unknown> {
-    return this.ask(recapPrompt(input), RECAP_SCHEMA, 'low');
+    return this.ask(recapPrompt(input), RECAP_SCHEMA, 'low', undefined, true, true);
   }
 
   gradeAnswer(input: GradeInput): Promise<unknown> {
@@ -66,15 +69,15 @@ export class ClaudeProvider implements AiProvider {
   }
 
   explainWord(input: WordInput): Promise<unknown> {
-    return this.ask(wordPrompt(input), WORD_SCHEMA, 'low');
+    return this.ask(wordPrompt(input), WORD_SCHEMA, 'low', undefined, true, true);
   }
 
   converse(input: ConverseInput): Promise<unknown> {
-    return this.ask(conversePrompt(input), REPLY_SCHEMA, 'low');
+    return this.ask(conversePrompt(input), REPLY_SCHEMA, 'low', undefined, true, true);
   }
 
   /** With `onText`, the answer is received as it is written and its length so far is reported. */
-  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort, onText?: (chars: number) => void, strict = true): Promise<unknown> {
+  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort, onText?: (chars: number) => void, strict = true, light = false): Promise<unknown> {
     const [{ default: Anthropic }, { jsonSchemaOutputFormat }] = await Promise.all([
       import('@anthropic-ai/sdk'),
       import('@anthropic-ai/sdk/helpers/json-schema'),
@@ -88,12 +91,13 @@ export class ClaudeProvider implements AiProvider {
     });
 
     const request = {
-      model: this.options.model ?? CLAUDE_MODEL,
+      // Simple tasks (recap, a word, a line of conversation) go to the small, cheaper model.
+      model: light ? LIGHT_MODEL : (this.options.model ?? CLAUDE_MODEL),
       // Thinking counts towards this limit; kept under the size the SDK accepts without streaming.
       max_tokens: 20000,
       // If the model declines, the API reruns the request on its default fallback model.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default' as const,
+      // The small model has no such fallback.
+      ...(light ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
       system: TUTOR_SYSTEM,
     };
     const check = (stop: string | null) => {
