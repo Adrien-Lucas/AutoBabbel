@@ -17,6 +17,10 @@ on:
         description: Write a lesson from the sample file, publish nothing
         type: boolean
         default: false
+      trial_model:
+        description: With dry_run, write from the real learner file with this model and print the lesson
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -70,11 +74,13 @@ jobs:
         env:
           ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
+          TRIAL_MODEL: ${{ inputs.trial_model }}
         run: |
           npm ci --ignore-scripts --silent
           npx vite build --config scripts/vite.prepare.config.ts --logLevel error
           if [ "$DRY_RUN" = "true" ]; then
-            export DOSSIER=scripts/sample-dossier.json PREPARED="$RUNNER_TEMP/prepared.json" LESSON_TZ=Europe/Paris
+            export PREPARED="$RUNNER_TEMP/prepared.json"
+            if [ -z "$TRIAL_MODEL" ]; then export DOSSIER=scripts/sample-dossier.json LESSON_TZ=Europe/Paris; fi
           fi
           code=0
           node .prepare/prepare-lesson.js || code=$?

@@ -21,21 +21,23 @@ export interface Prepared {
 
 export type PrepareResult = { prepared: Prepared } | { skipped: 'break' | 'lesson-today' };
 
-type Sources = Pick<Deps, 'now' | 'clips' | 'news' | 'transcript'> & { provider: AiProvider; onWritten?: (chars: number) => void };
+type Sources = Pick<Deps, 'now' | 'clips' | 'news' | 'transcript'> & { provider: AiProvider; onWritten?: (chars: number) => void; /** Write a lesson even on a day off or when today has one: for trials. */ force?: boolean };
 
 /**
  * Writes today's lesson from a copy of the learner's file, exactly as the app
  * would. Nothing is written on a day off, or when the file already holds a
  * lesson for today.
  */
-export async function prepareLesson(dossier: Backup, { onWritten, ...sources }: Sources): Promise<PrepareResult> {
+export async function prepareLesson(dossier: Backup, { onWritten, force, ...sources }: Sources): Promise<PrepareResult> {
   const store = new MemoryStore();
   await importBackup(store, dossier);
   const repo = new Repo(store);
   const day = dayKey(sources.now());
   const settings = await repo.loadSettings();
-  if (isBreak(day, settings)) return { skipped: 'break' };
-  if ((await repo.listLessons()).some((l) => l.lesson.day === day)) return { skipped: 'lesson-today' };
+  if (!force && isBreak(day, settings)) return { skipped: 'break' };
+  if (!force && (await repo.listLessons()).some((l) => l.lesson.day === day)) return { skipped: 'lesson-today' };
+  // A trial must not resume a lesson left unfinished in the file.
+  if (force) for (const l of await repo.listLessons()) if (l.status === 'in_progress') await repo.deleteLesson(l);
 
   const record = await generateToday({ ...sources, repo, provider: () => sources.provider }, undefined, onWritten ? { onWritten } : {});
   const notebook = (await repo.loadSummary()).notebook;

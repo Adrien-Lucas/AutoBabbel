@@ -28,7 +28,11 @@ class NotStrict extends Error {}
 export class ClaudeProvider implements AiProvider {
   readonly name = 'claude';
 
-  constructor(private readonly apiKey: string) {}
+  constructor(
+    private readonly apiKey: string,
+    /** For comparisons: another model, and a hook told the tokens each answer used. */
+    private readonly options: { model?: string; onUsage?: (usage: { input_tokens: number; output_tokens: number }) => void } = {},
+  ) {}
 
   planLesson(input: ReflectionInput): Promise<unknown> {
     return this.ask(reflectionPrompt(input), PLAN_SCHEMA, 'high');
@@ -82,7 +86,7 @@ export class ClaudeProvider implements AiProvider {
     });
 
     const request = {
-      model: CLAUDE_MODEL,
+      model: this.options.model ?? CLAUDE_MODEL,
       // Thinking counts towards this limit; kept under the size the SDK accepts without streaming.
       max_tokens: 20000,
       // If the model declines, the API reruns the request on its default fallback model.
@@ -106,6 +110,7 @@ export class ClaudeProvider implements AiProvider {
         const stream = client.beta.messages.stream(body);
         stream.on('text', (delta) => onText?.((chars += delta.length)));
         const final = await stream.finalMessage();
+        this.options.onUsage?.(final.usage);
         check(final.stop_reason);
         return textOf(final.content);
       } catch (error) {
@@ -134,6 +139,7 @@ export class ClaudeProvider implements AiProvider {
           messages: [{ role: 'user', content: prompt }],
           output_config: { effort, format: jsonSchemaOutputFormat(schema) },
         });
+        this.options.onUsage?.(response.usage);
         check(response.stop_reason);
         return response.parsed_output;
       } catch (error) {
@@ -153,6 +159,7 @@ export class ClaudeProvider implements AiProvider {
         const text = onText ? await streamed(plain) : undefined;
         if (text !== undefined) return extractJson(text);
         const response = await client.beta.messages.create(plain);
+        this.options.onUsage?.(response.usage);
         check(response.stop_reason);
         return extractJson(textOf(response.content));
       }

@@ -8,6 +8,7 @@
  *   REMINDER_CONFIG    read only for the learner's time zone, so "today" is their day
  *   LESSON_TZ          a time zone given directly, for a dry run
  *   DOSSIER, PREPARED  optional paths, for a dry run on a sample file
+ *   TRIAL_MODEL        a trial with another model: always writes, and prints the lesson and the tokens used
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -43,11 +44,14 @@ async function main(): Promise<number> {
 
   const dossier = parseBackup(readFileSync(dossierPath, 'utf8'));
   const readJson = (path: string): unknown => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
+  const trial = process.env.TRIAL_MODEL ?? '';
+  const usage: { input_tokens: number; output_tokens: number }[] = [];
   const started = Date.now();
   // Received as it is written, like on the phone: a long answer is safer that way.
   let streamed = 0;
   const result = await prepareLesson(dossier, {
-    provider: new ClaudeProvider(key),
+    provider: new ClaudeProvider(key, trial ? { model: trial, onUsage: (u) => usage.push(u) } : {}),
+    force: trial !== '',
     now: () => new Date(),
     clips: async () => (readJson('public/audio/index.json') as Clip[] | null) ?? [],
     news: fetchNews,
@@ -64,6 +68,10 @@ async function main(): Promise<number> {
   const { lesson } = result.prepared.record;
   const types = lesson.exercises.map((e) => e.type).join(', ');
   console.log(`Lesson prepared in ${Math.round((Date.now() - started) / 1000)} s: ${lesson.exercises.length} screens (${types}). ${streamed > 0 ? `Received as a stream, ${streamed} characters.` : 'Not received as a stream.'}`);
+  if (trial) {
+    console.log(`TRIAL model ${trial} calls ${JSON.stringify(usage.map((u) => [u.input_tokens, u.output_tokens]))}`);
+    console.log(`TRIAL lesson ${JSON.stringify(lesson)}`);
+  }
   return 0;
 }
 
