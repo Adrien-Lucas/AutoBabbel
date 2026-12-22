@@ -22,6 +22,9 @@ type Effort = 'low' | 'medium' | 'high';
  * Calls the Claude API straight from the device with the user's own key.
  * The SDK is loaded on demand so it does not weigh on app start.
  */
+/** Thrown to go straight to the plain-JSON request. */
+class NotStrict extends Error {}
+
 export class ClaudeProvider implements AiProvider {
   readonly name = 'claude';
 
@@ -32,7 +35,8 @@ export class ClaudeProvider implements AiProvider {
   }
 
   generateLesson(context: LessonContext, plan?: WriterPlan, onText?: (chars: number) => void): Promise<unknown> {
-    return this.ask(lessonPrompt(context, plan), LESSON_SCHEMA, 'high', onText);
+    // The lesson format is too large for the API's strict mode (it answers 400): asked as plain JSON, checked by the app.
+    return this.ask(lessonPrompt(context, plan), LESSON_SCHEMA, 'high', onText, false);
   }
 
   generateRecap(input: RecapInput): Promise<unknown> {
@@ -64,7 +68,7 @@ export class ClaudeProvider implements AiProvider {
   }
 
   /** With `onText`, the answer is received as it is written and its length so far is reported. */
-  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort, onText?: (chars: number) => void): Promise<unknown> {
+  private async ask(prompt: string, schema: { type: 'object' }, effort: Effort, onText?: (chars: number) => void, strict = true): Promise<unknown> {
     const [{ default: Anthropic }, { jsonSchemaOutputFormat }] = await Promise.all([
       import('@anthropic-ai/sdk'),
       import('@anthropic-ai/sdk/helpers/json-schema'),
@@ -116,6 +120,7 @@ export class ClaudeProvider implements AiProvider {
 
     try {
       try {
+        if (!strict) throw new NotStrict();
         if (onText) {
           const text = await streamed({
             ...request,
@@ -132,12 +137,14 @@ export class ClaudeProvider implements AiProvider {
         check(response.stop_reason);
         return response.parsed_output;
       } catch (error) {
-        if (!(error instanceof Anthropic.BadRequestError)) throw error;
+        if (!(error instanceof NotStrict) && !(error instanceof Anthropic.BadRequestError)) throw error;
         // The API rejected the request, possibly the output schema: ask again for plain JSON,
         // which the app validates itself anyway.
-        const why = `400 (format strict) : ${apiMessage(error) ?? error.message}`.slice(0, 400);
-        logAiError(why);
-        console.warn(why);
+        if (!(error instanceof NotStrict)) {
+          const why = `400 (format strict) : ${apiMessage(error) ?? error.message}`.slice(0, 400);
+          logAiError(why);
+          console.warn(why);
+        }
         const plain = {
           ...request,
           messages: [{ role: 'user' as const, content: `${prompt}\n\n${plainJsonInstruction(schema)}` }],

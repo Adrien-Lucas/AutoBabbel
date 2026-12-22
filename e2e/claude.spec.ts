@@ -140,8 +140,11 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   expect(lessonCall.body.model).toBe('claude-opus-5-5');
   expect(lessonCall.body.fallbacks).toBe('default');
   expect(lessonCall.body.output_config.effort).toBe('high');
-  expect(lessonCall.body.output_config.format.type).toBe('json_schema');
-  expect(JSON.stringify(lessonCall.body.output_config.format)).toContain('word_order');
+  // The lesson format is too large for the API's strict mode: it is described in the request itself.
+  expect(lessonCall.body.output_config.format).toBeUndefined();
+  expect(lessonCall.body.stream).toBe(true);
+  expect(String(lessonCall.body.messages[0].content)).toContain('Réponds uniquement par un objet JSON');
+  expect(String(lessonCall.body.messages[0].content)).toContain('word_order');
   expect(lessonCall.body.system).toContain('professeur de suédois');
   expect(lessonCall.body.messages[0].content).toContain('"level": "A1"');
   // No sampling or thinking parameters the model would reject.
@@ -302,7 +305,7 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   const written: string = calls[0]!.body.messages[0].content;
   expect(written).toContain(`"id": "${offered[0].id}"`);
   expect(written).toContain('"dictation"');
-  expect(JSON.stringify(calls[0]!.body.output_config.format)).toContain('clip');
+  expect(String(calls[0]!.body.messages[0].content)).toContain('"clip"');
 
   await page.getByRole('button', { name: 'Commencer' }).click();
   // The recording really plays, and nothing shows what is said.
@@ -588,16 +591,24 @@ test('the placement test is written and rated by Claude, and a failure can be re
 const REJECTED = { type: 'error', error: { type: 'invalid_request_error', message: 'output_config.format.schema: too complex' } };
 
 test('a request the API rejects is asked again as plain JSON', async ({ page }) => {
-  const calls = await mockApi(page, (call) =>
-    call.body.output_config?.format
-      ? { status: 400, json: REJECTED }
-      : { status: 200, json: { ...message(LESSON), content: [{ type: 'text', text: `Voici :\n${JSON.stringify(LESSON)}` }] } },
-  );
+  // Every request in the strict format is refused: the reflection is asked again as plain JSON.
+  const bodies: Record<string, any>[] = [];
+  await page.route('https://api.anthropic.com/**', async (route: Route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const body = request.postDataJSON();
+    bodies.push(body);
+    if (body.output_config?.format) return reply(route, body, 400, REJECTED);
+    const payload = isPlan({ headers: {}, body }) ? PLAN : LESSON;
+    await reply(route, body, 200, { ...message(payload), content: [{ type: 'text', text: `Voici :\n${JSON.stringify(payload)}` }] });
+  });
   await setKey(page);
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
-  expect(calls).toHaveLength(2);
-  expect(String(calls[1]!.body.messages[0].content)).toContain('Réponds uniquement par un objet JSON');
+  await expect(page.getByText('Le mot du professeur')).toBeVisible();
+  expect(bodies).toHaveLength(3);
+  expect(bodies[0]!.output_config.format.type).toBe('json_schema');
+  expect(String(bodies[1]!.messages[0].content)).toContain('Réponds uniquement par un objet JSON');
 
   await page.getByRole('button', { name: 'Réglages' }).click();
   await page.getByRole('button', { name: 'Copier le diagnostic' }).click();
