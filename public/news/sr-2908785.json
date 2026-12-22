@@ -1,0 +1,304 @@
+{
+ "id": "sr-2908785",
+ "summary": "Familjen blev anmäld när de sökte hjälp. Linda söker hundpromenad kompisar till julafton.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.6,
+   "text": "Du lyssnar på klartext, nyheter, på ett enklare sätt."
+  },
+  {
+   "start": 7.6,
+   "text": "Linn och Matilda Lindeborg bor i Boxholm."
+  },
+  {
+   "start": 12.6,
+   "text": "Deras sexåriga son, Olle, har flera funktionsnedsättningar."
+  },
+  {
+   "start": 17.6,
+   "text": "Han behöver mycket stöd."
+  },
+  {
+   "start": 19.6,
+   "text": "Familjen sökte stöd och hjälp hos socialtjänsten i kommunen."
+  },
+  {
+   "start": 24.6,
+   "text": "Istället för att få hjälp, blev familjen orosanmäld."
+  },
+  {
+   "start": 28.6,
+   "text": "Jag trodde att socialtjänsten var någonting som ville hjälpa familjer."
+  },
+  {
+   "start": 33.6,
+   "text": "Stöd tidigare, 6 timmar varje vecka. Timmar som har betytt mycket för familjen."
+  },
+  {
+   "start": 40.0,
+   "text": "Vi kan ta en promenad tillsammans med hunden och lillebror."
+  },
+  {
+   "start": 43.3,
+   "text": "Ta en dusch och ställa sig och vilka tvätts."
+  },
+  {
+   "start": 45.4,
+   "text": "Det är socialtjänsten som bestämmer om de ska få den här hjälpen."
+  },
+  {
+   "start": 50.0,
+   "text": "Den här gången får familjen nej på sin ansökan."
+  },
+  {
+   "start": 54.1,
+   "text": "Istället orosanmäler handläggaren på socialtjänsten familjen."
+  },
+  {
+   "start": 60.0,
+   "text": "En orosanmälan till socialtjänsten kan vem som helst"
+  },
+  {
+   "start": 63.6,
+   "text": "Det gör man om man tror att barnet inte har det bra."
+  },
+  {
+   "start": 68.7,
+   "text": "Efter anmälan utreder socialtjänsten familjen."
+  },
+  {
+   "start": 73.1,
+   "text": "De kommer fram till att det inte finns några brister och att Olle har det bra."
+  },
+  {
+   "start": 78.2,
+   "text": "Så Olle får stöd, men bara i ett år."
+  },
+  {
+   "start": 82.3,
+   "text": "Han kommer alltid att behöva hjälp."
+  },
+  {
+   "start": 84.1,
+   "text": "Vi kommer inte alltid att finnas där liksom."
+  },
+  {
+   "start": 87.4,
+   "text": "Så Linn och Matilda måste söka stöd en gång till."
+  },
+  {
+   "start": 91.5,
+   "text": "Och samma sak händer igen."
+  },
+  {
+   "start": 93.6,
+   "text": "De får nej och samma handläggare på socialen orosanmäler familjen igen."
+  },
+  {
+   "start": 100.6,
+   "text": "All tillit är borta."
+  },
+  {
+   "start": 101.6,
+   "text": "Socialchefen i Boxholm, Tina Andersson, vill inte vara med på en intervju."
+  },
+  {
+   "start": 106.6,
+   "text": "Hon säger att hon inte kan svara på frågor om fallet på grund av sekretess."
+  },
+  {
+   "start": 112.6,
+   "text": "P4 Östergötland har sökt handläggaren som inte jobbar kvar i Boxholms kommun."
+  },
+  {
+   "start": 119.6,
+   "text": "Boxholms kommun har nu själva blivit anmälda till"
+  },
+  {
+   "start": 123.6,
+   "text": "Myndigheten Justitieombudsmannen, JO."
+  },
+  {
+   "start": 127.4,
+   "text": "Det är Maria Larsson som gjort anmälan."
+  },
+  {
+   "start": 130.8,
+   "text": "Hon är ordförande för organisationen FUB i Mjölby"
+  },
+  {
+   "start": 135.3,
+   "text": "där hon också är politiker för Liberalerna."
+  },
+  {
+   "start": 139.0,
+   "text": "Man ber ju inte om hjälp om man inte behöver det."
+  },
+  {
+   "start": 142.4,
+   "text": "Att skrämma familjer på det här sättet..."
+  },
+  {
+   "start": 145.3,
+   "text": "Maria tycker att det är konstigt att handläggaren ens kan"
+  },
+  {
+   "start": 149.2,
+   "text": "göra en orosanmälan."
+  },
+  {
+   "start": 151.6,
+   "text": "Och handläggaren har ju inte ens träffat"
+  },
+  {
+   "start": 153.6,
+   "text": "sån den ifråga och inte varit på hembesök hos familjen."
+  },
+  {
+   "start": 156.6,
+   "text": "Hon tycker att det även är fel att stödet Olle fått"
+  },
+  {
+   "start": 160.6,
+   "text": "bara varit under ett år."
+  },
+  {
+   "start": 162.6,
+   "text": "Olle kommer alltid att ha samma funktionsnedsättningar."
+  },
+  {
+   "start": 165.6,
+   "text": "Lagen säger att alla insatser ska vara varaktiga och samordnade."
+  },
+  {
+   "start": 169.6,
+   "text": "Hur ska de kunna vara varaktiga när man tidsbegränsar dem på ett år?"
+  },
+  {
+   "start": 174.6,
+   "text": "Det var Filip Sundén på P4 Östergötland som intervjuat här."
+  },
+  {
+   "start": 179.6,
+   "text": "Det är ju klart att hundarna ska gå ut och gå på en lång promenad."
+  },
+  {
+   "start": 186.3,
+   "text": "även på julafton. Det säger Linda Giflo som bor utanför Kalmar."
+  },
+  {
+   "start": 192.7,
+   "text": "Därför har hon skrivit på sociala medier och bjudit in andra med hundar"
+  },
+  {
+   "start": 197.8,
+   "text": "att följa med på promenad under julafton."
+  },
+  {
+   "start": 201.4,
+   "text": "Hundar blir ofta rastade lite lagom tycker man. Sen ska man sitta och äta"
+  },
+  {
+   "start": 206.3,
+   "text": "och det ska vara gott och trevligt och släkten kommer."
+  },
+  {
+   "start": 209.1,
+   "text": "Så det kan ju vara bra att rasta hunden ordentligt både med knopp och kropp"
+  },
+  {
+   "start": 212.9,
+   "text": "innan man sätter sig till bords, tycker jag."
+  },
+  {
+   "start": 216.3,
+   "text": "Linda Girflo har jobbat som hundtränare och hon tror att man kan undvika många olyckor på julafton"
+  },
+  {
+   "start": 224.0,
+   "text": "om hunden har fått komma ut och röra på sig ordentligt på dagen."
+  },
+  {
+   "start": 228.3,
+   "text": "Om man vill undvika att hunden öppnar paket som den inte ska öppna eller ta sig an andra paketsnören eller hitta på något annat bus"
+  },
+  {
+   "start": 235.5,
+   "text": "så skulle det kunna vara så att om man har rastat den ordentligt och låtit den tänka och utmana sig själv"
+  },
+  {
+   "start": 240.9,
+   "text": "så tror jag att den känner sig mer nöjd faktiskt."
+  },
+  {
+   "start": 243.7,
+   "text": "Kanske slutar äta på julmaten eller"
+  },
+  {
+   "start": 246.3,
+   "text": "Ta något förbjudet."
+  },
+  {
+   "start": 248.3,
+   "text": "Alla hundar är hjärtligt välkomna"
+  },
+  {
+   "start": 252.3,
+   "text": "och alla typer av förare."
+  },
+  {
+   "start": 254.3,
+   "text": "Har man barn som vill gå är det också helt okej."
+  },
+  {
+   "start": 256.3,
+   "text": "Hoppas du att det här ska bli"
+  },
+  {
+   "start": 258.3,
+   "text": "en återkommande jultradition?"
+  },
+  {
+   "start": 261.3,
+   "text": "Det hade varit jättetrevligt. Kanske också på nyårsafton"
+  },
+  {
+   "start": 263.3,
+   "text": "eftersom det är en ännu viktigare tid"
+  },
+  {
+   "start": 265.3,
+   "text": "med tanke på smällare och rädslor hos hundar."
+  },
+  {
+   "start": 268.3,
+   "text": "Reportrar var Rickard Lindgren på P4 Kalmar"
+  },
+  {
+   "start": 271.3,
+   "text": "och Laila Karlsson på Klartext."
+  },
+  {
+   "start": 276.3,
+   "text": "Redaktionen skulle tycka att det var roligt om du skrev till oss."
+  },
+  {
+   "start": 280.2,
+   "text": "På vår webb eller på Klartexts sida i Sveriges Radios app"
+  },
+  {
+   "start": 284.6,
+   "text": "kan du klicka på vår svarsknapp, och där kan du skriva direkt till oss."
+  },
+  {
+   "start": 290.2,
+   "text": "Just nu undrar vi om du vet något stort som kommer hända dig under 2027."
+  },
+  {
+   "start": 296.8,
+   "text": "Jag heter Malin Haag. Trevlig kväll!"
+  }
+ ]
+}
