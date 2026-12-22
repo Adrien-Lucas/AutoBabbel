@@ -91,28 +91,38 @@ export class ClaudeProvider implements AiProvider {
       if (stop === 'max_tokens') throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
     };
 
+    const textOf = (content: { type: string; text?: string }[]) => content.map((block) => (block.type === 'text' ? (block.text ?? '') : '')).join('');
+    /**
+     * Sends the request and reads the answer as it is written, reporting its length.
+     * Undefined when the answer could not be read that way: the caller then asks the plain way.
+     */
+    const streamed = async (body: Parameters<typeof client.beta.messages.stream>[0]): Promise<string | undefined> => {
+      try {
+        let chars = 0;
+        const stream = client.beta.messages.stream(body);
+        stream.on('text', (delta) => onText?.((chars += delta.length)));
+        const final = await stream.finalMessage();
+        check(final.stop_reason);
+        return textOf(final.content);
+      } catch (error) {
+        if (error instanceof AiError || error instanceof Anthropic.APIError) throw error;
+        const why = `flux illisible : ${error instanceof Error ? `${error.name} ${error.message}` : String(error)}`.slice(0, 300);
+        logAiError(why);
+        console.warn(why);
+        onText?.(0);
+        return undefined;
+      }
+    };
+
     try {
       try {
         if (onText) {
-          try {
-            let chars = 0;
-            const stream = client.beta.messages.stream({
-              ...request,
-              messages: [{ role: 'user', content: prompt }],
-              output_config: { effort, format: jsonSchemaOutputFormat(schema) },
-            });
-            stream.on('text', (delta) => onText((chars += delta.length)));
-            const final = await stream.finalMessage();
-            check(final.stop_reason);
-            return extractJson(final.content.map((block) => (block.type === 'text' ? block.text : '')).join(''));
-          } catch (error) {
-            if (error instanceof AiError || error instanceof Anthropic.APIError) throw error;
-            // The answer could not be read as it came: ask again the plain way.
-            const why = `flux illisible : ${error instanceof Error ? `${error.name} ${error.message}` : String(error)}`.slice(0, 300);
-            logAiError(why);
-            console.warn(why);
-            onText(0);
-          }
+          const text = await streamed({
+            ...request,
+            messages: [{ role: 'user', content: prompt }],
+            output_config: { effort, format: jsonSchemaOutputFormat(schema) },
+          });
+          if (text !== undefined) return extractJson(text);
         }
         const response = await client.beta.messages.parse({
           ...request,
@@ -125,15 +135,19 @@ export class ClaudeProvider implements AiProvider {
         if (!(error instanceof Anthropic.BadRequestError)) throw error;
         // The API rejected the request, possibly the output schema: ask again for plain JSON,
         // which the app validates itself anyway.
-        logAiError(`400 (format strict) : ${apiMessage(error) ?? error.message}`);
-        const response = await client.beta.messages.create({
+        const why = `400 (format strict) : ${apiMessage(error) ?? error.message}`.slice(0, 400);
+        logAiError(why);
+        console.warn(why);
+        const plain = {
           ...request,
-          messages: [{ role: 'user', content: `${prompt}\n\n${plainJsonInstruction(schema)}` }],
+          messages: [{ role: 'user' as const, content: `${prompt}\n\n${plainJsonInstruction(schema)}` }],
           output_config: { effort },
-        });
+        };
+        const text = onText ? await streamed(plain) : undefined;
+        if (text !== undefined) return extractJson(text);
+        const response = await client.beta.messages.create(plain);
         check(response.stop_reason);
-        const text = response.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
-        return extractJson(text);
+        return extractJson(textOf(response.content));
       }
     } catch (error) {
       if (error instanceof AiError) throw error;
