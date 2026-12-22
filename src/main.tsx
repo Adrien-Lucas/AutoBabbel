@@ -1,3 +1,4 @@
+import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
 import { render } from 'preact';
@@ -36,6 +37,11 @@ if (location.hash === '#gallery') {
     warm: warmClips,
     news: fetchNews,
     transcript: fetchTranscript,
+    remote: (settings) => {
+      const repo = repoFromLocation(location);
+      const token = settings.githubToken.trim();
+      return repo && token ? githubRemote(token, repo) : undefined;
+    },
   };
   render(<App deps={deps} />, root);
 }

@@ -1,3 +1,4 @@
+import type { Remote } from './remote';
 import { learnerTurns, parseReply, type Line } from '../domain/conversation';
 import type { ConversationExercise } from '../domain/types';
 import { addWords, hardWords } from '../domain/review';
@@ -29,6 +30,8 @@ export interface Deps {
   warm?: (ids: string[]) => void;
   /** The raw answer of Sveriges Radio's API listing its latest news bulletins. */
   news?: () => Promise<unknown>;
+  /** The private repository lessons are prepared in, when a token is set and the app is served from GitHub. */
+  remote?: (settings: Settings) => Remote | undefined;
   /** The published automatic transcript of one bulletin, if any. */
   transcript?: (id: string) => Promise<unknown>;
 }

@@ -19,7 +19,7 @@ const KNOWN = (key: string) =>
   ['settings', 'summary', 'profile', 'test', 'review'].includes(key) || key.startsWith('lesson:') || key.startsWith('reward:');
 
 const withoutKey = (settings: unknown) => {
-  const { apiKey: _omitted, ...rest } = (settings ?? {}) as Record<string, unknown>;
+  const { apiKey: _omitted, githubToken: _alsoOmitted, ...rest } = (settings ?? {}) as Record<string, unknown>;
   return rest;
 };
 
@@ -77,5 +77,6 @@ export async function importBackup(store: Store, backup: Backup): Promise<void> 
   }
   // The reminder is tied to a device: this one keeps its own, a new one starts without.
   const reminder = current.reminder ?? { enabled: false, hour: 19 };
-  await store.set('settings', { ...(backup.data.settings as object | undefined), apiKey, reminder });
+  const githubToken = typeof current.githubToken === 'string' ? current.githubToken : '';
+  await store.set('settings', { ...(backup.data.settings as object | undefined), apiKey, githubToken, reminder });
 }

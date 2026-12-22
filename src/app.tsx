@@ -1,3 +1,4 @@
+import { fetchPrepared, sendDossier, syncStatus } from './logic/sync';
 import { revealWord } from './logic/words';
 import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './domain/review';
 import { Review } from './ui/Review';
@@ -30,7 +31,7 @@ import {
   type PlacementTest,
   type Profile,
 } from './domain/placement';
-import type { ReminderControls } from './ui/Settings';
+import type { PreparedControls, ReminderControls } from './ui/Settings';
 
 /** The settings screen is not needed to start: it is fetched just after, or when first opened. */
 const loadSettingsScreen = () => import('./ui/Settings').then((m) => m.SettingsScreen);
@@ -126,6 +127,17 @@ export function App({ deps }: { deps: Deps }) {
     setReady(true);
   }, [deps]);
 
+  // A lesson prepared ahead is looked for at start and whenever the app comes back to the front.
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState === 'visible') void fetchPrepared(deps).then((taken) => (taken ? load() : undefined));
+    };
+    look();
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, [deps, load]);
+
+
   useEffect(() => {
     void load();
   }, [load]);
@@ -200,6 +212,7 @@ export function App({ deps }: { deps: Deps }) {
     setSummary(sum);
     setLessons(all);
     setCards(await deps.repo.loadCards(dayKey(deps.now())));
+    void sendDossier(deps);
     // The reward is a bonus: a failure here never blocks the recap, and it can be claimed from the home screen.
     try {
       await claimReward(deps);
@@ -284,6 +297,16 @@ export function App({ deps }: { deps: Deps }) {
   const changeSettings = (next: Settings) => {
     setSettings(next);
     void deps.repo.saveSettings(next);
+  };
+
+  const prepared: PreparedControls = {
+    available: deps.remote !== undefined && deps.remote({ ...settings, githubToken: settings.githubToken || 'x' }) !== undefined,
+    status: syncStatus(),
+    send: async () => {
+      await deps.repo.saveSettings(settings);
+      await sendDossier(deps, true);
+      return syncStatus() ?? { at: '', ok: false, message: 'Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.' };
+    },
   };
 
   const reminder: ReminderControls = {
@@ -463,7 +486,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} prepared={prepared} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

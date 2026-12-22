@@ -1,3 +1,4 @@
+import type { SyncStatus } from '../logic/sync';
 import { NEWS_CREDIT } from '../domain/news';
 import { AUDIO_CREDIT } from '../domain/listening';
 import { formatDay } from '../domain/day';
@@ -28,6 +29,16 @@ interface Props {
   /** Replaces the data of this device. */
   onImport: (backup: Backup) => Promise<void>;
   reminder: ReminderControls;
+  /** The lesson prepared ahead on GitHub. */
+  prepared?: PreparedControls;
+}
+
+export interface PreparedControls {
+  /** False when the app is not served from a GitHub Pages address. */
+  available: boolean;
+  status?: SyncStatus;
+  /** Sends the learner's file now and reports the result. */
+  send: () => Promise<SyncStatus>;
 }
 
 export interface ReminderControls {
@@ -204,8 +215,10 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport, reminder }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport, reminder, prepared }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
+  const [syncing, setSyncing] = useState(false);
+  const [syncNote, setSyncNote] = useState<SyncStatus | undefined>();
   const [backupNote, setBackupNote] = useState<{ text: string; error?: boolean } | undefined>();
   const [lastBackup, setLastBackup] = useState(() => readLastBackup());
 
@@ -405,6 +418,50 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       </label>
 
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
+
+      <div class="field">
+        <label for="github-token">Leçon préparée le matin</label>
+        <input
+          id="github-token"
+          type="password"
+          autocomplete="off"
+          placeholder="github_pat_…"
+          value={settings.githubToken}
+          onInput={(e) => set({ githubToken: e.currentTarget.value.trim() })}
+        />
+        <span class="hint">
+          Avec un jeton GitHub, ton dossier d’élève est déposé dans ton dépôt privé après chaque leçon, et la leçon du jour y est écrite à
+          l’heure du rappel : elle t’attend à l’ouverture de l’app. Le jeton reste sur cet appareil et n’est envoyé qu’à GitHub.
+        </span>
+        {prepared && settings.githubToken && (
+          <>
+            <button
+              type="button"
+              class="btn ghost"
+              disabled={syncing}
+              aria-busy={syncing}
+              onClick={async () => {
+                setSyncing(true);
+                try {
+                  setSyncNote(await prepared.send());
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+            >
+              {syncing ? 'Envoi…' : 'Envoyer mon dossier maintenant'}
+            </button>
+            {(syncNote ?? prepared.status) && (
+              <p class={`banner ${(syncNote ?? prepared.status)!.ok ? '' : 'error'}`} role="status" data-testid="sync-status">
+                {(syncNote ?? prepared.status)!.message}
+              </p>
+            )}
+          </>
+        )}
+        {prepared && !prepared.available && settings.githubToken && (
+          <span class="hint">Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.</span>
+        )}
+      </div>
 
       <label class="field">
         <span>Centres d’intérêt</span>

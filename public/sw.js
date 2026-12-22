@@ -120,7 +120,7 @@ self.addEventListener('push', (event) => {
         if (data.test) body = 'Test réussi : les rappels arrivent bien sur ce téléphone.';
         else {
           show = await reminderWanted(now);
-          if (show) body = await reminderText(now);
+          if (show) body = data.prepared ? 'Ta leçon du jour est prête.' : await reminderText(now);
         }
       } catch {
         // Storage unreadable: better a reminder too many than none.

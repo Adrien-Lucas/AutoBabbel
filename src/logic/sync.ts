@@ -1,0 +1,87 @@
+import { dayKey } from '../domain/day';
+import { dossierFingerprint } from '../storage/dossier';
+import { adoptPrepared, parsePrepared } from './prepare';
+import type { Deps } from './session';
+
+const SENT = 'autobabbel:dossier-sent';
+const SEEN = 'autobabbel:prepared-seen';
+const STATUS = 'autobabbel:sync-status';
+
+export interface SyncStatus {
+  at: string;
+  ok: boolean;
+  message: string;
+}
+
+const read = (key: string): string => {
+  try {
+    return localStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+};
+const write = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable: the file is simply sent again next time.
+  }
+};
+
+export function syncStatus(): SyncStatus | undefined {
+  try {
+    const raw: unknown = JSON.parse(read(STATUS) || 'null');
+    return raw && typeof raw === 'object' ? (raw as SyncStatus) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const report = (deps: Deps, ok: boolean, message: string) => write(STATUS, JSON.stringify({ at: deps.now().toISOString(), ok, message }));
+
+/** Small, stable mark of a text, to tell whether the file changed since it was last sent. */
+function mark(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return `${text.length}:${h}`;
+}
+
+/**
+ * Sends the learner's file to the repository when it changed since the last
+ * time. Never throws: the lesson of the day does not depend on it.
+ */
+export async function sendDossier(deps: Deps, force = false): Promise<boolean> {
+  const remote = deps.remote?.(await deps.repo.loadSettings());
+  if (!remote) return false;
+  try {
+    const dossier = await deps.repo.buildDossier(deps.now());
+    const fingerprint = mark(dossierFingerprint(dossier));
+    if (!force && read(SENT) === fingerprint) return false;
+    await remote.upload(JSON.stringify(dossier));
+    write(SENT, fingerprint);
+    report(deps, true, 'Dossier envoyé.');
+    return true;
+  } catch (error) {
+    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : 'L’envoi du dossier a échoué.');
+    return false;
+  }
+}
+
+/**
+ * Looks for a lesson prepared for today and takes it in. Returns true when a
+ * lesson was added. Never throws.
+ */
+export async function fetchPrepared(deps: Deps): Promise<boolean> {
+  const remote = deps.remote?.(await deps.repo.loadSettings());
+  if (!remote) return false;
+  try {
+    const prepared = parsePrepared(await remote.download());
+    if (!prepared) return false;
+    const taken = await adoptPrepared(deps.repo, prepared, dayKey(deps.now()), { get: () => read(SEEN), set: (id) => write(SEEN, id) });
+    if (taken) deps.warm?.(prepared.record.lesson.exercises.flatMap((e) => ('audio' in e && e.audio ? [e.audio.id] : [])));
+    return taken;
+  } catch (error) {
+    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : 'La leçon préparée n’a pas pu être lue.');
+    return false;
+  }
+}

@@ -266,6 +266,8 @@ export interface Settings {
   novelty: number;
   /** A short sound when an answer is corrected and when a lesson ends. */
   sound: boolean;
+  /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
+  githubToken: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -278,6 +280,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminder: { enabled: false, hour: 19 },
   novelty: 5,
   sound: true,
+  githubToken: '',
 };
 
 export interface WeakPoint {

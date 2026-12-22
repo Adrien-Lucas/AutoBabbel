@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [claude/brave-goodall-80nqgt, main]
+    # The learner's file and prepared lessons are not part of the site.
+    paths-ignore: ['data/**']
   workflow_dispatch:
 
 permissions:

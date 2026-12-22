@@ -1,3 +1,4 @@
+import { buildDossier } from './dossier';
 import { addDays, addWords, parseCards, type Card } from '../domain/review';
 import {
   DEFAULT_SETTINGS,
@@ -28,6 +29,10 @@ export class Repo {
 
   exportBackup(now: Date): Promise<Backup> {
     return exportBackup(this.store, now);
+  }
+  /** The copy of the learner's file sent away for lessons prepared ahead. */
+  buildDossier(now: Date): Promise<Backup> {
+    return buildDossier(this.store, now);
   }
   importBackup(backup: Backup): Promise<void> {
     return importBackup(this.store, backup);

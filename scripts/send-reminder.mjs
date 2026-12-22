@@ -34,8 +34,8 @@ export function shouldSend(config, now) {
   return hour === config.hour && !config.breakDays.includes(weekday);
 }
 
-export async function sendReminder(config, { test = false, send }) {
-  const payload = JSON.stringify({ type: 'reminder', test });
+export async function sendReminder(config, { test = false, prepared = false, send }) {
+  const payload = JSON.stringify({ type: 'reminder', test, ...(prepared ? { prepared: true } : {}) });
   await send(config.subscription, payload, {
     vapidDetails: { subject: config.subject, publicKey: config.publicKey, privateKey: config.privateKey },
     TTL: 3 * 3600,
@@ -46,14 +46,22 @@ export async function sendReminder(config, { test = false, send }) {
 async function main() {
   const config = parseConfig(process.env.REMINDER_CONFIG);
   const test = process.env.REMINDER_TEST === 'true';
-  if (!test && !shouldSend(config, new Date())) {
+  const due = shouldSend(config, new Date());
+  if (process.argv.includes('--due')) {
+    // Only tells the workflow whether this is the hour, so the lesson can be prepared first.
+    if (process.env.GITHUB_OUTPUT) (await import('node:fs')).appendFileSync(process.env.GITHUB_OUTPUT, `due=${due ? 'yes' : 'no'}\n`);
+    console.log(due ? 'This is the reminder hour.' : 'Not the reminder hour.');
+    return;
+  }
+  if (!test && !due) {
     console.log('Not the reminder hour: nothing sent.');
     return;
   }
+  const prepared = !test && process.env.REMINDER_PREPARED === 'yes';
   const { default: webpush } = await import('web-push');
   try {
-    await sendReminder(config, { test, send: (...args) => webpush.sendNotification(...args) });
-    console.log(test ? 'Test notification sent.' : 'Reminder sent.');
+    await sendReminder(config, { test, prepared, send: (...args) => webpush.sendNotification(...args) });
+    console.log(test ? 'Test notification sent.' : prepared ? 'Reminder sent: the lesson is ready.' : 'Reminder sent.');
   } catch (error) {
     // The error of the library carries the endpoint: report the status only.
     const status = error?.statusCode;

@@ -49,3 +49,7 @@ Adding an exercise type: a type in `domain/types.ts`, a case in `validate.ts` an
 ## News transcripts
 
 `.github/workflows/news.yml` runs `scripts/transcribe_news.py` a few times a day: it transcribes the latest Klartext bulletins with the KB-Whisper speech model and commits one file per bulletin to `public/news/`. The app reads them when it prepares a lesson; without a file, the lesson works from the official summary alone.
+
+## Lesson prepared ahead
+
+With a GitHub token entered in Réglages, the phone leaves a copy of the learner's file in `data/dossier.json` of this (private) repository. During the reminder hour, `.github/workflows/reminder.yml` builds `scripts/prepare-lesson.ts` (the app's own generation code, run in Node), writes the lesson to `data/prepared.json` with the `ANTHROPIC_KEY` secret, then sends the reminder. The app picks the lesson up when it opens. `data/` is never published on the site. The workflow's `dry_run` input writes a lesson from `scripts/sample-dossier.json` and stores nothing.

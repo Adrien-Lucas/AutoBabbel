@@ -1,7 +1,9 @@
 name: Lesson reminder
 
-# Every hour: the script sends the reminder only during the hour chosen in the
-# app, read from the REMINDER_CONFIG secret. Runs can start late on GitHub.
+# Every hour: during the hour chosen in the app (read from the REMINDER_CONFIG
+# secret), today's lesson is written ahead from the learner's file, then the
+# reminder is sent. Without an API key or a learner file, only the reminder is
+# sent. Runs can start late on GitHub.
 on:
   schedule:
     - cron: '7 * * * *'
@@ -11,9 +13,13 @@ on:
         description: Send a test notification now
         type: boolean
         default: true
+      dry_run:
+        description: Write a lesson from the sample file, publish nothing
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: reminder
@@ -22,23 +28,77 @@ concurrency:
 jobs:
   remind:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 20
+    env:
+      REMINDER_CONFIG: ${{ secrets.REMINDER_CONFIG }}
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /data/
+            /public/news/
+            /public/audio/index.json
+            /package.json
+            /package-lock.json
+            /tsconfig.json
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Send the reminder if it is time
+      - name: Is it time?
+        id: time
         env:
-          REMINDER_CONFIG: ${{ secrets.REMINDER_CONFIG }}
-          REMINDER_TEST: ${{ inputs.test }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_KEY != '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          if [ "$DRY_RUN" = "true" ]; then echo "prepare=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$REMINDER_CONFIG" ]; then
             echo "No REMINDER_CONFIG secret: reminders are not set up."
             exit 0
           fi
+          echo "configured=yes" >> "$GITHUB_OUTPUT"
+          node scripts/send-reminder.mjs --due
+          if grep -q "due=yes" "$GITHUB_OUTPUT" && [ "$HAS_KEY" = "true" ] && [ -f data/dossier.json ]; then
+            echo "prepare=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare today's lesson
+        id: prepare
+        if: steps.time.outputs.prepare == 'yes'
+        env:
+          ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          npm ci --ignore-scripts --silent
+          npx vite build --config scripts/vite.prepare.config.ts --logLevel error
+          if [ "$DRY_RUN" = "true" ]; then
+            export DOSSIER=scripts/sample-dossier.json PREPARED="$RUNNER_TEMP/prepared.json" LESSON_TZ=Europe/Paris
+          fi
+          code=0
+          node .prepare/prepare-lesson.js || code=$?
+          # 0: written. 2: nothing to do today. Anything else: failed, the plain reminder is still sent.
+          if [ "$code" = "0" ]; then echo "written=yes" >> "$GITHUB_OUTPUT"; fi
+          if [ "$DRY_RUN" = "true" ]; then exit "$code"; fi
+      - name: Store the prepared lesson
+        if: steps.prepare.outputs.written == 'yes' && inputs.dry_run != true
+        run: |
+          git add -f data/prepared.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Prepare today's lesson"
+          git pull --quiet --rebase origin "$GITHUB_REF_NAME"
+          git push --quiet origin "HEAD:$GITHUB_REF_NAME"
+          echo "stored=yes" >> "$GITHUB_OUTPUT"
+        id: store
+
+      - name: Send the reminder if it is time
+        if: steps.time.outputs.configured == 'yes'
+        env:
+          REMINDER_TEST: ${{ inputs.test }}
+          REMINDER_PREPARED: ${{ steps.store.outputs.stored }}
+        run: |
           # Run from an empty folder, so only the push library is installed.
           mkdir "$RUNNER_TEMP/reminder"
           cp scripts/send-reminder.mjs "$RUNNER_TEMP/reminder/"

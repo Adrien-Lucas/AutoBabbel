@@ -1,0 +1,15 @@
+{
+  "app": "autobabbel",
+  "version": 1,
+  "exportedAt": "2026-12-22T08:00:00.000Z",
+  "data": {
+    "settings": { "level": "A2", "lessonLength": "short", "interests": "cuisine, randonnée", "breakDays": [], "breaks": [], "novelty": 5 },
+    "summary": {
+      "lessonsCompleted": 3,
+      "topics": ["salutations", "se présenter", "au café"],
+      "vocabulary": [{ "sv": "hej", "fr": "salut" }, { "sv": "en kaffe", "fr": "un café" }, { "sv": "tack", "fr": "merci" }],
+      "weakPoints": [{ "label": "ordre des mots après un adverbe (règle V2)", "count": 2, "lastSeen": "2026-12-20" }],
+      "recentRecaps": []
+    }
+  }
+}
