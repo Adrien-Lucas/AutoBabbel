@@ -1,4 +1,4 @@
-import { parseNews } from '../domain/news';
+import { parseNews, parseTranscript } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
@@ -26,6 +26,8 @@ export interface Deps {
   warm?: (ids: string[]) => void;
   /** The raw answer of Sveriges Radio's API listing its latest news bulletins. */
   news?: () => Promise<unknown>;
+  /** The published automatic transcript of one bulletin, if any. */
+  transcript?: (id: string) => Promise<unknown>;
 }
 
 /**
@@ -78,6 +80,14 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
     provider.name === 'demo' || !deps.news
       ? []
       : parseNews(await deps.news().catch(() => null), deps.now(), summary.heardClips ?? []);
+  if (deps.transcript) {
+    await Promise.all(
+      news.map(async (n) => {
+        const transcript = parseTranscript(await deps.transcript!(n.id).catch(() => null));
+        if (transcript) n.transcript = transcript;
+      }),
+    );
+  }
   const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, candidates, news);
 
   let plan: LessonPlan | undefined;

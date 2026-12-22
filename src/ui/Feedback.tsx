@@ -1,3 +1,4 @@
+import { clock } from '../domain/news';
 import { inline, Markdown } from './Markdown';
 import { describeExpected, describeGiven } from '../domain/describe';
 import { normalize } from '../domain/grading';
@@ -39,6 +40,17 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
         <p>
           Résumé de Sveriges Radio : <span class="answer" lang="sv">{exercise.news.summary}</span>
         </p>
+      )}
+      {exercise.news?.transcript && verdict !== 'pending' && (
+        <details class="transcript">
+          <summary>Transcription automatique</summary>
+          <p class="small">Écrite par une machine : les noms et les chiffres peuvent être faux.</p>
+          {exercise.news.transcript.map((s) => (
+            <p key={s.start} lang="sv">
+              <span class="transcript-time">{clock(s.start)}</span> {s.text}
+            </p>
+          ))}
+        </details>
       )}
       {exercise.audio && verdict !== 'pending' && (
         <p>

@@ -1,3 +1,4 @@
+import { transcriptText } from './news';
 import { isOpen, type Answer, type Evaluation, type GradedExercise, type Verdict } from './types';
 
 /** Lowercases, drops punctuation and collapses spaces. Keeps diacritics. */
@@ -124,6 +125,8 @@ export interface GradeInput {
   heard?: string;
   /** The exercise is about a news bulletin of which only this official summary is known. */
   newsSummary?: string;
+  /** Automatic transcript of that bulletin, with times; names and numbers may be wrong. */
+  newsTranscript?: string;
   answer: string;
 }
 
@@ -132,6 +135,7 @@ export function buildGradeInput(exercise: GradedExercise, answer: Answer, level:
     ...gradeInput(exercise, answer, level),
     ...(exercise.audio ? { heard: exercise.audio.text } : {}),
     ...(exercise.news ? { newsSummary: exercise.news.summary } : {}),
+    ...(exercise.news?.transcript ? { newsTranscript: transcriptText(exercise.news.transcript) } : {}),
   };
 }
 

@@ -1,0 +1,66 @@
+name: Transcribe news
+
+# Writes an automatic transcript of the latest Klartext bulletins next to the
+# app, so lessons can work on what is actually said. Most runs find nothing new
+# and stop after a few seconds.
+
+on:
+  schedule:
+    - cron: '23 5,15,17,19,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Anything new?
+        id: check
+        run: |
+          code=0
+          python scripts/transcribe_news.py check || code=$?
+          if [ "$code" = "10" ]; then echo "work=yes" >> "$GITHUB_OUTPUT"; elif [ "$code" != "0" ]; then exit "$code"; fi
+      - name: Speech model
+        if: steps.check.outputs.work == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kb-whisper-small
+          key: kb-whisper-small-3564d61a
+      - name: Transcribe
+        if: steps.check.outputs.work == 'yes'
+        env:
+          MODEL: ${{ runner.temp }}/kb-whisper-small
+          SOURCE: https://huggingface.co/KBLab/kb-whisper-small/resolve/3564d61a42fc210ceaa55a22a96dd64478959c78
+        run: |
+          pip install --quiet faster-whisper==1.2.1 "av<16"
+          mkdir -p "$MODEL"
+          for f in model.bin config.json tokenizer.json vocabulary.json preprocessor_config.json; do
+            [ -s "$MODEL/$f" ] || curl -sSfL --retry 3 -o "$MODEL/$f" "$SOURCE/$f"
+          done
+          python scripts/transcribe_news.py run "$MODEL"
+      - name: Publish
+        if: steps.check.outputs.work == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A public/news
+          if git diff --cached --quiet; then echo "Nothing to publish"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Add news transcripts"
+          git pull --quiet --rebase origin "$GITHUB_REF_NAME"
+          git push --quiet origin "HEAD:$GITHUB_REF_NAME"
+          # A push made by a workflow does not start the deploy by itself.
+          gh workflow run pages.yml --ref "$GITHUB_REF_NAME"

@@ -1,4 +1,4 @@
-import { fetchNews } from './domain/news';
+import { fetchNews, fetchTranscript } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
 import { render } from 'preact';
 import { App } from './app';
@@ -35,6 +35,7 @@ if (location.hash === '#gallery') {
     clips: fetchClips,
     warm: warmClips,
     news: fetchNews,
+    transcript: fetchTranscript,
   };
   render(<App deps={deps} />, root);
 }

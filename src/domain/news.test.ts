@@ -106,7 +106,7 @@ describe('what the AI is told about the news', () => {
     const prompt = lessonPrompt(buildLessonContext(DEFAULT_SETTINGS, EMPTY_SUMMARY, undefined, [], news));
     expect(prompt).toContain('"id": "sr-2907963"');
     expect(prompt).toContain('Scott är årets tjänstehund.');
-    expect(prompt).toContain('Tu n\'as PAS la transcription');
+    expect(prompt).toContain('Sans transcript, tu ne sais pas ce qui est dit mot pour mot');
     expect(prompt).not.toContain('static-cdn');
     expect(lessonPrompt(buildLessonContext(DEFAULT_SETTINGS, EMPTY_SUMMARY))).not.toContain('Klartext');
   });

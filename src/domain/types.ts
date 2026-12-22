@@ -18,7 +18,14 @@ export interface AudioClip {
   seconds: number;
 }
 
-/** A news bulletin from Sveriges Radio, streamed from its site. Only its official summary is known, not what is said word for word. */
+/** One stretch of a bulletin as a speech-recognition model heard it. */
+export interface TranscriptSegment {
+  /** Seconds from the start of the bulletin. */
+  start: number;
+  text: string;
+}
+
+/** A news bulletin from Sveriges Radio, streamed from its site, with its official summary and, when one was made, an automatic transcript. */
 export interface NewsBroadcast {
   /** `sr-` followed by the episode id. */
   id: string;
@@ -30,6 +37,8 @@ export interface NewsBroadcast {
   seconds: number;
   audioUrl: string;
   pageUrl: string;
+  /** Automatic transcript: close to what is said, but names and numbers may be wrong. */
+  transcript?: TranscriptSegment[];
 }
 
 interface ExerciseBase {

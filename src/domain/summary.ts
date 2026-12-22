@@ -1,4 +1,5 @@
 import { lessonClips } from './listening';
+import { transcriptText } from './news';
 import type { AudioClip, NewsBroadcast } from './types';
 import { normalize } from './grading';
 import { score } from './progress';
@@ -95,10 +96,20 @@ export interface LessonContext {
 }
 
 /** What the AI is told about a bulletin. */
-export type NewsOffer = Pick<NewsBroadcast, 'id' | 'program' | 'date' | 'summary' | 'seconds'>;
+export type NewsOffer = Pick<NewsBroadcast, 'id' | 'program' | 'date' | 'summary' | 'seconds'> & {
+  /** Automatic transcript with times, when one exists. */
+  transcript?: string;
+};
 
 export const newsOffers = (list: readonly NewsBroadcast[]): NewsOffer[] =>
-  list.map(({ id, program, date, summary, seconds }) => ({ id, program, date, summary, seconds }));
+  list.map(({ id, program, date, summary, seconds, transcript }) => ({
+    id,
+    program,
+    date,
+    summary,
+    seconds,
+    ...(transcript ? { transcript: transcriptText(transcript) } : {}),
+  }));
 
 export function buildLessonContext(
   settings: Settings,

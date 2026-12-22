@@ -1,5 +1,5 @@
 import { dayKey } from './day';
-import type { NewsBroadcast } from './types';
+import type { NewsBroadcast, TranscriptSegment } from './types';
 
 /**
  * Klartext: Sveriges Radio's daily five-minute news bulletin in simple
@@ -8,7 +8,8 @@ import type { NewsBroadcast } from './types';
  */
 const PROGRAM_ID = 493;
 export const NEWS_API = `https://api.sr.se/api/v2/episodes/index?programid=${PROGRAM_ID}&format=json&size=10`;
-export const NEWS_CREDIT = 'Journaux : Klartext, Sveriges Radio, écoutés depuis sverigesradio.se.';
+export const NEWS_CREDIT =
+  'Journaux : Klartext, Sveriges Radio, écoutés depuis sverigesradio.se. Transcription automatique par le modèle KB-Whisper de KBLab.';
 
 const MAX_AGE_DAYS = 6;
 export const NEWS_CANDIDATES = 2;
@@ -55,6 +56,39 @@ export function parseNews(raw: unknown, now: Date, heard: readonly string[] = []
     });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, count);
+}
+
+/** Where the automatic transcript of a bulletin is published next to the app, when one exists. */
+export const transcriptUrl = (id: string): string => `./news/${id}.json`;
+
+/** Reads a published transcript file. Anything unusable means no transcript. */
+export function parseTranscript(raw: unknown): TranscriptSegment[] | undefined {
+  if (!isObj(raw) || !Array.isArray(raw.segments)) return undefined;
+  const out: TranscriptSegment[] = [];
+  for (const s of raw.segments) {
+    if (!isObj(s) || typeof s.start !== 'number' || !Number.isFinite(s.start)) continue;
+    const text = str(s.text);
+    if (text) out.push({ start: Math.max(0, Math.round(s.start)), text });
+  }
+  return out.length >= 3 ? out : undefined;
+}
+
+/** `1:05`, the way a player shows a position. */
+export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+/** The transcript as text, one line per stretch with its time, for the AI. */
+export const transcriptText = (segments: readonly TranscriptSegment[]): string =>
+  segments.map((s) => `[${clock(s.start)}] ${s.text}`).join('\n');
+
+/** Fetches the transcript of one bulletin. Any failure means none. */
+export async function fetchTranscript(id: string): Promise<unknown> {
+  if (!/^sr-\d+$/.test(id)) return null;
+  try {
+    const response = await fetch(transcriptUrl(id), { cache: 'no-cache' });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Asks Sveriges Radio for its latest bulletins. Any failure means lessons without news. */

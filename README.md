@@ -45,3 +45,7 @@ Without an API key the app runs in **demo mode** with three built-in A1 lessons.
 - `public/sw.js` — service worker for offline use
 
 Adding an exercise type: a type in `domain/types.ts`, a case in `validate.ts` and `grading.ts`, a component in `ui/exercises/`, and an entry in `ai/schemas.ts` and `ai/prompts.ts`.
+
+## News transcripts
+
+`.github/workflows/news.yml` runs `scripts/transcribe_news.py` a few times a day: it transcribes the latest Klartext bulletins with the KB-Whisper speech model and commits one file per bulletin to `public/news/`. The app reads them when it prepares a lesson; without a file, the lesson works from the official summary alone.
