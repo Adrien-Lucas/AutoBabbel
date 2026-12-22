@@ -1,0 +1,292 @@
+{
+ "id": "sr-2906415",
+ "summary": "Viktigt möte i USA med världens ledare. Polisen skickar ut julkort. Harry Potter hälsar på hos hos de gamla.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.3,
+   "text": "Du lyssnar på klartext, nyheter, på ett enklare sätt."
+  },
+  {
+   "start": 7.3,
+   "text": "Under två dagar har ett viktigt möte hållits i USA."
+  },
+  {
+   "start": 13.3,
+   "text": "Flera av världens ledare träffades och pratade om världens ekonomi."
+  },
+  {
+   "start": 19.3,
+   "text": "Det var ledarna i länderna som är med i G20-gruppen som träffades."
+  },
+  {
+   "start": 24.3,
+   "text": "I G20-gruppen är flera av världens viktigaste länder med"
+  },
+  {
+   "start": 28.3,
+   "text": "när det gäller ekonomi och pengar."
+  },
+  {
+   "start": 31.3,
+   "text": "Även EU är med i gruppen."
+  },
+  {
+   "start": 33.3,
+   "text": "Varje år träffas de och pratar om hur ekonomin i världen ska fungera bättre."
+  },
+  {
+   "start": 39.3,
+   "text": "I år var mötet i USA."
+  },
+  {
+   "start": 42.3,
+   "text": "Flera av länderna i Europa tyckte att det var fel av USA:s president Donald Trump"
+  },
+  {
+   "start": 48.3,
+   "text": "att bjuda in Rysslands president Vladimir Putin."
+  },
+  {
+   "start": 53.3,
+   "text": "Han hade inte varit med på flera år, och nu var han med på en videolänk."
+  },
+  {
+   "start": 58.3,
+   "text": "På grund av att Putin var med på mötet pratade ledarna"
+  },
+  {
+   "start": 63.3,
+   "text": "mycket om Rysslands anfallskrig mot Ukraina."
+  },
+  {
+   "start": 67.3,
+   "text": "Så här sa EU:s ledare Ursula von der Leyen."
+  },
+  {
+   "start": 81.3,
+   "text": "Det finns en medlem här som står i vägen för fred, sa hon."
+  },
+  {
+   "start": 93.3,
+   "text": "Du kan välja att avsluta det."
+  },
+  {
+   "start": 95.3,
+   "text": "Ledarna pratade också om AI."
+  },
+  {
+   "start": 98.3,
+   "text": "Flera av dem tycker att det behövs regler hur AI får användas."
+  },
+  {
+   "start": 102.3,
+   "text": "De är oroliga att AI kan vara farligt."
+  },
+  {
+   "start": 106.3,
+   "text": "Det var Sveriges Radios reporter Ginna Lindberg"
+  },
+  {
+   "start": 109.3,
+   "text": "som berättade vad EU:s ledare Ursula von der Leyen sa."
+  },
+  {
+   "start": 114.3,
+   "text": "Flera tusen äldre i Västra Götalands och Hallands län"
+  },
+  {
+   "start": 122.1,
+   "text": "kommer få julkort från polisen."
+  },
+  {
+   "start": 125.1,
+   "text": "De vill på det sättet"
+  },
+  {
+   "start": 126.1,
+   "text": "Sättet informera äldre hur de kan undvika att bli lurade och råka ut för bedrägerier."
+  },
+  {
+   "start": 133.1,
+   "text": "Men det är inte bara äldre i de här länen som blir lurade."
+  },
+  {
+   "start": 137.1,
+   "text": "Eva Joelsson från Borgholm på Öland blev lurad."
+  },
+  {
+   "start": 142.1,
+   "text": "Jag skäms, jag är arg, ledsen, förbannad."
+  },
+  {
+   "start": 147.1,
+   "text": "Jag själv har ju sagt att det här går man inte på."
+  },
+  {
+   "start": 152.1,
+   "text": "Trots att Eva kollade upp företaget som lurade henne"
+  },
+  {
+   "start": 156.1,
+   "text": "bedragarna ta hennes pengar."
+  },
+  {
+   "start": 158.6,
+   "text": "Bedragarna sa att de skulle hjälpa henne,"
+  },
+  {
+   "start": 161.3,
+   "text": "men istället tog de alla hennes pengar."
+  },
+  {
+   "start": 164.7,
+   "text": "Allt jag hade just nu, det kanske inte låter så mycket,"
+  },
+  {
+   "start": 167.3,
+   "text": "men 2800."
+  },
+  {
+   "start": 169.3,
+   "text": "Vad betydde de där 2800 för dig?"
+  },
+  {
+   "start": 171.7,
+   "text": "Att jag skulle kunna klara mig fram till den"
+  },
+  {
+   "start": 174.1,
+   "text": "artonde december."
+  },
+  {
+   "start": 176.1,
+   "text": "Trots att Eva skäms över att hon kunde bli lurad"
+  },
+  {
+   "start": 179.4,
+   "text": "tycker hon att det är viktigt att prata"
+  },
+  {
+   "start": 181.6,
+   "text": "om det och att det är viktigt med information."
+  },
+  {
+   "start": 185.0,
+   "text": "Alla råkar ut"
+  },
+  {
+   "start": 186.1,
+   "text": "Man ska inte skämmas, men jag gör det i alla fall."
+  },
+  {
+   "start": 191.2,
+   "text": "Jag är trött. Jag har mått jättedåligt hela veckan."
+  },
+  {
+   "start": 195.2,
+   "text": "Det var Emma Sandebäck på P4 Kalmar som träffade Eva."
+  },
+  {
+   "start": 199.5,
+   "text": "Klartext: Laila Carlsson."
+  },
+  {
+   "start": 205.4,
+   "text": "Den lilla hästen Harry Potter har ett speciellt jobb."
+  },
+  {
+   "start": 209.5,
+   "text": "Han besöker äldre på vård och omsorgsboenden i Uppsala."
+  },
+  {
+   "start": 215.1,
+   "text": "Hej, vad du var fin!"
+  },
+  {
+   "start": 218.8,
+   "text": "Gunvar Lindberg klappar Shetlandsponnyn Harry Potter."
+  },
+  {
+   "start": 224.8,
+   "text": "Han har svart man, och när han besöker Gunvars omsorgsboende"
+  },
+  {
+   "start": 229.8,
+   "text": "har han lila skor på sig."
+  },
+  {
+   "start": 232.8,
+   "text": "Hej, här kommer Harry!"
+  },
+  {
+   "start": 234.8,
+   "text": "Han heter Harry Potter."
+  },
+  {
+   "start": 237.8,
+   "text": "Hästens ägare Ulrika Duva berättar."
+  },
+  {
+   "start": 241.8,
+   "text": "Först möter jag förvåning när jag kommer in."
+  },
+  {
+   "start": 243.8,
+   "text": "Det är ju inte vanligt att en häst är inne i ett boende."
+  },
+  {
+   "start": 248.8,
+   "text": "Det blir mycket glädje. De äldre pratar väldigt mycket om gamla minnen."
+  },
+  {
+   "start": 252.8,
+   "text": "Det är det de får upp när de ser en häst."
+  },
+  {
+   "start": 257.6,
+   "text": "Hästen åker hiss på boendet och det är trångt."
+  },
+  {
+   "start": 261.6,
+   "text": "Han får morötter och klappar för att han är så duktig"
+  },
+  {
+   "start": 265.6,
+   "text": "när han åker upp och ner i hissen."
+  },
+  {
+   "start": 271.6,
+   "text": "Ulla Arnell tycker om att få besök av hästen Harry Potter."
+  },
+  {
+   "start": 275.6,
+   "text": "En häst kom in här nu och satt och fikade."
+  },
+  {
+   "start": 279.6,
+   "text": "Det var väldigt roligt för oss äldre"
+  },
+  {
+   "start": 282.6,
+   "text": "och få se den här hästen."
+  },
+  {
+   "start": 286.1,
+   "text": "Hur känns det att få klappa en häst?"
+  },
+  {
+   "start": 288.6,
+   "text": "Det känns väldigt härligt."
+  },
+  {
+   "start": 291.3,
+   "text": "Reportrar var Monica Titor på P4 Uppland och Laila Karlsson på Klartext."
+  },
+  {
+   "start": 296.9,
+   "text": "Jag heter Malin Haag. Trevlig kväll!"
+  }
+ ]
+}
