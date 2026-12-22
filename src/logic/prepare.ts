@@ -21,14 +21,14 @@ export interface Prepared {
 
 export type PrepareResult = { prepared: Prepared } | { skipped: 'break' | 'lesson-today' };
 
-type Sources = Pick<Deps, 'now' | 'clips' | 'news' | 'transcript'> & { provider: AiProvider };
+type Sources = Pick<Deps, 'now' | 'clips' | 'news' | 'transcript'> & { provider: AiProvider; onWritten?: (chars: number) => void };
 
 /**
  * Writes today's lesson from a copy of the learner's file, exactly as the app
  * would. Nothing is written on a day off, or when the file already holds a
  * lesson for today.
  */
-export async function prepareLesson(dossier: Backup, sources: Sources): Promise<PrepareResult> {
+export async function prepareLesson(dossier: Backup, { onWritten, ...sources }: Sources): Promise<PrepareResult> {
   const store = new MemoryStore();
   await importBackup(store, dossier);
   const repo = new Repo(store);
@@ -37,7 +37,7 @@ export async function prepareLesson(dossier: Backup, sources: Sources): Promise<
   if (isBreak(day, settings)) return { skipped: 'break' };
   if ((await repo.listLessons()).some((l) => l.lesson.day === day)) return { skipped: 'lesson-today' };
 
-  const record = await generateToday({ ...sources, repo, provider: () => sources.provider });
+  const record = await generateToday({ ...sources, repo, provider: () => sources.provider }, undefined, onWritten ? { onWritten } : {});
   const notebook = (await repo.loadSummary()).notebook;
   return { prepared: { v: 1, day, createdAt: sources.now().toISOString(), record, ...(notebook ? { notebook } : {}) } };
 }

@@ -44,11 +44,14 @@ async function main(): Promise<number> {
   const dossier = parseBackup(readFileSync(dossierPath, 'utf8'));
   const readJson = (path: string): unknown => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
   const started = Date.now();
+  // Received as it is written, like on the phone: a long answer is safer that way.
+  let streamed = 0;
   const result = await prepareLesson(dossier, {
     provider: new ClaudeProvider(key),
     now: () => new Date(),
     clips: async () => (readJson('public/audio/index.json') as Clip[] | null) ?? [],
     news: fetchNews,
+    onWritten: (chars) => (streamed = chars),
     transcript: async (id) => (/^sr-\d+$/.test(id) ? readJson(`public/news/${id}.json`) : null),
   });
 
@@ -60,7 +63,7 @@ async function main(): Promise<number> {
   writeFileSync(preparedPath, JSON.stringify(result.prepared) + '\n');
   const { lesson } = result.prepared.record;
   const types = lesson.exercises.map((e) => e.type).join(', ');
-  console.log(`Lesson prepared in ${Math.round((Date.now() - started) / 1000)} s: ${lesson.exercises.length} screens (${types}).`);
+  console.log(`Lesson prepared in ${Math.round((Date.now() - started) / 1000)} s: ${lesson.exercises.length} screens (${types}). ${streamed > 0 ? `Received as a stream, ${streamed} characters.` : 'Not received as a stream.'}`);
   return 0;
 }
 
