@@ -1,0 +1,268 @@
+{
+ "id": "sr-2899357",
+ "summary": "Årets influensavaccin fungerar sämre än vanligt. Konstnären Henrik Pätzke berättar om sitt skapande. Scott är årets tjänstehund.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.2,
+   "text": "Du lyssnar på klartext. Nyheter på ett enklare sätt."
+  },
+  {
+   "start": 9.2,
+   "text": "Det är många som smittats av årets influensa och covid-19 nu."
+  },
+  {
+   "start": 14.2,
+   "text": "Folkhälsomyndigheten tror att antalet smittade personer kommer att fortsätta öka."
+  },
+  {
+   "start": 20.2,
+   "text": "Det verkar som att årets vaccin mot influensan bara ger 25 procents skydd"
+  },
+  {
+   "start": 26.2,
+   "text": "mot allvarlig sjukdom för personer som är 65 år eller äldre."
+  },
+  {
+   "start": 33.2,
+   "text": "Fransson är statsepidemiolog på Folkhälsomyndigheten."
+  },
+  {
+   "start": 37.7,
+   "text": "Först vill jag understryka att det fortfarande ger skydd"
+  },
+  {
+   "start": 41.2,
+   "text": "men det är inte lika starkt som vi hade hoppats."
+  },
+  {
+   "start": 44.2,
+   "text": "Sedan man konstruerade vaccinet för cirka ett halvår sen"
+  },
+  {
+   "start": 47.7,
+   "text": "så har viruset hunnit ändra sig lite ytterligare."
+  },
+  {
+   "start": 50.9,
+   "text": "Det var Vetenskapsradion som gjorde intervjun."
+  },
+  {
+   "start": 56.9,
+   "text": "När Henrik Petske var 16 år föll han plötsligt ihop."
+  },
+  {
+   "start": 62.3,
+   "text": "När han vaknade upp på sjukhuset berättade läkarna för honom"
+  },
+  {
+   "start": 65.9,
+   "text": "att han hade fått en blodpropp i hjärnan."
+  },
+  {
+   "start": 69.0,
+   "text": "Proppen hade gjort att delar av hans hjärna slutat fungera."
+  },
+  {
+   "start": 73.4,
+   "text": "Och för att må bättre började Henrik måla tavlor och konsten blev hans räddning."
+  },
+  {
+   "start": 80.4,
+   "text": "Det är nästan lite brutalt att säga, men då kanske jag inte hade funnits, känner jag."
+  },
+  {
+   "start": 87.4,
+   "text": "Jag tänker på det som att jag kanske hade funnits som person,"
+  },
+  {
+   "start": 91.9,
+   "text": "men jag kanske inte hade funnits som människa."
+  },
+  {
+   "start": 95.9,
+   "text": "Person, det är det här kroppsliga."
+  },
+  {
+   "start": 100.7,
+   "text": "Nu har jag det här yrket, nu gör jag på det här sättet. Det kan ju vara kul i sig."
+  },
+  {
+   "start": 105.8,
+   "text": "Men om jag får en idé, då måste jag liksom få följa den idén utan att liksom"
+  },
+  {
+   "start": 112.4,
+   "text": "Så kan du inte göra, nej det går inte."
+  },
+  {
+   "start": 116.2,
+   "text": "Utan jag måste testa att göra mina försök. Det är det som gör mig till rätt människa."
+  },
+  {
+   "start": 122.6,
+   "text": "När Henrik börjar måla en tavla."
+  },
+  {
+   "start": 125.9,
+   "text": "Då börjar han bara med att stryka färg på ett papper."
+  },
+  {
+   "start": 129.6,
+   "text": "Alltså, jag har sällan någon idé om vad det ska vara eller vad det ska bli."
+  },
+  {
+   "start": 134.2,
+   "text": "Jag måste arbeta med färgen, och arbeta fram något som jag upplever från hur jag har placerat färgen."
+  },
+  {
+   "start": 141.8,
+   "text": "Det är ofta ansikten och kroppar i olika rörelser och uttryck som jag ofta arbetar med."
+  },
+  {
+   "start": 150.6,
+   "text": "Men Henrik håller på med annan konst med. Han gillar att återvinna saker."
+  },
+  {
+   "start": 155.9,
+   "text": "Hans mormors gamla väska och hans egna gamla kängor gjorde han om till konstverk."
+  },
+  {
+   "start": 163.1,
+   "text": "De ställde han ut på ett av de finaste konstgallerierna i Sverige."
+  },
+  {
+   "start": 168.6,
+   "text": "Att få visa upp sin konst är viktigt, tycker Henrik."
+  },
+  {
+   "start": 172.2,
+   "text": "Men det är ändå själva skapandet som ger honom livslust."
+  },
+  {
+   "start": 177.0,
+   "text": "Kan jag blanda i, som här, det här konstverket..."
+  },
+  {
+   "start": 182.3,
+   "text": "Då hade jag köpt bakpulver i stället för vaniljsocker."
+  },
+  {
+   "start": 185.9,
+   "text": "I ett sammanhang. Då tänkte jag, nu kan jag dra nytta av konsten och ha lite bakpulver i."
+  },
+  {
+   "start": 191.9,
+   "text": "I otorkad akryl. Med lite extra vatten i också. Du ser ju att det fräser upp här."
+  },
+  {
+   "start": 197.9,
+   "text": "Du är inte rädd när du skapar?"
+  },
+  {
+   "start": 199.9,
+   "text": "Nehej, det är jag inte. För jag tycker liksom... Rädslan skapar hinder."
+  },
+  {
+   "start": 204.9,
+   "text": "Och jag har haft tillräckligt mycket hinder i mitt liv."
+  },
+  {
+   "start": 207.9,
+   "text": "Och då tycker jag att hinder kommer jag ingen vart på, så då måste jag alltid finna lösningar."
+  },
+  {
+   "start": 219.6,
+   "text": "Årets tjänstehund heter Scott."
+  },
+  {
+   "start": 222.6,
+   "text": "Hans specialitet är att hjälpa barn komma tillbaka till skolan."
+  },
+  {
+   "start": 227.6,
+   "text": "Det berättar hans matte Marika Zetterdahl."
+  },
+  {
+   "start": 231.6,
+   "text": "Scott fungerar ju som en motivator"
+  },
+  {
+   "start": 234.6,
+   "text": "att först överhuvudtaget komma ut ur huset"
+  },
+  {
+   "start": 237.6,
+   "text": "och sen så närmar sig skolan successivt."
+  },
+  {
+   "start": 240.6,
+   "text": "Jag tror just det här att hundar"
+  },
+  {
+   "start": 243.6,
+   "text": "de dömer inte,"
+  },
+  {
+   "start": 245.6,
+   "text": "de lyssnar, de förstår,"
+  },
+  {
+   "start": 247.6,
+   "text": "men de skvallrar inte heller."
+  },
+  {
+   "start": 249.6,
+   "text": "Han charmerar människor med sin personlighet, både barn och gamla."
+  },
+  {
+   "start": 253.6,
+   "text": "3 januari delas det ut hundpriser i fyra årets hundkategorier."
+  },
+  {
+   "start": 258.6,
+   "text": "Tre av dessa fyra går i år till Stockholmshundar."
+  },
+  {
+   "start": 262.6,
+   "text": "Årets polishund, årets tullhund och årets tjänstehund."
+  },
+  {
+   "start": 266.6,
+   "text": "Sen finns det en bragdhund också från Göteborg."
+  },
+  {
+   "start": 269.6,
+   "text": "Känner han sig hedrad tror du?"
+  },
+  {
+   "start": 271.6,
+   "text": "Ja, det tror jag att han gör."
+  },
+  {
+   "start": 273.6,
+   "text": "Han älskar ju människor så han kommer absolut känna att han blir uppmärksammad."
+  },
+  {
+   "start": 279.6,
+   "text": "Scott kommer att få en rosett, ett diplom, en ny hundsäng och en massa hundmat."
+  },
+  {
+   "start": 285.1,
+   "text": "Vad tror du att han kommer att bli gladast för?"
+  },
+  {
+   "start": 287.6,
+   "text": "Absolut maten. Han älskar mat!"
+  },
+  {
+   "start": 290.8,
+   "text": "Reporter var Patrik Annerud på P4 Stockholm."
+  },
+  {
+   "start": 295.2,
+   "text": "Du har lyssnat på klartext med mig Laila Karlsson. Trevlig helg!"
+  }
+ ]
+}

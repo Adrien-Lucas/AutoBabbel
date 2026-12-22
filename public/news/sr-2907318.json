@@ -1,0 +1,260 @@
+{
+ "id": "sr-2907318",
+ "summary": "Socialministern vill att assistansersättningen ska höjas. Världsledare vill ha regler för AI som gäller i hela världen.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.1,
+   "text": "Du lyssnar på klartext. Nyheter på ett enklare sätt."
+  },
+  {
+   "start": 8.1,
+   "text": "Lina Nordqvist från partiet Liberalerna är Sveriges nya socialminister."
+  },
+  {
+   "start": 13.5,
+   "text": "Hon ansvarar för bl.a. LSS och den personliga assistansen i den nya regeringen."
+  },
+  {
+   "start": 19.8,
+   "text": "Nyligen bestämde riksdagen vad Sveriges pengar ska användas till"
+  },
+  {
+   "start": 23.9,
+   "text": "och i den budgeten höjs assistansersättningen med 1,5 procent."
+  },
+  {
+   "start": 29.1,
+   "text": "Många funktionsrättsorganisationer tycker att det är för lite."
+  },
+  {
+   "start": 33.1,
+   "text": "Lina berättar i programmet P1 morgon att Liberalerna, Moderaterna och Kristdemokraterna hade kommit överens om att assistansersättningen skulle höjas till 3% i budgeten nu men att de andra fem partierna var emot det."
+  },
+  {
+   "start": 49.1,
+   "text": "Om vi hade haft fler partier som höll med oss så hade vi kunnat få med den i den budget som slutligen vann."
+  },
+  {
+   "start": 55.1,
+   "text": "I den nya regeringen är även Centerpartiet med."
+  },
+  {
+   "start": 59.1,
+   "text": "Christoffer Bergenblock ansvarar för deras funktionsrätt"
+  },
+  {
+   "start": 63.1,
+   "text": "Innan valet sa Centerpartiet att även de ville göra assistansen bättre."
+  },
+  {
+   "start": 70.1,
+   "text": "Enligt Lina Nordqvist verkar det som att Centerpartiet är emot en höjning av assistansersättningen nu."
+  },
+  {
+   "start": 77.1,
+   "text": "Centerpartiet har samma politik fortfarande vad gäller att stärka assistansen och lyfta funktionsrättsfrågorna."
+  },
+  {
+   "start": 84.1,
+   "text": "Det gick bara några dagar mellan att Ulf Kristersson valdes som statsminister igen och att riksdagen skulle rösta om en ny"
+  },
+  {
+   "start": 93.1,
+   "text": "Partierna i regeringen hann inte prata igenom allt enligt Kristoffer Bergenblock."
+  },
+  {
+   "start": 100.1,
+   "text": "Han säger att regeringspartierna är överens om funktionsrättsfrågorna"
+  },
+  {
+   "start": 105.1,
+   "text": "och att budgeten kan göras om."
+  },
+  {
+   "start": 108.1,
+   "text": "Det kan mycket väl komma att ändra sig i en kommande budget."
+  },
+  {
+   "start": 112.1,
+   "text": "När vi får möjlighet att sätta oss och titta på budgeten på riktigt framöver"
+  },
+  {
+   "start": 118.1,
+   "text": "så är det många frågor som behöver lyftas in i den."
+  },
+  {
+   "start": 123.1,
+   "text": "det fanns möjlighet till nu när regeringen tillträdde och bara hade några få dagar på sig att lägga fram en budget för riksdagen."
+  },
+  {
+   "start": 131.8,
+   "text": "Socialminister Lina Nordqvist säger att hon kommer jobba för att assistansersättningen höjs mer."
+  },
+  {
+   "start": 138.8,
+   "text": "Jag tänker fortsätta kämpa. Jag tänker bita mig fast som en grävling vid att den här ersättningen måste höjas i en rimlig takt."
+  },
+  {
+   "start": 145.9,
+   "text": "Reporter var Malin Haag."
+  },
+  {
+   "start": 148.2,
+   "text": "Världens regeringar måste jobba tillsammans för att göra AI säkert"
+  },
+  {
+   "start": 155.7,
+   "text": "Det sa Finlands president Alexander Stubb på det stora G20-mötet i USA igår."
+  },
+  {
+   "start": 165.7,
+   "text": "Jag tror att vi inom de kommande sex månaderna kommer att få en AI-katastrof i någon form."
+  },
+  {
+   "start": 171.7,
+   "text": "Vi vet bara inte hur det kommer att bli."
+  },
+  {
+   "start": 174.7,
+   "text": "Vi tycker att regeringar måste samarbeta och vi tycker det är viktigt att man gör det över hela världen."
+  },
+  {
+   "start": 183.7,
+   "text": "Storbritanniens och Tysklands"
+  },
+  {
+   "start": 185.7,
+   "text": "Irlands ledare sa också på mötet att världens länder måste samarbeta för att AI ska bli säkert."
+  },
+  {
+   "start": 193.7,
+   "text": "Artificiell intelligens, alltså konstgjord intelligens, AI, används till mycket som är bra,"
+  },
+  {
+   "start": 201.7,
+   "text": "till att upptäcka sjukdomar tidigt till exempel, och till att lösa andra stora svåra problem."
+  },
+  {
+   "start": 208.7,
+   "text": "Men AI kan också användas till dåliga saker som förstör. En annan oro gäller sättet"
+  },
+  {
+   "start": 215.7,
+   "text": "som AI jobbar på."
+  },
+  {
+   "start": 217.7,
+   "text": "En del forskare är rädda för att AI ska börja fungera"
+  },
+  {
+   "start": 221.7,
+   "text": "som om de vore självständiga, supersmarta personer."
+  },
+  {
+   "start": 225.7,
+   "text": "De forskarna är rädda för att vi människor"
+  },
+  {
+   "start": 228.7,
+   "text": "ska förlora kontrollen över AI."
+  },
+  {
+   "start": 231.7,
+   "text": "På G20-mötet sa flera ledare att det behövs gemensamma regler"
+  },
+  {
+   "start": 236.7,
+   "text": "för hur AI ska utvecklas och fungera"
+  },
+  {
+   "start": 239.7,
+   "text": "och det tycker många forskare också."
+  },
+  {
+   "start": 241.7,
+   "text": "En av dem är Ulf Danielsson, professor"
+  },
+  {
+   "start": 245.7,
+   "text": "vid Uppsala universitet."
+  },
+  {
+   "start": 247.7,
+   "text": "Att det är en oerhört kraftfull teknik"
+  },
+  {
+   "start": 249.7,
+   "text": "på gott, men också på ont."
+  },
+  {
+   "start": 251.7,
+   "text": "Den kan användas och missbruka"
+  },
+  {
+   "start": 253.7,
+   "text": "cyberattacker, bioterrorism"
+  },
+  {
+   "start": 255.7,
+   "text": "alla möjliga saker"
+  },
+  {
+   "start": 257.7,
+   "text": "som innebär att den måste"
+  },
+  {
+   "start": 259.7,
+   "text": "hårt regleras."
+  },
+  {
+   "start": 261.7,
+   "text": "Det är länderna USA och Kina"
+  },
+  {
+   "start": 263.7,
+   "text": "som har kommit längst"
+  },
+  {
+   "start": 265.7,
+   "text": "när det gäller att utveckla AI."
+  },
+  {
+   "start": 267.7,
+   "text": "Men än har de inte lovat"
+  },
+  {
+   "start": 269.7,
+   "text": "att de vill ha några internationella"
+  },
+  {
+   "start": 271.7,
+   "text": "regler för AI, men så kan det"
+  },
+  {
+   "start": 273.7,
+   "text": "ändå bli i framtiden."
+  },
+  {
+   "start": 275.7,
+   "text": "säger Sveriges Radios reporter i Sydostasien, Axel Cronholm."
+  },
+  {
+   "start": 281.5,
+   "text": "En sån här internationell styrning är ju något som kommer behöva byggas steg för steg."
+  },
+  {
+   "start": 286.1,
+   "text": "Jag tycker man ändå kan se konturerna av det i de här samtalen som har förts."
+  },
+  {
+   "start": 291.7,
+   "text": "Intervjuerna gjordes av P1 Morgon och SVT Aktuellt."
+  },
+  {
+   "start": 296.6,
+   "text": "Jag heter Laila Karlsson och önskar en trevlig kväll."
+  }
+ ]
+}

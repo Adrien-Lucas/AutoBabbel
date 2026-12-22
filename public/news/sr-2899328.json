@@ -1,0 +1,244 @@
+{
+ "id": "sr-2899328",
+ "summary": "Många får vänta för länge på rätt LSS-stöd. FN har svårt att komma överens om ny ledare. Äldre får hjälp av många olika – nu ska antalet personal räknas.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.1,
+   "text": "Du lyssnar på klartext, nyheter på ett enklare sätt."
+  },
+  {
+   "start": 8.1,
+   "text": "När personer med funktionsnedsättningar inte får rätt stöd i tid, då blir det dyrt för kommunerna."
+  },
+  {
+   "start": 16.1,
+   "text": "Hittills i år har Linköpings kommun betalat omkring 8 miljoner kronor i böter."
+  },
+  {
+   "start": 23.1,
+   "text": "Peter Sondelius är med i flera funktionsrättsorganisationer i Östergötland."
+  },
+  {
+   "start": 29.1,
+   "text": "Ja, det är ju väldigt mycket pengar som går till ingen nytta alls."
+  },
+  {
+   "start": 33.1,
+   "text": "att en kommun sagt ja till att ge en person stöd"
+  },
+  {
+   "start": 36.7,
+   "text": "har de tre månader på sig att ge rätt stöd."
+  },
+  {
+   "start": 40.2,
+   "text": "Efter det får kommunerna betala pengar i böter."
+  },
+  {
+   "start": 44.1,
+   "text": "Inspektionen för vård och omsorg, IVO, har tagit reda på att"
+  },
+  {
+   "start": 48.7,
+   "text": "bara i år väntar nästan 6000 personer i Sverige på att få rätt stöd."
+  },
+  {
+   "start": 55.4,
+   "text": "Peter tycker det är konstigt att Linköpings kommun inte gör mer"
+  },
+  {
+   "start": 60.0,
+   "text": "för det är många som väntar på just rätt"
+  },
+  {
+   "start": 63.1,
+   "text": "Linköpings kommun har ju, så länge jag känner till, haft en kö."
+  },
+  {
+   "start": 68.1,
+   "text": "Det är många människor som väntar på något som de har rätt till."
+  },
+  {
+   "start": 72.1,
+   "text": "Linköpings kommun håller just nu på att bygga nya gruppbostäder."
+  },
+  {
+   "start": 77.1,
+   "text": "Yvonne Tillander är ansvarig chef där."
+  },
+  {
+   "start": 80.1,
+   "text": "Just att det krävs byggnation, det tar tid."
+  },
+  {
+   "start": 84.1,
+   "text": "Myndigheten IVO säger att när kommunerna planerar dåligt"
+  },
+  {
+   "start": 88.1,
+   "text": "för att ge rätt stöd i tid, då är det personerna som behöver stöd"
+  },
+  {
+   "start": 93.1,
+   "text": "bli drabbade. Lars Rahm jobbar på myndigheten IVO."
+  },
+  {
+   "start": 97.7,
+   "text": "Det kan leda till en ökad isolering, en känsla av otrygghet och även en minskad"
+  },
+  {
+   "start": 103.3,
+   "text": "delaktighet i samhället."
+  },
+  {
+   "start": 105.6,
+   "text": "Och IVO tycker det här är allvarligt."
+  },
+  {
+   "start": 107.9,
+   "text": "De tycker att kommunerna behöver planera bättre."
+  },
+  {
+   "start": 111.8,
+   "text": "Vi ser att kommunerna behöver se över hur man arbetar i de här frågorna, hur man organiserar arbetet med detta"
+  },
+  {
+   "start": 118.7,
+   "text": "så att de beslutade insatserna som"
+  },
+  {
+   "start": 121.8,
+   "text": "faktiskt brukaren har rätt till"
+  },
+  {
+   "start": 123.1,
+   "text": "att det genomförs i tid."
+  },
+  {
+   "start": 126.1,
+   "text": "Yvonne Tillander från Linköpings kommun"
+  },
+  {
+   "start": 129.1,
+   "text": "säger att de har haft långa köer"
+  },
+  {
+   "start": 131.9,
+   "text": "men att de nya gruppbostäderna kommer göra att kön minskar."
+  },
+  {
+   "start": 136.7,
+   "text": "Att kön kommer gå ner och i bästa fall vara borta inom några år."
+  },
+  {
+   "start": 141.1,
+   "text": "P4 Östergötland och Malin Haag på klartext intervjuade."
+  },
+  {
+   "start": 147.1,
+   "text": "Ledaren för världsorganisationen FN slutar sista december"
+  },
+  {
+   "start": 154.3,
+   "text": "Så nu ska FN välja en ny ledare, men det går inte så bra"
+  },
+  {
+   "start": 160.2,
+   "text": "för länderna i FN:s säkerhetsråd kan inte komma överens"
+  },
+  {
+   "start": 164.2,
+   "text": "om vem som ska bli ny generalsekreterare."
+  },
+  {
+   "start": 167.8,
+   "text": "I går röstade de om en ny ledare, för elfte gången."
+  },
+  {
+   "start": 172.5,
+   "text": "Jan Eliasson har jobbat i FN som bl.a. vice generalsekreterare"
+  },
+  {
+   "start": 177.6,
+   "text": "och så här säger han om situationen:"
+  },
+  {
+   "start": 180.4,
+   "text": "Det är ganska typiskt för den situation som FN befinner sig"
+  },
+  {
+   "start": 184.3,
+   "text": "Man ser nu med låst läge mellan olika stormakter och en handlingsförlamning i fråga efter fråga faktiskt."
+  },
+  {
+   "start": 194.3,
+   "text": "Det är två kvinnor som har fått flest röster. De kommer från länderna Costa Rica och Förenade Arabemiraten."
+  },
+  {
+   "start": 203.3,
+   "text": "I FN:s säkerhetsråd finns det femton länder. Tio av dem byts ut efter ett par år. Men fem stormaktsländer är alltid med."
+  },
+  {
+   "start": 214.3,
+   "text": "och alla de fem länderna måste rösta ja för att en person ska få jobbet som ny generalsekreterare."
+  },
+  {
+   "start": 222.3,
+   "text": "Och hittills har inte alla röstat ja."
+  },
+  {
+   "start": 225.3,
+   "text": "Daniel Alling är internationell reporter på Sveriges Radio."
+  },
+  {
+   "start": 230.3,
+   "text": "Det här är världens viktigaste möjliga samarbetsorganisation för internationell politik"
+  },
+  {
+   "start": 235.3,
+   "text": "och för första gången någonsin kan de stå utan ordinarie ledare"
+  },
+  {
+   "start": 239.3,
+   "text": "på grund av att de här stormakterna inte kan komma överens."
+  },
+  {
+   "start": 244.3,
+   "text": "stor roll för FN:s trovärdighet."
+  },
+  {
+   "start": 247.3,
+   "text": "Det var Ekot och P1 Morgon som intervjuade."
+  },
+  {
+   "start": 253.9,
+   "text": "Det är vanligt att den som har hemtjänst får hjälp av många olika personer under en vecka."
+  },
+  {
+   "start": 258.9,
+   "text": "Och det gäller även äldre som bor på särskilt boende."
+  },
+  {
+   "start": 262.9,
+   "text": "Och att få hjälp av många olika personer kan kännas jobbigt för de äldre."
+  },
+  {
+   "start": 267.9,
+   "text": "Därför ska myndigheten Socialstyrelsen ta reda på hur många olika personal i äldreomsorgen som de äldre brukar"
+  },
+  {
+   "start": 275.9,
+   "text": "träffa under två veckor. Sjukvårds och äldreminister Jakob Forssmed säger att det är avgörande för de äldres"
+  },
+  {
+   "start": 284.4,
+   "text": "trygghet och värdighet att få träffa samma personal. I slutet av nästa år ska Socialstyrelsen berätta vad de"
+  },
+  {
+   "start": 293.1,
+   "text": "kommit fram till. Du har lyssnat på klartext med mig Laila Karlsson. Trevlig kväll!"
+  }
+ ]
+}
