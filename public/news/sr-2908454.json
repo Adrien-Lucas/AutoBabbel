@@ -1,0 +1,296 @@
+{
+ "id": "sr-2908454",
+ "summary": "Polisen börjar patrullera på social medier. Kewin får äntligen flytta hemifrån. Sara överraskar barnen med ny jultröja varje dag.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.4,
+   "text": "Du lyssnar på klartext, nyheter, på ett enklare sätt."
+  },
+  {
+   "start": 8.1,
+   "text": "Polisen brukar patrullera och ha koll på vad som händer på våra gator."
+  },
+  {
+   "start": 13.9,
+   "text": "Men nu ska polisen i södra Sverige också börja ha koll på vad som händer i olika sociala medier."
+  },
+  {
+   "start": 22.4,
+   "text": "Vårt mål är ju att allmänheten ska känna att vi finns tillgängliga."
+  },
+  {
+   "start": 27.4,
+   "text": "Robin Henningsson är en av de poliserna som ska se vad som skrivs på bland annat"
+  },
+  {
+   "start": 33.4,
+   "text": "Facebook. Han säger att de inte letar efter brott, men om de ser ett brott så måste de anmäla det."
+  },
+  {
+   "start": 41.7,
+   "text": "Då kan man ju också säkerställa: Har ni varit i kontakt med polisen?"
+  },
+  {
+   "start": 44.7,
+   "text": "Har ni gjort sig eller har ni gjort så?"
+  },
+  {
+   "start": 46.6,
+   "text": "Bjuda in till kontakt på det sättet också."
+  },
+  {
+   "start": 49.1,
+   "text": "Piffra Kristianstad hade intervjuat här."
+  },
+  {
+   "start": 55.5,
+   "text": "Kevin Wollbroå har väntat länge på att få flytta hemifrån, men nu händer det."
+  },
+  {
+   "start": 63.2,
+   "text": "Jag har väldigt mycket tattpackat."
+  },
+  {
+   "start": 66.2,
+   "text": "Ner här, som du ser. Där är spel, det är konsoler, det är möbler, det är en radio..."
+  },
+  {
+   "start": 73.2,
+   "text": "Kevin Wollbro är 24 år och bor i Råneå."
+  },
+  {
+   "start": 78.2,
+   "text": "Just den här dagen är det nån som borrar i väggarna i huset där han bor."
+  },
+  {
+   "start": 83.3,
+   "text": "Men snart flyttar han några mil söderut"
+  },
+  {
+   "start": 86.9,
+   "text": "till en egen lägenhet i centrala Luleå."
+  },
+  {
+   "start": 89.9,
+   "text": "Ja, det känns väldigt bra och väldigt roligt."
+  },
+  {
+   "start": 93.2,
+   "text": "I Luleå har jag nära till mitt jobb."
+  },
+  {
+   "start": 96.2,
+   "text": "på Ljusglömdens badverksamhet, och så har jag nära till min flickvän i Gammelstaden."
+  },
+  {
+   "start": 101.2,
+   "text": "Och så har jag nära till mina aktiviteter och så vidare."
+  },
+  {
+   "start": 104.2,
+   "text": "Kevin har väntat i sex år på att få en egen lägenhet i en gruppbostad."
+  },
+  {
+   "start": 109.2,
+   "text": "Det har varit brist på gruppbostäder i Luleå,"
+  },
+  {
+   "start": 112.2,
+   "text": "så det är många som har behövt vänta länge."
+  },
+  {
+   "start": 116.2,
+   "text": "Kön har kostat kommunen mycket pengar."
+  },
+  {
+   "start": 119.2,
+   "text": "Sen 2023 har Luleå behövt betala över 16 miljoner kronor i avgifter"
+  },
+  {
+   "start": 126.2,
+   "text": "för att personer fått vänta för länge på ett boende."
+  },
+  {
+   "start": 130.2,
+   "text": "Och det har varit jobbigt att vänta länge, säger Kevin."
+  },
+  {
+   "start": 134.2,
+   "text": "Ja, det har varit väldigt långtråkigt."
+  },
+  {
+   "start": 137.2,
+   "text": "Att kunna få starta ett nytt liv och kunna komma ut."
+  },
+  {
+   "start": 140.2,
+   "text": "Jag vill kunna flytta hemifrån och bli vuxen."
+  },
+  {
+   "start": 144.2,
+   "text": "Hur kände du när du fick reda på att du skulle flytta?"
+  },
+  {
+   "start": 147.2,
+   "text": "Jag blev väldigt glad, men också väldigt nervös."
+  },
+  {
+   "start": 151.2,
+   "text": "För jag har ju inte flyttat förut."
+  },
+  {
+   "start": 153.2,
+   "text": "Vad är du nervös över då?"
+  },
+  {
+   "start": 156.2,
+   "text": "Jag hoppas bara att man får bra grannar"
+  },
+  {
+   "start": 160.2,
+   "text": "och att man hinner packa allting i tid."
+  },
+  {
+   "start": 163.2,
+   "text": "Du vet, inte bara möbler och allt jag ska ha med mig"
+  },
+  {
+   "start": 166.2,
+   "text": "utan det är ju tavlor, min TV, mina konsolverk."
+  },
+  {
+   "start": 171.2,
+   "text": "Kommunen har nyligen byggt tre nya gruppbostäder."
+  },
+  {
+   "start": 174.2,
+   "text": "Kevin ska flytta till det allra nyaste i Luleå."
+  },
+  {
+   "start": 178.2,
+   "text": "Det kommer bli väldigt bra, tror jag nog."
+  },
+  {
+   "start": 181.2,
+   "text": "Så vi var och kollade där och det var jättebra."
+  },
+  {
+   "start": 184.2,
+   "text": "De flesta kollegorna"
+  },
+  {
+   "start": 186.2,
+   "text": "Jag har ju redan på gruppboenden."
+  },
+  {
+   "start": 188.2,
+   "text": "Vad har du tänkt då när de har fått bo på boenden då inte du?"
+  },
+  {
+   "start": 192.2,
+   "text": "Jag har faktiskt varit lite avundsjuk vet du."
+  },
+  {
+   "start": 195.2,
+   "text": "Men nu får du flytta?"
+  },
+  {
+   "start": 197.2,
+   "text": "Jo, det blir jättekul!"
+  },
+  {
+   "start": 200.2,
+   "text": "Reportrar var Agnes Arespång på P4 Norrbotten"
+  },
+  {
+   "start": 204.2,
+   "text": "och Laila Karlsson på klartext."
+  },
+  {
+   "start": 206.2,
+   "text": "Förskolläraren Sara Rogersdotter från Karlskrona"
+  },
+  {
+   "start": 214.4,
+   "text": "äger 27 jultröjor varje dag fram till jul"
+  },
+  {
+   "start": 219.4,
+   "text": "Sara har en favorittröja. På den finns det flera pepparkakshus. Hon har också en tröja som hon gillar mindre."
+  },
+  {
+   "start": 249.4,
+   "text": "Snögubbe här med röd luva och halsduk."
+  },
+  {
+   "start": 252.4,
+   "text": "Och sen snöbollar runt."
+  },
+  {
+   "start": 255.4,
+   "text": "Så nej, den är inte jättefin."
+  },
+  {
+   "start": 258.4,
+   "text": "Men du gör inte av med den, du har den ibland?"
+  },
+  {
+   "start": 260.4,
+   "text": "Ja..."
+  },
+  {
+   "start": 261.4,
+   "text": "Nej, inte inte på förskolan, nej."
+  },
+  {
+   "start": 263.4,
+   "text": "Därför det var det."
+  },
+  {
+   "start": 264.4,
+   "text": "Det var mer motiv och finare."
+  },
+  {
+   "start": 266.4,
+   "text": "Hur många av dem kan blinka och ha sig?"
+  },
+  {
+   "start": 269.4,
+   "text": "Nu ska vi se här, då har vi"
+  },
+  {
+   "start": 271.4,
+   "text": "En, två, tre, fyra, fem, sex, sju, åtta, nio."
+  },
+  {
+   "start": 279.4,
+   "text": "Men i samlingen kan blinka... Nej, 10 med den jag har på mig."
+  },
+  {
+   "start": 282.2,
+   "text": "Du gör aldrig A, men det blir bara fler och fler?"
+  },
+  {
+   "start": 284.9,
+   "text": "Ja, det blir det."
+  },
+  {
+   "start": 286.2,
+   "text": "Reportrar var Daniel Kjellander från P4 Blekinge"
+  },
+  {
+   "start": 289.5,
+   "text": "och klartext reporter Elias Andersson."
+  },
+  {
+   "start": 292.8,
+   "text": "Jag heter Malin Haag."
+  },
+  {
+   "start": 294.9,
+   "text": "Nu närmast här i P1 blir det fler nyheter från Ekot. Trevlig kväll!"
+  }
+ ]
+}
