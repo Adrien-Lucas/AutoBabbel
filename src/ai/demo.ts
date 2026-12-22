@@ -69,6 +69,13 @@ export class DemoProvider implements AiProvider {
 
   async gradeAnswer(input: GradeInput): Promise<unknown> {
     if (this.delayMs) await wait(this.delayMs);
+    if (input.type === 'conversation') {
+      return {
+        verdict: 'correct',
+        corrected: input.answer,
+        comments: ['Mode démo : ta conversation n’est pas réellement corrigée. Ajoute une clé API pour une vraie correction.'],
+      };
+    }
     if (input.type === 'free_writing') {
       const words = countWords(input.answer);
       const min = input.minWords ?? 1;

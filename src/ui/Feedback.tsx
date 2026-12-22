@@ -60,7 +60,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       )}
       {exercise.type !== 'matching' && exercise.type !== 'dictation' && verdict !== 'pending' && changed && (verdict !== 'correct' || isOpen(exercise)) && (
         <p>
-          {exercise.type === 'free_writing' ? 'Version corrigée : ' : 'Bonne réponse : '}
+          {exercise.type === 'free_writing' || exercise.type === 'conversation' ? 'Version corrigée : ' : 'Bonne réponse : '}
           <span class="answer" lang="sv">{correction}</span>
         </p>
       )}

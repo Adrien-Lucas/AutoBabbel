@@ -1,3 +1,4 @@
+import { learnerText, transcript } from './conversation';
 import { transcriptText } from './news';
 import { isOpen, type Answer, type Evaluation, type GradedExercise, type Verdict } from './types';
 
@@ -103,7 +104,7 @@ export function countWords(text: string): number {
  */
 export function gradeLocally(exercise: GradedExercise, answer: Answer): Evaluation | null {
   if (!isOpen(exercise)) return grade(exercise, answer);
-  if (exercise.type === 'free_writing' || answer.type !== exercise.type) return null;
+  if (exercise.type === 'free_writing' || exercise.type === 'conversation' || answer.type !== exercise.type) return null;
   const text = (answer as { text: string }).text;
   return gradeText(text, [exercise.reference]) === 'correct' ? evaluation('correct') : null;
 }
@@ -113,7 +114,9 @@ export const PENDING: Evaluation = { verdict: 'pending', correct: false };
 /** What the AI needs to grade one open answer. */
 export interface GradeInput {
   level: string;
-  type: 'translation' | 'error_correction' | 'free_writing';
+  type: 'translation' | 'error_correction' | 'free_writing' | 'conversation';
+  /** For a conversation: the whole exchange, the learner's lines marked « Élève ». */
+  conversation?: string;
   /** The instruction given to the learner. */
   task: string;
   /** Sentence to translate or to fix. */
@@ -169,6 +172,17 @@ function gradeInput(exercise: GradedExercise, answer: Answer, level: string): Gr
         minWords: exercise.minWords,
         answer: text,
       };
+    case 'conversation': {
+      const lines = answer.type === 'conversation' ? answer.lines : [];
+      return {
+        level,
+        type: exercise.type,
+        task: `Jeu de rôle écrit. ${exercise.scenario} (interlocuteur : ${exercise.partner})`,
+        guidance: exercise.goals,
+        conversation: transcript(lines, exercise.partner),
+        answer: learnerText(lines),
+      };
+    }
     default:
       throw new Error(`Not an open exercise: ${exercise.type}`);
   }

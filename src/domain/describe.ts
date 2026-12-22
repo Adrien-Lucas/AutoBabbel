@@ -1,3 +1,4 @@
+import { learnerText } from './conversation';
 import type { Answer, GradedExercise } from './types';
 
 export const BLANK = '___';
@@ -27,6 +28,8 @@ function describeAsked(ex: GradedExercise): string {
       return ex.sentence;
     case 'free_writing':
       return ex.instructions;
+    case 'conversation':
+      return `Conversation : ${ex.scenario}`;
   }
 }
 
@@ -46,6 +49,7 @@ export function describeExpected(ex: GradedExercise): string {
     case 'error_correction':
       return ex.reference;
     case 'free_writing':
+    case 'conversation':
       return '';
   }
 }
@@ -80,6 +84,7 @@ export function describeGiven(ex: GradedExercise, answer: Answer): string {
     );
     return [...new Set(attempts)].join(', ');
   }
+  if (answer.type === 'conversation') return ex.type === 'conversation' ? learnerText(answer.lines) : '';
   if ('text' in answer && answer.type === ex.type) return answer.text.trim();
   return '';
 }

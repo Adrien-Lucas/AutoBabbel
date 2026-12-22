@@ -1,3 +1,6 @@
+import type { Line } from '../domain/conversation';
+import { Review } from './Review';
+import { WordSheet } from './WordSheet';
 import type { NoteExercise } from '../domain/types';
 import { DEMO_LESSONS } from '../ai/demo-lessons';
 import { grade } from '../domain/grading';
@@ -99,9 +102,45 @@ export function Gallery() {
       pageUrl: 'https://www.sverigesradio.se/avsnitt/2907963',
     },
   };
+  const talkLines: Line[] = [
+    { who: 'tutor', text: 'Hej! Vad vill du ha?' },
+    { who: 'learner', text: 'En kaffe, tack.' },
+    { who: 'tutor', text: 'Självklart. Något mer?' },
+    { who: 'learner', text: 'Vad kostar det?' },
+    { who: 'tutor', text: 'Det blir 35 kronor. Tack och hej då!' },
+  ];
+  const talk: Exercise = {
+    id: 'c1',
+    type: 'conversation',
+    prompt: 'Au café',
+    scenario: 'Tu es dans un café à Stockholm. Tu veux commander une boisson et savoir combien ça coûte.',
+    partner: 'La serveuse',
+    goals: ['Commander une boisson', 'Demander le prix'],
+    opening: 'Hej! Vad vill du ha?',
+    turns: 2,
+  };
   const dictation: Exercise = { id: 'l2', type: 'dictation', prompt: 'Écris ce que tu entends', audio: clip, translation: 'Personne n’était dans l’appartement.', explanation: 'Le « ä » de lägenheten est long.' };
   return (
     <div class="gallery">
+      <Case title="conversation" exercise={talk} />
+      <Case
+        title="conversation, corrected"
+        exercise={talk}
+        answer={{ type: 'conversation', lines: talkLines }}
+        evaluation={{ verdict: 'partial', correct: false, corrected: 'En kaffe, tack.\nVad kostar det?', comments: ['« kaffe » est un nom en -en : en kaffe.'] }}
+      />
+      <section data-case="review">
+        <h4>review</h4>
+        <div style={{ height: '420px', display: 'flex' }}>
+          <Review cards={[{ sv: 'en kanelbulle', fr: 'une brioche à la cannelle', box: 0, due: '2026-01-05', lapses: 0, source: 'lesson' }]} onRate={noop} onExit={noop} />
+        </div>
+      </section>
+      <section data-case="word sheet">
+        <h4>word sheet</h4>
+        <div style={{ position: 'relative', height: '260px', transform: 'translateZ(0)' }}>
+          <WordSheet picked={{ word: 'gick', context: 'Jag gick hem.' }} onReveal={async () => ({ sv: 'att gå', fr: 'aller, marcher', note: 'prétérit de att gå', added: true })} onClose={noop} />
+        </div>
+      </section>
       <Case title="news" exercise={onNews} />
       <Case title="news, answered" exercise={onNews} answer={{ type: 'multiple_choice', choice: 0 }} />
       <Case title="listening, multiple choice" exercise={heard} />

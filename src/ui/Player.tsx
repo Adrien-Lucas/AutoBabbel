@@ -1,3 +1,5 @@
+import type { Line } from '../domain/conversation';
+import type { ConversationExercise } from '../domain/types';
 import type { Revealed } from '../logic/words';
 import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { playSound, soundFor, unlockSound } from './sounds';
@@ -26,6 +28,8 @@ interface Props {
   onFinish: () => void;
   /** Plays a sound with each correction. */
   sound?: boolean;
+  /** The tutor's next line in a conversation exercise. */
+  onConverse?: (exercise: ConversationExercise, lines: Line[]) => Promise<string>;
   /** Explains a touched word and adds it to the reviews. Without it, words cannot be touched. */
   onReveal?: (word: string, context: string) => Promise<Revealed>;
   onExit: () => void;
@@ -42,7 +46,7 @@ const BUTTON_TONE: Record<string, string> = {
   partial: 'amber',
 };
 
-export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound, onReveal }: Props) {
+export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound, onReveal, onConverse }: Props) {
   const done = progressValue ?? progress(record);
   const exercise = currentExercise(record);
   const [grading, setGrading] = useState(false);
@@ -122,6 +126,7 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabe
           busy={grading || failed !== null}
           onDraft={setDraft}
           onSubmit={submit}
+          onConverse={onConverse}
         />
       </main>
 
@@ -148,6 +153,9 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabe
               Corriger plus tard
             </button>
           </>
+        ) : exercise.type === 'conversation' && !grading ? (
+          // A conversation is sent for correction by its last reply, not by a button.
+          <p class="small muted">La conversation sera corrigée en entier après ta dernière réplique.</p>
         ) : (
           <button type="button" class="btn" disabled={!draft || grading} onClick={() => draft && submit(draft)}>
             {grading && <span class="spinner" role="progressbar" aria-label="Correction en cours" />}

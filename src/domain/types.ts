@@ -1,3 +1,4 @@
+import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Cefr = (typeof CEFR_LEVELS)[number];
@@ -135,7 +136,22 @@ export interface FreeWritingExercise extends ExerciseBase {
   minWords: number;
 }
 
-export type OpenExercise = TranslationExercise | ErrorCorrectionExercise | FreeWritingExercise;
+/** A written role play with the tutor, a few replies long. Graded by the AI as a whole. */
+export interface ConversationExercise extends ExerciseBase {
+  type: 'conversation';
+  /** The situation and the learner's role, in French. */
+  scenario: string;
+  /** Who the tutor plays, in French. */
+  partner: string;
+  /** What the learner should manage to do, in French. */
+  goals: string[];
+  /** The tutor's first line, in Swedish. */
+  opening: string;
+  /** Replies the learner writes. */
+  turns: number;
+}
+
+export type OpenExercise = TranslationExercise | ErrorCorrectionExercise | FreeWritingExercise | ConversationExercise;
 export type LocalExercise =
   | MultipleChoiceExercise
   | FillBlankExercise
@@ -148,7 +164,7 @@ export type Exercise = NoteExercise | LocalExercise | OpenExercise;
 export type ExerciseType = Exercise['type'];
 export type GradedExercise = LocalExercise | OpenExercise;
 
-export const OPEN_TYPES = ['translation', 'error_correction', 'free_writing'] as const;
+export const OPEN_TYPES = ['translation', 'error_correction', 'free_writing', 'conversation'] as const;
 
 export function lessonId(lesson: Lesson): string {
   return lesson.id ?? lesson.day;
@@ -182,7 +198,8 @@ export type Answer =
   /** Wrong pairings attempted before all pairs were matched: [svIndex, frIndex]. */
   | { type: 'matching'; mistakes: [number, number][] }
   | { type: 'dictation'; text: string }
-  | { type: OpenExercise['type']; text: string };
+  | { type: Exclude<OpenExercise['type'], 'conversation'>; text: string }
+  | { type: 'conversation'; lines: Line[] };
 
 /**
  * `accent`: only Swedish diacritics (å, ä, ö) are missing or wrong.

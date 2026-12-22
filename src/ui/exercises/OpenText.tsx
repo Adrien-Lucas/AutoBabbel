@@ -1,11 +1,11 @@
 import { useRef, useState } from 'preact/hooks';
 import { countWords } from '../../domain/grading';
-import type { OpenExercise } from '../../domain/types';
+import type { ConversationExercise, OpenExercise } from '../../domain/types';
 import { SwedishKeys } from './SwedishKeys';
 import type { ExerciseProps } from './types';
 
 /** Translation, error correction and free writing: one text field, graded by the AI. */
-export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<OpenExercise>) {
+export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<Exclude<OpenExercise, ConversationExercise>>) {
   const given = result && 'text' in result.answer ? result.answer.text : undefined;
   // Fixing a sentence starts from the sentence itself.
   const initial = given ?? (exercise.type === 'error_correction' ? exercise.sentence : '');

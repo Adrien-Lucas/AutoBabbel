@@ -1,3 +1,4 @@
+import { MAX_TURNS, MIN_TURNS } from './conversation';
 import { BLANK } from './describe';
 import { normalize } from './grading';
 import type { AudioClip, NewsBroadcast, Cefr, Exercise, Lesson, WordPair } from './types';
@@ -164,6 +165,22 @@ function parseSilent(raw: Obj): Draft | null {
         instructions,
         guidance: strings(raw.guidance),
         minWords: Math.min(150, Math.max(3, wanted)),
+      };
+    }
+    case 'conversation': {
+      const scenario = str(raw.scenario);
+      const opening = str(raw.opening);
+      if (!prompt || !scenario || !opening) return null;
+      const wanted = typeof raw.turns === 'number' ? Math.round(raw.turns) : 3;
+      return {
+        type: 'conversation',
+        prompt,
+        explanation,
+        scenario,
+        partner: str(raw.partner) || 'Interlocuteur',
+        goals: strings(raw.goals),
+        opening,
+        turns: Math.min(MAX_TURNS, Math.max(MIN_TURNS, wanted)),
       };
     }
     default:

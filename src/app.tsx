@@ -13,7 +13,7 @@ import {
   lessonId,
   type Settings,
 } from './domain/types';
-import { completeLesson, dropLesson, generateToday, gradeOpenAnswer, type Deps, type GenerationPhase } from './logic/session';
+import { completeLesson, converseLine, dropLesson, generateToday, gradeOpenAnswer, type Deps, type GenerationPhase } from './logic/session';
 import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
@@ -30,7 +30,11 @@ import {
   type PlacementTest,
   type Profile,
 } from './domain/placement';
-import { SettingsScreen, type ReminderControls } from './ui/Settings';
+import type { ReminderControls } from './ui/Settings';
+
+/** The settings screen is not needed to start: it is fetched just after, or when first opened. */
+const loadSettingsScreen = () => import('./ui/Settings').then((m) => m.SettingsScreen);
+type SettingsScreenType = Awaited<ReturnType<typeof loadSettingsScreen>>;
 import { disableReminder, enableReminder, reminderAlive, reminderConfig, ReminderError, remindersSupported, testNotification } from './logic/reminders';
 import type { Backup } from './storage/backup';
 import { suggestRetest } from './domain/retest';
@@ -79,6 +83,15 @@ export function App({ deps }: { deps: Deps }) {
   const [testError, setTestError] = useState<string | undefined>();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
+  const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
+  useEffect(() => {
+    if (!ready || SettingsScreen) return;
+    const fetchIt = () => void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
+    // At once when the screen is wanted; otherwise shortly after start, so it also works offline later.
+    if (screen.name === 'settings') return fetchIt();
+    const timer = setTimeout(fetchIt, 2500);
+    return () => clearTimeout(timer);
+  }, [ready, screen.name, SettingsScreen]);
   /** The words of the review in progress, fixed when it starts. */
   const [session, setSession] = useState<Card[]>([]);
   const [reminderStale, setReminderStale] = useState(false);
@@ -352,6 +365,7 @@ export function App({ deps }: { deps: Deps }) {
           onGrade={(exercise, answer) => gradeOpenAnswer(deps, record.lesson, exercise, answer)}
           onFinish={finish}
           sound={settings.sound}
+          onConverse={(exercise, lines) => converseLine(deps, record.lesson, exercise, lines)}
           onReveal={async (word, context) => {
             const revealed = await revealWord(deps, record.lesson, word, context);
             if (revealed.added) setCards(await deps.repo.loadCards(day));
@@ -449,7 +463,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && <SettingsScreen reminder={reminder} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

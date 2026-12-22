@@ -172,7 +172,7 @@ test('listening exercises', async ({ page }) => {
 
 test('component gallery', async ({ page }) => {
   await page.goto('/#gallery');
-  await expect(page.locator('.gallery section')).toHaveCount(27);
+  await expect(page.locator('.gallery section')).toHaveCount(31);
   await shot(page, '00-gallery', true);
 });
 

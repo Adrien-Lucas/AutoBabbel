@@ -134,6 +134,21 @@ const lessonExercise = {
       required: ['type', 'prompt', 'clip', 'translation', 'explanation'],
       additionalProperties: false,
     },
+    {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['conversation'] },
+        prompt: { type: 'string' },
+        scenario: { type: 'string' },
+        partner: { type: 'string' },
+        goals: { type: 'array', items: { type: 'string' } },
+        opening: { type: 'string' },
+        turns: { type: 'integer' },
+        news: { type: 'string' },
+      },
+      required: ['type', 'prompt', 'scenario', 'partner', 'goals', 'opening', 'turns', 'news'],
+      additionalProperties: false,
+    },
   ],
 };
 

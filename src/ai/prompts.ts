@@ -26,11 +26,12 @@ Mise en forme : body (et, plus sobrement, explanation) s'affiche en Markdown sur
 
 Ces cinq types sont corrigés automatiquement : chacun a une seule bonne réponse, sans ambiguïté.
 
-Les trois types suivants sont à réponse libre, et c'est toi qui corrigeras la réponse de l'élève :
+Les quatre types suivants sont à réponse libre, et c'est toi qui corrigeras la réponse de l'élève :
 
 - "translation" : prompt, direction ("fr-sv" si l'élève écrit en suédois, "sv-fr" s'il écrit en français), source (la phrase à traduire), reference (une traduction modèle), explanation.
 - "error_correction" : prompt, sentence (une phrase suédoise contenant une seule faute, typique d'un francophone à ce niveau), reference (la phrase corrigée), explanation (la règle enfreinte).
 - "free_writing" : prompt (intitulé court), instructions (ce que l'élève doit écrire, en français, précis et concret), guidance (0 à 4 mots ou structures à réutiliser), minWords (longueur minimale que tu juges adaptée à l'élève et à la tâche).
+- "conversation" : un jeu de rôle écrit entre l'élève et toi, réplique par réplique. prompt (intitulé court), scenario (la situation et le rôle de l'élève, en français, concrets : où il est, ce qu'il veut obtenir), partner (qui tu joues, en français : « la serveuse », « un collègue »), goals (1 à 3 choses que l'élève doit réussir à faire ou à dire, en français), opening (ta première réplique, en suédois, qui lance l'échange), turns (nombre de répliques que l'élève écrira, de 2 à 6 selon son niveau). Tu répondras à chacune de ses répliques sans le corriger, puis tu corrigeras l'ensemble à la fin. C'est l'exercice qui se rapproche le plus d'une vraie discussion : sers-t'en pour faire réutiliser en situation ce que la leçon vient d'enseigner, ou pour parler d'un sujet qui l'intéresse. Pas d'explanation ni de clip pour ce type.
 
 Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
 
@@ -111,6 +112,7 @@ Critères :
 - "translation" : la réponse est juste si elle rend fidèlement le sens de source dans une langue correcte. reference est un exemple, pas la seule réponse possible : accepte toute traduction correcte et naturelle.
 - "error_correction" : la réponse est juste si la faute de source est corrigée et qu'aucune autre n'a été ajoutée.
 - "free_writing" : juge le texte au niveau ${input.level}. Il doit répondre à task, compter au moins minWords mots et être compréhensible. N'exige pas ce qui dépasse le niveau.
+- "conversation" : conversation est l'échange complet d'un jeu de rôle écrit, et answer ne contient que les répliques de l'élève, une par ligne. Juge-les au niveau ${input.level} : se fait-il comprendre, répond-il à ce qu'on lui dit, atteint-il ce que guidance demandait ? Ne juge pas les répliques de l'interlocuteur. Dans corrected, recopie ses répliques corrigées, une par ligne, dans le même ordre.
 - Si heard est présent, l'exercice s'est fait à l'oreille : heard est ce que l'élève a entendu, mot pour mot.
 - Si newsSummary est présent, l'élève répond après avoir écouté un journal radio dont newsSummary est le résumé officiel. Si newsTranscript est présent aussi, c'est sa transcription automatique : appuie-toi dessus pour vérifier ce que l'élève a compris, sans lui reprocher un nom propre ou un chiffre qui diffère (la machine a pu se tromper). Sans newsTranscript, juge la langue et la cohérence avec le résumé ; ne sanctionne pas un détail que tu ne peux pas vérifier, et ne le confirme pas non plus.
 - Ignore la casse et la ponctuation finale. Des accents manquants (å, ä, ö) sont une vraie faute.
@@ -199,7 +201,7 @@ Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as to
 
 ${balance(input.novelty)} Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
-L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre. Les trois derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}${input.news.length > 0 ? NEWS_FOR_PLAN : ''}
+L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre, conversation (jeu de rôle écrit de quelques répliques, où tu donnes la réplique à l'élève). Les quatre derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN : ''}${input.news.length > 0 ? NEWS_FOR_PLAN : ''}
 
 Réponds avec :
 - assessment : quelques phrases en français adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.

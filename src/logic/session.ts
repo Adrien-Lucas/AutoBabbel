@@ -1,3 +1,5 @@
+import { learnerTurns, parseReply, type Line } from '../domain/conversation';
+import type { ConversationExercise } from '../domain/types';
 import { addWords, hardWords } from '../domain/review';
 import { parseNews, parseTranscript } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
@@ -139,6 +141,20 @@ export async function gradeOpenAnswer(
   const provider = deps.provider(await deps.repo.loadSettings());
   const input = buildGradeInput(exercise, answer, lesson.level);
   return generateValidated(() => provider.gradeAnswer(input), parseGrade);
+}
+
+/** The tutor's next line in a conversation exercise. */
+export async function converseLine(deps: Deps, lesson: Lesson, exercise: ConversationExercise, lines: Line[]): Promise<string> {
+  const provider = deps.provider(await deps.repo.loadSettings());
+  const input = {
+    level: lesson.level,
+    scenario: exercise.scenario,
+    partner: exercise.partner,
+    goals: exercise.goals,
+    lines,
+    turnsLeft: Math.max(0, exercise.turns - learnerTurns(lines)),
+  };
+  return generateValidated(() => provider.converse(input), parseReply);
 }
 
 /** Second chance for answers saved without correction. Those that fail again stay pending. */

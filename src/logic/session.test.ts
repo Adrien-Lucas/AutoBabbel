@@ -46,7 +46,7 @@ async function playWithAi(deps: Deps, record: LessonRecord, answers: Record<stri
   for (;;) {
     const exercise = record.lesson.exercises[record.position]!;
     if (isOpen(exercise)) {
-      const answer: Answer = { type: exercise.type, text: 'fel' };
+      const answer: Answer = exercise.type === 'conversation' ? { type: 'conversation', lines: [] } : { type: exercise.type, text: 'fel' };
       record = recordResult(record, answer, await gradeOpenAnswer(deps, record.lesson, exercise, answer));
     } else if (exercise.type !== 'note') {
       record = submitAnswer(record, answers[exercise.id]!);

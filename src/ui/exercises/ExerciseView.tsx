@@ -1,7 +1,9 @@
 import { NewsPlayer } from './NewsPlayer';
 import { AudioPlayer } from './AudioPlayer';
 import { DictationView } from './Dictation';
-import type { Exercise } from '../../domain/types';
+import type { Line } from '../../domain/conversation';
+import type { ConversationExercise, Exercise } from '../../domain/types';
+import { ConversationView } from './Conversation';
 import { FillBlankView } from './FillBlank';
 import { MatchingView } from './Matching';
 import { MultipleChoiceView } from './MultipleChoice';
@@ -11,7 +13,12 @@ import type { ExerciseProps } from './types';
 import { WordOrderView } from './WordOrder';
 
 /** Picks the renderer for an exercise type. A new type needs one line here. */
-export function ExerciseView(props: ExerciseProps<Exercise>) {
+export interface ViewProps extends ExerciseProps<Exercise> {
+  /** The tutor's next line in a conversation exercise. */
+  onConverse?: (exercise: ConversationExercise, lines: Line[]) => Promise<string>;
+}
+
+export function ExerciseView(props: ViewProps) {
   const { audio, news } = props.exercise;
   return (
     <>
@@ -22,8 +29,8 @@ export function ExerciseView(props: ExerciseProps<Exercise>) {
   );
 }
 
-function Silent(props: ExerciseProps<Exercise>) {
-  const { exercise, ...rest } = props;
+function Silent(props: ViewProps) {
+  const { exercise, onConverse, ...rest } = props;
   switch (exercise.type) {
     case 'note':
       return <NoteView exercise={exercise} />;
@@ -41,5 +48,7 @@ function Silent(props: ExerciseProps<Exercise>) {
     case 'error_correction':
     case 'free_writing':
       return <OpenTextView exercise={exercise} {...rest} />;
+    case 'conversation':
+      return <ConversationView exercise={exercise} {...rest} onConverse={onConverse && ((lines) => onConverse(exercise, lines))} />;
   }
 }
