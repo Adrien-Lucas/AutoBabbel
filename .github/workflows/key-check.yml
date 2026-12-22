@@ -15,9 +15,9 @@ jobs:
     steps:
       - name: Ask the API for its model list
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_KEY }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "RESULT: no ANTHROPIC_API_KEY secret"; exit 1; fi
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "RESULT: no ANTHROPIC_KEY secret"; exit 1; fi
           status=$(curl -sS -m 30 -o body.json -w "%{http_code}" https://api.anthropic.com/v1/models?limit=1 \
             -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01")
           echo "RESULT: HTTP $status"
