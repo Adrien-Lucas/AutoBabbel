@@ -11,7 +11,7 @@ permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Ask the API for its model list
         env:
@@ -23,3 +23,28 @@ jobs:
           echo "RESULT: HTTP $status"
           python3 -c "import json; d=json.load(open('body.json')); print('RESULT:', (d.get('error') or {}).get('message', 'ok'))" || true
           [ "$status" = "200" ]
+      - name: See how a structured answer arrives as a stream
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_KEY }}
+        run: |
+          # A tiny request shaped like the lesson request. Prints only the kinds of events received.
+          mkdir probe && cd probe && npm init -y > /dev/null
+          npm install --no-package-lock --ignore-scripts --silent @anthropic-ai/sdk@1.23.0
+          cat > probe.mjs <<'JS'
+          import Anthropic from '@anthropic-ai/sdk';
+          import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
+          const client = new Anthropic();
+          const schema = { type: 'object', properties: { words: { type: 'array', items: { type: 'string' } } }, required: ['words'], additionalProperties: false };
+          const stream = client.beta.messages.stream({
+            model: 'claude-opus-5-5', max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+            messages: [{ role: 'user', content: 'Donne quarante mots suédois courants.' }],
+            output_config: { effort: 'low', format: jsonSchemaOutputFormat(schema) },
+          });
+          const kinds = {}; let texts = 0;
+          stream.on('streamEvent', (e) => { const k = e.type + (e.delta?.type ? ':' + e.delta.type : '') + (e.content_block?.type ? ':' + e.content_block.type : ''); kinds[k] = (kinds[k] ?? 0) + 1; });
+          stream.on('text', () => texts++);
+          const final = await stream.finalMessage();
+          console.log('PROBE events', JSON.stringify(kinds));
+          console.log('PROBE text events', texts, 'blocks', final.content.map((b) => b.type).join(','), 'stop', final.stop_reason);
+          JS
+          node probe.mjs
