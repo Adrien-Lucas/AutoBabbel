@@ -16,7 +16,7 @@ export class BackupError extends Error {
 }
 
 const KNOWN = (key: string) =>
-  ['settings', 'summary', 'profile', 'test'].includes(key) || key.startsWith('lesson:') || key.startsWith('reward:');
+  ['settings', 'summary', 'profile', 'test', 'review'].includes(key) || key.startsWith('lesson:') || key.startsWith('reward:');
 
 const withoutKey = (settings: unknown) => {
   const { apiKey: _omitted, ...rest } = (settings ?? {}) as Record<string, unknown>;

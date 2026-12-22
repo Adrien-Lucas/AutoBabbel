@@ -1,3 +1,5 @@
+import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './domain/review';
+import { Review } from './ui/Review';
 import { playSound } from './ui/sounds';
 import { readAiErrors } from './ai/provider';
 import { useCallback, useEffect, useState } from 'preact/hooks';
@@ -38,7 +40,7 @@ import { claimReward, completedDays, streakState } from './logic/rewards';
 import { RewardsScreen } from './ui/Reward';
 
 type Screen =
-  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'rewards' | 'settings' | 'test' | 'test-loading' }
+  | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
   | { name: 'test-result'; result: PlacementResult }
   | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number };
 
@@ -75,6 +77,9 @@ export function App({ deps }: { deps: Deps }) {
   const [test, setTest] = useState<PlacementTest | undefined>();
   const [testError, setTestError] = useState<string | undefined>();
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [cards, setCards] = useState<Card[]>([]);
+  /** The words of the review in progress, fixed when it starts. */
+  const [session, setSession] = useState<Card[]>([]);
   const [reminderStale, setReminderStale] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [rewardError, setRewardError] = useState<string | undefined>();
@@ -91,6 +96,7 @@ export function App({ deps }: { deps: Deps }) {
       deps.repo.listRewards(),
     ]);
     setRewards(rw);
+    setCards(await deps.repo.loadCards(today));
     // A reminder that is on needs a live subscription on this device.
     if (s.reminder.enabled && remindersSupported()) {
       const push = await deps.repo.loadPush();
@@ -179,6 +185,7 @@ export function App({ deps }: { deps: Deps }) {
     const all = await deps.repo.listLessons();
     setSummary(sum);
     setLessons(all);
+    setCards(await deps.repo.loadCards(dayKey(deps.now())));
     // The reward is a bonus: a failure here never blocks the recap, and it can be claimed from the home screen.
     try {
       await claimReward(deps);
@@ -329,6 +336,11 @@ export function App({ deps }: { deps: Deps }) {
           claiming={claiming}
           rewardError={rewardError}
           onClaim={claim}
+          review={dueCount(cards, day)}
+          onReview={() => {
+            setSession(dueCards(cards, day));
+            setScreen({ name: 'review' });
+          }}
         />
       )}
 
@@ -339,6 +351,21 @@ export function App({ deps }: { deps: Deps }) {
           onGrade={(exercise, answer) => gradeOpenAnswer(deps, record.lesson, exercise, answer)}
           onFinish={finish}
           sound={settings.sound}
+          onExit={() => setScreen({ name: 'home' })}
+        />
+      )}
+
+      {screen.name === 'review' && (
+        <Review
+          cards={session}
+          sound={settings.sound}
+          onRate={(card, known) => {
+            setCards((current) => {
+              const next = replaceCard(current, rate(findCard(current, card.sv) ?? card, known, day));
+              void deps.repo.saveCards(next);
+              return next;
+            });
+          }}
           onExit={() => setScreen({ name: 'home' })}
         />
       )}
@@ -398,6 +425,7 @@ export function App({ deps }: { deps: Deps }) {
           record={screen.record}
           reward={rewards.find((r) => r.day === screen.record.lesson.day)}
           streak={screen.streak}
+          celebrate={screen.from === 'lesson'}
           closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
           onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
         />

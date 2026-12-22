@@ -185,7 +185,7 @@ export function reflectionPrompt(input: ReflectionInput): string {
 Dossier (JSON) :
 ${JSON.stringify(input, null, 2)}
 
-Ce que contient le dossier : son niveau et ses tests de niveau, ses dernières leçons en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
+Ce que contient le dossier : hardWords, s'il est présent, liste les mots qu'il oublie le plus souvent dans ses révisions de vocabulaire (à faire revenir en contexte quand la leçon s'y prête) ; son niveau et ses tests de niveau, ses dernières leçons en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
 
 Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as toute liberté sur le fond comme sur la forme de la leçon ; rien ne t'oblige à suivre un schéma, ni celui des leçons précédentes. Voici des questions à te poser, pas une liste à cocher :
 - Quelles sont les causes derrière ses erreurs ? Une erreur isolée est un accident ; la même erreur dans plusieurs contextes est une règle non comprise, souvent une interférence du français.

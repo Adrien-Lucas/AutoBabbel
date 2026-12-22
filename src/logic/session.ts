@@ -1,3 +1,4 @@
+import { addWords, hardWords } from '../domain/review';
 import { parseNews, parseTranscript } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
 import { DemoProvider } from '../ai/demo';
@@ -92,9 +93,11 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
 
   let plan: LessonPlan | undefined;
   if (provider.name !== 'demo') {
+    const hard = hardWords(await deps.repo.loadCards(day));
     onPhase?.('reflecting');
     try {
       const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates, news);
+      if (hard.length > 0) input.hardWords = hard;
       plan = await generateValidated(() => provider.planLesson(input), parsePlan);
     } catch {
       // No plan: the lesson is written from the compact profile alone.
@@ -189,5 +192,7 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
   const streak = advance(before, dayKey(deps.now()), settings);
   await deps.repo.saveSummary({ ...updateSummary(summary, completed, recap), streak });
   await deps.repo.saveLesson(completed);
+  const today = dayKey(deps.now());
+  await deps.repo.saveCards(addWords(await deps.repo.loadCards(today), completed.lesson.vocabulary, today, 'lesson'));
   return completed;
 }

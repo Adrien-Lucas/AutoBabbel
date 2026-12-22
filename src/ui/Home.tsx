@@ -37,6 +37,9 @@ interface Props {
   claiming: boolean;
   rewardError?: string;
   onClaim: () => void;
+  /** Words due for review today. */
+  review: number;
+  onReview: () => void;
 }
 
 /** Estimated progress of the generation in progress, from the time earlier ones took. */
@@ -226,6 +229,18 @@ export function Home(props: Props) {
               Plus tard
             </button>
           )}
+        </section>
+      )}
+
+      {props.review > 0 && (
+        <section class="card" aria-label="Révision du vocabulaire">
+          <h2>Révision</h2>
+          <p class="muted">
+            {props.review} {props.review > 1 ? 'mots à revoir' : 'mot à revoir'} aujourd’hui. Deux minutes, sans connexion.
+          </p>
+          <button type="button" class="btn ghost" onClick={props.onReview}>
+            Réviser
+          </button>
         </section>
       )}
 

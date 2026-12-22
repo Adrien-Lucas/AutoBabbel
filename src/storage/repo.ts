@@ -1,3 +1,4 @@
+import { addDays, addWords, parseCards, type Card } from '../domain/review';
 import {
   DEFAULT_SETTINGS,
   EMPTY_SUMMARY,
@@ -19,6 +20,7 @@ const PROFILE = 'profile';
 const TEST = 'test';
 const REWARD = 'reward:';
 const PUSH = 'push';
+const REVIEW = 'review';
 
 /** Typed access to everything the app persists. */
 export class Repo {
@@ -122,7 +124,22 @@ export class Repo {
   }
 
   /** Erases lessons, learner summary, streak, rewards, tests and level history. Settings are kept. */
+  /**
+   * The vocabulary deck. On data older than the deck, it starts with the words
+   * of past lessons, all due.
+   */
+  async loadCards(today: string): Promise<Card[]> {
+    const stored = await this.store.get<unknown>(REVIEW);
+    if (stored !== undefined) return parseCards(stored);
+    const summary = await this.loadSummary();
+    return addWords([], summary.vocabulary, addDays(today, -1), 'lesson');
+  }
+  saveCards(cards: Card[]): Promise<void> {
+    return this.store.set(REVIEW, { cards });
+  }
+
   async resetProgress(): Promise<void> {
+    await this.store.delete(REVIEW);
     for (const key of await this.store.keys(LESSON)) await this.store.delete(key);
     for (const key of await this.store.keys(REWARD)) await this.store.delete(key);
     await this.store.delete(SUMMARY);

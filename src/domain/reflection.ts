@@ -23,6 +23,8 @@ export interface ReflectionInput {
   lessonsAlreadyDoneToday: number;
   coveredTopics: string[];
   knownVocabulary: string[];
+  /** Words the learner keeps forgetting in vocabulary reviews. */
+  hardWords?: string[];
   weakPoints: { label: string; count: number; lastSeen: string }[];
   /** Recordings available for listening exercises in the next lesson. */
   audioClips: AudioClip[];

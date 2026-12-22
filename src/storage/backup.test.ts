@@ -28,7 +28,7 @@ describe('backup', () => {
     const backup = await exportBackup(store, new Date(2026, 0, 5, 10));
     const text = JSON.stringify(backup);
     expect(text).not.toContain('sk-ant-secret');
-    expect(Object.keys(backup.data).sort()).toEqual(['lesson:2026-01-05', 'reward:2026-01-05', 'settings', 'summary']);
+    expect(Object.keys(backup.data).sort()).toEqual(['lesson:2026-01-05', 'review', 'reward:2026-01-05', 'settings', 'summary']);
     expect(backupContents(backup)).toEqual({ lessons: 1, rewards: 1 });
     expect(backup.data.settings).toMatchObject({ level: 'B1', breakDays: [0] });
   });

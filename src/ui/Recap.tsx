@@ -1,3 +1,5 @@
+import { Confetti } from './Confetti';
+import { isMilestone } from '../domain/streak';
 import { describeExpected, describeQuestion } from '../domain/describe';
 import { formatDay } from '../domain/day';
 import { gradedExercises, score } from '../domain/progress';
@@ -14,9 +16,11 @@ interface Props {
   reward?: Reward;
   /** Streak to celebrate, right after the lesson. */
   streak?: number;
+  /** The lesson was just finished: celebrate. */
+  celebrate?: boolean;
 }
 
-export function RecapScreen({ record, onClose, closeLabel, reward, streak }: Props) {
+export function RecapScreen({ record, onClose, closeLabel, reward, streak, celebrate }: Props) {
   const { recap, lesson } = record;
   const { correct, total } = score(record);
   if (!recap) return null;
@@ -24,6 +28,7 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak }: Pro
 
   return (
     <>
+      {celebrate && <Confetti pieces={streak !== undefined && isMilestone(streak) ? 90 : 40} />}
       <div class="screen">
         <div>
           <p class="muted small">{formatDay(lesson.day)}</p>

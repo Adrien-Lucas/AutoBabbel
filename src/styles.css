@@ -405,3 +405,23 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 
 .check { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-weight: 600; }
 .check input { width: 22px; height: 22px; accent-color: var(--blue); flex: none; }
+
+.review, .review-end { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.review-word { font-size: 34px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.review-answer { font-size: 24px; font-weight: 700; color: var(--blue); margin: 0; overflow-wrap: anywhere; }
+.review-rate { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Feedback animations. Kept short, and off for people who ask for less motion. */
+@keyframes pop { 0% { transform: scale(0.92); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.pop { animation: pop 0.28s ease-out both; }
+.player-foot.correct .feedback, .player-foot.accent .feedback, .player-foot.partial .feedback { animation: pop 0.3s ease-out both; }
+.player-foot.wrong .feedback { animation: shake 0.36s ease-out both; }
+.player-foot.correct .feedback h3 svg { animation: pop 0.45s 0.08s ease-out both; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  .pop, .player-foot .feedback, .player-foot .feedback h3 svg { animation: none !important; }
+  .confetti { display: none; }
+}
