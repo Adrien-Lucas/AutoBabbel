@@ -16,6 +16,7 @@ import { ClaudeProvider } from '../src/ai/claude';
 import type { Clip } from '../src/domain/listening';
 import { fetchNews } from '../src/domain/news';
 import { prepareLesson } from '../src/logic/prepare';
+import { modelId } from '../src/domain/types';
 import { parseBackup } from '../src/storage/backup';
 
 function timeZone(config: string | undefined): string | undefined {
@@ -50,7 +51,8 @@ async function main(): Promise<number> {
   // Received as it is written, like on the phone: a long answer is safer that way.
   let streamed = 0;
   const result = await prepareLesson(dossier, {
-    provider: new ClaudeProvider(key, trial ? { model: trial, onUsage: (u) => usage.push(u) } : {}),
+    // The model chosen in the app, unless this is a trial of another one.
+    provider: new ClaudeProvider(key, trial ? { model: trial, onUsage: (u) => usage.push(u) } : { model: modelId((dossier.data.settings as { model?: unknown } | undefined)?.model) }),
     force: trial !== '',
     now: () => new Date(),
     clips: async () => (readJson('public/audio/index.json') as Clip[] | null) ?? [],

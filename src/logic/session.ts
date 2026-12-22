@@ -1,3 +1,4 @@
+import { modelId } from '../domain/types';
 import { focusPlan, type Focus } from '../domain/focus';
 import type { Remote } from './remote';
 import { learnerTurns, parseReply, type Line } from '../domain/conversation';
@@ -41,9 +42,9 @@ export interface Deps {
  * The Claude provider, loaded with its prompts only when the AI is first
  * called: none of it is needed to start the app.
  */
-function lazyClaude(key: string): AiProvider {
+function lazyClaude(key: string, model: string): AiProvider {
   let loaded: Promise<AiProvider> | undefined;
-  const real = () => (loaded ??= import('../ai/claude').then((m) => new m.ClaudeProvider(key)));
+  const real = () => (loaded ??= import('../ai/claude').then((m) => new m.ClaudeProvider(key, { model })));
   return {
     name: 'claude',
     planLesson: async (input) => (await real()).planLesson(input),
@@ -60,7 +61,7 @@ function lazyClaude(key: string): AiProvider {
 
 export function defaultProvider(settings: Settings): AiProvider {
   const key = settings.apiKey.trim();
-  return key ? lazyClaude(key) : new DemoProvider(700);
+  return key ? lazyClaude(key, modelId(settings.model)) : new DemoProvider(700);
 }
 
 function parsePlanOrNone(raw: unknown): LessonPlan | undefined {

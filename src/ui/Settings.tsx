@@ -291,6 +291,18 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
     <div class="screen">
       <h1 class="screen-title">Réglages</h1>
 
+      <fieldset class="field">
+        <legend>Modèle</legend>
+        <div class="segmented" role="group" aria-label="Modèle">
+          {(['sonnet', 'opus'] as const).map((choice) => (
+            <button key={choice} type="button" aria-pressed={settings.model === choice} onClick={() => set({ model: choice })}>
+              {choice === 'sonnet' ? 'Sonnet 5.6' : 'Opus 5.5'}
+            </button>
+          ))}
+        </div>
+        <span class="hint">Sonnet écrit des leçons de qualité comparable pour un coût moindre. Opus reste disponible si tu préfères ses leçons.</span>
+      </fieldset>
+
       <label class="field">
         <span>Clé API Claude</span>
         <input

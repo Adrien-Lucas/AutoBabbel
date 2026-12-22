@@ -1,3 +1,4 @@
+import { MODEL_IDS } from '../domain/types';
 import type { ConverseInput } from '../domain/conversation';
 import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
 import type { WordInput } from '../domain/word';
@@ -14,7 +15,8 @@ import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPro
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
-export const CLAUDE_MODEL = 'claude-opus-5-5';
+/** Used when no model is given: the app's default choice. */
+export const CLAUDE_MODEL = MODEL_IDS.sonnet;
 
 type Effort = 'low' | 'medium' | 'high';
 

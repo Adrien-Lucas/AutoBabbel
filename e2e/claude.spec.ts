@@ -137,7 +137,7 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   expect(lessonCall.headers['x-api-key']).toBe('sk-ant-test-key');
   expect(lessonCall.headers['anthropic-dangerous-direct-browser-access']).toBe('true');
   expect(lessonCall.headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
-  expect(lessonCall.body.model).toBe('claude-opus-5-5');
+  expect(lessonCall.body.model).toBe('claude-sonnet-5-6');
   expect(lessonCall.body.fallbacks).toBe('default');
   expect(lessonCall.body.output_config.effort).toBe('high');
   // The lesson format is too large for the API's strict mode: it is described in the request itself.
@@ -451,7 +451,7 @@ test('open answers are sent to Claude for grading', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('fint, pas fin');
 
   const gradeCall = calls[1]!;
-  expect(gradeCall.body.model).toBe('claude-opus-5-5');
+  expect(gradeCall.body.model).toBe('claude-sonnet-5-6');
   expect(gradeCall.body.output_config.effort).toBe('low');
   expect(JSON.stringify(gradeCall.body.output_config.format)).toContain('verdict');
   const prompt: string = gradeCall.body.messages[0].content;
@@ -646,4 +646,15 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   await page.getByRole('button', { name: 'Terminer' }).click();
   await page.getByRole('button', { name: 'Collection' }).click();
   await expect(page.getByText('Gustav Vasa blev kung år 1523.')).toBeVisible();
+});
+
+test('Opus can be chosen again in the settings', async ({ page }) => {
+  const calls = await mockApi(page, () => ({ status: 200, json: message(LESSON) }));
+  await setKey(page);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'Opus 5.5' }).click();
+  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
+  expect(calls[0]!.body.model).toBe('claude-opus-5-5');
 });

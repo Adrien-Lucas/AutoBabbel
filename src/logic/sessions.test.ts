@@ -454,3 +454,15 @@ describe('an interrupted generation', () => {
     expect(progress).toBe(onWritten);
   });
 });
+
+describe('the model', () => {
+  it('is Sonnet unless Opus is chosen, also for settings saved before the choice existed', async () => {
+    const { modelId } = await import('../domain/types');
+    expect(modelId(undefined)).toBe('claude-sonnet-5-6');
+    expect(modelId('sonnet')).toBe('claude-sonnet-5-6');
+    expect(modelId('opus')).toBe('claude-opus-5-5');
+    const repo = new Repo(new MemoryStore());
+    await repo.saveSettings({ apiKey: 'k' } as never);
+    expect((await repo.loadSettings()).model).toBe('sonnet');
+  });
+});

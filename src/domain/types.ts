@@ -270,7 +270,16 @@ export interface Settings {
   sound: boolean;
   /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
   githubToken: string;
+  /** Which Claude model writes and corrects: the cheaper Sonnet, or Opus. */
+  model: ModelChoice;
 }
+
+export type ModelChoice = 'sonnet' | 'opus';
+
+/** The API model behind each choice. */
+export const MODEL_IDS: Record<ModelChoice, string> = { sonnet: 'claude-sonnet-5-6', opus: 'claude-opus-5-5' };
+
+export const modelId = (choice: unknown): string => MODEL_IDS[choice === 'opus' ? 'opus' : 'sonnet'];
 
 export const DEFAULT_SETTINGS: Settings = {
   apiKey: '',
@@ -283,6 +292,7 @@ export const DEFAULT_SETTINGS: Settings = {
   novelty: 5,
   sound: true,
   githubToken: '',
+  model: 'sonnet',
 };
 
 export interface WeakPoint {
