@@ -108,6 +108,9 @@ export class ClaudeProvider implements AiProvider {
           } catch (error) {
             if (error instanceof AiError || error instanceof Anthropic.APIError) throw error;
             // The answer could not be read as it came: ask again the plain way.
+            const why = `flux illisible : ${error instanceof Error ? `${error.name} ${error.message}` : String(error)}`.slice(0, 300);
+            logAiError(why);
+            console.warn(why);
             onText(0);
           }
         }
