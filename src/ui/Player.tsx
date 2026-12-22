@@ -1,3 +1,5 @@
+import type { Revealed } from '../logic/words';
+import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { playSound, soundFor, unlockSound } from './sounds';
 import { useState } from 'preact/hooks';
 import { gradeLocally, PENDING } from '../domain/grading';
@@ -24,6 +26,8 @@ interface Props {
   onFinish: () => void;
   /** Plays a sound with each correction. */
   sound?: boolean;
+  /** Explains a touched word and adds it to the reviews. Without it, words cannot be touched. */
+  onReveal?: (word: string, context: string) => Promise<Revealed>;
   onExit: () => void;
   /** Label of the button after the last exercise. */
   finishLabel?: string;
@@ -38,10 +42,11 @@ const BUTTON_TONE: Record<string, string> = {
   partial: 'amber',
 };
 
-export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound }: Props) {
+export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound, onReveal }: Props) {
   const done = progressValue ?? progress(record);
   const exercise = currentExercise(record);
   const [grading, setGrading] = useState(false);
+  const [picked, setPicked] = useState<Picked | null>(null);
   // Draft and failed answer are tied to their exercise, so moving on can never
   // wipe an answer given to the next one.
   const [draftFor, setDraftFor] = useState<{ id: string; answer: Answer | null } | null>(null);
@@ -81,7 +86,18 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabe
   const next = () => (last ? onFinish() : onRecord(advance(record)));
 
   return (
-    <div class="player">
+    <div
+      class="player"
+      onClick={
+        onReveal
+          ? (e) => {
+              const word = pickWord(e.target, e.clientX, e.clientY);
+              if (word) setPicked(word);
+            }
+          : undefined
+      }
+    >
+      {picked && onReveal && <WordSheet key={`${picked.word}|${picked.context}`} picked={picked} onReveal={onReveal} onClose={() => setPicked(null)} />}
       <header class="player-top">
         <button type="button" class="icon-btn" aria-label="Quitter la leçon" onClick={onExit}>
           <Icon name="cross" />

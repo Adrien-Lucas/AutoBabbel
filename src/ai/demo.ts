@@ -1,10 +1,11 @@
+import type { ConverseInput } from '../domain/conversation';
 import type { RewardInput } from '../domain/reward';
 import { countWords, gradeText, type GradeInput } from '../domain/grading';
 import { localEstimate, shiftLevel, type EvaluationInput, type StageInput } from '../domain/placement';
 import { CEFR_LEVELS, type Cefr } from '../domain/types';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
-import type { AiProvider } from './provider';
+import { AiError, type AiProvider } from './provider';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -54,6 +55,18 @@ export class DemoProvider implements AiProvider {
   }
 
   /** Crude stand-in for AI grading: compares with the model answer, or counts words. */
+  /** Without a key the partner only keeps the exchange going with stock lines. */
+  async converse(input: ConverseInput): Promise<unknown> {
+    if (this.delayMs) await wait(this.delayMs);
+    if (input.turnsLeft === 0) return { reply: 'Tack för pratstunden. Hej då!' };
+    const stock = ['Jaha, vad intressant! Kan du berätta mer?', 'Jag förstår. Och sedan?', 'Okej! Vad tycker du om det?', 'Vad bra. Något mer?'];
+    return { reply: stock[input.lines.filter((l) => l.who === 'learner').length % stock.length] };
+  }
+
+  async explainWord(): Promise<unknown> {
+    throw new AiError('Sans clé API, seuls les mots du vocabulaire de la leçon peuvent être révélés.');
+  }
+
   async gradeAnswer(input: GradeInput): Promise<unknown> {
     if (this.delayMs) await wait(this.delayMs);
     if (input.type === 'free_writing') {

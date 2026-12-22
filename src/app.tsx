@@ -1,3 +1,4 @@
+import { revealWord } from './logic/words';
 import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './domain/review';
 import { Review } from './ui/Review';
 import { playSound } from './ui/sounds';
@@ -351,6 +352,11 @@ export function App({ deps }: { deps: Deps }) {
           onGrade={(exercise, answer) => gradeOpenAnswer(deps, record.lesson, exercise, answer)}
           onFinish={finish}
           sound={settings.sound}
+          onReveal={async (word, context) => {
+            const revealed = await revealWord(deps, record.lesson, word, context);
+            if (revealed.added) setCards(await deps.repo.loadCards(day));
+            return revealed;
+          }}
           onExit={() => setScreen({ name: 'home' })}
         />
       )}

@@ -1,9 +1,11 @@
+import type { ConverseInput } from '../domain/conversation';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { LessonPlan, ReflectionInput } from '../domain/reflection';
 import type { RecapInput } from '../domain/recap';
 import type { RewardInput } from '../domain/reward';
 import type { LessonContext } from '../domain/summary';
+import type { WordInput } from '../domain/word';
 
 export type WriterPlan = Omit<LessonPlan, 'notebook' | 'assessment'>;
 
@@ -26,6 +28,10 @@ export interface AiProvider {
   evaluateTest(input: EvaluationInput): Promise<unknown>;
   /** Writes the day's reward: a short piece about Sweden or Swedish. */
   generateReward(input: RewardInput): Promise<unknown>;
+  /** Explains a word the learner touched in a lesson. */
+  explainWord(input: WordInput): Promise<unknown>;
+  /** Says the tutor's next line in a conversation exercise. */
+  converse(input: ConverseInput): Promise<unknown>;
 }
 
 /** A failure worth showing to the user as-is, in French. */

@@ -101,6 +101,8 @@ function app(gradeAnswer: AiProvider['gradeAnswer']) {
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan.', mistakes: [], advice: [], weakPoints: [] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
     generateReward: (input) => new DemoProvider().generateReward(input),
+    explainWord: () => Promise.reject(new Error('none')),
+    converse: () => Promise.reject(new Error('none')),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer,
   };

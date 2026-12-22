@@ -178,6 +178,8 @@ describe('a lesson with listening in the app', () => {
       gradeAnswer: vi.fn(),
       generateTestStage: (i) => demo.generateTestStage(i),
       generateReward: (i) => demo.generateReward(i),
+      explainWord: () => Promise.reject(new Error('none')),
+      converse: () => Promise.reject(new Error('none')),
       evaluateTest: (i) => demo.evaluateTest(i),
     };
     const warm = vi.fn();

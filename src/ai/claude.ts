@@ -1,3 +1,7 @@
+import type { ConverseInput } from '../domain/conversation';
+import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
+import type { WordInput } from '../domain/word';
+import { WORD_SCHEMA, wordPrompt } from './word-prompt';
 import type { RewardInput } from '../domain/reward';
 import { rewardPrompt } from './reward-prompt';
 import { REWARD_SCHEMA } from './reward-schema';
@@ -49,6 +53,14 @@ export class ClaudeProvider implements AiProvider {
 
   generateReward(input: RewardInput): Promise<unknown> {
     return this.ask(rewardPrompt(input), REWARD_SCHEMA, 'low');
+  }
+
+  explainWord(input: WordInput): Promise<unknown> {
+    return this.ask(wordPrompt(input), WORD_SCHEMA, 'low');
+  }
+
+  converse(input: ConverseInput): Promise<unknown> {
+    return this.ask(conversePrompt(input), REPLY_SCHEMA, 'low');
   }
 
   private async ask(prompt: string, schema: { type: 'object' }, effort: Effort): Promise<unknown> {

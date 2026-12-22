@@ -34,6 +34,8 @@ function setup(overrides: Partial<AiProvider> = {}) {
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'partial', corrected: 'Tack, hej då!', comments: ['Accent manquant.'] }),
     generateTestStage: (input) => demo.generateTestStage(input),
     generateReward: (input) => demo.generateReward(input),
+    explainWord: () => Promise.reject(new Error('none')),
+    converse: () => Promise.reject(new Error('none')),
     evaluateTest: (input) => demo.evaluateTest(input),
     ...overrides,
   };

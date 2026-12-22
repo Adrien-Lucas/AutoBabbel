@@ -1,0 +1,109 @@
+import { useState } from 'preact/hooks';
+import type { Revealed } from '../logic/words';
+
+export interface Picked {
+  word: string;
+  context: string;
+}
+
+const INTERACTIVE = 'button, input, textarea, select, a, label, summary, audio, [role="radio"], [role="button"], .sheet';
+
+const WORD = /[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu;
+
+/**
+ * The word drawn under a point, found by measuring each word of the touched
+ * element. Asking the browser for the caret position is not reliable here:
+ * where text cannot be selected it answers with the end of the line.
+ */
+function wordUnder(root: Element, x: number, y: number): { word: string; node: Text } | undefined {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    for (const match of node.data.matchAll(WORD)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      for (const r of range.getClientRects()) {
+        if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) return { word: match[0], node };
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The Swedish word under a tap, with the passage around it. Only text meant to
+ * be read counts: never a button, a field or an answer option.
+ */
+export function pickWord(target: EventTarget | null, x: number, y: number): Picked | undefined {
+  if (!(target instanceof Element) || target.closest(INTERACTIVE)) return undefined;
+  const zone = target.closest('[lang="sv"], .md');
+  if (!zone) return undefined;
+  const hit = wordUnder(target, x, y);
+  if (!hit || hit.word.length < 2) return undefined;
+  const { word } = hit;
+  const block = hit.node.parentElement?.closest('p, li, td, th, blockquote, h3, h4') ?? zone;
+  return { word, context: (block.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) };
+}
+
+interface Props {
+  picked: Picked;
+  onReveal: (word: string, context: string) => Promise<Revealed>;
+  onClose: () => void;
+}
+
+/** Asks before showing what a touched word means: seeing it puts the word in the reviews. */
+export function WordSheet({ picked, onReveal, onClose }: Props) {
+  const [state, setState] = useState<'ask' | 'loading' | 'error'>('ask');
+  const [shown, setShown] = useState<Revealed | null>(null);
+  const [error, setError] = useState('');
+
+  const reveal = async () => {
+    setState('loading');
+    try {
+      setShown(await onReveal(picked.word, picked.context));
+    } catch (e) {
+      setError(e instanceof Error && e.name === 'AiError' ? e.message : 'La traduction n’a pas pu être obtenue. Réessaie.');
+      setState('error');
+    }
+  };
+
+  return (
+    <div class="sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet" role="dialog" aria-label={`Le mot ${picked.word}`}>
+        <p class="sheet-word" lang="sv">
+          {shown?.sv || picked.word}
+        </p>
+        {shown ? (
+          <>
+            {shown.sv ? (
+              <>
+                <p class="sheet-meaning" data-testid="word-meaning">
+                  {shown.fr}
+                </p>
+                {shown.note && <p class="small">{shown.note}</p>}
+                <p class="small muted">{shown.added ? 'Ajouté à tes révisions.' : 'Déjà dans tes révisions.'}</p>
+              </>
+            ) : (
+              <p class="small">Ce n’est pas un mot suédois : rien n’a été ajouté.</p>
+            )}
+            <button type="button" class="btn" onClick={onClose}>
+              Continuer
+            </button>
+          </>
+        ) : (
+          <>
+            <p class="small">
+              {state === 'error' ? error : 'Voir sa traduction ? Le mot sera ajouté à tes révisions.'}
+            </p>
+            <button type="button" class="btn" disabled={state === 'loading'} aria-busy={state === 'loading'} onClick={reveal}>
+              {state === 'loading' ? 'Un instant…' : state === 'error' ? 'Réessayer' : 'Révéler'}
+            </button>
+            <button type="button" class="link" onClick={onClose}>
+              Annuler
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

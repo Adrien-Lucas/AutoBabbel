@@ -19,6 +19,8 @@ function setup(overrides: Partial<AiProvider> = {}) {
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: 'ok', comments: [] }),
     generateTestStage: vi.fn((input) => demo.generateTestStage(input)),
     generateReward: vi.fn().mockRejectedValue(new Error('none')),
+    explainWord: () => Promise.reject(new Error('none')),
+    converse: () => Promise.reject(new Error('none')),
     evaluateTest: vi.fn().mockResolvedValue({
       level: 'B2',
       justification: 'Tu maîtrises le B2.',

@@ -16,6 +16,8 @@ function fakeProvider(overrides: Partial<AiProvider> = {}): AiProvider {
     generateRecap: vi.fn().mockResolvedValue({ summary: 'Bilan IA', mistakes: [], advice: ['c'], weakPoints: ['accents'] }),
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
     generateReward: (input) => new DemoProvider().generateReward(input),
+    explainWord: () => Promise.reject(new Error('none')),
+    converse: () => Promise.reject(new Error('none')),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer: vi.fn().mockResolvedValue({ verdict: 'correct', corrected: '', comments: [] }),
     ...overrides,

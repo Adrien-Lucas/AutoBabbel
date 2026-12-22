@@ -1,0 +1,54 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiError } from '../ai/provider';
+import { pickWord, WordSheet } from './WordSheet';
+
+afterEach(cleanup);
+const picked = { word: 'gick', context: 'Jag gick hem.' };
+
+describe('word sheet', () => {
+  it('shows nothing of the meaning before the learner confirms', async () => {
+    const onReveal = vi.fn().mockResolvedValue({ sv: 'att gå', fr: 'aller', note: 'prétérit de att gå', added: true });
+    render(<WordSheet picked={picked} onReveal={onReveal} onClose={vi.fn()} />);
+    expect(screen.getByText('gick')).toBeTruthy();
+    expect(screen.getByText('Voir sa traduction ? Le mot sera ajouté à tes révisions.')).toBeTruthy();
+    expect(onReveal).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Révéler' }));
+    await waitFor(() => expect(screen.getByTestId('word-meaning').textContent).toBe('aller'));
+    expect(onReveal).toHaveBeenCalledWith('gick', 'Jag gick hem.');
+    expect(screen.getByText('att gå')).toBeTruthy();
+    expect(screen.getByText('prétérit de att gå')).toBeTruthy();
+    expect(screen.getByText('Ajouté à tes révisions.')).toBeTruthy();
+  });
+
+  it('can be cancelled without revealing', () => {
+    const onReveal = vi.fn();
+    const onClose = vi.fn();
+    render(<WordSheet picked={picked} onReveal={onReveal} onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(onReveal).not.toHaveBeenCalled();
+  });
+
+  it('says why when the meaning cannot be obtained, and lets retry', async () => {
+    const onReveal = vi.fn().mockRejectedValueOnce(new AiError('Sans clé API, seuls les mots du vocabulaire de la leçon peuvent être révélés.')).mockResolvedValue({ sv: '', fr: '', added: false });
+    render(<WordSheet picked={picked} onReveal={onReveal} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Révéler' }));
+    expect(await screen.findByText(/Sans clé API/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText('Ce n’est pas un mot suédois : rien n’a été ajouté.')).toBeTruthy();
+  });
+
+  it('never picks a word from a button, a field or outside Swedish text', () => {
+    const { container } = render(
+      <div>
+        <p lang="sv" id="t">Hej då</p>
+        <button lang="sv">Tack</button>
+        <p id="fr">Bonjour</p>
+      </div>,
+    );
+    expect(pickWord(container.querySelector('button'), 0, 0)).toBeUndefined();
+    expect(pickWord(container.querySelector('#fr'), 0, 0)).toBeUndefined();
+    expect(pickWord(null, 0, 0)).toBeUndefined();
+  });
+});

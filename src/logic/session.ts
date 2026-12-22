@@ -47,6 +47,8 @@ function lazyClaude(key: string): AiProvider {
     generateTestStage: async (input) => (await real()).generateTestStage(input),
     evaluateTest: async (input) => (await real()).evaluateTest(input),
     generateReward: async (input) => (await real()).generateReward(input),
+    explainWord: async (input) => (await real()).explainWord(input),
+    converse: async (input) => (await real()).converse(input),
   };
 }
 
