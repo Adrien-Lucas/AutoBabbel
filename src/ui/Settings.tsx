@@ -399,6 +399,11 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         <span class="hint" data-testid="novelty-text">{noveltyLabel(settings.novelty)}</span>
       </div>
 
+      <label class="check">
+        <input type="checkbox" checked={settings.sound} onChange={(e) => set({ sound: e.currentTarget.checked })} />
+        <span>Sons : une note à chaque correction et à la fin de la leçon</span>
+      </label>
+
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
 
       <label class="field">

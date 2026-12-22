@@ -345,7 +345,7 @@ describe('settings', () => {
     fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
     fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
     await waitFor(async () =>
-      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5 }),
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, sound: true }),
     );
     await click('Leçon');
     expect(screen.queryByText(/Mode démo/)).toBeNull();

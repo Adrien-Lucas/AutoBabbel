@@ -24,9 +24,7 @@ function showError(detail: unknown) {
 window.addEventListener('error', (event) => showError(event.error ?? event.message));
 window.addEventListener('unhandledrejection', (event) => showError(event.reason));
 
-if (location.hash === '#sounds') {
-  void import('./ui/Sounds').then(({ Sounds }) => render(<Sounds />, root));
-} else if (location.hash === '#gallery') {
+if (location.hash === '#gallery') {
   // Development aid: every exercise in every state on one page.
   void import('./ui/Gallery').then(({ Gallery }) => render(<Gallery />, root));
 } else {

@@ -1,3 +1,4 @@
+import { playSound, soundFor, unlockSound } from './sounds';
 import { useState } from 'preact/hooks';
 import { gradeLocally, PENDING } from '../domain/grading';
 import {
@@ -21,6 +22,8 @@ interface Props {
   onGrade: (exercise: GradedExercise, answer: Answer) => Promise<Evaluation>;
   /** Called when the last exercise is done. */
   onFinish: () => void;
+  /** Plays a sound with each correction. */
+  sound?: boolean;
   onExit: () => void;
   /** Label of the button after the last exercise. */
   finishLabel?: string;
@@ -35,7 +38,7 @@ const BUTTON_TONE: Record<string, string> = {
   partial: 'amber',
 };
 
-export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue }: Props) {
+export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound }: Props) {
   const done = progressValue ?? progress(record);
   const exercise = currentExercise(record);
   const [grading, setGrading] = useState(false);
@@ -57,12 +60,18 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabe
 
   const submit = async (answer: Answer) => {
     if (exercise.type === 'note' || grading) return;
+    const heard = (evaluation: Evaluation) => {
+      const event = sound ? soundFor(evaluation.verdict) : undefined;
+      if (event) playSound(event);
+      return evaluation;
+    };
+    if (sound) unlockSound();
     const local = gradeLocally(exercise, answer);
-    if (local) return onRecord(recordResult(record, answer, local));
+    if (local) return onRecord(recordResult(record, answer, heard(local)));
     setGrading(true);
     setFailed(null);
     try {
-      onRecord(recordResult(record, answer, await onGrade(exercise, answer)));
+      onRecord(recordResult(record, answer, heard(await onGrade(exercise, answer))));
     } catch {
       setFailed(answer);
     } finally {

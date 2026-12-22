@@ -247,6 +247,8 @@ export interface Settings {
   reminder: { enabled: boolean; hour: number };
   /** Share of new material in lessons, 0 (pure consolidation) to 10 (all new). */
   novelty: number;
+  /** A short sound when an answer is corrected and when a lesson ends. */
+  sound: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -258,6 +260,7 @@ export const DEFAULT_SETTINGS: Settings = {
   breaks: [],
   reminder: { enabled: false, hour: 19 },
   novelty: 5,
+  sound: true,
 };
 
 export interface WeakPoint {

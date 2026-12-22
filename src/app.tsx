@@ -1,3 +1,4 @@
+import { playSound } from './ui/sounds';
 import { readAiErrors } from './ai/provider';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { dayKey } from './domain/day';
@@ -170,6 +171,7 @@ export function App({ deps }: { deps: Deps }) {
 
   const finish = async () => {
     if (!record) return;
+    if (settings.sound) playSound('done');
     setScreen({ name: 'finishing' });
     const done = await completeLesson(deps, record);
     setRecord(done);
@@ -336,6 +338,7 @@ export function App({ deps }: { deps: Deps }) {
           onRecord={saveRecord}
           onGrade={(exercise, answer) => gradeOpenAnswer(deps, record.lesson, exercise, answer)}
           onFinish={finish}
+          sound={settings.sound}
           onExit={() => setScreen({ name: 'home' })}
         />
       )}
@@ -346,6 +349,7 @@ export function App({ deps }: { deps: Deps }) {
           onRecord={saveTest}
           onGrade={(exercise, answer) => gradeTestAnswer(deps, test, exercise, answer)}
           onFinish={advanceTest}
+          sound={settings.sound}
           onExit={() => setScreen({ name: 'home' })}
           finishLabel={stageCount(test) < TEST_STAGES ? 'Étape suivante' : 'Voir mon niveau'}
           progressValue={testProgress(test)}
