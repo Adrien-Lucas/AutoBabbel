@@ -3,7 +3,7 @@ import { NEWS_CREDIT } from '../domain/news';
 import { AUDIO_CREDIT } from '../domain/listening';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { cleanBreaks } from '../domain/streak';
 import { backupContents, BackupError, parseBackup, type Backup } from '../storage/backup';
 import { CEFR_LEVELS, type Cefr, type LessonLength, type Settings } from '../domain/types';
@@ -55,6 +55,25 @@ export interface ReminderControls {
   /** The text to paste into the repository secret. */
   config: () => Promise<string>;
   test: () => Promise<void>;
+  /** The last pushes received on this device, newest first. */
+  log?: () => Promise<{ at: string; outcome: string; test?: boolean }[]>;
+}
+
+const OUTCOMES: Record<string, string> = {
+  shown: 'affiché',
+  done: 'non affiché, la leçon du jour était déjà faite',
+  break: 'non affiché, jour de pause',
+  off: 'non affiché, rappel désactivé',
+  refused: 'reçu, mais le téléphone a refusé de l’afficher',
+};
+
+/** « Dernier rappel reçu : 23/12 à 07:24, affiché. » */
+export function lastPushLine(log: { at: string; outcome: string; test?: boolean }[]): string {
+  const last = log.find((entry) => !entry.test);
+  if (!last) return 'Aucun rappel reçu sur ce téléphone pour l’instant.';
+  const at = new Date(last.at);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `Dernier rappel reçu : ${pad(at.getDate())}/${pad(at.getMonth() + 1)} à ${pad(at.getHours())}:${pad(at.getMinutes())}, ${OUTCOMES[last.outcome] ?? last.outcome}.`;
 }
 
 function ReminderSection({ settings, onChange, reminder }: { settings: Settings; onChange: (s: Settings) => void; reminder: ReminderControls }) {
@@ -62,6 +81,10 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
   const [note, setNote] = useState<{ text: string; error?: boolean } | undefined>();
   const [shown, setShown] = useState<string | undefined>();
   const on = settings.reminder.enabled;
+  const [received, setReceived] = useState<string>();
+  useEffect(() => {
+    void reminder.log?.().then((log) => setReceived(lastPushLine(log)));
+  }, []);
 
   const run = async (action: () => Promise<void>, done?: string) => {
     setBusy(true);
@@ -144,6 +167,7 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
           <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, 'Notification envoyée : regarde en haut de l’écran.')}>
             Tester l’affichage
           </button>
+          {received !== undefined && <span class="hint">{received}</span>}
           <button
             type="button"
             class="link"

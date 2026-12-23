@@ -312,6 +312,7 @@ export function App({ deps }: { deps: Deps }) {
       viewport: [window.innerWidth, window.innerHeight],
       hasKey: settings.apiKey.trim() !== '',
       aiErrors: readAiErrors(),
+      pushes: await deps.repo.loadPushLog(),
       today: (await deps.repo.loadLesson(dayKey(deps.now()))) ?? null,
     });
 
@@ -347,6 +348,7 @@ export function App({ deps }: { deps: Deps }) {
       return reminderConfig(push, settings, Intl.DateTimeFormat().resolvedOptions().timeZone, new URL('./', location.href).href);
     },
     test: testNotification,
+    log: () => deps.repo.loadPushLog(),
   };
 
   const restore = async (backup: Backup) => {

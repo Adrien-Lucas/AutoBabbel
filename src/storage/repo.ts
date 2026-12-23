@@ -115,6 +115,11 @@ export class Repo {
     return this.store.delete(TEST);
   }
 
+  /** The last pushes the service worker received, newest first. */
+  async loadPushLog(): Promise<PushLogEntry[]> {
+    const log = await this.store.get<PushLogEntry[]>('push-log');
+    return Array.isArray(log) ? log : [];
+  }
   loadPush(): Promise<PushState | undefined> {
     return this.store.get<PushState>(PUSH);
   }
@@ -176,4 +181,11 @@ export class Repo {
 /** Position of a lesson within its day: 1 for `2026-01-05`, 2 for `2026-01-05#2`. */
 function rank(record: LessonRecord): number {
   return Number(lessonId(record.lesson).split('#')[1] ?? 1);
+}
+
+export interface PushLogEntry {
+  at: string;
+  outcome: 'shown' | 'off' | 'break' | 'done' | 'refused';
+  test?: boolean;
+  prepared?: boolean;
 }

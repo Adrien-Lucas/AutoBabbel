@@ -93,3 +93,12 @@ describe('home reminders', () => {
     expect(lastLesson([lesson('2026-12-22')], '2026-12-22')).toBeUndefined();
   });
 });
+
+describe('the last reminder received', () => {
+  it('says what became of it, ignoring test notifications', async () => {
+    const { lastPushLine } = await import('./Settings');
+    expect(lastPushLine([])).toBe('Aucun rappel reçu sur ce téléphone pour l’instant.');
+    const at = new Date(2026, 11, 23, 7, 24).toISOString();
+    expect(lastPushLine([{ at, outcome: 'shown', test: true }, { at, outcome: 'done' }])).toBe('Dernier rappel reçu : 23/12 à 07:24, non affiché, la leçon du jour était déjà faite.');
+  });
+});

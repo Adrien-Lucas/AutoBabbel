@@ -84,4 +84,10 @@ test('a reminder push shows a notification only when the lesson is still to do',
   await push(page, { type: 'reminder' });
   await page.waitForTimeout(500);
   expect(await notifications(page)).toEqual([]);
+  // Each push received is recorded, with what became of it.
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByText(/Dernier rappel reçu : .*non affiché, la leçon du jour était déjà faite/)).toBeVisible();
+  await page.getByRole('button', { name: 'Copier le diagnostic' }).click();
+  const outcomes = JSON.parse(await page.getByLabel('Diagnostic').inputValue()).pushes.map((p: { outcome: string }) => p.outcome);
+  expect(outcomes).toEqual(['done', 'break', 'shown', 'shown', 'off']);
 });

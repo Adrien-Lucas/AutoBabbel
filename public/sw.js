@@ -84,14 +84,33 @@ function readStore(run) {
   });
 }
 
-async function reminderWanted(now) {
+/** Why a reminder is not shown, or undefined when it should be. */
+async function reminderSkipped(now) {
   const today = dayKey(now);
   const settings = (await readStore((s) => s.get('settings'))) ?? {};
-  if (!settings.reminder?.enabled) return false;
-  if ((settings.breakDays ?? []).includes(now.getDay())) return false;
-  if ((settings.breaks ?? []).some((b) => b.from <= today && today <= b.to)) return false;
+  if (!settings.reminder?.enabled) return 'off';
+  if ((settings.breakDays ?? []).includes(now.getDay())) return 'break';
+  if ((settings.breaks ?? []).some((b) => b.from <= today && today <= b.to)) return 'break';
   const lessons = await readStore((s) => s.getAll(IDBKeyRange.bound(`lesson:${today}`, `lesson:${today}\uffff`)));
-  return !lessons.some((l) => l.status === 'completed');
+  return lessons.some((l) => l.status === 'completed') ? 'done' : undefined;
+}
+
+/** Keeps the last pushes this device received, so a missing reminder can be explained. */
+function logPush(entry) {
+  return new Promise((resolve) => {
+    const open = indexedDB.open('autobabbel', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => resolve();
+    open.onsuccess = () => {
+      const tx = open.result.transaction('kv', 'readwrite');
+      const store = tx.objectStore('kv');
+      const read = store.get('push-log');
+      read.onsuccess = () => store.put([entry, ...(Array.isArray(read.result) ? read.result : [])].slice(0, 8), 'push-log');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    };
+  });
 }
 
 async function reminderText(now) {
@@ -114,18 +133,19 @@ self.addEventListener('push', (event) => {
         // An unreadable payload is treated as a plain reminder.
       }
       const now = new Date();
-      let show = true;
+      let skipped;
       let body = 'Ta leçon du jour t’attend.';
       try {
         if (data.test) body = 'Test réussi : les rappels arrivent bien sur ce téléphone.';
         else {
-          show = await reminderWanted(now);
-          if (show) body = data.prepared ? 'Ta leçon du jour est prête.' : await reminderText(now);
+          skipped = await reminderSkipped(now);
+          if (!skipped) body = data.prepared ? 'Ta leçon du jour est prête.' : await reminderText(now);
         }
       } catch {
         // Storage unreadable: better a reminder too many than none.
       }
-      if (!show) return;
+      const log = (outcome) => logPush({ at: now.toISOString(), outcome, test: data.test === true, prepared: data.prepared === true });
+      if (skipped) return log(skipped);
       try {
         await self.registration.showNotification('C’est l’heure du suédois !', {
           body,
@@ -134,8 +154,10 @@ self.addEventListener('push', (event) => {
           tag: 'lesson-reminder',
           lang: 'fr',
         });
+        await log('shown');
       } catch {
         // Permission was withdrawn since the reminder was set up.
+        await log('refused');
       }
     })(),
   );
