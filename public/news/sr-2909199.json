@@ -1,0 +1,276 @@
+{
+ "id": "sr-2909199",
+ "summary": "Marie funkisgranskar sjukhusen i Skåne. Skådespelaren Clint Eastwood är död. Axel Telning berättar om sin jul.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 2.9,
+   "text": "Du lyssnar på klartext, nyheter på ett enklare sätt."
+  },
+  {
+   "start": 7.9,
+   "text": "Hur är det att besöka sjukhusen i Skåne om man har en funktionsnedsättning?"
+  },
+  {
+   "start": 14.9,
+   "text": "Det är Marie Lander med och tar reda på."
+  },
+  {
+   "start": 18.9,
+   "text": "Marie Lander kör sin permobil fram till vakten utanför Skånes universitetssjukhus."
+  },
+  {
+   "start": 24.9,
+   "text": "Marie är döv och använder rullstol."
+  },
+  {
+   "start": 28.9,
+   "text": "Hon vill att vakten ska hjälpa henne att hitta rätt."
+  },
+  {
+   "start": 32.9,
+   "text": "Men det gick inte så bra, berättar Marie genom sin teckentolk."
+  },
+  {
+   "start": 38.9,
+   "text": "Jag var lite osäker, var anmälde jag att jag behöver tolk någonstans?"
+  },
+  {
+   "start": 43.9,
+   "text": "Jag skulle ju försöka få kontakt."
+  },
+  {
+   "start": 45.9,
+   "text": "Och säga att jag hör inte."
+  },
+  {
+   "start": 48.9,
+   "text": "Men han pratade bara. Jag vet inte vad han sa för någonting."
+  },
+  {
+   "start": 51.9,
+   "text": "Jag måste skriva liksom. Jag måste använda papper och penna."
+  },
+  {
+   "start": 55.9,
+   "text": "Men nej, det blev inget med det."
+  },
+  {
+   "start": 57.9,
+   "text": "Marie är på sjukhuset tillsammans med andra personer med olika funktioner."
+  },
+  {
+   "start": 62.9,
+   "text": "De besöker flera avdelningar och ställen på sjukhusen."
+  },
+  {
+   "start": 67.9,
+   "text": "De vill ta reda på hur det är för en person med funktionsnedsättning att komma hit"
+  },
+  {
+   "start": 73.9,
+   "text": "och om det finns något som behöver förbättras."
+  },
+  {
+   "start": 76.9,
+   "text": "Tilia Nyberg leder det här projektet."
+  },
+  {
+   "start": 80.9,
+   "text": "En del i projektets mål är att öka samarbetet mellan medlemsorganisationer"
+  },
+  {
+   "start": 85.9,
+   "text": "i Skåne och de direkta verksamheterna."
+  },
+  {
+   "start": 88.9,
+   "text": "Projektet är ett samarbete mellan organisationen Funktionsrätt"
+  },
+  {
+   "start": 92.9,
+   "text": "Skåne och sjukhusen i Malmö och Lund."
+  },
+  {
+   "start": 97.0,
+   "text": "En sak som de märkt är att informationen till patienterna behöver bli bättre, berättar Tilia."
+  },
+  {
+   "start": 103.9,
+   "text": "Precis, det är just informationen från första kallelsen, där det är otydligt vart man ska, hur man kommer dit,"
+  },
+  {
+   "start": 110.9,
+   "text": "hur lång tid besöket kommer ta, men också vilka förberedelser man behöver göra."
+  },
+  {
+   "start": 115.9,
+   "text": "Marie har kört sin permobil från vakten in till akuten på sjukhuset."
+  },
+  {
+   "start": 122.9,
+   "text": "I receptionen kan inte teckenspråk, så Marie skriver på sin telefon."
+  },
+  {
+   "start": 129.4,
+   "text": "Hon får veta att sjukhuset använder teckentolkar på distans."
+  },
+  {
+   "start": 134.9,
+   "text": "Första mötet är då tolk på distans och sen kan det vara på plats."
+  },
+  {
+   "start": 140.4,
+   "text": "Marie tycker att det hade varit bättre om sjukhuset haft en teckentolk på plats."
+  },
+  {
+   "start": 146.9,
+   "text": "Det kan vara svårt att ha tolk på distans, så det är ju en oro."
+  },
+  {
+   "start": 152.9,
+   "text": "kommunikationen. Det är ju den stora risken."
+  },
+  {
+   "start": 155.4,
+   "text": "För att vården ska bli bra måste kommunikationen fungera bra också."
+  },
+  {
+   "start": 160.9,
+   "text": "Det har kommit fram i det här projektet om och om igen."
+  },
+  {
+   "start": 164.9,
+   "text": "Man måste kunna förstå varandra."
+  },
+  {
+   "start": 167.4,
+   "text": "Marie, vad tänker du nu efter den här promenaden runt?"
+  },
+  {
+   "start": 171.9,
+   "text": "Ja, jag tänker jag har fått en del nya tankar."
+  },
+  {
+   "start": 174.9,
+   "text": "Hur bra det är också att kommunicera om tekenspråkstolk."
+  },
+  {
+   "start": 178.9,
+   "text": "Det är bra att läkaren vet om det och känner att det är viktigt att använda"
+  },
+  {
+   "start": 182.9,
+   "text": "Tolk, och det är ju väldigt positivt. Och det tänker jag, det kan ju bara göra saker och ting bättre framöver."
+  },
+  {
+   "start": 188.6,
+   "text": "Reporter på plats var Madeleine Fritslerka, P4 Malmöhus."
+  },
+  {
+   "start": 195.9,
+   "text": "Den amerikanska skådespelaren Clint Eastwood är död."
+  },
+  {
+   "start": 200.3,
+   "text": "Clint Eastwood jobbade med film i över 70 år."
+  },
+  {
+   "start": 204.0,
+   "text": "Mest känd blev han för sina Western-filmer."
+  },
+  {
+   "start": 207.9,
+   "text": "Eastwood regisserade också flera filmer och han fick många fina priser, bland annat fyra Oscars."
+  },
+  {
+   "start": 215.4,
+   "text": "Clint Eastwood blev 96 år gammal."
+  },
+  {
+   "start": 221.8,
+   "text": "Nu är det bara några små timmar kvar till julafton"
+  },
+  {
+   "start": 226.0,
+   "text": "och P4 Göteborgs reporter Nora Stenholm"
+  },
+  {
+   "start": 229.4,
+   "text": "har träffat några julfirare på centralstationen i Göteborg."
+  },
+  {
+   "start": 234.7,
+   "text": "Hej Axel! Vad ska du göra i jul?"
+  },
+  {
+   "start": 238.6,
+   "text": "Med mamma."
+  },
+  {
+   "start": 241.8,
+   "text": "Vad ska ni hitta på, då?"
+  },
+  {
+   "start": 243.7,
+   "text": "Titta på Kalle Anka och äta julmat och..."
+  },
+  {
+   "start": 247.1,
+   "text": "Julklappar."
+  },
+  {
+   "start": 249.1,
+   "text": "Vad är det bästa på julbordet tycker du då?"
+  },
+  {
+   "start": 251.1,
+   "text": "Köttbullar och Jansson."
+  },
+  {
+   "start": 255.1,
+   "text": "Vem köper ni köttbullar eller gör ni hemmagjorda?"
+  },
+  {
+   "start": 258.1,
+   "text": "Jag gör egen egna jordar."
+  },
+  {
+   "start": 261.1,
+   "text": "Är det du eller är det mamma som gör dem?"
+  },
+  {
+   "start": 264.1,
+   "text": "Mamma."
+  },
+  {
+   "start": 267.1,
+   "text": "Vad har du önskat dig i julklapp igår då?"
+  },
+  {
+   "start": 271.1,
+   "text": "Nya hörlurar."
+  },
+  {
+   "start": 275.9,
+   "text": "Ja för du har ju hörlurar runt halsen nu."
+  },
+  {
+   "start": 278.9,
+   "text": "Hur länge har du haft dem där? Jättelänge."
+  },
+  {
+   "start": 282.4,
+   "text": "Så det är dags för nya nu, eller? Ja."
+  },
+  {
+   "start": 292.9,
+   "text": "Du har lyssnat på klartext med mig, Laila Karlsson."
+  },
+  {
+   "start": 297.0,
+   "text": "Och jag önskar en riktigt god jul."
+  }
+ ]
+}
