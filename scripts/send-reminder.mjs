@@ -38,7 +38,9 @@ export async function sendReminder(config, { test = false, prepared = false, sen
   const payload = JSON.stringify({ type: 'reminder', test, ...(prepared ? { prepared: true } : {}) });
   await send(config.subscription, payload, {
     vapidDetails: { subject: config.subject, publicKey: config.publicKey, privateKey: config.privateKey },
-    TTL: 3 * 3600,
+    // Kept half a day: a phone asleep at the reminder hour still gets it when it wakes,
+    // and the app hides it if the lesson is done by then.
+    TTL: 12 * 3600,
     urgency: 'high',
   });
 }

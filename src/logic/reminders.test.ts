@@ -43,7 +43,7 @@ describe('reminder configuration', () => {
     });
     expect(details!.endpoint).toBe('https://push.example.test/send/abc123');
     expect(details!.headers.Authorization).toMatch(/^vapid t=.+, k=/);
-    expect(details!.headers.TTL).toBe(10800);
+    expect(details!.headers.TTL).toBe(43200);
     expect(details!.headers.Urgency).toBe('high');
     expect(details!.headers['Content-Encoding']).toBe('aes128gcm');
     // The payload travels encrypted.
