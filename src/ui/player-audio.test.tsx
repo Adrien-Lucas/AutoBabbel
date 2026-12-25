@@ -61,18 +61,15 @@ describe('listening player', () => {
     expect(audio.currentTime).toBe(56);
   });
 
-  it('plays one sentence alone, and steps to the next', () => {
+  it('plays one sentence alone, then the whole again', () => {
     const { audio, at } = mount();
     fireEvent.click(screen.getByRole('button', { name: 'Phrase 2, à 1:00' }));
     expect(audio.currentTime).toBe(60);
-    expect(screen.getByText('Phrase 2 seule')).toBeTruthy();
     at(130.1);
     expect(audio.currentTime).toBe(130);
-    fireEvent.click(screen.getByRole('button', { name: 'Phrase suivante' }));
-    expect(audio.currentTime).toBe(130);
-    expect(screen.getByText('Phrase 3 seule')).toBeTruthy();
-    // « Tout » gives the whole recording back.
-    fireEvent.click(screen.getByRole('button', { name: 'Tout' }));
+    // The whole recording is given back on request.
+    fireEvent.click(screen.getByRole('button', { name: 'Tout écouter' }));
+    expect(screen.queryByRole('button', { name: /Tout écouter/ })).toBeNull();
     at(250);
     expect(audio.currentTime).toBe(250);
   });

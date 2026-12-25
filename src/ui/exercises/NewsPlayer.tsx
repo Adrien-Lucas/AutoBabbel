@@ -26,7 +26,7 @@ export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroa
     >
       {news.pageUrl && (
         <a class="small" href={news.pageUrl} target="_blank" rel="noopener noreferrer">
-          Ouvrir sur sverigesradio.se
+          sverigesradio.se
         </a>
       )}
     </ListenPlayer>

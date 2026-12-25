@@ -315,8 +315,8 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   await page.getByRole('button', { name: 'Écouter' }).click();
   await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.3);
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Vitesse 0,6×' }).click();
-  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(0.6);
+  await page.getByRole('button', { name: 'Lentement' }).click();
+  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(0.7);
 
   await page.getByRole('radio', { name: 'D’un appartement' }).click();
   await page.getByRole('button', { name: 'Vérifier' }).click();

@@ -56,9 +56,11 @@ describe('audio player', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Écouter' }));
     expect(play).toHaveBeenCalledTimes(1);
     expect(audio!.playbackRate).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Vitesse 0,6×' }));
-    expect(audio!.playbackRate).toBe(0.6);
-    expect(screen.getByRole('button', { name: 'Vitesse 0,6×' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Lentement' }));
+    expect(audio!.playbackRate).toBe(0.7);
+    expect(screen.getByRole('button', { name: 'Lentement' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Lentement' }));
+    expect(audio!.playbackRate).toBe(1);
   });
 
   it('says so when the recording cannot be loaded', () => {
@@ -152,7 +154,7 @@ describe('news bulletin', () => {
     expect(container.textContent).toContain('18 décembre');
     expect(container.textContent).toContain('5 min');
     expect(container.textContent).not.toContain('influensavaccin');
-    expect(screen.getByRole('link', { name: 'Ouvrir sur sverigesradio.se' }).getAttribute('href')).toBe(bulletin.pageUrl);
+    expect(screen.getByRole('link', { name: 'sverigesradio.se' }).getAttribute('href')).toBe(bulletin.pageUrl);
     expect(container.querySelector('.audio')).toBeNull();
   });
 
