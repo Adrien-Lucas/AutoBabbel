@@ -12,6 +12,10 @@ import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
 import { ExerciseView } from './exercises/ExerciseView';
 import { Feedback } from './Feedback';
+import { loadPlayers } from './exercises/ExerciseView';
+import { beforeAll } from 'vitest';
+beforeAll(async () => void (await loadPlayers()));
+
 
 const RAW = {
   ...RAW_LESSON,
@@ -52,9 +56,9 @@ describe('audio player', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Écouter' }));
     expect(play).toHaveBeenCalledTimes(1);
     expect(audio!.playbackRate).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Lentement' }));
-    expect(play).toHaveBeenCalledTimes(2);
-    expect(audio!.playbackRate).toBe(0.7);
+    fireEvent.click(screen.getByRole('button', { name: 'Vitesse 0,6×' }));
+    expect(audio!.playbackRate).toBe(0.6);
+    expect(screen.getByRole('button', { name: 'Vitesse 0,6×' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('says so when the recording cannot be loaded', () => {
@@ -137,11 +141,12 @@ describe('news bulletin', () => {
   const onNews = { ...silent, audio: undefined, news: bulletin, id: 'n1' } as Exercise;
   const question = { ...heard, audio: undefined, news: bulletin, id: 'n2' } as Exercise;
 
-  it('streams the bulletin from Sveriges Radio with the browser controls, without its summary', () => {
+  it('streams the bulletin from Sveriges Radio in the player of the app, without its summary', () => {
     const { container } = view(onNews);
-    const audio = container.querySelector('.news audio') as HTMLAudioElement;
+    const audio = container.querySelector('[data-listen] audio') as HTMLAudioElement;
     expect(audio.getAttribute('src')).toBe('https://static-cdn.sr.se/a.mp3');
-    expect(audio.controls).toBe(true);
+    expect(audio.controls).toBe(false);
+    expect(screen.getByRole('slider', { name: 'Position dans l’enregistrement' })).toBeTruthy();
     expect(audio.getAttribute('preload')).toBe('none');
     expect(container.textContent).toContain('Klartext · Sveriges Radio');
     expect(container.textContent).toContain('18 décembre');
@@ -153,12 +158,12 @@ describe('news bulletin', () => {
 
   it('resumes where the previous exercise on the same bulletin stopped', () => {
     const first = view(question);
-    const audio = first.container.querySelector('.news audio') as HTMLAudioElement;
+    const audio = first.container.querySelector('[data-listen] audio') as HTMLAudioElement;
     audio.currentTime = 42;
     fireEvent.timeUpdate(audio);
     first.unmount();
     const next = view(onNews);
-    expect((next.container.querySelector('.news audio') as HTMLAudioElement).currentTime).toBe(42);
+    expect((next.container.querySelector('[data-listen] audio') as HTMLAudioElement).currentTime).toBe(42);
   });
 
   it('shows the official summary once the question is answered', () => {

@@ -2,6 +2,10 @@ import { render } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import type { ExerciseResult, GradedExercise } from '../domain/types';
 import { Feedback } from './Feedback';
+import { loadPlayers } from './exercises/ExerciseView';
+import { beforeAll } from 'vitest';
+beforeAll(async () => void (await loadPlayers()));
+
 
 const news = {
   id: 'sr-1',

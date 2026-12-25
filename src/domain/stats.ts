@@ -1,3 +1,4 @@
+import { counts } from './types';
 import type { Focus } from './focus';
 import { normalize } from './grading';
 import type { PlacementResult } from './placement';
@@ -64,7 +65,7 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
     for (const exercise of record.lesson.exercises) {
       if (exercise.type === 'note') continue;
       const result = record.results[exercise.id];
-      if (!result || result.evaluation.verdict === 'pending') continue;
+      if (!result || !counts(result.evaluation.verdict)) continue;
       const stat = types.get(exercise.type) ?? { type: exercise.type, label: TYPE_LABELS[exercise.type], correct: 0, total: 0 };
       stat.total += 1;
       total += 1;

@@ -29,8 +29,10 @@ export function pickClips(
   heard: readonly string[],
   count = CLIP_CANDIDATES,
   random: () => number = Math.random,
+  /** Recordings the learner found inaudible. */
+  bad: readonly string[] = [],
 ): AudioClip[] {
-  const pool = index.filter((c) => c.words <= MAX_WORDS[level]);
+  const pool = index.filter((c) => c.words <= MAX_WORDS[level] && !bad.includes(c.id));
   const seen = new Set(heard);
   const fresh = pool.filter((c) => !seen.has(c.id));
   const from = fresh.length >= count ? fresh : pool;

@@ -11,11 +11,14 @@ const TITLES = {
   partial: 'Pas mal !',
   wrong: 'Pas tout à fait',
   pending: 'Réponse enregistrée',
+  skipped: 'Exercice passé',
 } as const;
 
 /** Verdict, correction and rule shown once an exercise is graded. */
 export function Feedback({ exercise, result }: { exercise: GradedExercise; result: ExerciseResult }) {
   const { verdict, corrected, comments = [] } = result.evaluation;
+  /** Nothing is revealed about an answer that was not corrected. */
+  const shown = verdict !== 'pending' && verdict !== 'skipped';
   const given = describeGiven(exercise, result.answer);
   // An open answer shows the learner's own text corrected, not the model answer.
   const correction = isOpen(exercise) ? (corrected ?? describeExpected(exercise)) : describeExpected(exercise);
@@ -24,10 +27,11 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
   return (
     <div class="feedback" role="status" data-verdict={verdict}>
       <h3>
-        {verdict !== 'pending' && <Icon name={verdict === 'correct' ? 'check' : 'cross'} />}
+        {shown && <Icon name={verdict === 'correct' ? 'check' : 'cross'} />}
         {TITLES[verdict]}
       </h3>
       {verdict === 'pending' && <p>Elle sera corrigée à la fin de la leçon, si l’IA est joignable.</p>}
+      {verdict === 'skipped' && <p>Il ne compte pas dans ton score{exercise.audio ? ', et cet enregistrement ne te sera plus proposé' : ''}.</p>}
       {verdict === 'accent' && <p>Attention aux accents : å, ä et ö comptent.</p>}
       {exercise.type === 'dictation' && verdict === 'partial' && <p>Presque tout y est.</p>}
 
@@ -36,12 +40,12 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           Tu as hésité sur : <span class="answer">{given}</span>
         </p>
       )}
-      {exercise.news && verdict !== 'pending' && (
+      {exercise.news && shown && (
         <p>
           Résumé de Sveriges Radio : <span class="answer" lang="sv">{exercise.news.summary}</span>
         </p>
       )}
-      {exercise.news?.transcript && verdict !== 'pending' && (
+      {exercise.news?.transcript && shown && (
         <details class="transcript">
           <summary>Transcription automatique</summary>
           <p class="small">Écrite par une machine : les noms et les chiffres peuvent être faux.</p>
@@ -52,13 +56,13 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           ))}
         </details>
       )}
-      {exercise.audio && verdict !== 'pending' && (
+      {exercise.audio && shown && (
         <p>
           Tu as entendu : <span class="answer" lang="sv">{exercise.audio.text}</span>
           {exercise.type === 'dictation' && exercise.translation && <span class="muted"> — {exercise.translation}</span>}
         </p>
       )}
-      {exercise.type !== 'matching' && exercise.type !== 'dictation' && verdict !== 'pending' && changed && (verdict !== 'correct' || isOpen(exercise)) && (
+      {exercise.type !== 'matching' && exercise.type !== 'dictation' && shown && changed && (verdict !== 'correct' || isOpen(exercise)) && (
         <p>
           {exercise.type === 'free_writing' || exercise.type === 'conversation' ? 'Version corrigée : ' : 'Bonne réponse : '}
           <span class="answer" lang="sv">{correction}</span>
@@ -72,7 +76,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           ))}
         </ul>
       ) : (
-        verdict !== 'pending' && exercise.explanation && <Markdown text={exercise.explanation} />
+        shown && exercise.explanation && <Markdown text={exercise.explanation} />
       )}
     </div>
   );

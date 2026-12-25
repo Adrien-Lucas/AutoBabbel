@@ -67,6 +67,7 @@ export function updateSummary(
     ...summary,
     lessonsCompleted: summary.lessonsCompleted + 1,
     heardClips: [...new Set([...(summary.heardClips ?? []), ...lessonClips(lesson)])].slice(-MAX_HEARD),
+    badClips: [...new Set([...(summary.badClips ?? []), ...lesson.exercises.flatMap((e) => (e.audio && record.results[e.id]?.evaluation.verdict === 'skipped' ? [e.audio.id] : []))])],
     topics: mergeStrings(summary.topics, lesson.topics, MAX_TOPICS),
     vocabulary: mergeVocabulary(summary.vocabulary, lesson.vocabulary),
     weakPoints: weakPoints.slice(0, MAX_WEAK_POINTS),

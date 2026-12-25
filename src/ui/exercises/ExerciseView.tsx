@@ -1,5 +1,5 @@
-import { NewsPlayer } from './NewsPlayer';
-import { AudioPlayer } from './AudioPlayer';
+import { instructionsOf } from '../../domain/passages';
+import { useEffect, useState } from 'preact/hooks';
 import { DictationView } from './Dictation';
 import type { Line } from '../../domain/conversation';
 import type { ConversationExercise, Exercise } from '../../domain/types';
@@ -16,21 +16,38 @@ import { WordOrderView } from './WordOrder';
 export interface ViewProps extends ExerciseProps<Exercise> {
   /** The tutor's next line in a conversation exercise. */
   onConverse?: (exercise: ConversationExercise, lines: Line[]) => Promise<string>;
+  /** Gives the exercise up because its recording is inaudible. */
+  onSkip?: () => void;
+}
+
+type Players = typeof import('./players');
+let players: Players | undefined;
+let loading: Promise<Players> | undefined;
+
+/** The listening player is fetched when a lesson is opened, not with the app. */
+export function loadPlayers(): Promise<Players> {
+  return (loading ??= import('./players').then((m) => (players = m)));
 }
 
 export function ExerciseView(props: ViewProps) {
+  const [ready, setReady] = useState(players);
+  useEffect(() => {
+    if (!ready) void loadPlayers().then(setReady);
+  }, []);
   const { audio, news } = props.exercise;
+  // An exercise can be given up for its recording only while it is unanswered.
+  const skip = props.result || props.busy || props.exercise.type === 'note' ? undefined : props.onSkip;
   return (
     <>
-      {audio && <AudioPlayer clip={audio} />}
-      {news && <NewsPlayer news={news} />}
+      {audio && ready && <ready.AudioPlayer clip={audio} onSkip={skip} />}
+      {news && ready && <ready.NewsPlayer news={news} instructions={instructionsOf(props.exercise)} onSkip={skip} />}
       <Silent {...props} />
     </>
   );
 }
 
 function Silent(props: ViewProps) {
-  const { exercise, onConverse, ...rest } = props;
+  const { exercise, onConverse, onSkip: _onSkip, ...rest } = props;
   switch (exercise.type) {
     case 'note':
       return <NoteView exercise={exercise} />;

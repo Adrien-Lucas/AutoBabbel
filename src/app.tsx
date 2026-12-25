@@ -1,3 +1,4 @@
+import { loadPlayers } from './ui/exercises/ExerciseView';
 import { lastLesson, wordOfTheDay } from './domain/home';
 import type { Focus } from './domain/focus';
 import { loadLessonChars, saveLessonChars } from './domain/genprogress';
@@ -97,6 +98,7 @@ export function App({ deps }: { deps: Deps }) {
     const fetchIt = () => {
       void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
       void loadProgressPage().then((c) => setProgressPage(() => c)).catch(() => undefined);
+      void loadPlayers().catch(() => undefined);
     };
     // At once when the screen is wanted; otherwise shortly after start, so it also works offline later.
     if (screen.name === 'settings' || screen.name === 'progress') return fetchIt();

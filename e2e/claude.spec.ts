@@ -315,8 +315,8 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   await page.getByRole('button', { name: 'Écouter' }).click();
   await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.3);
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Lentement' }).click();
-  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(0.7);
+  await page.getByRole('button', { name: 'Vitesse 0,6×' }).click();
+  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(0.6);
 
   await page.getByRole('radio', { name: 'D’un appartement' }).click();
   await page.getByRole('button', { name: 'Vérifier' }).click();
@@ -397,7 +397,7 @@ test('news: the latest Sveriges Radio bulletin is offered, played and questioned
 
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
-  const player = page.locator('.news audio');
+  const player = page.locator('[data-listen] audio');
   await expect(player).toHaveAttribute('src', 'https://static-cdn.sr.se/laddahem/podradio/klartext_11.mp3');
   await expect(body(page)).not.toContainText('influensavaccin');
   await player.evaluate((a: HTMLAudioElement) => a.play());

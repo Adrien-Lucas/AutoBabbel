@@ -1,3 +1,4 @@
+import { counts } from './types';
 import { describeExpected, describeGiven, describeQuestion } from './describe';
 import { gradedExercises, newRecord } from './progress';
 import {
@@ -177,7 +178,7 @@ export function testItems(test: PlacementTest): TestItem[] {
 
 /** Credit for an answer: an accent slip or a partly right text counts for half. */
 function credit(verdict: Verdict): number | null {
-  if (verdict === 'pending') return null;
+  if (!counts(verdict)) return null;
   if (verdict === 'correct') return 1;
   return verdict === 'accent' || verdict === 'partial' ? 0.5 : 0;
 }
@@ -188,7 +189,7 @@ function ratio(items: TestItem[]): number | null {
 }
 
 export function testScore(items: TestItem[]): { correct: number; total: number } {
-  const graded = items.filter((i) => i.verdict !== 'pending');
+  const graded = items.filter((i) => counts(i.verdict));
   return { correct: graded.filter((i) => i.verdict === 'correct').length, total: graded.length };
 }
 
@@ -222,7 +223,7 @@ function estimate(items: TestItem[], fallback: Cefr): Cefr {
 
 /** A skill with few answers says little: it stays at the overall level, and never strays more than one level from it. */
 function skillEstimate(items: TestItem[], skill: Skill, overall: Cefr): Cefr {
-  const own = items.filter((i) => i.skill === skill && i.verdict !== 'pending');
+  const own = items.filter((i) => i.skill === skill && counts(i.verdict));
   if (own.length < 3) return overall;
   const gap = CEFR_LEVELS.indexOf(estimate(own, overall)) - CEFR_LEVELS.indexOf(overall);
   return shiftLevel(overall, Math.max(-1, Math.min(1, gap)));

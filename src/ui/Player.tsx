@@ -4,7 +4,7 @@ import type { Revealed } from '../logic/words';
 import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { playSound, soundFor, unlockSound } from './sounds';
 import { useState } from 'preact/hooks';
-import { gradeLocally, PENDING } from '../domain/grading';
+import { gradeLocally, PENDING, SKIPPED } from '../domain/grading';
 import {
   advance,
   canAdvance,
@@ -127,6 +127,7 @@ export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabe
           onDraft={setDraft}
           onSubmit={submit}
           onConverse={onConverse}
+          onSkip={() => onRecord(recordResult(record, { type: 'skipped' }, SKIPPED))}
         />
       </main>
 

@@ -38,7 +38,7 @@ function Case({ title, exercise, answer, evaluation }: CaseProps) {
   return (
     <section data-case={title}>
       <h4>{title}</h4>
-      <ExerciseView exercise={exercise} result={res} onDraft={noop} onSubmit={noop} />
+      <ExerciseView exercise={exercise} result={res} onDraft={noop} onSubmit={noop} onSkip={noop} />
       {res && exercise.type !== 'note' && (
         <div class={`player-foot ${res.evaluation.verdict}`}>
           <Feedback exercise={exercise} result={res} />
@@ -103,6 +103,14 @@ export function Gallery() {
       pageUrl: 'https://www.sverigesradio.se/avsnitt/2907963',
     },
   };
+  // A bulletin that was transcribed, in an exercise that names passages.
+  const onPassage: Exercise = {
+    ...onNews,
+    id: 'n2',
+    prompt: 'Écoute de 0:56 à 3:20 (réécoute permise). Vers 2:36, quel mot manque ?',
+    news: { ...onNews.news!, transcript: Array.from({ length: 34 }, (_, i) => ({ start: Math.round(i * 8.7 + (i % 3) * 2), text: `Mening ${i + 1}.` })) },
+  };
+  const longClip: Exercise = { id: 'l3', type: 'dictation', prompt: 'Écris ce que tu entends', audio: { id: '19', text: 'x', seconds: 11.8 }, translation: 'x', explanation: 'x' };
   const talkLines: Line[] = [
     { who: 'tutor', text: 'Hej! Vad vill du ha?' },
     { who: 'learner', text: 'En kaffe, tack.' },
@@ -173,6 +181,9 @@ export function Gallery() {
       </section>
       <Case title="news" exercise={onNews} />
       <Case title="news, answered" exercise={onNews} answer={{ type: 'multiple_choice', choice: 0 }} />
+      <Case title="news with passages and sentences" exercise={onPassage} />
+      <Case title="listening, by parts" exercise={longClip} />
+      <Case title="listening, skipped" exercise={heard} answer={{ type: 'skipped' }} evaluation={{ verdict: 'skipped', correct: false }} />
       <Case title="listening, multiple choice" exercise={heard} />
       <Case title="listening, answered" exercise={heard} answer={{ type: 'multiple_choice', choice: 0 }} />
       <Case title="dictation" exercise={dictation} />

@@ -37,7 +37,7 @@ export const SOUNDS: Record<SoundEvent, Tone[]> = {
 
 /** The sound an answer deserves; none while its correction is still to come. */
 export const soundFor = (verdict: Verdict): SoundEvent | undefined =>
-  verdict === 'correct' ? 'correct' : verdict === 'wrong' ? 'wrong' : verdict === 'pending' ? undefined : 'almost';
+  verdict === 'correct' ? 'correct' : verdict === 'wrong' ? 'wrong' : verdict === 'pending' || verdict === 'skipped' ? undefined : 'almost';
 
 let context: AudioContext | undefined;
 

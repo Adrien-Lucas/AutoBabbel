@@ -61,7 +61,7 @@ function describeLesson(record: LessonRecord): ReflectionInput['recentLessons'][
   const writing: ReflectionInput['recentLessons'][number]['writing'] = [];
   for (const exercise of gradedExercises(lesson)) {
     const result = record.results[exercise.id];
-    if (!result || !isOpen(exercise)) continue;
+    if (!result || !isOpen(exercise) || result.evaluation.verdict === 'skipped') continue;
     writing.push({
       task: describeQuestion(exercise),
       text: describeGiven(exercise, result.answer),

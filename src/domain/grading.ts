@@ -110,6 +110,7 @@ export function gradeLocally(exercise: GradedExercise, answer: Answer): Evaluati
 }
 
 export const PENDING: Evaluation = { verdict: 'pending', correct: false };
+export const SKIPPED: Evaluation = { verdict: 'skipped', correct: false };
 
 /** What the AI needs to grade one open answer. */
 export interface GradeInput {

@@ -1,3 +1,4 @@
+import { counts } from './types';
 import { describeCorrection, describeGiven, describeQuestion } from './describe';
 import { gradedExercises, score, type Score } from './progress';
 import type { LessonRecord, Recap, RecapMistake } from './types';
@@ -14,7 +15,7 @@ export function buildRecapInput(record: LessonRecord): RecapInput {
   const mistakes: RecapMistake[] = [];
   for (const exercise of gradedExercises(record.lesson)) {
     const result = record.results[exercise.id];
-    if (!result || result.evaluation.correct || result.evaluation.verdict === 'pending') continue;
+    if (!result || result.evaluation.correct || !counts(result.evaluation.verdict)) continue;
     const { corrected, comments = [] } = result.evaluation;
     mistakes.push({
       exerciseId: exercise.id,

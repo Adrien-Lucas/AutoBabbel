@@ -7,6 +7,10 @@ import { RAW_LESSON } from '../domain/fixtures';
 import type { Deps } from '../logic/session';
 import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
+import { loadPlayers } from './exercises/ExerciseView';
+import { beforeAll } from 'vitest';
+beforeAll(async () => void (await loadPlayers()));
+
 
 function setup(overrides: Partial<AiProvider> = {}) {
   const provider: AiProvider = {

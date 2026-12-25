@@ -110,7 +110,8 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
             {gradedExercises(lesson).map((ex) => {
               const evaluation = record.results[ex.id]?.evaluation;
               const ok = evaluation?.correct;
-              const pending = evaluation?.verdict === 'pending';
+              const skipped = evaluation?.verdict === 'skipped';
+              const pending = evaluation?.verdict === 'pending' || skipped;
               const answer = evaluation?.corrected ?? describeExpected(ex);
               return (
                 <li key={ex.id}>
@@ -120,7 +121,7 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
                   <span>
                     {describeQuestion(ex)}
                     <br />
-                    <b lang="sv">{pending ? 'Non corrigé' : answer}</b>
+                    <b lang="sv">{skipped ? 'Passé (audio inaudible)' : pending ? 'Non corrigé' : answer}</b>
                   </span>
                 </li>
               );

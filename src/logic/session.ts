@@ -102,7 +102,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const profile = await deps.repo.loadProfile();
   const provider = deps.provider(settings);
   const index = (await deps.clips?.().catch(() => [])) ?? [];
-  const candidates = pickClips(index, settings.level, summary.heardClips ?? []);
+  const candidates = pickClips(index, settings.level, summary.heardClips ?? [], undefined, undefined, summary.badClips ?? []);
   // The built-in demo lessons are fixed: no need to ask for today's news.
   const news =
     provider.name === 'demo' || !deps.news

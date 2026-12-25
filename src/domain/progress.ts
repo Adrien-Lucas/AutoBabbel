@@ -1,3 +1,4 @@
+import { counts } from './types';
 import { gradeLocally } from './grading';
 import type { Answer, Evaluation, Exercise, GradedExercise, Lesson, LessonRecord } from './types';
 
@@ -58,7 +59,7 @@ export interface Score {
 export function score(record: LessonRecord): Score {
   // Answers left uncorrected (AI unreachable) count neither for nor against.
   const graded = gradedExercises(record.lesson).filter(
-    (e) => record.results[e.id]?.evaluation.verdict !== 'pending',
+    (e) => counts(record.results[e.id]?.evaluation.verdict),
   );
   const correct = graded.filter((e) => record.results[e.id]?.evaluation.correct).length;
   return { correct, total: graded.length };

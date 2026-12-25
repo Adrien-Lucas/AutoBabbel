@@ -199,14 +199,20 @@ export type Answer =
   | { type: 'matching'; mistakes: [number, number][] }
   | { type: 'dictation'; text: string }
   | { type: Exclude<OpenExercise['type'], 'conversation'>; text: string }
-  | { type: 'conversation'; lines: Line[] };
+  | { type: 'conversation'; lines: Line[] }
+  /** No answer: the recording was too bad to be heard. */
+  | { type: 'skipped' };
 
 /**
  * `accent`: only Swedish diacritics (å, ä, ö) are missing or wrong.
  * `partial`: an open answer that is understandable but has real mistakes.
  * `pending`: an open answer saved without correction because the AI was unreachable.
+ * `skipped`: a listening exercise given up because its recording was inaudible.
  */
-export type Verdict = 'correct' | 'accent' | 'partial' | 'wrong' | 'pending';
+export type Verdict = 'correct' | 'accent' | 'partial' | 'wrong' | 'pending' | 'skipped';
+
+/** False for answers that count neither for nor against: not corrected yet, or skipped. */
+export const counts = (verdict: Verdict | undefined): boolean => verdict !== 'pending' && verdict !== 'skipped';
 
 export interface Evaluation {
   verdict: Verdict;
@@ -312,6 +318,8 @@ export interface LearnerSummary {
   notebook?: string;
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
+  /** Recordings the learner found inaudible: never offered again. */
+  badClips?: string[];
   /** Absent on data older than the streak: rebuilt from the lesson history. */
   streak?: StreakState;
 }
