@@ -1,3 +1,4 @@
+import type { NativeBridge } from './platform';
 import { modelId } from '../domain/types';
 import { focusPlan, type Focus } from '../domain/focus';
 import type { Remote } from './remote';
@@ -34,6 +35,8 @@ export interface Deps {
   news?: () => Promise<unknown>;
   /** The private repository lessons are prepared in, when a token is set and the app is served from GitHub. */
   remote?: (settings: Settings) => Remote | undefined;
+  /** The bridge to the phone, inside the Android app only. */
+  native?: () => Promise<NativeBridge> | undefined;
   /** The published automatic transcript of one bulletin, if any. */
   transcript?: (id: string) => Promise<unknown>;
 }

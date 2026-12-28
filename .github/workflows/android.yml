@@ -1,0 +1,61 @@
+name: Build the Android app
+
+# Builds the APK from the same code as the web version and attaches it to a
+# release of this repository, where it can be downloaded and installed.
+on:
+  push:
+    branches: [claude/brave-goodall-80nqgt]
+    paths-ignore:
+      - 'data/**'
+      - 'public/news/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Build the web app for Android
+        run: |
+          # Where the web version is published: the app reads the daily news transcripts there.
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          export VITE_SITE_URL="https://$owner.github.io/${GITHUB_REPOSITORY#*/}/"
+          export VITE_GITHUB_REPO="$GITHUB_REPOSITORY"
+          npm run build
+          npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 0.${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk autobabbel.apk
+          ls -la autobabbel.apk
+          notes="Version 0.${{ github.run_number }}, built from ${GITHUB_SHA::7}. Download autobabbel.apk on the phone and open it to install or update."
+          if gh release view android --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android autobabbel.apk --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit android --notes "$notes" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create android autobabbel.apk --title "AutoBabbel pour Android" --notes "$notes" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+          fi

@@ -26,6 +26,8 @@ interface Props {
   /** Today as `YYYY-MM-DD`. */
   today: string;
   onExport: () => Promise<Backup>;
+  /** Inside the Android app: hands the backup file to another app, since a page cannot download there. */
+  onShare?: (name: string, text: string) => Promise<void>;
   /** Replaces the data of this device. */
   onImport: (backup: Backup) => Promise<void>;
   reminder: ReminderControls;
@@ -46,6 +48,10 @@ export interface PreparedControls {
 }
 
 export interface ReminderControls {
+  /** Inside the Android app the phone itself rings: nothing to copy anywhere. */
+  native?: boolean;
+  /** Opens the permissions guide of the Android app. */
+  setup?: () => void;
   supported: boolean;
   /** The subscription the sender knows no longer works on this device. */
   stale: boolean;
@@ -152,22 +158,33 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
               ))}
             </select>
           </label>
-          <ol class="steps">
-            <li>Copie la configuration ci-dessous.</li>
-            <li>
-              Dans le dépôt GitHub de l’app : Settings, Secrets and variables, Actions, New repository secret. Nom :{' '}
-              <code>REMINDER_CONFIG</code>, valeur : le texte copié.
-            </li>
-            <li>À refaire après avoir changé l’heure ou les jours de pause, ou réactivé le rappel.</li>
-          </ol>
-          <button type="button" class="btn ghost" disabled={busy} onClick={() => void copy()}>
-            Copier la configuration
-          </button>
-          {shown && <textarea class="diagnostic" readOnly aria-label="Configuration du rappel" value={shown} onFocus={(e) => e.currentTarget.select()} />}
-          <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, 'Notification envoyée : regarde en haut de l’écran.')}>
+          {reminder.native ? (
+            <>
+              <span class="hint">Le téléphone sonne lui-même à cette heure, même sans connexion. Pas de rappel si la leçon du jour est faite, ni les jours de pause.</span>
+              <button type="button" class="btn ghost" onClick={reminder.setup}>
+                Vérifier les autorisations
+              </button>
+            </>
+          ) : (
+            <>
+              <ol class="steps">
+                <li>Copie la configuration ci-dessous.</li>
+                <li>
+                  Dans le dépôt GitHub de l’app : Settings, Secrets and variables, Actions, New repository secret. Nom :{' '}
+                  <code>REMINDER_CONFIG</code>, valeur : le texte copié.
+                </li>
+                <li>À refaire après avoir changé l’heure ou les jours de pause, ou réactivé le rappel.</li>
+              </ol>
+              <button type="button" class="btn ghost" disabled={busy} onClick={() => void copy()}>
+                Copier la configuration
+              </button>
+              {shown && <textarea class="diagnostic" readOnly aria-label="Configuration du rappel" value={shown} onFocus={(e) => e.currentTarget.select()} />}
+            </>
+          )}
+          <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, reminder.native ? 'Le rappel d’essai arrive dans cinq secondes.' : 'Notification envoyée : regarde en haut de l’écran.')}>
             Tester l’affichage
           </button>
-          {received !== undefined && <span class="hint">{received}</span>}
+          {received !== undefined && !reminder.native && <span class="hint">{received}</span>}
           <button
             type="button"
             class="link"
@@ -243,7 +260,7 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onImport, reminder, prepared }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
   const [syncing, setSyncing] = useState(false);
   const [syncNote, setSyncNote] = useState<SyncStatus | undefined>();
@@ -253,7 +270,8 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
   const exportData = async () => {
     try {
       const backup = await onExport();
-      download(`autobabbel-${today}.json`, JSON.stringify(backup));
+      if (onShare) await onShare(`autobabbel-${today}.json`, JSON.stringify(backup));
+      else download(`autobabbel-${today}.json`, JSON.stringify(backup));
       rememberBackup(today);
       setLastBackup(today);
       const { lessons, rewards } = backupContents(backup);

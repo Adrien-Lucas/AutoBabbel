@@ -59,7 +59,7 @@ export function parseNews(raw: unknown, now: Date, heard: readonly string[] = []
 }
 
 /** Where the automatic transcript of a bulletin is published next to the app, when one exists. */
-export const transcriptUrl = (id: string): string => `./news/${id}.json`;
+export const transcriptUrl = (id: string, site = ''): string => `${site || './'}news/${id}.json`;
 
 /** Reads a published transcript file. Anything unusable means no transcript. */
 export function parseTranscript(raw: unknown): TranscriptSegment[] | undefined {
@@ -81,10 +81,10 @@ export const transcriptText = (segments: readonly TranscriptSegment[]): string =
   segments.map((s) => `[${clock(s.start)}] ${s.text}`).join('\n');
 
 /** Fetches the transcript of one bulletin. Any failure means none. */
-export async function fetchTranscript(id: string): Promise<unknown> {
+export async function fetchTranscript(id: string, site = ''): Promise<unknown> {
   if (!/^sr-\d+$/.test(id)) return null;
   try {
-    const response = await fetch(transcriptUrl(id), { cache: 'no-cache' });
+    const response = await fetch(transcriptUrl(id, site), { cache: 'no-cache' });
     return response.ok ? await response.json() : null;
   } catch {
     return null;

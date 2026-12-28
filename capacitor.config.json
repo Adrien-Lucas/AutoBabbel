@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.adrienlucas.autobabbel",
+  "appName": "AutoBabbel",
+  "webDir": "dist",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lesson",
+      "iconColor": "#1D63D6"
+    }
+  }
+}

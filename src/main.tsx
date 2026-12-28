@@ -1,3 +1,4 @@
+import { BUILT_FROM, SITE_URL, isNative, nativeBridge } from './logic/platform';
 import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
@@ -36,17 +37,21 @@ if (location.hash === '#gallery') {
     clips: fetchClips,
     warm: warmClips,
     news: fetchNews,
-    transcript: fetchTranscript,
+    // Transcripts are published daily on the site: the copies packed in the Android app would be stale.
+    transcript: (id) => fetchTranscript(id, isNative() ? SITE_URL : ''),
     remote: (settings) => {
-      const repo = repoFromLocation(location);
+      // The web version reads its repository from its address; the Android app was told at build time.
+      const repo = isNative() ? BUILT_FROM || undefined : repoFromLocation(location);
       const token = settings.githubToken.trim();
       return repo && token ? githubRemote(token, repo) : undefined;
     },
+    native: nativeBridge,
   };
   render(<App deps={deps} />, root);
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// The Android app carries its own files: no service worker there.
+if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('./sw.js');
   });
