@@ -470,6 +470,7 @@ export function App({ deps }: { deps: Deps }) {
         <Home
           onKeyHelp={openKeyHelp}
           update={update}
+          onInstall={bridge ? (url, onProgress) => bridge.update(url, onProgress) : undefined}
           day={day}
           record={record}
           summary={summary}

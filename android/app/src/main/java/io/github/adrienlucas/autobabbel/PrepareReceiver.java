@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Woken at the reminder hour, and after a restart of the phone, which forgets every alarm. */
+/** Woken at the reminder hour, and after a restart of the phone or an update of the app, which both forget every alarm. */
 public class PrepareReceiver extends BroadcastReceiver {
 
     @Override

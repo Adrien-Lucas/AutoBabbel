@@ -1,3 +1,4 @@
+import type { UpdateStep } from '../logic/platform';
 import { useBack } from '../logic/back';
 import type { LastLesson } from '../domain/home';
 import type { Card } from '../domain/review';
@@ -19,6 +20,8 @@ interface Props {
   onKeyHelp?: () => void;
   /** A newer Android app to download. */
   update?: { name: string; url: string };
+  /** Inside the Android app: downloads and installs the update. */
+  onInstall?: (url: string, onProgress: (step: UpdateStep) => void) => Promise<void>;
   day: string;
   record?: LessonRecord;
   summary: LearnerSummary;
@@ -95,7 +98,7 @@ export function Home(props: Props) {
         </div>
       </header>
 
-      {update && <UpdateNotice update={update} />}
+      {update && <UpdateNotice update={update} install={props.onInstall} />}
 
       {demo && (
         <section class="card warn" aria-label="Mode démo">
@@ -333,13 +336,43 @@ function WordOfTheDay({ card }: { card: Card }) {
 }
 
 /** Offers the newer Android app: the link opens in the phone's browser, which downloads the file to install. */
-export function UpdateNotice({ update }: { update: { name: string; url: string } }) {
+type Install = (url: string, onProgress: (step: UpdateStep) => void) => Promise<void>;
+
+/** A newer app exists. Inside the Android app one tap downloads and installs it; elsewhere it is a link. */
+export function UpdateNotice({ update, install }: { update: { name: string; url: string }; install?: Install }) {
+  const [step, setStep] = useState<UpdateStep | undefined>();
+  const busy = step?.state === 'downloading' || step?.state === 'installing';
+  const start = () => {
+    if (!install) return;
+    setStep({ state: 'downloading', percent: 0, message: '' });
+    install(update.url, setStep).catch(() => setStep({ state: 'failed', percent: 0, message: '' }));
+  };
+  const failed = step?.state === 'failed';
   return (
     <p class="banner update" role="status">
-      <span>Nouvelle version {update.name} disponible.</span>
-      <a class="btn small" href={update.url} target="_blank" rel="noopener">
-        Mettre à jour
-      </a>
+      <span>
+        {step?.state === 'downloading'
+          ? `Téléchargement de la version ${update.name}… ${step.percent} %`
+          : step?.state === 'installing'
+            ? 'Installation… L’app va se fermer : rouvre-la ensuite.'
+            : step?.state === 'confirm'
+              ? 'Android te demande de confirmer l’installation.'
+              : failed
+                ? step.message === 'cancelled'
+                  ? 'Mise à jour annulée.'
+                  : `La mise à jour n’a pas pu se faire${step.message ? ` (${step.message})` : ''}.`
+                : `Nouvelle version ${update.name} disponible.`}
+      </span>
+      {install && !busy && (
+        <button type="button" class="btn small" onClick={start}>
+          {failed || step?.state === 'confirm' ? 'Réessayer' : 'Mettre à jour'}
+        </button>
+      )}
+      {(!install || failed) && (
+        <a class={install ? 'link' : 'btn small'} href={update.url} target="_blank" rel="noopener">
+          {install ? 'Télécharger à la main' : 'Mettre à jour'}
+        </a>
+      )}
     </p>
   );
 }

@@ -106,6 +106,20 @@ public class AppSetupPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Downloads and installs the app published at this address. Progress comes as "update" events. */
+    @PluginMethod
+    public void update(PluginCall call) {
+        String url = call.getString("url", "");
+        Updater.start(getContext(), url, (state, percent, message) -> {
+            JSObject event = new JSObject();
+            event.put("state", state);
+            event.put("percent", percent);
+            event.put("message", message);
+            notifyListeners("update", event);
+        });
+        call.resolve();
+    }
+
     /** Prepares the lesson now, to try what happens at the reminder hour. */
     @PluginMethod
     public void prepareNow(PluginCall call) {

@@ -9,6 +9,13 @@ export interface Permissions {
   autostart: boolean;
 }
 
+/** `confirm`: Android is asking the person to accept the install. */
+export interface UpdateStep {
+  state: 'downloading' | 'installing' | 'confirm' | 'failed';
+  percent: number;
+  message: string;
+}
+
 export interface NativeBridge {
   permissions(): Promise<Permissions>;
   askNotifications(): Promise<void>;
@@ -23,6 +30,8 @@ export interface NativeBridge {
   test(): Promise<void>;
   /** One web request made by the phone itself, which the browser's cross-site rules do not hold back. */
   http(method: 'GET' | 'POST', url: string, headers: Record<string, string>, body?: unknown): Promise<{ status: number; body: unknown }>;
+  /** Downloads and installs the app published at this address, reporting how it goes. */
+  update(url: string, onProgress: (step: UpdateStep) => void): Promise<void>;
   /** Hands a file to another app: Drive, mail, the file manager. */
   share(name: string, text: string): Promise<void>;
 }

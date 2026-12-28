@@ -2,7 +2,7 @@ import { CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
-import type { NativeBridge } from '../logic/platform';
+import type { NativeBridge, UpdateStep } from '../logic/platform';
 
 interface AppSetup {
   status(): Promise<{ battery: boolean; autostart: boolean }>;
@@ -10,6 +10,8 @@ interface AppSetup {
   openAutostart(): Promise<void>;
   plan(options: { times: number[] }): Promise<void>;
   prepareNow(): Promise<void>;
+  update(options: { url: string }): Promise<void>;
+  addListener(event: 'update', listener: (step: UpdateStep) => void): Promise<{ remove(): Promise<void> }>;
 }
 /** Written for this app: android/app/src/main/java/.../AppSetupPlugin.java. */
 const AppSetup = registerPlugin<AppSetup>('AppSetup');
@@ -22,6 +24,8 @@ const FIRST_ID = 1000;
 async function channel(): Promise<void> {
   await LocalNotifications.createChannel({ id: CHANNEL, name: 'Rappel de la leçon', description: 'Une notification par jour, à l’heure choisie.', importance: 4, visibility: 1 });
 }
+
+let updates: { remove(): Promise<void> } | undefined;
 
 export const bridge: NativeBridge = {
   async permissions() {
@@ -36,6 +40,12 @@ export const bridge: NativeBridge = {
     await LocalNotifications.changeExactNotificationSetting();
   },
   openAutostart: () => AppSetup.openAutostart(),
+
+  async update(url, onProgress) {
+    await updates?.remove();
+    updates = await AppSetup.addListener('update', onProgress);
+    await AppSetup.update({ url });
+  },
 
   async schedule(dates) {
     // Reminders planned by an earlier version rang without preparing anything.

@@ -24,6 +24,7 @@ function fakeBridge(start: Permissions) {
     prepareNow: vi.fn(async () => undefined),
     http: vi.fn(async () => ({ status: 200, body: {} })),
     share: vi.fn(async () => undefined),
+    update: vi.fn(async () => undefined),
   };
   return bridge;
 }
