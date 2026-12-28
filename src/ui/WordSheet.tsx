@@ -1,3 +1,4 @@
+import { useBack } from '../logic/back';
 import { useState } from 'preact/hooks';
 import type { Revealed } from '../logic/words';
 
@@ -54,6 +55,7 @@ interface Props {
 /** Asks before showing what a touched word means: seeing it puts the word in the reviews. */
 export function WordSheet({ picked, onReveal, onClose }: Props) {
   const [state, setState] = useState<'ask' | 'loading' | 'error'>('ask');
+  useBack(true, onClose);
   const [shown, setShown] = useState<Revealed | null>(null);
   const [error, setError] = useState('');
 

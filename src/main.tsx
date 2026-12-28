@@ -3,6 +3,7 @@ import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
 import { render } from 'preact';
+import { listenToBack } from './logic/back';
 import { App } from './app';
 import { defaultProvider, type Deps } from './logic/session';
 import { Repo } from './storage/repo';
@@ -71,6 +72,7 @@ if (host) {
     },
     native: nativeBridge,
   };
+  listenToBack();
   render(<App deps={deps} />, root);
 }
 

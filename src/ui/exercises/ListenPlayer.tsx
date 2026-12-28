@@ -1,3 +1,4 @@
+import { useBack } from '../../logic/back';
 import './listen.css';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -42,6 +43,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
   const [range, setRange] = useState<Passage | null>(() => passages[0] ?? null);
   const [starts, setStarts] = useState(0);
   const [asking, setAsking] = useState(false);
+  useBack(asking, () => setAsking(false));
   // Read by the audio events, which must see the latest choice.
   const live = useRef({ range, repeat });
   live.current = { range, repeat };

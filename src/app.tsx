@@ -50,6 +50,7 @@ import { suggestRetest } from './domain/retest';
 import { learn, loadTimes, saveTimes } from './domain/genprogress';
 import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
+import { useBack } from './logic/back';
 import { claimReward, completedDays, streakState } from './logic/rewards';
 import { RewardsScreen } from './ui/Reward';
 
@@ -433,7 +434,25 @@ export function App({ deps }: { deps: Deps }) {
 
   if (!ready) return <div class="shell" aria-busy="true" />;
 
-  const showTabs = screen.name === 'home' || screen.name === 'history' || screen.name === 'rewards' || screen.name === 'settings';
+  const showTabs = TABS.some((tab) => tab.name === screen.name);
+
+  // The back button: closes a guide first, then steps back from the screen. On the home screen it is not ours.
+  useBack(screen.name !== 'home', () => {
+    switch (screen.name) {
+      case 'finishing':
+        return;
+      case 'recap':
+        if (screen.intro) return setScreen({ ...screen, intro: false });
+        return setScreen({ name: screen.from === 'history' ? 'history' : 'home' });
+      case 'unbox':
+        void deps.repo.listRewards().then(setRewards);
+        return setScreen({ name: 'home' });
+      default:
+        return setScreen({ name: 'home' });
+    }
+  });
+  useBack(keyHelp, () => setKeyHelp(false));
+  useBack(Boolean(bridge) && setupOpen, () => setSetupOpen(false));
   const done = new Set(completedDays(lessons));
   const state = streakState(summary, lessons, settings);
   const streak = {

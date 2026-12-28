@@ -1,3 +1,4 @@
+import { useBack } from '../logic/back';
 import type { LastLesson } from '../domain/home';
 import type { Card } from '../domain/review';
 import { Markdown } from './Markdown';
@@ -82,6 +83,7 @@ function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | '
 export function Home(props: Props) {
   const { update, day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
   const [dropping, setDropping] = useState(false);
+  useBack(dropping, () => setDropping(false));
   const another = record?.status === 'completed';
   return (
     <div class="screen">

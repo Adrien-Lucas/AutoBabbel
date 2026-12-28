@@ -45,6 +45,8 @@ test('touch a word, confirm to see it, then review it from the home screen', asy
   await expect(page.getByRole('region', { name: 'Révision du vocabulaire' })).toHaveCount(0);
 
   // Still nothing to review after a reload: the word comes back tomorrow.
+  // Going home took the back-button history entry away: let that finish first.
+  await page.waitForFunction(() => history.state?.autobabbel !== 'back');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Révision du vocabulaire' })).toHaveCount(0);
