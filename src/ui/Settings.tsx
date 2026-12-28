@@ -31,8 +31,11 @@ interface Props {
   /** Replaces the data of this device. */
   onImport: (backup: Backup) => Promise<void>;
   reminder: ReminderControls;
-  /** The lesson prepared ahead on GitHub. */
+  /** The lesson prepared ahead on GitHub. Absent inside the Android app, which prepares it itself. */
   prepared?: PreparedControls;
+  /** Inside the Android app: its version, and a newer one when there is. */
+  version?: string;
+  update?: { name: string; url: string };
 }
 
 export interface PreparedControls {
@@ -52,6 +55,8 @@ export interface ReminderControls {
   native?: boolean;
   /** Opens the permissions guide of the Android app. */
   setup?: () => void;
+  /** Inside the Android app: prepares the lesson now, as at the reminder hour. */
+  prepareNow?: () => Promise<void>;
   supported: boolean;
   /** The subscription the sender knows no longer works on this device. */
   stale: boolean;
@@ -160,10 +165,23 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
           </label>
           {reminder.native ? (
             <>
-              <span class="hint">Le téléphone sonne lui-même à cette heure, même sans connexion. Pas de rappel si la leçon du jour est faite, ni les jours de pause.</span>
+              <span class="hint">
+                À cette heure, le téléphone écrit la leçon du jour, app fermée, puis te prévient qu’elle est prête. Sans connexion, il te
+                rappelle seulement la leçon. Rien si elle est déjà faite, ni les jours de pause.
+              </span>
               <button type="button" class="btn ghost" onClick={reminder.setup}>
                 Vérifier les autorisations
               </button>
+              {reminder.prepareNow && (
+                <button
+                  type="button"
+                  class="btn ghost"
+                  disabled={busy}
+                  onClick={() => void run(reminder.prepareNow!, 'Préparation lancée : tu peux quitter l’app, une notification arrive quand la leçon est prête.')}
+                >
+                  Essayer la préparation maintenant
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -260,7 +278,7 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared, version, update }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
   const [syncing, setSyncing] = useState(false);
   const [syncNote, setSyncNote] = useState<SyncStatus | undefined>();
@@ -477,6 +495,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
 
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
 
+      {prepared && (
       <div class="field">
         <label for="github-token">Leçon préparée le matin</label>
         <input
@@ -528,6 +547,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           <span class="hint">Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.</span>
         )}
       </div>
+      )}
 
       <label class="field">
         <span>Centres d’intérêt</span>
@@ -605,6 +625,18 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       </div>
 
       <div class="spacer" />
+
+      {version && (
+        <div class="field">
+          <span>Application</span>
+          <span class="hint">Version {version}.{update ? '' : ' C’est la plus récente connue.'}</span>
+          {update && (
+            <a class="btn ghost" href={update.url} target="_blank" rel="noopener">
+              Télécharger la version {update.name}
+            </a>
+          )}
+        </div>
+      )}
 
       <button type="button" class="btn ghost" onClick={() => void copyDiagnostic()}>
         Copier le diagnostic

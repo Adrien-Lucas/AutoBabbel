@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  # To publish the new APK on the site once it is built.
+  actions: write
 
 concurrency:
   group: android
@@ -38,7 +40,7 @@ jobs:
           # Where the web version is published: the app reads the daily news transcripts there.
           owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           export VITE_SITE_URL="https://$owner.github.io/${GITHUB_REPOSITORY#*/}/"
-          export VITE_GITHUB_REPO="$GITHUB_REPOSITORY"
+          export VITE_APP_VERSION="${{ github.run_number }}"
           npm run build
           npx cap sync android
       - name: Build the APK
@@ -54,9 +56,12 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk autobabbel.apk
           ls -la autobabbel.apk
           notes="Version 0.${{ github.run_number }}, built from ${GITHUB_SHA::7}. Download autobabbel.apk on the phone and open it to install or update."
+          echo '{"code": ${{ github.run_number }}, "name": "0.${{ github.run_number }}"}' > version.json
           if gh release view android --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload android autobabbel.apk --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload android autobabbel.apk version.json --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit android --notes "$notes" --repo "$GITHUB_REPOSITORY"
           else
-            gh release create android autobabbel.apk --title "AutoBabbel pour Android" --notes "$notes" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+            gh release create android autobabbel.apk version.json --title "AutoBabbel pour Android" --notes "$notes" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
           fi
+          # The site carries the APK and its version number: the app looks there for updates.
+          gh workflow run pages.yml --ref "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"

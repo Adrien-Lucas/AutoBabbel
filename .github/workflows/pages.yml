@@ -28,6 +28,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Add the Android app and its version number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/android
+          gh release download android --pattern autobabbel.apk --pattern version.json --dir dist/android --repo "$GITHUB_REPOSITORY" || echo "No Android release yet."
+          ls -la dist/android
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -21,6 +21,7 @@ function fakeBridge(start: Permissions) {
     openAutostart: vi.fn(async () => undefined),
     schedule: vi.fn(async () => undefined),
     test: vi.fn(async () => undefined),
+    prepareNow: vi.fn(async () => undefined),
     share: vi.fn(async () => undefined),
   };
   return bridge;
@@ -87,7 +88,7 @@ describe('inside the Android app', () => {
   it('plans the reminders on the phone at the chosen hour, and none when they are off', async () => {
     const off = fakeBridge(ALL);
     await open(off);
-    await waitFor(() => expect(off.schedule).toHaveBeenCalledWith([], expect.any(String)));
+    await waitFor(() => expect(off.schedule).toHaveBeenCalledWith([]));
     expect(screen.queryByRole('dialog', { name: 'Autorisations de l’app' })).toBeNull();
 
     const on = fakeBridge(ALL);
@@ -97,5 +98,14 @@ describe('inside the Android app', () => {
     // Monday 7:00 first, Tuesday is a day off.
     expect(dates[0]).toEqual(new Date(2027, 0, 4, 7, 0, 0));
     expect(dates[1]).toEqual(new Date(2027, 0, 6, 7, 0, 0));
+  });
+});
+
+describe('update notice', () => {
+  it('links to the newer app', async () => {
+    const { UpdateNotice } = await import('./Home');
+    render(<UpdateNotice update={{ name: '0.12', url: 'https://example.test/app/android/autobabbel.apk' }} />);
+    expect(screen.getByText('Nouvelle version 0.12 disponible.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Mettre à jour' }).getAttribute('href')).toBe('https://example.test/app/android/autobabbel.apk');
   });
 });

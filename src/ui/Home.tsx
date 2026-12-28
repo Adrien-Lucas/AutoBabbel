@@ -14,6 +14,8 @@ import { RewardCard } from './Reward';
 import { StreakCard, type StreakView } from './Streak';
 
 interface Props {
+  /** A newer Android app to download. */
+  update?: { name: string; url: string };
   day: string;
   record?: LessonRecord;
   summary: LearnerSummary;
@@ -76,7 +78,7 @@ function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | '
 }
 
 export function Home(props: Props) {
-  const { day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
+  const { update, day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
   const [dropping, setDropping] = useState(false);
   const another = record?.status === 'completed';
   return (
@@ -88,6 +90,8 @@ export function Home(props: Props) {
           <p class="muted small">{formatDay(day)}</p>
         </div>
       </header>
+
+      {update && <UpdateNotice update={update} />}
 
       {error && (
         <p class="banner error" role="alert">
@@ -314,5 +318,17 @@ function WordOfTheDay({ card }: { card: Card }) {
         </button>
       )}
     </section>
+  );
+}
+
+/** Offers the newer Android app: the link opens in the phone's browser, which downloads the file to install. */
+export function UpdateNotice({ update }: { update: { name: string; url: string } }) {
+  return (
+    <p class="banner update" role="status">
+      <span>Nouvelle version {update.name} disponible.</span>
+      <a class="btn small" href={update.url} target="_blank" rel="noopener">
+        Mettre à jour
+      </a>
+    </p>
   );
 }

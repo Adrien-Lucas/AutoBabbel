@@ -1,0 +1,12 @@
+/* Permissions guide of the Android app */
+.setup { max-height: 92dvh; overflow-y: auto; }
+.setup h2 { margin: 0; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.setup-list li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
+.setup-list li > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; }
+.setup-list .ok { background: var(--green); }
+.setup-list .todo { background: var(--amber); }
+.setup-list p { margin: 2px 0 0; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.setup-actions .btn { width: auto; flex: 1; min-width: 130px; }
+

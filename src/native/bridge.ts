@@ -8,6 +8,8 @@ interface AppSetup {
   status(): Promise<{ battery: boolean; autostart: boolean }>;
   askBattery(): Promise<void>;
   openAutostart(): Promise<void>;
+  plan(options: { times: number[] }): Promise<void>;
+  prepareNow(): Promise<void>;
 }
 /** Written for this app: android/app/src/main/java/.../AppSetupPlugin.java. */
 const AppSetup = registerPlugin<AppSetup>('AppSetup');
@@ -35,15 +37,14 @@ export const bridge: NativeBridge = {
   },
   openAutostart: () => AppSetup.openAutostart(),
 
-  async schedule(dates, body) {
+  async schedule(dates) {
+    // Reminders planned by an earlier version rang without preparing anything.
     const pending = (await LocalNotifications.getPending()).notifications.filter((n) => n.id >= FIRST_ID);
     if (pending.length > 0) await LocalNotifications.cancel({ notifications: pending.map((n) => ({ id: n.id })) });
-    if (dates.length === 0) return;
     await channel();
-    await LocalNotifications.schedule({
-      notifications: dates.map((at, i) => ({ id: FIRST_ID + i, title: TITLE, body, channelId: CHANNEL, schedule: { at, allowWhileIdle: true } })),
-    });
+    await AppSetup.plan({ times: dates.map((d) => d.getTime()) });
   },
+  prepareNow: () => AppSetup.prepareNow(),
   async test() {
     await channel();
     await LocalNotifications.schedule({

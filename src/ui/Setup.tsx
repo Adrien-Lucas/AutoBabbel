@@ -1,3 +1,4 @@
+import './setup.css';
 import { useEffect, useState } from 'preact/hooks';
 import { AUTOSTART_DONE, autostartDone, missing, type NativeBridge, type Permissions } from '../logic/platform';
 import { Icon } from './Icon';

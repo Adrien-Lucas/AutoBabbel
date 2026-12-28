@@ -15,8 +15,10 @@ export interface NativeBridge {
   askBattery(): Promise<void>;
   askExactAlarms(): Promise<void>;
   openAutostart(): Promise<void>;
-  /** Replaces every planned reminder. */
-  schedule(dates: Date[], body: string): Promise<void>;
+  /** Replaces the planned moments at which the phone prepares the lesson and rings. */
+  schedule(dates: Date[]): Promise<void>;
+  /** Prepares the lesson now, as the phone does at the reminder hour, to try it. */
+  prepareNow(): Promise<void>;
   /** Shows a reminder a few seconds from now. */
   test(): Promise<void>;
   /** Hands a file to another app: Drive, mail, the file manager. */
@@ -39,8 +41,17 @@ export function nativeBridge(): Promise<NativeBridge> | undefined {
 
 /** Where the web version lives: the Android app reads the news transcripts published there. */
 export const SITE_URL: string = (import.meta.env.VITE_SITE_URL as string | undefined) ?? '';
-/** `owner/repo` the Android app was built from, for the optional link to GitHub. */
-export const BUILT_FROM: string = (import.meta.env.VITE_GITHUB_REPO as string | undefined) ?? '';
+/** Build number of the Android app, 0 elsewhere. */
+export const APP_VERSION: number = Number(import.meta.env.VITE_APP_VERSION ?? 0) || 0;
+
+/** What the page tells the phone when it runs unseen, at the reminder hour. */
+export interface BackgroundHost {
+  done(result: string): void;
+}
+export function backgroundHost(): BackgroundHost | undefined {
+  const host = (globalThis as { AutoBabbelHost?: BackgroundHost }).AutoBabbelHost;
+  return host && typeof location !== 'undefined' && location.hash === '#prepare' ? host : undefined;
+}
 
 export const AUTOSTART_DONE = 'autobabbel:autostart-done';
 

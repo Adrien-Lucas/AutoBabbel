@@ -1,5 +1,6 @@
-import { reminderDates } from './domain/schedule';
-import { autostartDone, missing, type NativeBridge } from './logic/platform';
+import { APP_VERSION, SITE_URL, autostartDone, missing, type NativeBridge } from './logic/platform';
+import { withGenerationLock } from './logic/lock';
+import type { Update } from './logic/update';
 import { loadPlayers } from './ui/exercises/ExerciseView';
 import { lastLesson, wordOfTheDay } from './domain/home';
 import type { Focus } from './domain/focus';
@@ -10,7 +11,7 @@ import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './do
 import { Review } from './ui/Review';
 import { playSound } from './ui/sounds';
 import { readAiErrors } from './ai/provider';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { dayKey } from './domain/day';
 import {
   DEFAULT_SETTINGS,
@@ -110,6 +111,8 @@ export function App({ deps }: { deps: Deps }) {
   /** The words of the review in progress, fixed when it starts. */
   const [session, setSession] = useState<Card[]>([]);
   const [reminderStale, setReminderStale] = useState(false);
+  const generatingRef = useRef(false);
+  generatingRef.current = generating;
   const [claiming, setClaiming] = useState(false);
   const [rewardError, setRewardError] = useState<string | undefined>();
   /** Inside the Android app: the bridge to the phone, and whether its permissions guide is open. */
@@ -156,13 +159,24 @@ export function App({ deps }: { deps: Deps }) {
 
   // Inside the Android app the phone itself rings: reminders are planned again whenever what they depend on changes.
   const doneToday = lessons.some((l) => l.lesson.day === day && l.status === 'completed');
-  const viaGitHub = settings.githubToken.trim() !== '';
   useEffect(() => {
     if (!bridge || !ready) return;
-    // A lesson prepared on GitHub is ready about half an hour into the chosen hour.
-    const dates = reminderDates(settings, deps.now(), doneToday, viaGitHub ? 30 : 0);
-    void bridge.schedule(dates, 'Ta leçon du jour t’attend.').catch(() => undefined);
-  }, [bridge, ready, day, doneToday, viaGitHub, settings.reminder.enabled, settings.reminder.hour, settings.breakDays.join(), JSON.stringify(settings.breaks)]);
+    void import('./domain/schedule').then((m) => bridge.schedule(m.reminderDates(settings, deps.now(), doneToday))).catch(() => undefined);
+  }, [bridge, ready, day, doneToday, settings.reminder.enabled, settings.reminder.hour, settings.breakDays.join(), JSON.stringify(settings.breaks)]);
+
+  // A lesson the phone wrote while the app was closed or behind shows as soon as the app is back in front.
+  const [update, setUpdate] = useState<Update | undefined>();
+  useEffect(() => {
+    if (!bridge) return;
+    const back = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!generatingRef.current) void load();
+      void import('./logic/update').then((m) => m.checkUpdate(SITE_URL, APP_VERSION)).then(setUpdate);
+    };
+    back();
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [bridge, load]);
 
   // A lesson prepared ahead is looked for at start and whenever the app comes back to the front.
   useEffect(() => {
@@ -212,13 +226,13 @@ export function App({ deps }: { deps: Deps }) {
       setPhase(p);
     };
     try {
-      const next = await generateToday(deps, onPhase, {
+      const next = await withGenerationLock(() => generateToday(deps, onPhase, {
         focus,
         onWritten: (n) => {
           chars = n;
           setWritten(n / expected);
         },
-      });
+      }));
       setRecord(next);
       if (!focus) saveLessonChars(chars);
       if (wrote && kind === 'ai') {
@@ -374,6 +388,7 @@ export function App({ deps }: { deps: Deps }) {
         config: async () => '',
         test: () => bridge.test(),
         setup: () => setSetupOpen(true),
+        prepareNow: () => bridge.prepareNow(),
       }
     : {
     supported: remindersSupported(),
@@ -420,6 +435,7 @@ export function App({ deps }: { deps: Deps }) {
       {bridge && setupOpen && Setup && <Setup bridge={bridge} onClose={() => setSetupOpen(false)} />}
       {screen.name === 'home' && (
         <Home
+          update={update}
           day={day}
           record={record}
           summary={summary}
@@ -581,7 +597,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} prepared={prepared} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} prepared={bridge ? undefined : prepared} version={bridge && APP_VERSION ? `0.${APP_VERSION}` : undefined} update={update} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

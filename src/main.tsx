@@ -1,4 +1,4 @@
-import { BUILT_FROM, SITE_URL, isNative, nativeBridge } from './logic/platform';
+import { SITE_URL, backgroundHost, isNative, nativeBridge } from './logic/platform';
 import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
 import { fetchClips, warmClips } from './domain/listening';
@@ -23,10 +23,30 @@ function showError(detail: unknown) {
   }
   box.textContent = `Erreur interne — ${text}`;
 }
-window.addEventListener('error', (event) => showError(event.error ?? event.message));
+// Unseen, an error has nobody to read it: the phone is told the lesson is not ready.
+window.addEventListener('error', (event) => (backgroundHost() ? backgroundHost()!.done('waiting') : showError(event.error ?? event.message)));
 window.addEventListener('unhandledrejection', (event) => showError(event.reason));
 
-if (location.hash === '#gallery') {
+// At the reminder hour the Android app loads this page unseen: it writes the lesson and reports, nothing else.
+const host = backgroundHost();
+
+if (host) {
+  const deps: Deps = {
+    repo: new Repo(new IdbStore()),
+    provider: defaultProvider,
+    now: () => new Date(),
+    clips: fetchClips,
+    warm: warmClips,
+    news: fetchNews,
+    transcript: (id) => fetchTranscript(id, SITE_URL),
+  };
+  void import('./logic/background')
+    .then((m) => m.prepareInBackground(deps))
+    .then(
+      (result) => host.done(result),
+      () => host.done('waiting'),
+    );
+} else if (location.hash === '#gallery') {
   // Development aid: every exercise in every state on one page.
   void import('./ui/Gallery').then(({ Gallery }) => render(<Gallery />, root));
 } else {
@@ -40,8 +60,8 @@ if (location.hash === '#gallery') {
     // Transcripts are published daily on the site: the copies packed in the Android app would be stale.
     transcript: (id) => fetchTranscript(id, isNative() ? SITE_URL : ''),
     remote: (settings) => {
-      // The web version reads its repository from its address; the Android app was told at build time.
-      const repo = isNative() ? BUILT_FROM || undefined : repoFromLocation(location);
+      // The Android app prepares its lessons itself and keeps nothing on GitHub.
+      const repo = isNative() ? undefined : repoFromLocation(location);
       const token = settings.githubToken.trim();
       return repo && token ? githubRemote(token, repo) : undefined;
     },
@@ -51,7 +71,7 @@ if (location.hash === '#gallery') {
 }
 
 // The Android app carries its own files: no service worker there.
-if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && !isNative() && !host && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('./sw.js');
   });

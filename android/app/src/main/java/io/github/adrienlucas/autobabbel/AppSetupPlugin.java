@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -93,5 +94,26 @@ public class AppSetupPlugin extends Plugin {
         screens[AUTOSTART_SCREENS.length] = appDetails();
         if (open(screens)) call.resolve();
         else call.reject("No autostart screen on this phone");
+    }
+
+    /** Replaces the moments at which the lesson is prepared and the reminder shown. */
+    @PluginMethod
+    public void plan(PluginCall call) {
+        JSArray list = call.getArray("times", new JSArray());
+        long[] times = new long[list.length()];
+        for (int i = 0; i < times.length; i++) times[i] = list.optLong(i, 0);
+        Prepare.plan(getContext(), times);
+        call.resolve();
+    }
+
+    /** Prepares the lesson now, to try what happens at the reminder hour. */
+    @PluginMethod
+    public void prepareNow(PluginCall call) {
+        try {
+            getContext().startForegroundService(new Intent(getContext(), PrepareService.class));
+            call.resolve();
+        } catch (Exception refused) {
+            call.reject("Android refused to start the preparation");
+        }
     }
 }
