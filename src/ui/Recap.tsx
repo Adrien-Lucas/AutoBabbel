@@ -1,3 +1,6 @@
+import { useState } from 'preact/hooks';
+import type { Revealed } from '../logic/words';
+import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { Confetti } from './Confetti';
 import { isMilestone } from '../domain/streak';
 import { describeExpected, describeQuestion } from '../domain/describe';
@@ -18,9 +21,14 @@ interface Props {
   streak?: number;
   /** The lesson was just finished: celebrate. */
   celebrate?: boolean;
+  /** Today's reward is still wrapped: opens it. */
+  onGift?: () => void;
+  /** Shows what a touched Swedish word means, as in a lesson. */
+  onReveal?: (word: string, context: string) => Promise<Revealed>;
 }
 
-export function RecapScreen({ record, onClose, closeLabel, reward, streak, celebrate }: Props) {
+export function RecapScreen({ record, onClose, closeLabel, reward, streak, celebrate, onReveal, onGift }: Props) {
+  const [picked, setPicked] = useState<Picked | null>(null);
   const { recap, lesson } = record;
   const { correct, total } = score(record);
   if (!recap) return null;
@@ -29,7 +37,18 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
   return (
     <>
       {celebrate && <Confetti pieces={streak !== undefined && isMilestone(streak) ? 90 : 40} />}
-      <div class="screen">
+      {picked && onReveal && <WordSheet key={`${picked.word}|${picked.context}`} picked={picked} onReveal={onReveal} onClose={() => setPicked(null)} />}
+      <div
+        class="screen"
+        onClick={
+          onReveal
+            ? (e) => {
+                const word = pickWord(e.target, e.clientX, e.clientY);
+                if (word) setPicked(word);
+              }
+            : undefined
+        }
+      >
         <div>
           <p class="muted small">{formatDay(lesson.day)}</p>
           <h1 class="screen-title">{lesson.title}</h1>
@@ -130,9 +149,21 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
         </details>
       </div>
       <footer class="player-foot">
-        <button type="button" class="btn" onClick={onClose}>
-          {closeLabel}
-        </button>
+        {onGift ? (
+          <>
+            <button type="button" class="btn gift" onClick={onGift}>
+              <Icon name="gift" size={22} />
+              {(streak ?? 0) > 0 ? 'Récupérer ma récompense de série !' : 'Récupérer ma récompense !'}
+            </button>
+            <button type="button" class="link" onClick={onClose}>
+              {closeLabel}
+            </button>
+          </>
+        ) : (
+          <button type="button" class="btn" onClick={onClose}>
+            {closeLabel}
+          </button>
+        )}
       </footer>
     </>
   );

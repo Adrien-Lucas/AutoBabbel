@@ -23,13 +23,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const passages = [{ from: 56, to: 200, label: '0:56 – 3:20' }];
-const segments = [
-  { from: 0, to: 60, label: '1' },
-  { from: 60, to: 130, label: '2' },
-  { from: 130, to: 300, label: '3' },
-];
 function mount(onSkip?: () => void) {
-  const { container } = render(<ListenPlayer id="sr-1" src="a.mp3" seconds={300} long passages={passages} segments={segments} onSkip={onSkip} />);
+  const { container } = render(<ListenPlayer id="sr-1" src="a.mp3" seconds={300} long passages={passages} onSkip={onSkip} />);
   const audio = container.querySelector('audio')!;
   const at = (seconds: number) => {
     audio.currentTime = seconds;
@@ -39,9 +34,10 @@ function mount(onSkip?: () => void) {
 }
 
 describe('listening player', () => {
-  it('plays a passage of the exercise alone, from its start, and stops at its end', () => {
+  it('starts on the first passage of the exercise, and stops at its end', () => {
     const { audio, at } = mount();
-    fireEvent.click(screen.getByRole('button', { name: '0:56 – 3:20' }));
+    expect(screen.getByRole('button', { name: '0:56 – 3:20' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Écouter' }));
     expect(audio.currentTime).toBe(56);
     expect(play).toHaveBeenCalledTimes(1);
     at(120);
@@ -61,17 +57,16 @@ describe('listening player', () => {
     expect(audio.currentTime).toBe(56);
   });
 
-  it('plays one sentence alone, then the whole again', () => {
-    const { audio, at } = mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Phrase 2, à 1:00' }));
-    expect(audio.currentTime).toBe(60);
-    at(130.1);
-    expect(audio.currentTime).toBe(130);
-    // The whole recording is given back on request.
+  it('gives the whole recording back on request, and shows no sentence to pick', () => {
+    const { audio, at, container } = mount();
+    expect(container.querySelector('.seg, .tick, .listen-strip')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tout écouter' }));
     expect(screen.queryByRole('button', { name: /Tout écouter/ })).toBeNull();
     at(250);
     expect(audio.currentTime).toBe(250);
+    // The passage can be picked again.
+    fireEvent.click(screen.getByRole('button', { name: '0:56 – 3:20' }));
+    expect(audio.currentTime).toBe(56);
   });
 
   it('moves with the position slider and the jump buttons', () => {

@@ -11,7 +11,7 @@ import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
 import { buildLessonContext } from '../domain/summary';
 import { parseLesson } from '../domain/validate';
 import { SR_EPISODES } from '../domain/news.fixture';
-import { completeLesson, dropLesson, generateToday, type Deps } from './session';
+import { completeLesson, dropLesson, generateToday, type Deps, defaultProvider } from './session';
 
 const PLAN = {
   assessment: 'Tu confonds encore en et ett : on y revient avec le thème du café.',
@@ -455,14 +455,25 @@ describe('an interrupted generation', () => {
   });
 });
 
-describe('the model', () => {
-  it('is Sonnet unless Opus is chosen, also for settings saved before the choice existed', async () => {
-    const { modelId } = await import('../domain/types');
-    expect(modelId(undefined)).toBe('claude-sonnet-5-6');
-    expect(modelId('sonnet')).toBe('claude-sonnet-5-6');
-    expect(modelId('opus')).toBe('claude-opus-5-5');
+describe('the AI service', () => {
+  it('is Claude for settings saved before the choice existed', async () => {
     const repo = new Repo(new MemoryStore());
     await repo.saveSettings({ apiKey: 'k' } as never);
-    expect((await repo.loadSettings()).model).toBe('sonnet');
+    const settings = await repo.loadSettings();
+    expect(settings.provider).toBe('claude');
+    expect(defaultProvider(settings).name).toBe('claude');
+    expect(defaultProvider({ ...settings, provider: 'deepseek' }).name).toBe('deepseek');
+    expect(defaultProvider({ ...settings, provider: 'openai' }).name).toBe('openai');
+    expect(defaultProvider({ ...settings, apiKey: ' ' }).name).toBe('demo');
+  });
+
+  it('keeps each service’s key when switching', async () => {
+    const { switchService, DEFAULT_SETTINGS } = await import('../domain/types');
+    const claude = { ...DEFAULT_SETTINGS, apiKey: 'sk-ant-1' };
+    const deepseek = switchService(claude, 'deepseek');
+    expect(deepseek).toMatchObject({ provider: 'deepseek', apiKey: '' });
+    const back = switchService({ ...deepseek, apiKey: 'sk-ds' }, 'claude');
+    expect(back).toMatchObject({ provider: 'claude', apiKey: 'sk-ant-1' });
+    expect(switchService(back, 'deepseek').apiKey).toBe('sk-ds');
   });
 });

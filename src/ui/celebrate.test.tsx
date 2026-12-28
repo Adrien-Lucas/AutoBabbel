@@ -1,0 +1,65 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiError } from '../ai/provider';
+import type { Reward } from '../domain/reward';
+import { StreakIntro, Unbox } from './Celebrate';
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const reward = { day: '2027-01-04', kind: 'fact', title: 'Fika', sv: 'Fika är en paus.', fr: 'Le fika est une pause.', streak: 3, milestone: false, createdAt: '' } as unknown as Reward;
+
+describe('streak celebration', () => {
+  it('counts up from yesterday’s streak to today’s, then leads to the recap', () => {
+    vi.useFakeTimers();
+    const onContinue = vi.fn();
+    render(<StreakIntro streak={4} onContinue={onContinue} />);
+    expect(screen.getByTestId('streak-intro-count').textContent).toContain('3');
+    expect(document.querySelector('.big-flame.lit')).toBeNull();
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(screen.getByTestId('streak-intro-count').textContent).toBe('4jours de suite');
+    expect(document.querySelector('.big-flame.lit')).not.toBeNull();
+    expect(screen.getByText('Ta série continue. Bien joué !')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mon bilan' }));
+    expect(onContinue).toHaveBeenCalled();
+  });
+
+  it('marks a milestone and a first day', () => {
+    vi.useFakeTimers();
+    render(<StreakIntro streak={7} onContinue={vi.fn()} />);
+    expect(screen.getByText('Palier atteint : 7 jours !')).toBeTruthy();
+    cleanup();
+    render(<StreakIntro streak={1} onContinue={vi.fn()} />);
+    expect(screen.getByText('Ta série commence aujourd’hui.')).toBeTruthy();
+  });
+});
+
+describe('reward unboxing', () => {
+  it('writes the reward only when the present is opened, then shows it', async () => {
+    const load = vi.fn(async () => reward);
+    const onDone = vi.fn();
+    render(<Unbox streak={3} load={load} sound={false} onDone={onDone} />);
+    expect(screen.getByText('Série de 3 jours : voici ton cadeau.')).toBeTruthy();
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.queryByText('Fika')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));
+    expect(await screen.findByText('Ça s’ouvre…')).toBeTruthy();
+    expect(await screen.findByText('Fika', undefined, { timeout: 3000 })).toBeTruthy();
+    expect(load).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter à ma collection' }));
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it('says why when the reward cannot be written, and lets retry or leave', async () => {
+    const load = vi.fn<() => Promise<Reward | undefined>>().mockRejectedValueOnce(new AiError('Connexion impossible. Vérifie ton réseau.')).mockResolvedValue(reward);
+    const onDone = vi.fn();
+    render(<Unbox streak={0} load={load} sound={false} onDone={onDone} />);
+    expect(screen.getByText('Leçon bonus : voici ton cadeau.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));
+    expect((await screen.findByRole('alert', undefined, { timeout: 3000 })).textContent).toContain('Connexion impossible');
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    await waitFor(() => expect(screen.getByText('Fika')).toBeTruthy(), { timeout: 3000 });
+  });
+});

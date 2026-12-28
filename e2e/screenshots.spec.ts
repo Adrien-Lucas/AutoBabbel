@@ -88,6 +88,10 @@ test('app walkthrough', async ({ page }) => {
   await answer(page, LESSON, 'right');
   await shot(page, '12e-free-writing-graded');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await expect(page.getByTestId('streak-intro-count')).toContainText('1');
+  await page.waitForTimeout(1600);
+  await shot(page, '12f-streak');
+  await page.getByRole('button', { name: 'Voir mon bilan' }).click();
   await expect(page.getByTestId('recap-summary')).toBeVisible();
   await shot(page, '13-recap');
   const size = page.viewportSize()!;
@@ -96,7 +100,13 @@ test('app walkthrough', async ({ page }) => {
   await shot(page, '14-recap-full');
   await page.setViewportSize(size);
 
-  await page.getByRole('button', { name: 'Terminer' }).click();
+  await page.getByRole('button', { name: /Récupérer ma récompense/ }).click();
+  await shot(page, '14b-present');
+  await page.getByRole('button', { name: 'Ouvrir le cadeau' }).click({ force: true });
+  await expect(page.locator('.unboxed .reward')).toBeVisible();
+  await page.waitForTimeout(900);
+  await shot(page, '14c-reward-unboxed');
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
   await shot(page, '15-home-done');
   await page.setViewportSize({ width: size.width, height: 1500 });
   await shot(page, '15b-home-streak-full');

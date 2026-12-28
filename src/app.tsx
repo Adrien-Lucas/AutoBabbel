@@ -56,7 +56,9 @@ import { RewardsScreen } from './ui/Reward';
 type Screen =
   | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'progress' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
   | { name: 'test-result'; result: PlacementResult }
-  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number };
+  /** `intro`: the streak celebration still covers the recap. `gift`: today's reward is still to open. */
+  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number; intro?: boolean; gift?: boolean }
+  | { name: 'unbox'; streak: number };
 
 const TABS: { name: 'home' | 'history' | 'progress' | 'rewards' | 'settings'; label: string; icon: IconName }[] = [
   { name: 'home', label: 'Leçon', icon: 'home' },
@@ -118,6 +120,13 @@ export function App({ deps }: { deps: Deps }) {
   /** Inside the Android app: the bridge to the phone, and whether its permissions guide is open. */
   const [bridge, setBridge] = useState<NativeBridge | undefined>();
   const [setupOpen, setSetupOpen] = useState(false);
+  const [KeySetup, setKeySetup] = useState<typeof import('./ui/KeySetup').KeySetup | null>(null);
+  const [keyHelp, setKeyHelp] = useState(false);
+  const [Celebrate, setCelebrate] = useState<typeof import('./ui/Celebrate') | null>(null);
+  const openKeyHelp = () => {
+    setKeyHelp(true);
+    void import('./ui/KeySetup').then((m) => setKeySetup(() => m.KeySetup));
+  };
   const [Setup, setSetup] = useState<typeof import('./ui/Setup').Setup | null>(null);
   useEffect(() => {
     void deps.native?.()?.then(async (b) => {
@@ -267,6 +276,7 @@ export function App({ deps }: { deps: Deps }) {
     if (!record) return;
     if (settings.sound) playSound('done');
     setScreen({ name: 'finishing' });
+    void import('./ui/Celebrate').then((m) => setCelebrate(m));
     const done = await completeLesson(deps, record);
     setRecord(done);
     const sum = await deps.repo.loadSummary();
@@ -275,16 +285,12 @@ export function App({ deps }: { deps: Deps }) {
     setLessons(all);
     setCards(await deps.repo.loadCards(dayKey(deps.now())));
     void sendDossier(deps).then(() => sendBackup(deps));
-    // The reward is a bonus: a failure here never blocks the recap, and it can be claimed from the home screen.
-    try {
-      await claimReward(deps);
-      setRewards(await deps.repo.listRewards());
-    } catch {
-      // Left for the home screen.
-    }
     const today = dayKey(deps.now());
     const state = streakState(sum, all, settings);
-    setScreen({ name: 'recap', record: done, from: 'lesson', streak: state.lastDay === today ? currentStreak(state, today, settings) : 0 });
+    const streak = state.lastDay === today ? currentStreak(state, today, settings) : 0;
+    // The reward is opened by hand after the recap; a second lesson the same day has none left.
+    const gift = !(await deps.repo.loadReward(today));
+    setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift });
   };
 
   const claim = async () => {
@@ -356,6 +362,13 @@ export function App({ deps }: { deps: Deps }) {
       pushes: await deps.repo.loadPushLog(),
       today: (await deps.repo.loadLesson(dayKey(deps.now()))) ?? null,
     });
+
+  /** Shows what a touched Swedish word means, which puts it in the reviews. */
+  const reveal = async (lesson: LessonRecord['lesson'], word: string, context: string) => {
+    const revealed = await revealWord(deps, lesson, word, context);
+    if (revealed.added) setCards(await deps.repo.loadCards(day));
+    return revealed;
+  };
 
   const changeSettings = (next: Settings) => {
     setSettings(next);
@@ -432,9 +445,11 @@ export function App({ deps }: { deps: Deps }) {
 
   return (
     <div class="shell">
+      {keyHelp && KeySetup && <KeySetup settings={settings} onSave={changeSettings} onClose={() => setKeyHelp(false)} />}
       {bridge && setupOpen && Setup && <Setup bridge={bridge} onClose={() => setSetupOpen(false)} />}
       {screen.name === 'home' && (
         <Home
+          onKeyHelp={openKeyHelp}
           update={update}
           day={day}
           record={record}
@@ -477,11 +492,7 @@ export function App({ deps }: { deps: Deps }) {
           onFinish={finish}
           sound={settings.sound}
           onConverse={(exercise, lines) => converseLine(deps, record.lesson, exercise, lines)}
-          onReveal={async (word, context) => {
-            const revealed = await revealWord(deps, record.lesson, word, context);
-            if (revealed.added) setCards(await deps.repo.loadCards(day));
-            return revealed;
-          }}
+          onReveal={(word, context) => reveal(record.lesson, word, context)}
           onExit={() => setScreen({ name: 'home' })}
         />
       )}
@@ -556,11 +567,34 @@ export function App({ deps }: { deps: Deps }) {
           record={screen.record}
           reward={rewards.find((r) => r.day === screen.record.lesson.day)}
           streak={screen.streak}
-          celebrate={screen.from === 'lesson'}
+          celebrate={screen.from === 'lesson' && !screen.intro}
+          onGift={screen.gift ? () => setScreen({ name: 'unbox', streak: screen.streak ?? 0 }) : undefined}
+          onReveal={(word, context) => reveal(screen.record.lesson, word, context)}
           closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
           onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
         />
       )}
+
+      {screen.name === 'recap' && screen.intro && Celebrate && (
+        <Celebrate.StreakIntro streak={screen.streak ?? 0} onContinue={() => setScreen({ ...screen, intro: false })} />
+      )}
+
+      {screen.name === 'unbox' &&
+        (Celebrate ? (
+          <Celebrate.Unbox
+            streak={screen.streak}
+            sound={settings.sound}
+            load={() => claimReward(deps)}
+            onDone={async () => {
+              setRewards(await deps.repo.listRewards());
+              setScreen({ name: 'home' });
+            }}
+          />
+        ) : (
+          <div class="loading" role="status">
+            <div class="spinner" />
+          </div>
+        ))}
 
       {screen.name === 'history' && (
         <HistoryScreen
@@ -597,7 +631,7 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
 
-      {screen.name === 'settings' && SettingsScreen && <SettingsScreen reminder={reminder} prepared={bridge ? undefined : prepared} version={bridge && APP_VERSION ? `0.${APP_VERSION}` : undefined} update={update} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
+      {screen.name === 'settings' && SettingsScreen && <SettingsScreen onKeyHelp={openKeyHelp} reminder={reminder} prepared={bridge ? undefined : prepared} version={bridge && APP_VERSION ? `0.${APP_VERSION}` : undefined} update={update} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
         <nav class="tabs" aria-label="Navigation">

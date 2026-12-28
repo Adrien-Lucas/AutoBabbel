@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, body, footer, playThrough, reload, start } from './helpers';
+import { answer, body, footer, playThrough, reload, start, passStreak, unwrap } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('generate, play a perfect lesson, read the recap', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('lundi 5 janvier')).toBeVisible();
-  await expect(page.getByText(/Mode démo/)).toBeVisible();
+  await expect(page.getByText(/Aucune IA n’est branchée/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByRole('heading', { name: FIRST })).toBeVisible();
@@ -54,12 +54,22 @@ test('mistakes are corrected on the spot and listed in the recap', async ({ page
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(body(page)).not.toHaveAttribute('data-exercise', id);
   }
+  await passStreak(page);
 
   await expect(page.getByLabel('Score : 7 sur 11')).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(4);
   await expect(page.locator('.mistake').nth(2)).toContainText('Je viens de France.');
   await expect(page.locator('.mistake').nth(2)).toContainText('Jag kommer från Frankrike');
   await expect(page.getByText('Pour progresser')).toBeVisible();
+
+  // A Swedish word of a correction can be touched and revealed, as in a lesson.
+  await page.locator('.mistake .expected').first().click({ position: { x: 14, y: 10 } });
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toContainText('Tack');
+  await sheet.getByRole('button', { name: 'Révéler' }).click();
+  await expect(page.getByTestId('word-meaning')).toHaveText('merci');
+  await sheet.getByRole('button', { name: 'Continuer' }).click();
+  await expect(sheet).toHaveCount(0);
   await expect(page.locator('.tag')).toContainText([FIRST]);
 
   await page.getByText('Toutes tes réponses').click();
@@ -241,6 +251,7 @@ test('open answers are graded on the spot: wrong, corrected, and accepted free t
   await check.click();
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'correct');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
 
   await expect(page.getByLabel('Score : 10 sur 11')).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(1);
@@ -255,8 +266,7 @@ test('a streak builds day after day, with a reward each day and a calendar', asy
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, FIRST, () => 'right');
   await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
-  await expect(page.getByRole('heading', { name: 'Fika', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Terminer' }).click();
+  await unwrap(page, 'Fika');
   await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
   await expect(page.getByLabel('Récompense du jour')).toContainText('Fika är en paus');
 
@@ -268,7 +278,7 @@ test('a streak builds day after day, with a reward each day and a calendar', asy
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, SECOND, () => 'right');
   await expect(page.getByTestId('recap-streak')).toHaveText('Série de 2 jours');
-  await page.getByRole('button', { name: 'Terminer' }).click();
+  await unwrap(page);
   await expect(page.getByTestId('streak-count')).toHaveText('2 jours');
   await expect(page.locator('.cal-day.done')).toHaveCount(2);
 
@@ -310,7 +320,7 @@ test('break days protect the streak', async ({ page }) => {
 test('data can be exported to a file and restored after a wipe', async ({ page }) => {
   await start(page);
   await playThrough(page, FIRST, () => 'right');
-  await page.getByRole('button', { name: 'Terminer' }).click();
+  await unwrap(page, 'Fika');
   await page.getByRole('button', { name: 'Réglages' }).click();
   await page.getByLabel('Clé API Claude').fill('sk-ant-secret-key');
 

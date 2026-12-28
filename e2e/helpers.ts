@@ -147,6 +147,15 @@ export async function playThrough(page: Page, lessonTitle: string, strategy: (id
     await expect(body(page)).not.toHaveAttribute('data-exercise', id);
   }
   await expect(page.getByTestId('recap-summary')).toBeVisible();
+  await passStreak(page);
+}
+
+/** After a lesson the streak is celebrated over the recap: moves on to the recap itself. */
+export async function passStreak(page: Page) {
+  await page.getByTestId('recap-summary').waitFor({ state: 'attached' });
+  const intro = page.getByRole('button', { name: 'Voir mon bilan' });
+  if (await intro.isVisible()) await intro.click();
+  await expect(intro).toHaveCount(0);
 }
 
 // ---- Placement test (demo mode) ----
@@ -186,4 +195,15 @@ export async function answerStage(page: Page, strategy: Strategy, count = 4) {
       await expect(body(page)).not.toHaveAttribute('data-exercise', id);
     }
   }
+}
+
+/** From the recap: unwraps the reward of the day, checks its title when given, and puts it in the collection. */
+export async function unwrap(page: Page, title?: string) {
+  await page.getByRole('button', { name: /Récupérer ma récompense/ }).click();
+  await expect(page.locator('.reward')).toHaveCount(0);
+  // The present never stops moving: no waiting for it to hold still.
+  await page.getByRole('button', { name: 'Ouvrir le cadeau' }).click({ force: true });
+  await expect(page.locator('.unboxed .reward')).toBeVisible();
+  if (title) await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
 }

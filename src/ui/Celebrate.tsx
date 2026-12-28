@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'preact/hooks';
+import type { Reward } from '../domain/reward';
+import { isMilestone } from '../domain/streak';
+import { Confetti } from './Confetti';
+import { Icon } from './Icon';
+import { RewardCard } from './Reward';
+import { playSound } from './sounds';
+import './celebrate.css';
+
+/** Opens the end of a lesson on the streak: the flame lights up and the count goes up by one. */
+export function StreakIntro({ streak, onContinue }: { streak: number; onContinue: () => void }) {
+  const [shown, setShown] = useState(Math.max(0, streak - 1));
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(streak), 900);
+    return () => clearTimeout(timer);
+  }, [streak]);
+  const landed = shown === streak;
+  const milestone = isMilestone(streak);
+
+  return (
+    <div class="celebrate" role="dialog" aria-label="Ta série">
+      {landed && <Confetti pieces={milestone ? 110 : 45} />}
+      <div class={`big-flame ${landed ? 'lit' : ''}`}>
+        <i class="halo" />
+        <Icon name="flame" size={132} />
+      </div>
+      <p class="streak-count" data-testid="streak-intro-count" aria-live="polite">
+        <b key={shown}>{shown}</b>
+        <span>jour{streak > 1 ? 's' : ''} de suite</span>
+      </p>
+      <p class="celebrate-line">
+        {milestone ? `Palier atteint : ${streak} jours !` : streak === 1 ? 'Ta série commence aujourd’hui.' : 'Ta série continue. Bien joué !'}
+      </p>
+      <button type="button" class="btn" onClick={onContinue}>
+        Voir mon bilan
+      </button>
+    </div>
+  );
+}
+
+interface UnboxProps {
+  streak: number;
+  /** Writes the reward of the day. */
+  load: () => Promise<Reward | undefined>;
+  sound: boolean;
+  onDone: () => void;
+}
+
+/** The reward as a present to open: it shakes, bursts open, and the reward comes out. */
+export function Unbox({ streak, load, sound, onDone }: UnboxProps) {
+  const [step, setStep] = useState<'closed' | 'opening' | 'open' | 'failed'>('closed');
+  const [reward, setReward] = useState<Reward | undefined>();
+  const [error, setError] = useState('');
+
+  const open = async () => {
+    if (step === 'opening' || step === 'open') return;
+    setStep('opening');
+    // The present shakes at least this long, and for as long as the reward takes to arrive.
+    const shaken = new Promise((resolve) => setTimeout(resolve, 1400));
+    try {
+      const got = await load();
+      await shaken;
+      if (!got) throw new Error('none');
+      setReward(got);
+      setStep('open');
+      if (sound) playSound('done');
+    } catch (e) {
+      setError(e instanceof Error && e.name === 'AiError' ? e.message : 'La récompense n’a pas pu être écrite.');
+      setStep('failed');
+    }
+  };
+
+  return (
+    <div class="celebrate unbox" role="dialog" aria-label="Ta récompense">
+      {step === 'open' && <Confetti pieces={isMilestone(streak) ? 120 : 70} />}
+      {step !== 'open' && (
+        <>
+          <p class="celebrate-line">{streak > 0 ? `Série de ${streak} jour${streak > 1 ? 's' : ''} : voici ton cadeau.` : 'Leçon bonus : voici ton cadeau.'}</p>
+          <button type="button" class={`present ${step}`} aria-label="Ouvrir le cadeau" disabled={step === 'opening'} onClick={() => void open()}>
+            <i class="glow" />
+            <i class="lid" />
+            <i class="box" />
+            <i class="ribbon" />
+          </button>
+          {step === 'closed' && <p class="muted">Touche le cadeau pour l’ouvrir.</p>}
+          {step === 'opening' && <p class="muted" role="status">Ça s’ouvre…</p>}
+          {step === 'failed' && (
+            <>
+              <p class="banner error" role="alert">
+                {error} Elle t’attend sur l’écran d’accueil.
+              </p>
+              <button type="button" class="btn" onClick={() => void open()}>
+                Réessayer
+              </button>
+              <button type="button" class="btn ghost" onClick={onDone}>
+                Plus tard
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {step === 'open' && reward && (
+        <>
+          <div class="unboxed">
+            <RewardCard reward={reward} />
+          </div>
+          <button type="button" class="btn green" onClick={onDone}>
+            Ajouter à ma collection
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

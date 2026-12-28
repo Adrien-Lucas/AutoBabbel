@@ -21,6 +21,8 @@ export interface NativeBridge {
   prepareNow(): Promise<void>;
   /** Shows a reminder a few seconds from now. */
   test(): Promise<void>;
+  /** One web request made by the phone itself, which the browser's cross-site rules do not hold back. */
+  http(method: 'GET' | 'POST', url: string, headers: Record<string, string>, body?: unknown): Promise<{ status: number; body: unknown }>;
   /** Hands a file to another app: Drive, mail, the file manager. */
   share(name: string, text: string): Promise<void>;
 }

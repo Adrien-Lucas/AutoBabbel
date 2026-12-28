@@ -1,3 +1,4 @@
+import './listen.css';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clock, type Passage } from '../../domain/passages';
@@ -18,10 +19,6 @@ interface Props {
   head?: ComponentChildren;
   /** The passages the exercise asks to listen to. */
   passages?: Passage[];
-  /** Sentences or parts of the recording, each playable alone. */
-  segments?: Passage[];
-  /** What a segment is called: « Phrase » or « Partie ». */
-  segmentName?: string;
   /** Long recordings are not downloaded before the first play, and resume where they were left. */
   long?: boolean;
   /** Present while the exercise can still be given up because the recording is inaudible. */
@@ -30,12 +27,11 @@ interface Props {
 }
 
 /**
- * Plays a recording: whole, one passage or one segment alone, in a loop or
- * not, slower or faster. Nothing of what is said is ever shown here.
+ * Plays a recording: whole or one passage alone, in a loop or not, slowly or
+ * not. The first passage the exercise names is selected from the start. Nothing of what is said is ever shown here.
  */
-export function ListenPlayer({ id, src, seconds, head, passages = [], segments = [], segmentName = 'Phrase', long = false, onSkip, children }: Props) {
+export function ListenPlayer({ id, src, seconds, head, passages = [], long = false, onSkip, children }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [time, setTime] = useState(0);
@@ -43,7 +39,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], segments =
   const [rate, setRate] = useState(1);
   const [repeat, setRepeat] = useState(false);
   /** The stretch being played alone, if any. */
-  const [range, setRange] = useState<Passage | null>(null);
+  const [range, setRange] = useState<Passage | null>(() => passages[0] ?? null);
   const [starts, setStarts] = useState(0);
   const [asking, setAsking] = useState(false);
   // Read by the audio events, which must see the latest choice.
@@ -58,11 +54,6 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], segments =
       setTime(at);
     }
   }, [id]);
-
-  const current = segments.findIndex((s) => time >= s.from && time < s.to);
-  useEffect(() => {
-    strip.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-  }, [current]);
 
   const start = (from?: number) => {
     const el = audio.current;
@@ -157,7 +148,6 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], segments =
             ))}
             {alone && <i class="alone" style={{ left: pct(range.from), width: pct(range.to - range.from) }} />}
             <i class="played" style={{ width: pct(time) }} />
-            {segments.length <= 80 && segments.slice(1).map((s) => <i key={`s${s.from}`} class="tick" style={{ left: pct(s.from) }} />)}
             <i class="thumb" style={{ left: pct(time) }} />
             <input
               type="range"
@@ -196,7 +186,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], segments =
       {(passages.length > 0 || alone) && (
         <div class="listen-row" role="group" aria-label="Passages">
           {passages.map((p) => (
-            <button key={`${p.from}-${p.to}`} type="button" class="chip asked" aria-pressed={range === p} onClick={() => playAlone(p)}>
+            <button key={`${p.from}-${p.to}`} type="button" class="chip asked" aria-pressed={range?.from === p.from && range.to === p.to} onClick={() => playAlone(p)}>
               <Icon name="play" size={14} />
               {p.label}
             </button>
@@ -207,27 +197,6 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], segments =
               Tout écouter
             </button>
           )}
-        </div>
-      )}
-
-      {segments.length > 0 && (
-        <div class="listen-strip" ref={strip} role="group" aria-label={`${segmentName}s, à écouter une par une`}>
-          {segments.map((s, i) => (
-            <button
-              key={s.from}
-              type="button"
-              class="seg"
-              aria-label={`${segmentName} ${s.label}, à ${clock(s.from)}`}
-              aria-pressed={range === s}
-              aria-current={i === current ? 'true' : undefined}
-              // Wider for a longer stretch, so the strip reads like the recording.
-              style={{ minWidth: `${Math.round(Math.max(44, Math.min(120, (s.to - s.from) * 9)))}px` }}
-              onClick={() => playAlone(s)}
-            >
-              <b>{s.label}</b>
-              <span>{clock(s.from)}</span>
-            </button>
-          ))}
         </div>
       )}
 

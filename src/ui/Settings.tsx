@@ -1,3 +1,4 @@
+import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain/types';
 import type { SyncStatus } from '../logic/sync';
 import { NEWS_CREDIT } from '../domain/news';
 import { AUDIO_CREDIT } from '../domain/listening';
@@ -33,6 +34,8 @@ interface Props {
   reminder: ReminderControls;
   /** The lesson prepared ahead on GitHub. Absent inside the Android app, which prepares it itself. */
   prepared?: PreparedControls;
+  /** Opens the guide to choose an AI service and get a key. */
+  onKeyHelp?: () => void;
   /** Inside the Android app: its version, and a newer one when there is. */
   version?: string;
   update?: { name: string; url: string };
@@ -245,6 +248,7 @@ function rememberBackup(day: string) {
     // Only a reminder.
   }
 }
+const SERVICE_LABELS: Record<AiService, string> = { claude: 'Claude', openai: 'ChatGPT', deepseek: 'DeepSeek' };
 const count = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 function download(name: string, text: string) {
@@ -278,7 +282,7 @@ const WEEK: [number, string, string][] = [
   [0, 'D', 'Dimanche'],
 ];
 
-export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared, version, update }: Props) {
+export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared, version, update, onKeyHelp }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
   const [syncing, setSyncing] = useState(false);
   const [syncNote, setSyncNote] = useState<SyncStatus | undefined>();
@@ -352,30 +356,34 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       <h1 class="screen-title">Réglages</h1>
 
       <fieldset class="field">
-        <legend>Modèle</legend>
-        <div class="segmented" role="group" aria-label="Modèle">
-          {(['sonnet', 'opus'] as const).map((choice) => (
-            <button key={choice} type="button" aria-pressed={settings.model === choice} onClick={() => set({ model: choice })}>
-              {choice === 'sonnet' ? 'Sonnet 5.6' : 'Opus 5.5'}
+        <legend>Service IA</legend>
+        <div class="segmented" role="group" aria-label="Service IA">
+          {AI_SERVICES.map((choice) => (
+            <button key={choice} type="button" aria-pressed={serviceOf(settings.provider) === choice} onClick={() => onChange(switchService(settings, choice))}>
+              {SERVICE_LABELS[choice]}
             </button>
           ))}
         </div>
-        <span class="hint">Sonnet écrit des leçons de qualité comparable pour un coût moindre. Opus reste disponible si tu préfères ses leçons.</span>
       </fieldset>
 
       <label class="field">
-        <span>Clé API Claude</span>
+        <span>Clé API {SERVICE_LABELS[serviceOf(settings.provider)]}</span>
         <input
           type="password"
           autocomplete="off"
-          placeholder="sk-ant-…"
+          placeholder={serviceOf(settings.provider) === 'claude' ? 'sk-ant-…' : 'sk-…'}
           value={settings.apiKey}
           onInput={(e) => set({ apiKey: e.currentTarget.value.trim() })}
         />
         <span class="hint">
-          Elle reste sur cet appareil et n’est envoyée qu’à l’API d’Anthropic. Sans clé, l’app
-          fonctionne en mode démo avec des leçons intégrées.
+          Elle reste sur cet appareil et n’est envoyée qu’à ce service. Sans clé, l’app fonctionne en mode démo avec des leçons
+          intégrées.
         </span>
+        {onKeyHelp && (
+          <button type="button" class="link" onClick={onKeyHelp}>
+            Comment obtenir une clé ?
+          </button>
+        )}
       </label>
 
       <label class="field">

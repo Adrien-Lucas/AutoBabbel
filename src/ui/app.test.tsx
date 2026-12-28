@@ -69,7 +69,7 @@ describe('home', () => {
     setup();
     expect(await button('Générer la leçon')).toBeTruthy();
     expect(screen.getByText('lundi 5 janvier')).toBeTruthy();
-    expect(screen.getByText(/Mode démo/)).toBeTruthy();
+    expect(screen.getByText(/Aucune IA n’est branchée/)).toBeTruthy();
   });
 
   it('generates the lesson and shows it ready to start', async () => {
@@ -353,10 +353,10 @@ describe('settings', () => {
     fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
     fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
     await waitFor(async () =>
-      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, sound: true, githubToken: '', model: 'sonnet' }),
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, sound: true, githubToken: '', provider: 'claude', keys: {} }),
     );
     await click('Leçon');
-    expect(screen.queryByText(/Mode démo/)).toBeNull();
+    expect(screen.queryByText(/Aucune IA n’est branchée/)).toBeNull();
   });
 
   it('shows a diagnostic with today’s lesson and without the API key', async () => {

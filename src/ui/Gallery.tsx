@@ -181,8 +181,8 @@ export function Gallery() {
       </section>
       <Case title="news" exercise={onNews} />
       <Case title="news, answered" exercise={onNews} answer={{ type: 'multiple_choice', choice: 0 }} />
-      <Case title="news with passages and sentences" exercise={onPassage} />
-      <Case title="listening, by parts" exercise={longClip} />
+      <Case title="news with passages" exercise={onPassage} />
+      <Case title="listening, long recording" exercise={longClip} />
       <Case title="listening, skipped" exercise={heard} answer={{ type: 'skipped' }} evaluation={{ verdict: 'skipped', correct: false }} />
       <Case title="listening, multiple choice" exercise={heard} />
       <Case title="listening, answered" exercise={heard} answer={{ type: 'multiple_choice', choice: 0 }} />

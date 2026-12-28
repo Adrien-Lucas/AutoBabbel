@@ -154,7 +154,7 @@ describe('break settings', () => {
 });
 
 describe('recap after a lesson', () => {
-  it('celebrates the streak and shows the reward', async () => {
+  it('celebrates the streak, then the recap, then lets the reward be unwrapped', async () => {
     const { deps, mount } = setup();
     const record = await generateToday(deps);
     const played = finishedRecord(RIGHT, record.lesson.day);
@@ -162,8 +162,19 @@ describe('recap after a lesson', () => {
     mount();
     await click('Continuer');
     await click('Terminer la leçon');
+    // First the streak, on its own.
+    expect((await screen.findByTestId('streak-intro-count', undefined, { timeout: 3000 })).textContent).toContain('jour de suite');
+    await click('Voir mon bilan');
     expect((await screen.findByTestId('recap-streak')).textContent).toBe('Série de 1 jour');
-    expect(screen.getByRole('heading', { name: 'Fika' })).toBeTruthy();
+    // The reward stays wrapped until it is asked for.
+    expect(screen.queryByRole('heading', { name: 'Fika' })).toBeNull();
+    expect(await deps.repo.listRewards()).toHaveLength(0);
+    await click('Récupérer ma récompense de série !');
+    await click('Ouvrir le cadeau');
+    expect(await screen.findByRole('heading', { name: 'Fika' }, { timeout: 4000 })).toBeTruthy();
+    expect(await deps.repo.listRewards()).toHaveLength(1);
+    await click('Ajouter à ma collection');
+    expect(await screen.findByText(/Envie de/)).toBeTruthy();
   });
 });
 

@@ -14,7 +14,7 @@ export type WriterPlan = Omit<LessonPlan, 'notebook' | 'assessment'>;
  * it and never trusts its shape.
  */
 export interface AiProvider {
-  readonly name: 'demo' | 'claude';
+  readonly name: 'demo' | 'claude' | 'openai' | 'deepseek';
   /** Reads the learner's file and decides what the next lesson should be. */
   planLesson(input: ReflectionInput): Promise<unknown>;
   /** Writes the lesson, following the plan when there is one. */

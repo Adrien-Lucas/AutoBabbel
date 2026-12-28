@@ -276,8 +276,22 @@ export interface Settings {
   sound: boolean;
   /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
   githubToken: string;
-  /** Which Claude model writes and corrects: the cheaper Sonnet, or Opus. */
-  model: ModelChoice;
+  /** The AI service the key above belongs to. */
+  provider: AiService;
+  /** Keys entered for the other services, so that switching back does not lose them. Never part of a backup. */
+  keys: Partial<Record<AiService, string>>;
+}
+
+export type AiService = 'claude' | 'openai' | 'deepseek';
+export const AI_SERVICES: AiService[] = ['claude', 'openai', 'deepseek'];
+export const serviceOf = (value: unknown): AiService => (AI_SERVICES.includes(value as AiService) ? (value as AiService) : 'claude');
+
+/** Changes the service, putting the current key aside and bringing back the one entered for the new service. */
+export function switchService(settings: Settings, to: AiService): Settings {
+  const from = serviceOf(settings.provider);
+  if (from === to) return settings;
+  const keys = { ...(settings.keys ?? {}), [from]: settings.apiKey };
+  return { ...settings, provider: to, apiKey: keys[to] ?? '', keys };
 }
 
 export type ModelChoice = 'sonnet' | 'opus';
@@ -298,7 +312,8 @@ export const DEFAULT_SETTINGS: Settings = {
   novelty: 5,
   sound: true,
   githubToken: '',
-  model: 'sonnet',
+  provider: 'claude',
+  keys: {},
 };
 
 export interface WeakPoint {

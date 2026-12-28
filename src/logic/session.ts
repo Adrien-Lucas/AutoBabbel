@@ -1,5 +1,6 @@
 import type { NativeBridge } from './platform';
-import { modelId } from '../domain/types';
+import { serviceOf } from '../domain/types';
+import type { Http } from '../ai/compat';
 import { focusPlan, type Focus } from '../domain/focus';
 import type { Remote } from './remote';
 import { learnerTurns, parseReply, type Line } from '../domain/conversation';
@@ -42,14 +43,14 @@ export interface Deps {
 }
 
 /**
- * The Claude provider, loaded with its prompts only when the AI is first
+ * The real provider, loaded with its prompts only when the AI is first
  * called: none of it is needed to start the app.
  */
-function lazyClaude(key: string, model: string): AiProvider {
+function lazy(name: AiProvider['name'], load: () => Promise<AiProvider>): AiProvider {
   let loaded: Promise<AiProvider> | undefined;
-  const real = () => (loaded ??= import('../ai/claude').then((m) => new m.ClaudeProvider(key, { model })));
+  const real = () => (loaded ??= load());
   return {
-    name: 'claude',
+    name,
     planLesson: async (input) => (await real()).planLesson(input),
     generateLesson: async (context, plan, onText) => (await real()).generateLesson(context, plan, onText),
     generateRecap: async (input) => (await real()).generateRecap(input),
@@ -62,9 +63,13 @@ function lazyClaude(key: string, model: string): AiProvider {
   };
 }
 
-export function defaultProvider(settings: Settings): AiProvider {
+/** `http` replaces the browser's own requests for the services that need it: the Android app passes one. */
+export function defaultProvider(settings: Settings, http?: Http): AiProvider {
   const key = settings.apiKey.trim();
-  return key ? lazyClaude(key, modelId(settings.model)) : new DemoProvider(700);
+  if (!key) return new DemoProvider(700);
+  const service = serviceOf(settings.provider);
+  if (service === 'claude') return lazy('claude', () => import('../ai/claude').then((m) => new m.ClaudeProvider(key)));
+  return lazy(service, () => import('../ai/compat').then((m) => new m.CompatProvider(service === 'openai' ? m.OPENAI : m.DEEPSEEK, key, http)));
 }
 
 function parsePlanOrNone(raw: unknown): LessonPlan | undefined {

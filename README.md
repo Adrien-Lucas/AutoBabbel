@@ -64,3 +64,7 @@ The same web app is wrapped with Capacitor into an APK (`android/`, `capacitor.c
 - **Morning lesson:** an alarm at the reminder hour (`Prepare.java`, `PrepareReceiver.java`) starts `PrepareService.java`, which loads the app's page unseen at `https://localhost/index.html#prepare`. That page shares the app's stored data, runs `src/logic/background.ts`, and reports `ready`, `waiting` or `none`; the service then shows the reminder. The Android app uses no GitHub token.
 - **Updates:** the build uploads `autobabbel.apk` and `version.json` to the release, and the Pages deploy copies both to `android/` on the site. The app compares its build number with `android/version.json` (`src/logic/update.ts`).
 - **Signing:** every build is signed with the debug key in `android/app/signing/`, whose password is the standard `android`. It is not a secret: it only keeps the signature the same from one build to the next, which Android requires to install an update over the app.
+
+## AI services
+
+The learner brings their own key, entered in Réglages or through the "Brancher une IA" guide on the home screen: Claude (`src/ai/claude.ts`), or ChatGPT or DeepSeek through one OpenAI-compatible client (`src/ai/compat.ts`). Each service uses a main model for lessons and corrections and a small one for the recap, a touched word and conversation replies. For ChatGPT and DeepSeek the model is picked at run time from the service's own list, in the order of preference written in `compat.ts`.

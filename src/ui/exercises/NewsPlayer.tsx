@@ -3,7 +3,7 @@ import { passagesIn, sentencesOf } from '../../domain/passages';
 import type { NewsBroadcast } from '../../domain/types';
 import { ListenPlayer } from './ListenPlayer';
 
-/** Streams a Sveriges Radio news bulletin, with the passages the exercise names and, when it was transcribed, its sentences. */
+/** Streams a Sveriges Radio news bulletin, with the passages the exercise names. */
 export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroadcast; instructions?: string; onSkip?: () => void }) {
   const sentences = sentencesOf(news.transcript, news.seconds);
   return (
@@ -13,7 +13,6 @@ export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroa
       seconds={news.seconds}
       long
       passages={passagesIn(instructions, news.seconds, sentences)}
-      segments={sentences}
       onSkip={onSkip}
       head={
         <>

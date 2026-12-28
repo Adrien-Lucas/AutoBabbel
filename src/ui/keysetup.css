@@ -1,0 +1,7 @@
+.keysetup { max-height: 94dvh; overflow-y: auto; }
+.keysetup h2 { margin: 0; }
+.keysetup a { color: var(--blue); font-weight: 700; overflow-wrap: anywhere; }
+.services { display: grid; gap: 8px; }
+.services button { text-align: left; display: grid; gap: 2px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.services button.on { border-color: var(--blue); background: #eaf2fe; }
+.services .small { color: var(--muted); }

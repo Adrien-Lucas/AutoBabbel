@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core';
+import { CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
@@ -50,6 +50,19 @@ export const bridge: NativeBridge = {
     await LocalNotifications.schedule({
       notifications: [{ id: FIRST_ID - 1, title: TITLE, body: 'Voici à quoi ressemblera ton rappel.', channelId: CHANNEL, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }],
     });
+  },
+  async http(method, url, headers, body) {
+    // A lesson can take several minutes to come back.
+    const answer = await CapacitorHttp.request({ method, url, headers, ...(body === undefined ? {} : { data: body }), connectTimeout: 30_000, readTimeout: 600_000 });
+    let parsed: unknown = answer.data;
+    if (typeof parsed === 'string') {
+      try {
+        parsed = JSON.parse(parsed);
+      } catch {
+        parsed = undefined;
+      }
+    }
+    return { status: answer.status, body: parsed };
   },
   async share(name, text) {
     const file = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });

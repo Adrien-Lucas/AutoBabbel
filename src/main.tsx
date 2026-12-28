@@ -27,13 +27,17 @@ function showError(detail: unknown) {
 window.addEventListener('error', (event) => (backgroundHost() ? backgroundHost()!.done('waiting') : showError(event.error ?? event.message)));
 window.addEventListener('unhandledrejection', (event) => showError(event.reason));
 
+/** Inside the Android app, ChatGPT and DeepSeek are reached by the phone itself. */
+const provider: Deps['provider'] = (settings) =>
+  defaultProvider(settings, isNative() ? async (...request) => (await nativeBridge()!).http(...request) : undefined);
+
 // At the reminder hour the Android app loads this page unseen: it writes the lesson and reports, nothing else.
 const host = backgroundHost();
 
 if (host) {
   const deps: Deps = {
     repo: new Repo(new IdbStore()),
-    provider: defaultProvider,
+    provider,
     now: () => new Date(),
     clips: fetchClips,
     warm: warmClips,
@@ -52,7 +56,7 @@ if (host) {
 } else {
   const deps: Deps = {
     repo: new Repo(new IdbStore()),
-    provider: defaultProvider,
+    provider,
     now: () => new Date(),
     clips: fetchClips,
     warm: warmClips,

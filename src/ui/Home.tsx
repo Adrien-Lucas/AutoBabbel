@@ -14,6 +14,8 @@ import { RewardCard } from './Reward';
 import { StreakCard, type StreakView } from './Streak';
 
 interface Props {
+  /** Opens the guide to choose an AI service and get a key. */
+  onKeyHelp?: () => void;
   /** A newer Android app to download. */
   update?: { name: string; url: string };
   day: string;
@@ -92,6 +94,19 @@ export function Home(props: Props) {
       </header>
 
       {update && <UpdateNotice update={update} />}
+
+      {demo && (
+        <section class="card warn" aria-label="Mode démo">
+          <h2>Aucune IA n’est branchée</h2>
+          <p>
+            Tu es en mode démo : trois leçons d’exemple, sans correction de tes textes. Pour de vraies leçons faites pour toi, il faut
+            une clé API.
+          </p>
+          <button type="button" class="btn" onClick={props.onKeyHelp}>
+            Brancher une IA
+          </button>
+        </section>
+      )}
 
       {error && (
         <p class="banner error" role="alert">
@@ -291,12 +306,6 @@ export function Home(props: Props) {
         </div>
       </section>
 
-      {demo && (
-        <p class="banner">
-          Mode démo : les leçons sont des exemples intégrés. Ajoute ta clé API dans les réglages pour
-          des leçons générées par l’IA.
-        </p>
-      )}
     </div>
   );
 }

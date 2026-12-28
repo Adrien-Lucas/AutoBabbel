@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { body, reload } from './helpers';
+import { body, reload, passStreak, unwrap } from './helpers';
 
 // The real Claude code path runs in the browser; only the network is replaced.
 test.use({ serviceWorkers: 'block' });
@@ -121,7 +121,7 @@ async function setKey(page: Page) {
   await page.getByRole('button', { name: 'Réglages' }).click();
   await page.getByLabel('Clé API Claude').fill('sk-ant-test-key');
   await page.getByRole('button', { name: 'Leçon', exact: true }).click();
-  await expect(page.getByText(/Mode démo/)).toHaveCount(0);
+  await expect(page.getByText(/Aucune IA n’est branchée/)).toHaveCount(0);
 }
 
 const isRecap = (call: Call) => JSON.stringify(call.body.messages).includes('vient de terminer');
@@ -161,6 +161,7 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   await page.getByRole('button', { name: 'Vérifier' }).click();
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'accent');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
 
   await expect(page.getByTestId('recap-summary')).toHaveText('Bilan écrit par Claude.');
   await expect(page.locator('.mistake')).toContainText('Explication de Claude.');
@@ -226,6 +227,7 @@ test('the recap falls back to a local one when the API fails after the lesson', 
   await page.getByRole('textbox').fill('är');
   await page.getByRole('button', { name: 'Vérifier' }).click();
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
   await expect(page.getByTestId('recap-summary')).toHaveText('1 bonnes réponses sur 2.');
   await expect(page.getByText(/n’a pas pu être généré/)).toBeVisible();
   await expect(page.locator('.mistake')).toContainText('sol = soleil.');
@@ -256,6 +258,7 @@ test('the teacher reflects on the whole record before writing each lesson', asyn
   await page.getByRole('textbox').fill('är');
   await page.getByRole('button', { name: 'Vérifier' }).click();
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
   await page.getByRole('button', { name: 'Terminer' }).click();
 
   // A second lesson the same day: the reflection now reads the first one and its own notebook.
@@ -329,6 +332,7 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   await expect(page.getByRole('status')).toContainText('Personne n’était dans l’appartement.');
   // The exercise on an invented recording was dropped: this was the last one.
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
   await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
   expect(calls[1]!.body.messages[0].content).toContain('Dictée');
 
@@ -413,6 +417,7 @@ test('news: the latest Sveriges Radio bulletin is offered, played and questioned
   // The grader knows it only has the summary.
   expect(calls[1]!.body.messages[0].content).toContain(`"newsSummary": "${summary}"`);
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
   await page.getByRole('button', { name: 'Terminer' }).click();
 
   // Next lesson: that bulletin is no longer offered.
@@ -468,6 +473,7 @@ test('open answers are sent to Claude for grading', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Essaie d’ajouter la température.');
   await expect(page.getByRole('status')).not.toContainText('Version corrigée');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
 
   await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
   // Lesson, two gradings, recap.
@@ -519,6 +525,7 @@ test('when Claude cannot grade, the answer can be retried or kept for later', as
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(page.getByRole('status')).toHaveAttribute('data-verdict', 'wrong');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
 
   // The answer kept for later was corrected when the lesson closed.
   await expect(page.getByLabel('Score : 0 sur 2')).toBeVisible();
@@ -637,26 +644,18 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   await page.getByRole('textbox').fill('är');
   await page.getByRole('button', { name: 'Vérifier' }).click();
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
+  await passStreak(page);
 
   await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
-  await expect(page.getByRole('heading', { name: 'Gustav Vasa' })).toBeVisible();
+  // Nothing is asked of the AI until the present is opened.
+  expect(rewardCalls).toHaveLength(0);
+  await unwrap(page, 'Gustav Vasa');
   expect(rewardCalls).toHaveLength(1);
   const prompt = String(rewardCalls[0]!.body.messages[0].content);
   expect(prompt).toContain('faits bien établis');
   expect(rewardCalls[0]!.body.output_config.effort).toBe('low');
 
-  await page.getByRole('button', { name: 'Terminer' }).click();
   await page.getByRole('button', { name: 'Collection' }).click();
   await expect(page.getByText('Gustav Vasa blev kung år 1523.')).toBeVisible();
 });
 
-test('Opus can be chosen again in the settings', async ({ page }) => {
-  const calls = await mockApi(page, () => ({ status: 200, json: message(LESSON) }));
-  await setKey(page);
-  await page.getByRole('button', { name: 'Réglages' }).click();
-  await page.getByRole('button', { name: 'Opus 5.5' }).click();
-  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
-  await page.getByRole('button', { name: 'Générer la leçon' }).click();
-  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
-  expect(calls[0]!.body.model).toBe('claude-opus-5-5');
-});

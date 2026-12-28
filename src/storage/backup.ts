@@ -19,7 +19,7 @@ const KNOWN = (key: string) =>
   ['settings', 'summary', 'profile', 'test', 'review'].includes(key) || key.startsWith('lesson:') || key.startsWith('reward:');
 
 const withoutKey = (settings: unknown) => {
-  const { apiKey: _omitted, githubToken: _alsoOmitted, ...rest } = (settings ?? {}) as Record<string, unknown>;
+  const { apiKey: _omitted, githubToken: _alsoOmitted, keys: _keysOmitted, ...rest } = (settings ?? {}) as Record<string, unknown>;
   return rest;
 };
 
