@@ -1,0 +1,268 @@
+{
+ "id": "sr-2909473",
+ "summary": "USA har attackerat Kuba. Två personer har skjutits till döds i Stockholm. Eric är med i Mauris youtubeprogram.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.4,
+   "text": "Du lyssnar på klartext, nyheter på ett enklare sätt."
+  },
+  {
+   "start": 8.0,
+   "text": "USA har under natten till idag attackerat landet Kuba."
+  },
+  {
+   "start": 12.2,
+   "text": "Attacken var mot Kubas huvudstad, Havanna."
+  },
+  {
+   "start": 15.5,
+   "text": "Det var byggnader i stadens hamn som bombades av USA:s militär."
+  },
+  {
+   "start": 20.7,
+   "text": "Jinna Lindberg är Sveriges Radios reporter i USA."
+  },
+  {
+   "start": 24.6,
+   "text": "Enligt Donald Trump finns det ett direkt hot mot USA från Kuba"
+  },
+  {
+   "start": 29.3,
+   "text": "och från vapnen som han nu hävdar att USA har slagit ut."
+  },
+  {
+   "start": 33.4,
+   "text": "hävdar alltså att den kubanska regimen har både samlat en massa vapen och utvecklat tillverkat vapen som man förvarat i de här lagerlokalerna."
+  },
+  {
+   "start": 44.4,
+   "text": "Fyra byggnader i Havannas hamn som man nu ska ha slagit ut."
+  },
+  {
+   "start": 48.9,
+   "text": "Landets ledning säger att man inte tillverkar några vapen där."
+  },
+  {
+   "start": 54.4,
+   "text": "Kubas president Miguel Dias Canel skriver på sociala medier att en person skadades i attacken."
+  },
+  {
+   "start": 63.4,
+   "text": "skadorna som bomberna orsakade på byggnaderna inte var så allvarliga."
+  },
+  {
+   "start": 68.7,
+   "text": "USA och Kuba har varit fiender under en väldigt lång tid."
+  },
+  {
+   "start": 73.1,
+   "text": "USA:s president Donald Trump har tidigare sagt att han ska göra något mot Kuba."
+  },
+  {
+   "start": 79.3,
+   "text": "De senaste veckorna har USA flyttat fler militärer och flygplan till delstaten Florida, som ligger nära Kuba."
+  },
+  {
+   "start": 87.9,
+   "text": "Det har politiker från olika sidor av politiken varit kritiska till."
+  },
+  {
+   "start": 95.7,
+   "text": "Två personer har skjutits till döds i området Tallkrogen i Stockholm."
+  },
+  {
+   "start": 101.1,
+   "text": "Det hände under natten till söndagen."
+  },
+  {
+   "start": 103.9,
+   "text": "De som blev mördade var båda vuxna personer."
+  },
+  {
+   "start": 107.7,
+   "text": "En mamma och hennes son. Mamman jobbade på polismyndigheten."
+  },
+  {
+   "start": 113.1,
+   "text": "Men polisen tror inte att det var därför hon mördades."
+  },
+  {
+   "start": 117.8,
+   "text": "Ola Österling jobbar på polisen."
+  },
+  {
+   "start": 125.7,
+   "text": "för att hon träffats av skott. Vi tror inte att det har nån del i brottet"
+  },
+  {
+   "start": 131.4,
+   "text": "som hon har blivit utsatt för."
+  },
+  {
+   "start": 134.1,
+   "text": "Polisen har tagit fast två personer. De misstänks för morden."
+  },
+  {
+   "start": 139.2,
+   "text": "Journalister på SVT Nyheter och Petri Krim skriver"
+  },
+  {
+   "start": 144.1,
+   "text": "att polisen tror att det kriminella gänget Foxtrot kan ligga bakom morden."
+  },
+  {
+   "start": 149.8,
+   "text": "Men polisen vill inte berätta om det stämmer. De säger att det är för tidigt i utredningen."
+  },
+  {
+   "start": 155.7,
+   "text": "Carina bor i området Tallkrogen, där morden skedde."
+  },
+  {
+   "start": 160.7,
+   "text": "Där finns det mest villor och småhus."
+  },
+  {
+   "start": 163.7,
+   "text": "Hon är orolig efter det som hänt."
+  },
+  {
+   "start": 165.7,
+   "text": "Självklart blir man orolig, för Tallkrogen är ett lugnt område."
+  },
+  {
+   "start": 169.7,
+   "text": "Det händer inte så mycket här."
+  },
+  {
+   "start": 171.7,
+   "text": "Och nu känner man att det kryper närmare."
+  },
+  {
+   "start": 174.7,
+   "text": "Och man vill ju förstå vad det är som har hänt."
+  },
+  {
+   "start": 178.7,
+   "text": "Är det gängkriminalitet eller är det ett inbrott?"
+  },
+  {
+   "start": 182.7,
+   "text": "Man vet ju så lite så det skapar"
+  },
+  {
+   "start": 185.7,
+   "text": "massa tankar."
+  },
+  {
+   "start": 187.7,
+   "text": "P4 Stockholm intervjuade."
+  },
+  {
+   "start": 189.7,
+   "text": "Klartextreporter Mimmi Törnberg."
+  },
+  {
+   "start": 192.7,
+   "text": "Erik Hedegård är med i youtubeen Mauri Hermundssons youtubeprogram."
+  },
+  {
+   "start": 201.0,
+   "text": "Erik har Downs syndrom och programmet handlar om människor med Downs syndrom."
+  },
+  {
+   "start": 206.0,
+   "text": "Jag tycker det är helt fantastiskt att vara med i den kanalen."
+  },
+  {
+   "start": 211.0,
+   "text": "Jag vill ge er om igen."
+  },
+  {
+   "start": 213.0,
+   "text": "I programmet följer Mauri flera människor med Downs syndrom."
+  },
+  {
+   "start": 218.0,
+   "text": "Han besöker Alice och Benji i Stockholm."
+  },
+  {
+   "start": 222.0,
+   "text": "De visar upp sina hem och vad de jobbar med."
+  },
+  {
+   "start": 225.0,
+   "text": "Alice jobbar på hotell och Benji jobbar på en bar."
+  },
+  {
+   "start": 229.0,
+   "text": "Erik bor i Strängnäs. Mauri får följa med till hans jobb i matbutiken."
+  },
+  {
+   "start": 235.0,
+   "text": "Erik vill visa Mauri hur det är att leva med Downs syndrom."
+  },
+  {
+   "start": 239.0,
+   "text": "Jag tycker att det är roligt att tänka på det."
+  },
+  {
+   "start": 243.0,
+   "text": "Ibland är det tråkigt, ibland men mest är det roligt."
+  },
+  {
+   "start": 248.0,
+   "text": "och Mauri skriver ett brev till statsminister Ulf Kristersson"
+  },
+  {
+   "start": 252.9,
+   "text": "i programmet. I brevet står det att människor med Downs syndrom"
+  },
+  {
+   "start": 257.9,
+   "text": "inte är som alla andra, men det är bra att vi är olika."
+  },
+  {
+   "start": 262.9,
+   "text": "Erik fick många kommentarer efter att programmet visats."
+  },
+  {
+   "start": 267.9,
+   "text": "Jag fick bästa Erik, och det tyckte jag var en rolig kommentar."
+  },
+  {
+   "start": 273.5,
+   "text": "Sen de kallade mig The King, och sen bara bästa Ulf Kristersson."
+  },
+  {
+   "start": 278.0,
+   "text": "Erik."
+  },
+  {
+   "start": 280.0,
+   "text": "P4 Sörmland intervjuade."
+  },
+  {
+   "start": 282.0,
+   "text": "Klartext reporter var Mimmi Törnberg."
+  },
+  {
+   "start": 286.0,
+   "text": "Det var allt för kvällens klartext."
+  },
+  {
+   "start": 290.0,
+   "text": "Fler nyheter från oss kan du hitta i appen Sveriges Radio."
+  },
+  {
+   "start": 294.0,
+   "text": "Jag som står i studion ikväll heter Elias Andersson"
+  },
+  {
+   "start": 297.0,
+   "text": "och önskar dig en trevlig kväll."
+  }
+ ]
+}
