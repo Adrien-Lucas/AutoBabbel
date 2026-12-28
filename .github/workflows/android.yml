@@ -8,6 +8,7 @@ on:
     paths-ignore:
       - 'data/**'
       - 'public/news/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:

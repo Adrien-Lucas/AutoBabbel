@@ -53,3 +53,12 @@ Adding an exercise type: a type in `domain/types.ts`, a case in `validate.ts` an
 ## Lesson prepared ahead
 
 With a GitHub token entered in Réglages, the phone leaves a copy of the learner's file in `data/dossier.json` of this (private) repository. During the reminder hour, `.github/workflows/reminder.yml` builds `scripts/prepare-lesson.ts` (the app's own generation code, run in Node), writes the lesson to `data/prepared.json` with the `ANTHROPIC_KEY` secret, then sends the reminder. The app picks the lesson up when it opens. `data/` is never published on the site. The workflow's `dry_run` input writes a lesson from `scripts/sample-dossier.json` and stores nothing.
+
+## Android app
+
+The same web app is wrapped with Capacitor into an APK (`android/`, `capacitor.config.json`).
+
+- **Build:** `.github/workflows/android.yml` builds it on each push and attaches `autobabbel.apk` to the `android` release of the repository. There is no Android SDK in the cloud session, so the build runs on GitHub only.
+- **Locally:** Node 24, Java 21 and the Android SDK, then `npm run build && npx cap sync android && (cd android && ./gradlew assembleDebug)`.
+- **What differs inside the app** (`src/logic/platform.ts`, `src/native/bridge.ts`): reminders are planned on the phone (`src/domain/schedule.ts`) instead of pushed from GitHub; a guide at opening asks for the permissions they need (`src/ui/Setup.tsx`, `AppSetupPlugin.java`); a backup is exported through the share sheet; news transcripts are read from the published site.
+- **Signing:** every build is signed with the debug key in `android/app/signing/`, whose password is the standard `android`. It is not a secret: it only keeps the signature the same from one build to the next, which Android requires to install an update over the app.
