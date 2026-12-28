@@ -26,6 +26,8 @@ export async function reload(page: Page) {
         };
       }),
   );
+  // Never while the back-button history entry is being taken away: the browser would drop the reload.
+  await page.waitForFunction(() => document.documentElement.dataset.back !== 'leaving');
   await page.reload();
 }
 

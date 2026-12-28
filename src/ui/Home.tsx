@@ -1,7 +1,5 @@
 import type { UpdateStep } from '../logic/platform';
 import { useBack } from '../logic/back';
-import type { LastLesson } from '../domain/home';
-import type { Card } from '../domain/review';
 import { Markdown } from './Markdown';
 import { useEffect, useState } from 'preact/hooks';
 import { generationPercent, loadTimes } from '../domain/genprogress';
@@ -12,7 +10,6 @@ import { Icon } from './Icon';
 import type { Reward } from '../domain/reward';
 import type { RetestSuggestion } from '../domain/retest';
 import type { CalendarDay } from '../domain/streak';
-import { RewardCard } from './Reward';
 import { StreakCard, type StreakView } from './Streak';
 
 interface Props {
@@ -46,14 +43,7 @@ interface Props {
   weeks: CalendarDay[][];
   /** Today's reward, once unlocked. */
   reward?: Reward;
-  claiming: boolean;
-  rewardError?: string;
   onClaim: () => void;
-  /** A word from the review deck, the same all day. */
-  word?: Card;
-  /** The latest finished lesson of a previous day. */
-  last?: LastLesson;
-  onLast: (record: LessonRecord) => void;
   /** Words due for review today. */
   review: number;
   onReview: () => void;
@@ -84,7 +74,7 @@ function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | '
 }
 
 export function Home(props: Props) {
-  const { update, day, record, summary, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
+  const { update, day, record, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
   const [dropping, setDropping] = useState(false);
   useBack(dropping, () => setDropping(false));
   const another = record?.status === 'completed';
@@ -101,13 +91,12 @@ export function Home(props: Props) {
       {update && <UpdateNotice update={update} install={props.onInstall} />}
 
       {demo && (
-        <section class="card warn" aria-label="Mode démo">
-          <h2>Aucune IA n’est branchée</h2>
-          <p>
-            Tu es en mode démo : trois leçons d’exemple, sans correction de tes textes. Pour de vraies leçons faites pour toi, il faut
-            une clé API.
-          </p>
-          <button type="button" class="btn" onClick={props.onKeyHelp}>
+        <section class="card row warn" aria-label="Mode démo">
+          <div>
+            <b>Aucune IA n’est branchée</b>
+            <span class="muted small">Mode démo : trois leçons d’exemple.</span>
+          </div>
+          <button type="button" class="btn small" onClick={props.onKeyHelp}>
             Brancher une IA
           </button>
         </section>
@@ -119,25 +108,25 @@ export function Home(props: Props) {
         </p>
       )}
 
-      <StreakCard streak={props.streak} weeks={props.weeks} />
+      <StreakCard streak={props.streak} weeks={props.weeks.slice(-1)} />
 
       {record?.status === 'in_progress' && (
         <section class="card hero" aria-label="Leçon du jour">
           <span class="eyebrow">Leçon du jour · {record.lesson.level}</span>
           <h2>{record.lesson.title}</h2>
           {record.lesson.theme && <p class="muted">{record.lesson.theme}</p>}
-          {record.lesson.teacherNote && (
-            <div class="teacher-note">
-              <b>Le mot du professeur</b>
-              <Markdown text={record.lesson.teacherNote} />
-            </div>
-          )}
-          {record.lesson.objectives.length > 0 && (
-            <ul class="objectives">
-              {record.lesson.objectives.map((o) => (
-                <li key={o}>{o}</li>
-              ))}
-            </ul>
+          {(record.lesson.teacherNote || record.lesson.objectives.length > 0) && (
+            <details class="teacher-note">
+              <summary>{record.lesson.teacherNote ? 'Le mot du professeur' : 'Objectifs'}</summary>
+              {record.lesson.teacherNote && <Markdown text={record.lesson.teacherNote} />}
+              {record.lesson.objectives.length > 0 && (
+                <ul class="objectives">
+                  {record.lesson.objectives.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ul>
+              )}
+            </details>
           )}
           <div class="bar" aria-hidden="true">
             <i style={{ width: `${progress(record) * 100}%` }} />
@@ -171,7 +160,7 @@ export function Home(props: Props) {
         </section>
       )}
 
-      {record?.status === 'completed' && (
+      {another && !generating && (
         <section class="card done" aria-label="Leçon du jour">
           <span class="eyebrow">Leçon terminée</span>
           <h2>{record.lesson.title}</h2>
@@ -181,61 +170,43 @@ export function Home(props: Props) {
           <button type="button" class="btn green" onClick={onRecap}>
             Voir le bilan
           </button>
-        </section>
-      )}
-
-      {(!record || another) && (
-        <section class="card hero" aria-label={another ? 'Nouvelle leçon' : 'Leçon du jour'}>
-          <span class="eyebrow">{another ? 'Encore une ?' : 'Leçon du jour'}</span>
-          <h2>
-            {generating
-              ? 'Ta leçon se prépare…'
-              : another
-                ? 'Envie de continuer ?'
-                : 'Prêt pour ta leçon de suédois ?'}
-          </h2>
-          <p class="muted">
-            {generating
-              ? props.phase === 'reflecting'
-                ? 'Le professeur relit ton parcours et tes dernières erreurs. Cela peut prendre une minute ou deux.'
-                : 'Le professeur écrit les exercices.'
-              : another
-                ? 'Tu peux faire autant de leçons que tu veux dans la journée.'
-                : 'Une leçon sur mesure, d’après ton niveau et tes dernières erreurs.'}
-          </p>
-          {generating && <GenerationProgress phase={props.phase} demo={demo} written={props.written} />}
-          <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
-            {generating ? <span class="spinner" aria-hidden="true" /> : <Icon name="spark" />}
-            {generating ? 'Génération…' : error ? 'Réessayer' : another ? 'Nouvelle leçon' : 'Générer la leçon'}
+          <button type="button" class="btn ghost" onClick={onGenerate}>
+            <Icon name="spark" />
+            {error ? 'Réessayer' : 'Nouvelle leçon'}
           </button>
         </section>
       )}
 
-      {props.reward ? (
-        <section aria-label="Récompense du jour">
-          <RewardCard reward={props.reward} />
+      {(!record || (another && generating)) && (
+        <section class="card hero" aria-label={another ? 'Nouvelle leçon' : 'Leçon du jour'}>
+          <h2>{generating ? 'Ta leçon se prépare…' : 'Prêt pour ta leçon de suédois ?'}</h2>
+          {generating && (
+            <p class="muted">
+              {props.phase === 'reflecting' ? 'Le professeur relit ton parcours. Cela peut prendre une minute ou deux.' : 'Le professeur écrit les exercices.'}
+            </p>
+          )}
+          {generating && <GenerationProgress phase={props.phase} demo={demo} written={props.written} />}
+          <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
+            {generating ? <span class="spinner" aria-hidden="true" /> : <Icon name="spark" />}
+            {generating ? 'Génération…' : error ? 'Réessayer' : 'Générer la leçon'}
+          </button>
         </section>
-      ) : (
-        props.streak.doneToday && (
-          <section class="card" aria-label="Récompense du jour">
-            <span class="eyebrow">Récompense du jour</span>
-            <p class="muted">Ta leçon d’aujourd’hui t’a débloqué un petit texte sur la Suède.</p>
-            {props.rewardError && (
-              <p class="banner error" role="alert">
-                {props.rewardError}
-              </p>
-            )}
-            <button type="button" class="btn ghost" disabled={props.claiming} onClick={props.onClaim}>
-              {props.claiming ? <span class="spinner" /> : <Icon name="gift" />}
-              {props.claiming ? 'Un instant…' : 'Découvrir ma récompense'}
-            </button>
-          </section>
-        )
+      )}
+
+      {!props.reward && props.streak.doneToday && (
+        <section class="card row" aria-label="Récompense du jour">
+          <div>
+            <b>Ta récompense t’attend</b>
+          </div>
+          <button type="button" class="btn small" onClick={props.onClaim}>
+            <Icon name="gift" size={18} />
+            Ouvrir
+          </button>
+        </section>
       )}
 
       {test && (
-        <section class="card" aria-label="Test de niveau">
-          <span class="eyebrow">Test de niveau</span>
+        <section class="card slim" aria-label="Test de niveau">
           <h2>
             {test === 'resume'
               ? 'Ton test est en cours'
@@ -258,7 +229,7 @@ export function Home(props: Props) {
             {test === 'resume' ? 'Reprendre le test' : test === 'retest' ? 'Refaire le test' : 'Passer le test'}
           </button>
           {(test === 'invite' || test === 'retest') && (
-            <button type="button" class="btn ghost" onClick={onDismissTest}>
+            <button type="button" class="link" onClick={onDismissTest}>
               Plus tard
             </button>
           )}
@@ -266,72 +237,19 @@ export function Home(props: Props) {
       )}
 
       {props.review > 0 && (
-        <section class="card" aria-label="Révision du vocabulaire">
-          <h2>Révision</h2>
-          <p class="muted">
-            {props.review} {props.review > 1 ? 'mots à revoir' : 'mot à revoir'} aujourd’hui. Deux minutes, sans connexion.
-          </p>
-          <button type="button" class="btn ghost" onClick={props.onReview}>
+        <section class="card row" aria-label="Révision du vocabulaire">
+          <div>
+            <b>Révision</b>
+            <span class="muted small">
+              {props.review} {props.review > 1 ? 'mots à revoir' : 'mot à revoir'}
+            </span>
+          </div>
+          <button type="button" class="btn small" onClick={props.onReview}>
             Réviser
           </button>
         </section>
       )}
-
-      {props.word && <WordOfTheDay key={props.word.sv} card={props.word} />}
-
-      {props.last && (
-        <section class="card" aria-label="La dernière fois">
-          <h2>La dernière fois</h2>
-          <p>
-            <b>{props.last.record.lesson.title}</b>
-            <span class="muted"> · {formatDay(props.last.record.lesson.day)} · {props.last.score}</span>
-          </p>
-          {props.last.learned.length > 0 && (
-            <ul class="learned">
-              {props.last.learned.map((o) => (
-                <li key={o}>{o}</li>
-              ))}
-            </ul>
-          )}
-          {props.last.advice && <p class="small muted">Conseil : {props.last.advice}</p>}
-          <button type="button" class="text-link" onClick={() => props.onLast(props.last!.record)}>
-            Revoir le bilan
-          </button>
-        </section>
-      )}
-
-      <section class="stats" aria-label="Progression">
-        <div class="stat">
-          <b>{summary.lessonsCompleted}</b>
-          <span>{summary.lessonsCompleted > 1 ? 'leçons terminées' : 'leçon terminée'}</span>
-        </div>
-        <div class="stat">
-          <b>{summary.vocabulary.length}</b>
-          <span>{summary.vocabulary.length > 1 ? 'mots rencontrés' : 'mot rencontré'}</span>
-        </div>
-      </section>
-
     </div>
-  );
-}
-
-/** A word to recall: the translation shows on demand, so it is a tiny exercise and not a label. */
-function WordOfTheDay({ card }: { card: Card }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <section class="card word-of-day" aria-label="Mot du jour">
-      <h2>Mot du jour</h2>
-      <p class="word" lang="sv">
-        {card.sv}
-      </p>
-      {shown ? (
-        <p class="muted">{card.fr}</p>
-      ) : (
-        <button type="button" class="text-link" onClick={() => setShown(true)}>
-          Tu t’en souviens ? Voir la traduction
-        </button>
-      )}
-    </section>
   );
 }
 

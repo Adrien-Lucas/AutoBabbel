@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 /** A press on the back button, once the app has had the time a finger needs to get there. */
 async function back(page: import('@playwright/test').Page) {
-  await page.waitForFunction(() => history.state?.autobabbel === 'back');
+  await page.waitForFunction(() => document.documentElement.dataset.back === 'armed');
+  // The browser settles its history a moment after the page does; no finger is that fast.
+  await page.waitForTimeout(250);
   await page.goBack();
 }
 
@@ -50,5 +52,6 @@ test('the back button closes what is open, then steps back to the home screen', 
   await tabs(page).getByRole('button', { name: 'Réglages' }).click();
   await tabs(page).getByRole('button', { name: 'Leçon' }).click();
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
+  await page.waitForFunction(() => document.documentElement.dataset.back === '');
   expect(await page.evaluate(() => (window as unknown as { autobabbelBack: () => boolean }).autobabbelBack())).toBe(false);
 });

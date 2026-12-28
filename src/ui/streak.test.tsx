@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
@@ -60,8 +60,8 @@ describe('streak on the home screen', () => {
     mount();
     expect((await screen.findByTestId('streak-count')).textContent).toBe('2 jours');
     expect(screen.getByText('Record 2')).toBeTruthy();
-    const reward = within(screen.getByLabelText('Récompense du jour'));
-    expect(reward.getByRole('heading', { name: 'Fika' })).toBeTruthy();
+    // An opened reward leaves the home screen: it is in the collection.
+    expect(screen.queryByLabelText('Récompense du jour')).toBeNull();
     expect(screen.getByTitle(/lundi 5 janvier : leçon faite/)).toBeTruthy();
   });
 
@@ -86,9 +86,12 @@ describe('streak on the home screen', () => {
     await expect(claimReward(deps)).rejects.toThrow();
     generateReward.mockImplementation((i) => new DemoProvider().generateReward(i));
     mount();
-    await click('Découvrir ma récompense');
-    expect(await screen.findByRole('heading', { name: 'Fika' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Découvrir ma récompense' })).toBeNull();
+    await click('Ouvrir');
+    await click('Ouvrir le cadeau');
+    expect(await screen.findByRole('heading', { name: 'Fika' }, { timeout: 4000 })).toBeTruthy();
+    await click('Ajouter à ma collection');
+    await screen.findByTestId('streak-count');
+    expect(screen.queryByLabelText('Récompense du jour')).toBeNull();
   });
 });
 
@@ -174,7 +177,7 @@ describe('recap after a lesson', () => {
     expect(await screen.findByRole('heading', { name: 'Fika' }, { timeout: 4000 })).toBeTruthy();
     expect(await deps.repo.listRewards()).toHaveLength(1);
     await click('Ajouter à ma collection');
-    expect(await screen.findByText(/Envie de/)).toBeTruthy();
+    expect(await screen.findByText('Leçon terminée')).toBeTruthy();
   });
 });
 

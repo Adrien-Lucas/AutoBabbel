@@ -495,3 +495,12 @@ a.btn { text-align: center; text-decoration: none; display: block; }
 .card.warn p { margin: 0 0 12px; }
 .btn.gift { background: var(--yellow); color: #3b2c00; box-shadow: 0 4px 0 var(--yellow-dark); display: flex; align-items: center; justify-content: center; gap: 8px; animation: pop 0.5s ease-out, nudge 2.4s ease-in-out 1.2s infinite; }
 @keyframes nudge { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-1.5deg) scale(1.02); } 95% { transform: rotate(1.5deg) scale(1.02); } }
+.card.row { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; }
+.card.row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.card.row b { font-weight: 800; }
+.card.row .btn.small { display: inline-flex; align-items: center; gap: 6px; }
+.card.row.warn { border-color: var(--amber); background: #fff7e6; }
+.card.slim h2 { font-size: 18px; }
+.card.slim p { font-size: 14px; }
+details.teacher-note > summary { font-weight: 800; cursor: pointer; }
+details.teacher-note[open] > summary { margin-bottom: 6px; }

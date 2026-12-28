@@ -28,8 +28,6 @@ test('generate, play a perfect lesson, read the recap', async ({ page }) => {
   await page.getByRole('button', { name: 'Terminer' }).click();
   await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toHaveCount(0);
-  await expect(page.getByLabel('Progression')).toContainText('1leçon terminée');
-  await expect(page.getByLabel('Progression')).toContainText('7mots rencontrés');
 });
 
 test('mistakes are corrected on the spot and listed in the recap', async ({ page }) => {
@@ -166,7 +164,6 @@ test('a second lesson the same day, and dropping one', async ({ page }) => {
   await playThrough(page, FIRST, () => 'right');
   await page.getByRole('button', { name: 'Terminer' }).click();
 
-  await expect(page.getByText('Envie de continuer ?')).toBeVisible();
   await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
   await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
 
@@ -268,7 +265,7 @@ test('a streak builds day after day, with a reward each day and a calendar', asy
   await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
   await unwrap(page, 'Fika');
   await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
-  await expect(page.getByLabel('Récompense du jour')).toContainText('Fika är en paus');
+  await expect(page.getByLabel('Récompense du jour')).toHaveCount(0);
 
   await page.clock.setFixedTime(new Date(2026, 0, 6, 8, 0));
   await reload(page);
@@ -351,7 +348,8 @@ test('data can be exported to a file and restored after a wipe', async ({ page }
 
   await page.getByRole('button', { name: 'Leçon', exact: true }).click();
   await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
-  await expect(page.getByLabel('Récompense du jour')).toContainText('Fika');
+  await page.getByRole('button', { name: 'Collection' }).click();
+  await expect(page.getByRole('heading', { name: 'Fika', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Historique' }).click();
   await expect(page.locator('.history-item')).toContainText(FIRST);
 });

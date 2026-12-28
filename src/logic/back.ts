@@ -14,6 +14,11 @@ const stack: (() => void)[] = [];
 let armed = false;
 let leaving = false;
 
+/** Shown on the page for tests: `armed` when a press would be ours, `leaving` while the extra entry is being removed. */
+function mark() {
+  if (typeof document !== 'undefined') document.documentElement.dataset.back = leaving ? 'leaving' : armed ? 'armed' : '';
+}
+
 const web = () => typeof window !== 'undefined' && !isNative();
 
 /** One press of the back button. Says whether the app used it. */
@@ -29,6 +34,7 @@ function arm() {
   if (!web() || armed || leaving) return;
   history.pushState({ autobabbel: 'back' }, '');
   armed = true;
+  mark();
 }
 
 /** Registers something that back should close. Returns how to withdraw it. */
@@ -42,6 +48,7 @@ export function onBack(close: () => void): () => void {
     if (stack.length === 0 && armed && web()) {
       armed = false;
       leaving = true;
+      mark();
       history.back();
     }
   };
@@ -59,11 +66,13 @@ export function listenToBack() {
   window.addEventListener('popstate', () => {
     if (leaving) {
       leaving = false;
+      mark();
       if (stack.length > 0) arm();
       return;
     }
     if (!armed) return;
     armed = false;
+    mark();
     // Re-armed at once, so a quick second press is ours too. If this press
     // emptied the stack, withdrawing the last entry takes the extra one away.
     const used = pressBack();

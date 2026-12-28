@@ -1,3 +1,5 @@
+import type { CalendarDay } from '../domain/streak';
+import { StreakCard, type StreakView } from './Streak';
 import { useState } from 'preact/hooks';
 import { formatDay } from '../domain/day';
 import type { Focus } from '../domain/focus';
@@ -15,6 +17,9 @@ interface Props {
   /** Absent in demo mode: practice sessions are written by the AI. */
   onPractise?: (focus: Focus) => void;
   onForget: (label: string) => void;
+  /** The streak with its calendar of the last weeks. */
+  streak?: StreakView;
+  weeks?: CalendarDay[][];
 }
 
 const share = (correct: number, total: number) => (total ? Math.round((correct / total) * 100) : 0);
@@ -27,13 +32,14 @@ function duration(minutes: number): string {
 }
 
 /** Where the learner stands: figures, results over time, and the recurring mistakes to work on. */
-export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget }: Props) {
+export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks }: Props) {
   const [open, setOpen] = useState<string | undefined>();
   const tone = (percent: number) => (percent >= 80 ? 'good' : percent >= 50 ? 'mid' : 'low');
 
   return (
     <div class="screen">
       <h1 class="screen-title">Progrès</h1>
+      {streak && weeks && <StreakCard streak={streak} weeks={weeks} />}
 
       {stats.lessons === 0 ? (
         <p class="muted">Termine une première leçon pour voir tes progrès ici.</p>
@@ -174,7 +180,7 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
   );
 }
 
-interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget'> {
+interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'streak' | 'weeks'> {
   lessons: readonly LessonRecord[];
   cards: readonly Card[];
   tests: readonly PlacementResult[];

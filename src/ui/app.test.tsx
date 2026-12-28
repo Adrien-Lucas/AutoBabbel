@@ -232,9 +232,7 @@ describe('recap', () => {
     await click('Terminer');
     expect(await screen.findByText('Leçon terminée')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Générer la leçon' })).toBeNull();
-    const stats = screen.getByLabelText('Progression');
-    expect(stats.textContent).toContain('1leçon terminée');
-    expect(stats.textContent).toContain('2mots rencontrés');
+    expect(screen.getByRole('button', { name: 'Nouvelle leçon' })).toBeTruthy();
     await click('Voir le bilan');
     expect(await screen.findByTestId('recap-summary')).toBeTruthy();
   });
@@ -249,7 +247,7 @@ describe('several lessons a day', () => {
     expect(screen.getByText('Le mot du professeur')).toBeTruthy();
     await playLesson();
     await click('Terminer');
-    expect(await screen.findByText('Envie de continuer ?')).toBeTruthy();
+    expect(await screen.findByText('Leçon terminée')).toBeTruthy();
     await click('Nouvelle leçon');
     await button('Commencer');
     expect(provider.generateLesson).toHaveBeenCalledTimes(2);

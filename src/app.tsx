@@ -2,7 +2,6 @@ import { APP_VERSION, SITE_URL, autostartDone, missing, type NativeBridge } from
 import { withGenerationLock } from './logic/lock';
 import type { Update } from './logic/update';
 import { loadPlayers } from './ui/exercises/ExerciseView';
-import { lastLesson, wordOfTheDay } from './domain/home';
 import type { Focus } from './domain/focus';
 import { loadLessonChars, saveLessonChars } from './domain/genprogress';
 import { fetchBackup, fetchPrepared, lastRemoteBackup, sendBackup, sendDossier, syncStatus } from './logic/sync';
@@ -116,8 +115,6 @@ export function App({ deps }: { deps: Deps }) {
   const [reminderStale, setReminderStale] = useState(false);
   const generatingRef = useRef(false);
   generatingRef.current = generating;
-  const [claiming, setClaiming] = useState(false);
-  const [rewardError, setRewardError] = useState<string | undefined>();
   /** Inside the Android app: the bridge to the phone, and whether its permissions guide is open. */
   const [bridge, setBridge] = useState<NativeBridge | undefined>();
   const [setupOpen, setSetupOpen] = useState(false);
@@ -294,17 +291,10 @@ export function App({ deps }: { deps: Deps }) {
     setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift });
   };
 
-  const claim = async () => {
-    setClaiming(true);
-    setRewardError(undefined);
-    try {
-      await claimReward(deps);
-      setRewards(await deps.repo.listRewards());
-    } catch (e) {
-      setRewardError(e instanceof Error && e.name === 'AiError' ? e.message : 'La récompense n’a pas pu être écrite. Réessaie.');
-    } finally {
-      setClaiming(false);
-    }
+  /** From the home screen: the reward of the day still wrapped, as a present to open. */
+  const claim = (current: number) => {
+    void import('./ui/Celebrate').then((m) => setCelebrate(m));
+    setScreen({ name: 'unbox', streak: current });
   };
 
   const openTest = async () => {
@@ -478,9 +468,6 @@ export function App({ deps }: { deps: Deps }) {
           generating={generating}
           phase={phase}
           written={written}
-          word={wordOfTheDay(cards, day)}
-          last={lastLesson(lessons, day)}
-          onLast={(found) => setScreen({ name: 'recap', record: found, from: 'home' })}
           onDrop={drop}
           error={error}
           onGenerate={() => generate()}
@@ -493,9 +480,7 @@ export function App({ deps }: { deps: Deps }) {
           streak={streak}
           weeks={calendar(day, done, settings)}
           reward={rewards.find((r) => r.day === day)}
-          claiming={claiming}
-          rewardError={rewardError}
-          onClaim={claim}
+          onClaim={() => claim(streak.current)}
           review={dueCount(cards, day)}
           onReview={() => {
             setSession(dueCards(cards, day));
@@ -628,6 +613,8 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'progress' && ProgressPage && (
         <ProgressPage
+          streak={streak}
+          weeks={calendar(day, done, settings)}
           lessons={lessons}
           cards={cards}
           tests={profile.tests}
