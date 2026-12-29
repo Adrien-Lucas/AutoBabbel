@@ -266,7 +266,7 @@ export function UpdateNotice({ update, install }: { update: { name: string; url:
           : step?.state === 'installing'
             ? 'Installation… L’app va se fermer : rouvre-la ensuite.'
             : step?.state === 'confirm'
-              ? 'Android te demande de confirmer l’installation.'
+              ? 'Téléchargé. Confirme l’installation dans la fenêtre d’Android, puis rouvre l’app.'
               : failed
                 ? step.message === 'cancelled'
                   ? 'Mise à jour annulée.'
@@ -278,7 +278,7 @@ export function UpdateNotice({ update, install }: { update: { name: string; url:
           {failed || step?.state === 'confirm' ? 'Réessayer' : 'Mettre à jour'}
         </button>
       )}
-      {(!install || failed) && (
+      {(!install || failed || step?.state === 'confirm') && (
         <a class={install ? 'link' : 'btn small'} href={update.url} target="_blank" rel="noopener">
           {install ? 'Télécharger à la main' : 'Mettre à jour'}
         </a>

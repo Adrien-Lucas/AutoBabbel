@@ -12,7 +12,7 @@ describe('update notice', () => {
     expect(screen.getByRole('link', { name: 'Mettre à jour' }).getAttribute('href')).toBe(update.url);
   });
 
-  it('downloads and installs on one tap, showing how far it is', async () => {
+  it('downloads on one tap, showing how far it is, then hands over to the installer', async () => {
     let report: (step: UpdateStep) => void = () => undefined;
     const install = vi.fn(async (_url: string, onProgress: (step: UpdateStep) => void) => {
       report = onProgress;
@@ -23,8 +23,11 @@ describe('update notice', () => {
     expect(screen.queryByRole('button')).toBeNull();
     await act(() => report({ state: 'downloading', percent: 42, message: '' }));
     expect(screen.getByRole('status').textContent).toContain('42 %');
-    await act(() => report({ state: 'installing', percent: 100, message: '' }));
-    expect(screen.getByRole('status').textContent).toContain('Installation');
+    // The file is handed to the phone's installer: the rest happens in its window.
+    await act(() => report({ state: 'confirm', percent: 100, message: '' }));
+    expect(screen.getByRole('status').textContent).toContain('Confirme l’installation');
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Télécharger à la main' })).toBeTruthy();
   });
 
   it('says so when it fails, and offers to retry or to download by hand', async () => {
