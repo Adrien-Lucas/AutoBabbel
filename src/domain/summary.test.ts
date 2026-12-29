@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { finishedRecord, RIGHT, WRONG } from './fixtures';
 import { buildRecapInput, localRecap } from './recap';
-import { buildLessonContext, updateSummary } from './summary';
+import { buildLessonContext, mergePoints, renamePoints, updateSummary } from './summary';
 import { DEFAULT_SETTINGS, EMPTY_SUMMARY, type LearnerSummary, type Recap } from './types';
 
 function complete(summary: LearnerSummary, day: string, weakPoints: string[] = []): LearnerSummary {
@@ -92,5 +92,33 @@ describe('buildLessonContext', () => {
     expect(context.weakPoints).toEqual(['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7']);
     expect(context.recentRecaps).toHaveLength(3);
     expect(JSON.stringify(context).length).toBeLessThan(6000);
+  });
+});
+
+describe('tidying the error notebook', () => {
+  const points = [
+    { label: 'place de inte', count: 1, lastSeen: '2026-01-02' },
+    { label: 'ordre des mots V2', count: 2, lastSeen: '2026-01-03' },
+    { label: 'place de inte (principale / subordonnée)', count: 2, lastSeen: '2026-01-06' },
+  ];
+  const merges = [{ keep: 'place de inte', drop: ['place de inte (principale / subordonnée)', 'inconnue'] }];
+
+  it('folds duplicates into the label kept: counts add up, the latest date wins', () => {
+    expect(mergePoints(points, merges)).toEqual([
+      { label: 'place de inte', count: 3, lastSeen: '2026-01-06' },
+      { label: 'ordre des mots V2', count: 2, lastSeen: '2026-01-03' },
+    ]);
+    expect(points).toHaveLength(3);
+  });
+
+  it('applies the merges before counting the new lesson', () => {
+    const recap: Recap = { source: 'ai', summary: 's', mistakes: [], advice: [], weakPoints: ['place de inte'], merges };
+    const next = updateSummary({ ...EMPTY_SUMMARY, weakPoints: points }, finishedRecord(RIGHT), recap);
+    expect(next.weakPoints[0]).toMatchObject({ label: 'place de inte', count: 4 });
+    expect(next.weakPoints).toHaveLength(2);
+  });
+
+  it('renames the labels of past recaps without doubling them', () => {
+    expect(renamePoints(['place de inte (principale / subordonnée)', 'place de inte', 'articles en / ett'], merges)).toEqual(['place de inte', 'articles en / ett']);
   });
 });

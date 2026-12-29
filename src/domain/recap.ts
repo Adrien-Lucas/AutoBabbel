@@ -9,9 +9,11 @@ export interface RecapInput {
   level: string;
   score: Score;
   mistakes: RecapMistake[];
+  /** The labels already in the learner's error notebook, to reuse and to tidy. */
+  knownPoints: string[];
 }
 
-export function buildRecapInput(record: LessonRecord): RecapInput {
+export function buildRecapInput(record: LessonRecord, knownPoints: string[] = []): RecapInput {
   const mistakes: RecapMistake[] = [];
   for (const exercise of gradedExercises(record.lesson)) {
     const result = record.results[exercise.id];
@@ -31,6 +33,7 @@ export function buildRecapInput(record: LessonRecord): RecapInput {
     level: record.lesson.level,
     score: score(record),
     mistakes,
+    knownPoints,
   };
 }
 
@@ -94,5 +97,23 @@ export function parseRecap(raw: unknown, input: RecapInput): Recap {
     })),
     advice: strings(raw.advice).slice(0, 5),
     weakPoints: strings(raw.weakPoints).slice(0, 5),
+    merges: parseMerges(raw.merges, input.knownPoints),
   };
+}
+
+/** Only labels that exist are merged, each one once, and never into itself. */
+function parseMerges(raw: unknown, known: string[]): { keep: string; drop: string[] }[] {
+  if (!Array.isArray(raw)) return [];
+  const free = new Set(known);
+  const merges: { keep: string; drop: string[] }[] = [];
+  for (const item of raw.filter(isObj)) {
+    const keep = str(item.keep);
+    if (!free.has(keep)) continue;
+    const drop = [...new Set(strings(item.drop))].filter((d) => d !== keep && free.has(d));
+    if (drop.length === 0) continue;
+    free.delete(keep);
+    for (const d of drop) free.delete(d);
+    merges.push({ keep, drop });
+  }
+  return merges;
 }

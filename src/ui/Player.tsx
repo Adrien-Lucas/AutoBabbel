@@ -1,3 +1,4 @@
+import { useActiveTime } from './activeTime';
 import type { Line } from '../domain/conversation';
 import type { ConversationExercise } from '../domain/types';
 import type { Revealed } from '../logic/words';
@@ -46,7 +47,10 @@ const BUTTON_TONE: Record<string, string> = {
   partial: 'amber',
 };
 
-export function Player({ record, onRecord, onGrade, onFinish, onExit, finishLabel, progressValue, sound, onReveal, onConverse }: Props) {
+export function Player({ record, onRecord: save, onGrade, onFinish, onExit, finishLabel, progressValue, sound, onReveal, onConverse }: Props) {
+  const take = useActiveTime();
+  /** Every save carries the time actively spent since the last one. */
+  const onRecord = (next: LessonRecord) => save({ ...next, activeMs: (next.activeMs ?? 0) + take() });
   const done = progressValue ?? progress(record);
   const exercise = currentExercise(record);
   const [grading, setGrading] = useState(false);

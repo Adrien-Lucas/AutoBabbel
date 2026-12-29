@@ -11,7 +11,7 @@ import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
 import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { rewardPrompt } from './reward-prompt';
-import { REWARD_SCHEMA } from './reward-schema';
+import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
 import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 import { WORD_SCHEMA, wordPrompt } from './word-prompt';
 
@@ -91,7 +91,7 @@ export class CompatProvider implements AiProvider {
     return this.ask(evaluationPrompt(input), EVALUATION_SCHEMA);
   }
   generateReward(input: RewardInput): Promise<unknown> {
-    return this.ask(rewardPrompt(input), REWARD_SCHEMA);
+    return this.ask(rewardPrompt(input), input.milestone ? MILESTONE_SCHEMA : REWARD_SCHEMA);
   }
   explainWord(input: WordInput): Promise<unknown> {
     return this.ask(wordPrompt(input), WORD_SCHEMA, true);

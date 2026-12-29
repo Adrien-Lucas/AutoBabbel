@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { body, reload, passStreak, unwrap } from './helpers';
+import { body, reload, passStreak, seedStreak, unwrap } from './helpers';
 
 // The real Claude code path runs in the browser; only the network is replaced.
 test.use({ serviceWorkers: 'block' });
@@ -637,6 +637,7 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   rewardCalls.length = 0;
   await mockApi(page, (call) => ({ status: 200, json: message(isRecap(call) ? RECAP : LESSON) }));
   await setKey(page);
+  await seedStreak(page);
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
@@ -648,7 +649,6 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
   await passStreak(page);
 
-  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
   // Nothing is asked of the AI until the present is opened.
   expect(rewardCalls).toHaveLength(0);
   await unwrap(page, 'Gustav Vasa');

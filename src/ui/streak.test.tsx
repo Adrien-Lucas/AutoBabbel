@@ -81,7 +81,9 @@ describe('streak on the home screen', () => {
 
   it('lets a failed reward be claimed from the home screen', async () => {
     const generateReward = vi.fn().mockRejectedValueOnce(new Error('offline'));
-    const { deps, lesson, mount } = setup({ generateReward });
+    const { deps, lesson, nextDay, mount } = setup({ generateReward });
+    await lesson();
+    nextDay();
     await lesson();
     await expect(claimReward(deps)).rejects.toThrow();
     generateReward.mockImplementation((i) => new DemoProvider().generateReward(i));
@@ -97,10 +99,12 @@ describe('streak on the home screen', () => {
 
 describe('collection', () => {
   it('is empty at first, then lists rewards with their translation', async () => {
-    const { deps, lesson, mount } = setup();
+    const { deps, lesson, nextDay, mount } = setup();
     mount();
     await click('Collection');
     expect(await screen.findByText('Aucune récompense pour l’instant')).toBeTruthy();
+    await lesson();
+    nextDay();
     await lesson();
     await claimReward(deps);
     mount();
@@ -108,7 +112,7 @@ describe('collection', () => {
     expect(await screen.findByText('1 récompense débloquée')).toBeTruthy();
     expect(screen.getByText(/Fika är en paus/)).toBeTruthy();
     expect(screen.getByText(/La fika est une pause/)).toBeTruthy();
-    expect(screen.getByText(/série de 1 jour/)).toBeTruthy();
+    expect(screen.getByText(/série de 2 jours/)).toBeTruthy();
   });
 });
 
@@ -158,7 +162,9 @@ describe('break settings', () => {
 
 describe('recap after a lesson', () => {
   it('celebrates the streak, then the recap, then lets the reward be unwrapped', async () => {
-    const { deps, mount } = setup();
+    const { deps, lesson, nextDay, mount } = setup();
+    await lesson();
+    nextDay();
     const record = await generateToday(deps);
     const played = finishedRecord(RIGHT, record.lesson.day);
     await deps.repo.saveLesson({ ...played, lesson: record.lesson, position: record.lesson.exercises.length - 1 });
@@ -166,9 +172,11 @@ describe('recap after a lesson', () => {
     await click('Continuer');
     await click('Terminer la leçon');
     // First the streak, on its own.
-    expect((await screen.findByTestId('streak-intro-count', undefined, { timeout: 3000 })).textContent).toContain('jour de suite');
+    expect((await screen.findByTestId('streak-intro-count', undefined, { timeout: 3000 })).textContent).toContain('de suite');
     await click('Voir mon bilan');
-    expect((await screen.findByTestId('recap-streak')).textContent).toBe('Série de 1 jour');
+    // The recap no longer has a reward section.
+    await screen.findByRole('button', { name: 'Récupérer ma récompense de série !' });
+    expect(screen.queryByText('Ta récompense')).toBeNull();
     // The reward stays wrapped until it is asked for.
     expect(screen.queryByRole('heading', { name: 'Fika' })).toBeNull();
     expect(await deps.repo.listRewards()).toHaveLength(0);
@@ -178,6 +186,40 @@ describe('recap after a lesson', () => {
     expect(await deps.repo.listRewards()).toHaveLength(1);
     await click('Ajouter à ma collection');
     expect(await screen.findByText('Leçon terminée')).toBeTruthy();
+  });
+});
+
+describe('first day of a streak', () => {
+  it('has no reward, and says when they start', async () => {
+    const { deps, mount } = setup();
+    const record = await generateToday(deps);
+    await deps.repo.saveLesson({ ...finishedRecord(RIGHT, record.lesson.day), lesson: record.lesson, position: record.lesson.exercises.length - 1 });
+    mount();
+    await click('Continuer');
+    await click('Terminer la leçon');
+    await click('Voir mon bilan');
+    expect((await screen.findByTestId('recap-hint')).textContent).toContain('dès le 2ᵉ jour');
+    expect(screen.queryByRole('button', { name: /Récupérer ma récompense/ })).toBeNull();
+    await click('Terminer');
+    await screen.findByTestId('streak-count');
+    expect(screen.queryByText('Ta récompense t’attend')).toBeNull();
+    expect(await deps.repo.listRewards()).toHaveLength(0);
+  });
+});
+
+describe('next milestone on the home screen', () => {
+  it('shows the way to it and marks its day in the week', async () => {
+    const { repo, lesson, nextDay, mount } = setup();
+    // Six days in a row up to Saturday: the milestone of 7 falls on Sunday the 11th.
+    await repo.saveSummary({ ...(await repo.loadSummary()), streak: { count: 5, lastDay: '2026-01-09', best: 5 } });
+    nextDay(5);
+    await lesson();
+    mount();
+    const goal = await screen.findByTestId('streak-goal');
+    expect(goal.textContent).toContain('Palier 7 jours');
+    expect(goal.textContent).toContain('encore 1 jour');
+    expect(screen.getByRole('progressbar', { name: 'Vers le prochain palier' }).getAttribute('aria-valuenow')).toBe('6');
+    expect(document.querySelector('.cal-day.goal')?.textContent).toBe('11');
   });
 });
 

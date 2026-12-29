@@ -5,7 +5,7 @@ import type { WordInput } from '../domain/word';
 import { WORD_SCHEMA, wordPrompt } from './word-prompt';
 import type { RewardInput } from '../domain/reward';
 import { rewardPrompt } from './reward-prompt';
-import { REWARD_SCHEMA } from './reward-schema';
+import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { RecapInput } from '../domain/recap';
@@ -66,7 +66,8 @@ export class ClaudeProvider implements AiProvider {
   }
 
   generateReward(input: RewardInput): Promise<unknown> {
-    return this.ask(rewardPrompt(input), REWARD_SCHEMA, 'low');
+    // A milestone is a long article: more care, and no strict format, which long free text does not need.
+    return input.milestone ? this.ask(rewardPrompt(input), MILESTONE_SCHEMA, 'medium', undefined, false) : this.ask(rewardPrompt(input), REWARD_SCHEMA, 'low');
   }
 
   explainWord(input: WordInput): Promise<unknown> {

@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { answer, answerStage, answerTest, body } from './helpers';
+import { answer, answerStage, answerTest, body, seedStreak } from './helpers';
 
 // Walks through the app and saves one image per screen in `screenshots/`.
 // Run with `npm run screenshots`, then look at the PNG files.
@@ -29,6 +29,9 @@ test('app walkthrough', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
   await shot(page, '01-home-empty');
 
+  // Six days already done: today's lesson reaches the milestone of seven.
+  await seedStreak(page, 6);
+  await shot(page, '01c-home-milestone-ahead');
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await expect(page.getByTestId('generation-percent')).toBeVisible();
   await shot(page, '01b-home-generating');
@@ -88,7 +91,7 @@ test('app walkthrough', async ({ page }) => {
   await answer(page, LESSON, 'right');
   await shot(page, '12e-free-writing-graded');
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
-  await expect(page.getByTestId('streak-intro-count')).toContainText('1');
+  await expect(page.getByTestId('streak-intro-count')).toContainText('7');
   await page.waitForTimeout(1600);
   await shot(page, '12f-streak');
   await page.getByRole('button', { name: 'Voir mon bilan' }).click();
@@ -106,6 +109,8 @@ test('app walkthrough', async ({ page }) => {
   await expect(page.locator('.unboxed .reward')).toBeVisible();
   await page.waitForTimeout(900);
   await shot(page, '14c-reward-unboxed');
+  await page.getByText('Lire le dossier').click();
+  await shot(page, '14d-reward-dossier');
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
   await shot(page, '15-home-done');
   await page.setViewportSize({ width: size.width, height: 1500 });

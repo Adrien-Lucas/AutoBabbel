@@ -24,8 +24,26 @@ export interface Reward {
   sv: string;
   /** French translation. */
   fr: string;
+  /** Milestone days: a long piece to read, in Swedish, as Markdown. */
+  article?: string;
+  /** What the article says, in French, in a few sentences. */
+  articleFr?: string;
+  /** Milestone days: where to go further, in Swedish. Each one is a search, so the link always works. */
+  more?: MoreLink[];
   createdAt: string;
 }
+
+export const MORE_SITES = ['youtube', 'wikipedia', 'svtplay', 'radio', 'web'] as const;
+export type MoreSite = (typeof MORE_SITES)[number];
+
+export interface MoreLink {
+  label: string;
+  site: MoreSite;
+  query: string;
+}
+
+/** From this many days in a row, each day's lesson unlocks a reward. */
+export const REWARD_FROM_STREAK = 2;
 
 export interface RewardInput {
   level: Cefr;
@@ -55,5 +73,22 @@ export function parseReward(raw: unknown, input: RewardInput, meta: { day: strin
   if (!title || !sv || !fr) throw new RewardFormatError('missing text');
   if (input.previous.some((p) => norm(p) === norm(title))) throw new RewardFormatError('already unlocked');
   const kind = (REWARD_KINDS as readonly string[]).includes(text('kind')) ? (text('kind') as RewardKind) : 'fact';
-  return { ...meta, streak: input.streak, milestone: input.milestone, kind, title, sv, fr };
+  const reward: Reward = { ...meta, streak: input.streak, milestone: input.milestone, kind, title, sv, fr };
+  if (input.milestone) {
+    const article = text('article');
+    if (article.length < 400) throw new RewardFormatError('milestone without its article');
+    reward.article = article;
+    if (text('articleFr')) reward.articleFr = text('articleFr');
+    const more = (Array.isArray(r.more) ? r.more : [])
+      .filter((m): m is Record<string, unknown> => typeof m === 'object' && m !== null)
+      .map((m) => ({
+        label: typeof m.label === 'string' ? m.label.trim() : '',
+        site: (MORE_SITES as readonly string[]).includes(String(m.site)) ? (m.site as MoreSite) : ('web' as MoreSite),
+        query: typeof m.query === 'string' ? m.query.trim() : '',
+      }))
+      .filter((m) => m.label && m.query && !/^https?:/i.test(m.query))
+      .slice(0, 5);
+    if (more.length > 0) reward.more = more;
+  }
+  return reward;
 }

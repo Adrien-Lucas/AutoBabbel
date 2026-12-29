@@ -8,15 +8,11 @@ import { formatDay } from '../domain/day';
 import { gradedExercises, score } from '../domain/progress';
 import type { LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
-import type { Reward } from '../domain/reward';
-import { RewardCard } from './Reward';
 
 interface Props {
   record: LessonRecord;
   onClose: () => void;
   closeLabel: string;
-  /** The reward of the lesson's day, if unlocked. */
-  reward?: Reward;
   /** Streak to celebrate, right after the lesson. */
   streak?: number;
   /** The lesson was just finished: celebrate. */
@@ -27,7 +23,7 @@ interface Props {
   onReveal?: (word: string, context: string) => Promise<Revealed>;
 }
 
-export function RecapScreen({ record, onClose, closeLabel, reward, streak, celebrate, onReveal, onGift }: Props) {
+export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, onReveal, onGift }: Props) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const { recap, lesson } = record;
   const { correct, total } = score(record);
@@ -110,19 +106,6 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
           </>
         )}
 
-        {(reward || (streak ?? 0) > 0) && (
-          <>
-            <h2 class="section-title">Ta récompense</h2>
-            {(streak ?? 0) > 0 && (
-              <p class="streak-line" data-testid="recap-streak">
-                <Icon name="flame" size={22} />
-                Série de {streak} jour{(streak ?? 0) > 1 ? 's' : ''}
-              </p>
-            )}
-            {reward && <RewardCard reward={reward} />}
-          </>
-        )}
-
         <details>
           <summary>Toutes tes réponses</summary>
           <ul class="answers">
@@ -160,9 +143,16 @@ export function RecapScreen({ record, onClose, closeLabel, reward, streak, celeb
             </button>
           </>
         ) : (
-          <button type="button" class="btn" onClick={onClose}>
-            {closeLabel}
-          </button>
+          <>
+            {celebrate && streak === 1 && (
+              <p class="recap-hint" data-testid="recap-hint">
+                Reviens demain : dès le 2ᵉ jour de série, chaque leçon t’offre une récompense.
+              </p>
+            )}
+            <button type="button" class="btn" onClick={onClose}>
+              {closeLabel}
+            </button>
+          </>
         )}
       </footer>
     </>

@@ -181,8 +181,17 @@ export const RECAP_SCHEMA = {
     },
     advice: { type: 'array', items: { type: 'string' } },
     weakPoints: { type: 'array', items: { type: 'string' } },
+    merges: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { keep: { type: 'string' }, drop: { type: 'array', items: { type: 'string' } } },
+        required: ['keep', 'drop'],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ['summary', 'mistakes', 'advice', 'weakPoints'],
+  required: ['summary', 'mistakes', 'advice', 'weakPoints', 'merges'],
   additionalProperties: false,
 } as const;
 

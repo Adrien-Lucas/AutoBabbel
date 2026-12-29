@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, body, footer, playThrough, reload, start, passStreak, unwrap } from './helpers';
+import { answer, body, footer, playThrough, reload, seedStreak, start, passStreak, unwrap } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -262,10 +262,15 @@ test('a streak builds day after day, with a reward each day and a calendar', asy
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, FIRST, () => 'right');
-  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 1 jour');
-  await unwrap(page, 'Fika');
+  // The first day of a streak has no reward: they start on the second.
+  await expect(page.getByTestId('recap-hint')).toContainText('dès le 2ᵉ jour');
+  await expect(page.getByRole('button', { name: /Récupérer ma récompense/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Terminer' }).click();
   await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
-  await expect(page.getByLabel('Récompense du jour')).toHaveCount(0);
+  await expect(page.getByTestId('streak-goal')).toContainText('Palier 7 jours');
+  await expect(page.getByTestId('streak-goal')).toContainText('encore 6 jours');
+  // Six more days without a miss: the milestone falls on Sunday the 11th, in this week.
+  await expect(page.locator('.cal-day.goal')).toHaveText('11');
 
   await page.clock.setFixedTime(new Date(2026, 0, 6, 8, 0));
   await reload(page);
@@ -274,14 +279,27 @@ test('a streak builds day after day, with a reward each day and a calendar', asy
   await page.getByRole('button', { name: 'Générer la leçon' }).click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, SECOND, () => 'right');
-  await expect(page.getByTestId('recap-streak')).toHaveText('Série de 2 jours');
-  await unwrap(page);
+  await expect(page.getByText('Ta récompense', { exact: true })).toHaveCount(0);
+  // The words of the reward can be touched, as in a lesson. « Tack » was learnt on the first day.
+  await page.getByRole('button', { name: /Récupérer ma récompense/ }).click();
+  await page.getByRole('button', { name: 'Ouvrir le cadeau' }).click({ force: true });
+  await expect(page.getByRole('heading', { name: 'Fika', exact: true })).toBeVisible();
+  await page.locator('.unboxed p[lang="sv"]').getByText('Fika är en paus').click({ position: { x: 12, y: 10 } });
+  await expect(page.getByRole('dialog', { name: 'Le mot Fika' })).toContainText('Fika');
+  await page.getByRole('button', { name: 'Révéler' }).click();
+  await expect(page.getByRole('dialog', { name: 'Le mot Fika' })).toContainText('Sans clé API');
+  await page.locator('.sheet-back').click({ position: { x: 5, y: 5 } });
+  await expect(page.getByRole('dialog', { name: 'Le mot Fika' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
   await expect(page.getByTestId('streak-count')).toHaveText('2 jours');
   await expect(page.locator('.cal-day.done')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Collection' }).click();
-  await expect(page.locator('.reward')).toHaveCount(2);
-  await expect(page.locator('.reward').nth(1)).toContainText('Fika');
+  await expect(page.locator('.reward')).toHaveCount(1);
+  await expect(page.locator('.reward')).toContainText('Fika');
+  await page.locator('.reward p[lang="sv"]').click({ position: { x: 12, y: 10 } });
+  await expect(page.getByRole('dialog', { name: 'Le mot Fika' })).toContainText('Fika');
+  await page.locator('.sheet-back').click({ position: { x: 5, y: 5 } });
 
   // Two days later, one scheduled day was missed.
   await page.clock.setFixedTime(new Date(2026, 0, 8, 8, 0));
@@ -315,6 +333,8 @@ test('break days protect the streak', async ({ page }) => {
 });
 
 test('data can be exported to a file and restored after a wipe', async ({ page }) => {
+  await page.goto('/');
+  await seedStreak(page);
   await start(page);
   await playThrough(page, FIRST, () => 'right');
   await unwrap(page, 'Fika');
@@ -347,7 +367,7 @@ test('data can be exported to a file and restored after a wipe', async ({ page }
   await expect(page.getByLabel('Clé API Claude')).toHaveValue('sk-ant-secret-key');
 
   await page.getByRole('button', { name: 'Leçon', exact: true }).click();
-  await expect(page.getByTestId('streak-count')).toHaveText('1 jour');
+  await expect(page.getByTestId('streak-count')).toHaveText('2 jours');
   await page.getByRole('button', { name: 'Collection' }).click();
   await expect(page.getByRole('heading', { name: 'Fika', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Historique' }).click();

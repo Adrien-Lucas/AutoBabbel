@@ -62,4 +62,18 @@ describe('reward unboxing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     await waitFor(() => expect(screen.getByText('Fika')).toBeTruthy(), { timeout: 3000 });
   });
+
+  it('opens quickly, and shows a milestone as a dossier with search links', async () => {
+    const milestone = { ...reward, milestone: true, streak: 7, article: '### Ett skepp\n\nVasa sjönk 1628.', articleFr: 'Le Vasa a coulé.', more: [{ label: 'Le musée Vasa', site: 'youtube', query: 'Vasamuseet' }] } as Reward;
+    const started = Date.now();
+    render(<Unbox streak={7} load={async () => milestone} sound={false} onDone={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));
+    await screen.findByRole('heading', { name: 'Fika' });
+    expect(Date.now() - started).toBeLessThan(1200);
+    expect(screen.getByText('Lire le dossier')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Ett skepp' })).toBeTruthy();
+    expect(screen.getByText('Le Vasa a coulé.')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Le musée Vasa' });
+    expect(link.getAttribute('href')).toBe('https://www.youtube.com/results?search_query=Vasamuseet');
+  });
 });

@@ -1,5 +1,10 @@
 import { formatDay } from '../domain/day';
+import { moreUrl, SITE_LABEL } from '../domain/more';
 import { KIND_LABEL, type Reward } from '../domain/reward';
+import type { Revealed } from '../logic/words';
+import { Markdown } from './Markdown';
+import './reward.css';
+import { Touchable } from './WordSheet';
 
 /** One reward: Swedish first, the French translation on demand so it stays a reading exercise. */
 export function RewardCard({ reward, dated = false }: { reward: Reward; dated?: boolean }) {
@@ -15,6 +20,35 @@ export function RewardCard({ reward, dated = false }: { reward: Reward; dated?: 
         <summary>Voir la traduction</summary>
         <p>{reward.fr}</p>
       </details>
+      {reward.article && (
+        <details class="dossier">
+          <summary>Lire le dossier</summary>
+          <div lang="sv">
+            <Markdown text={reward.article} />
+          </div>
+          {reward.articleFr && (
+            <details>
+              <summary>Ai-je bien compris ? Le résumé en français</summary>
+              <p>{reward.articleFr}</p>
+            </details>
+          )}
+          {reward.more && reward.more.length > 0 && (
+            <>
+              <b class="more-title">Pour aller plus loin, en suédois</b>
+              <ul class="more">
+                {reward.more.map((m) => (
+                  <li key={`${m.site}|${m.query}`}>
+                    <a href={moreUrl(m)} target="_blank" rel="noopener noreferrer">
+                      {m.label}
+                    </a>
+                    <span class="muted small"> · {SITE_LABEL[m.site]}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </details>
+      )}
       {dated && (
         <span class="muted small">
           {formatDay(reward.day)}
@@ -25,14 +59,14 @@ export function RewardCard({ reward, dated = false }: { reward: Reward; dated?: 
   );
 }
 
-export function RewardsScreen({ rewards }: { rewards: Reward[] }) {
+export function RewardsScreen({ rewards, onReveal }: { rewards: Reward[]; onReveal?: (word: string, context: string) => Promise<Revealed> }) {
   return (
-    <div class="screen">
+    <Touchable class="screen" onReveal={onReveal}>
       <h1 class="screen-title">Collection</h1>
       {rewards.length === 0 ? (
         <div class="empty">
           <b>Aucune récompense pour l’instant</b>
-          <span>Termine une leçon : chaque jour débloque un petit texte sur la Suède.</span>
+          <span>À partir du 2ᵉ jour de série, chaque leçon débloque un petit texte sur la Suède. Aux paliers, un vrai dossier.</span>
         </div>
       ) : (
         <>
@@ -44,6 +78,6 @@ export function RewardsScreen({ rewards }: { rewards: Reward[] }) {
           ))}
         </>
       )}
-    </div>
+    </Touchable>
   );
 }

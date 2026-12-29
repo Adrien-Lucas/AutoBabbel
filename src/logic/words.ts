@@ -14,7 +14,7 @@ export interface Revealed extends Explanation {
  * Explains a word the learner touched and puts it in the vocabulary deck, due
  * today. A word the app already knows costs no AI call.
  */
-export async function revealWord(deps: Deps, lesson: Lesson, word: string, context: string): Promise<Revealed> {
+export async function revealWord(deps: Deps, lesson: Pick<Lesson, 'vocabulary' | 'level'>, word: string, context: string): Promise<Revealed> {
   const today = dayKey(deps.now());
   const cards = await deps.repo.loadCards(today);
   let found = knownWord(word, cards, lesson.vocabulary);

@@ -1,6 +1,6 @@
 import { generateValidated } from '../ai/retry';
 import { dayKey } from '../domain/day';
-import { parseReward, type Reward, type RewardInput } from '../domain/reward';
+import { parseReward, REWARD_FROM_STREAK, type Reward, type RewardInput } from '../domain/reward';
 import { currentStreak, isMilestone, NO_STREAK, streakFromHistory, type StreakState } from '../domain/streak';
 import type { LearnerSummary, LessonRecord, Settings } from '../domain/types';
 import type { Deps } from './session';
@@ -34,6 +34,8 @@ export async function claimReward(deps: Deps): Promise<Reward | undefined> {
   const state = streakState(summary, lessons, settings);
   // A bonus lesson on a break day is rewarded too, outside the streak.
   const streak = state.lastDay === today ? currentStreak(state, today, settings) : 0;
+  // Rewards are what a streak earns: none on its first day, nor without a streak running.
+  if (currentStreak(state, today, settings) < REWARD_FROM_STREAK) return undefined;
   const input: RewardInput = {
     level: settings.level,
     streak,

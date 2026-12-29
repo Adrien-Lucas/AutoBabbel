@@ -1,6 +1,6 @@
 import { lessonClips } from './listening';
 import { transcriptText } from './news';
-import type { AudioClip, NewsBroadcast } from './types';
+import type { AudioClip, NewsBroadcast, WeakPoint } from './types';
 import { normalize } from './grading';
 import { score } from './progress';
 import {
@@ -43,6 +43,29 @@ function mergeVocabulary(known: WordPair[], added: WordPair[]): WordPair[] {
 
 const MAX_HEARD = 600;
 
+/** Folds labels that say the same thing into the one to keep: counts add up, the latest date wins. */
+export function mergePoints(points: readonly WeakPoint[], merges: readonly { keep: string; drop: string[] }[]): WeakPoint[] {
+  const result = points.map((w) => ({ ...w }));
+  for (const { keep, drop } of merges) {
+    const target = result.find((w) => w.label === keep);
+    if (!target) continue;
+    for (const label of drop) {
+      const at = result.findIndex((w) => w.label === label);
+      if (at < 0) continue;
+      target.count += result[at]!.count;
+      if (result[at]!.lastSeen > target.lastSeen) target.lastSeen = result[at]!.lastSeen;
+      result.splice(at, 1);
+    }
+  }
+  return result;
+}
+
+/** The same renaming in a past recap, so its mistakes stay filed under the label that was kept. */
+export function renamePoints(labels: readonly string[], merges: readonly { keep: string; drop: string[] }[]): string[] {
+  const to = new Map(merges.flatMap((m) => m.drop.map((d) => [d, m.keep] as const)));
+  return [...new Set(labels.map((l) => to.get(l) ?? l))];
+}
+
 /** Folds a completed lesson into the learner summary. Size stays bounded. */
 export function updateSummary(
   summary: LearnerSummary,
@@ -50,7 +73,7 @@ export function updateSummary(
   recap: Recap,
 ): LearnerSummary {
   const { lesson } = record;
-  const weakPoints = summary.weakPoints.map((w) => ({ ...w }));
+  const weakPoints = mergePoints(summary.weakPoints, recap.merges ?? []);
   for (const label of recap.weakPoints) {
     const existing = weakPoints.find((w) => normalize(w.label) === normalize(label));
     if (existing) {

@@ -5,6 +5,8 @@ import { Confetti } from './Confetti';
 import { Icon } from './Icon';
 import { RewardCard } from './Reward';
 import { playSound } from './sounds';
+import type { Revealed } from '../logic/words';
+import { Touchable } from './WordSheet';
 import './celebrate.css';
 
 /** Opens the end of a lesson on the streak: the flame lights up and the count goes up by one. */
@@ -44,10 +46,12 @@ interface UnboxProps {
   load: () => Promise<Reward | undefined>;
   sound: boolean;
   onDone: () => void;
+  /** Shows what a touched Swedish word of the reward means. */
+  onReveal?: (word: string, context: string) => Promise<Revealed>;
 }
 
 /** The reward as a present to open: it shakes, bursts open, and the reward comes out. */
-export function Unbox({ streak, load, sound, onDone }: UnboxProps) {
+export function Unbox({ streak, load, sound, onDone, onReveal }: UnboxProps) {
   const [step, setStep] = useState<'closed' | 'opening' | 'open' | 'failed'>('closed');
   const [reward, setReward] = useState<Reward | undefined>();
   const [error, setError] = useState('');
@@ -56,7 +60,7 @@ export function Unbox({ streak, load, sound, onDone }: UnboxProps) {
     if (step === 'opening' || step === 'open') return;
     setStep('opening');
     // The present shakes at least this long, and for as long as the reward takes to arrive.
-    const shaken = new Promise((resolve) => setTimeout(resolve, 1400));
+    const shaken = new Promise((resolve) => setTimeout(resolve, 500));
     try {
       const got = await load();
       await shaken;
@@ -101,9 +105,9 @@ export function Unbox({ streak, load, sound, onDone }: UnboxProps) {
       )}
       {step === 'open' && reward && (
         <>
-          <div class="unboxed">
+          <Touchable class="unboxed" onReveal={onReveal}>
             <RewardCard reward={reward} />
-          </div>
+          </Touchable>
           <button type="button" class="btn green" onClick={onDone}>
             Ajouter à ma collection
           </button>

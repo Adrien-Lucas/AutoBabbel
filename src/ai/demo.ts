@@ -146,6 +146,19 @@ export class DemoProvider implements AiProvider {
     const { DEMO_REWARDS } = await import('./demo-rewards');
     if (this.delayMs) await wait(this.delayMs);
     const seen = new Set(input.previous);
+    const pick = await this.pickReward(input, seen);
+    if (!input.milestone) return pick;
+    // A milestone comes with a long read: here, the built-in texts put together.
+    return {
+      ...pick,
+      article: DEMO_REWARDS.slice(0, 5).map((r) => `### ${r.title}\n\n${r.sv}`).join('\n\n'),
+      articleFr: DEMO_REWARDS.slice(0, 5).map((r) => r.fr).join(' '),
+      more: [{ label: 'Des vidéos sur le fika', site: 'youtube', query: 'svensk fika' }],
+    };
+  }
+
+  private async pickReward(input: RewardInput, seen: Set<string>): Promise<Record<string, unknown>> {
+    const { DEMO_REWARDS } = await import('./demo-rewards');
     return DEMO_REWARDS.find((r) => !seen.has(r.title)) ?? {
       ...DEMO_REWARDS[input.previous.length % DEMO_REWARDS.length]!,
       title: `${DEMO_REWARDS[input.previous.length % DEMO_REWARDS.length]!.title} (${input.previous.length + 1})`,

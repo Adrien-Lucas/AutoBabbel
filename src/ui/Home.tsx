@@ -1,3 +1,4 @@
+import { REWARD_FROM_STREAK } from '../domain/reward';
 import type { UpdateStep } from '../logic/platform';
 import { useBack } from '../logic/back';
 import { Markdown } from './Markdown';
@@ -108,7 +109,7 @@ export function Home(props: Props) {
         </p>
       )}
 
-      <StreakCard streak={props.streak} weeks={props.weeks.slice(-1)} />
+      <StreakCard streak={props.streak} weeks={props.weeks.slice(-1)} today={day} />
 
       {record?.status === 'in_progress' && (
         <section class="card hero" aria-label="Leçon du jour">
@@ -193,7 +194,7 @@ export function Home(props: Props) {
         </section>
       )}
 
-      {!props.reward && props.streak.doneToday && (
+      {!props.reward && props.streak.doneToday && props.streak.current >= REWARD_FROM_STREAK && (
         <section class="card row" aria-label="Récompense du jour">
           <div>
             <b>Ta récompense t’attend</b>

@@ -1,0 +1,13 @@
+.reward { background: linear-gradient(160deg, #fff7df, #ffeeb8); border: 2px solid var(--yellow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; color: #3b2c00; }
+.reward.milestone { background: linear-gradient(160deg, var(--blue), #2b7be8); border-color: var(--yellow); color: #fff; }
+.reward h3 { font-size: 20px; font-weight: 800; }
+.reward p { font-size: 17px; line-height: 1.5; }
+.reward details p { font-size: 15px; margin-top: 6px; }
+.reward summary { font-size: 14px; font-weight: 700; cursor: pointer; }
+.reward .muted { color: inherit; opacity: 0.7; }
+.reward .dossier > summary { font-size: 16px; padding: 6px 0; }
+.reward .dossier .md { font-size: 16px; line-height: 1.55; }
+.reward .dossier .md h3 { font-size: 18px; margin: 14px 0 4px; }
+.reward .more-title { display: block; margin-top: 14px; font-size: 14px; }
+.reward .more { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.reward .more a { color: inherit; font-weight: 700; }

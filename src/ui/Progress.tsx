@@ -39,7 +39,7 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
   return (
     <div class="screen">
       <h1 class="screen-title">Progrès</h1>
-      {streak && weeks && <StreakCard streak={streak} weeks={weeks} />}
+      {streak && weeks && <StreakCard streak={streak} weeks={weeks} today={weeks[weeks.length - 1]?.find((d) => d.state === 'today')?.day} />}
 
       {stats.lessons === 0 ? (
         <p class="muted">Termine une première leçon pour voir tes progrès ici.</p>

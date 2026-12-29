@@ -357,13 +357,6 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 .streak-line { display: flex; align-items: center; gap: 8px; font-weight: 800; color: #c2410c; }
 
 /* Rewards */
-.reward { background: linear-gradient(160deg, #fff7df, #ffeeb8); border: 2px solid var(--yellow); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; color: #3b2c00; }
-.reward.milestone { background: linear-gradient(160deg, var(--blue), #2b7be8); border-color: var(--yellow); color: #fff; }
-.reward h3 { font-size: 20px; font-weight: 800; }
-.reward p { font-size: 17px; line-height: 1.5; }
-.reward details p { font-size: 15px; margin-top: 6px; }
-.reward summary { font-size: 14px; font-weight: 700; cursor: pointer; }
-.reward .muted { color: inherit; opacity: 0.7; }
 .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dates label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
@@ -426,7 +419,7 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
   .confetti { display: none; }
 }
 
-.sheet-back { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 40; display: flex; align-items: flex-end; justify-content: center; animation: fade 0.15s ease-out; }
+.sheet-back { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60; display: flex; align-items: flex-end; justify-content: center; animation: fade 0.15s ease-out; }
 .sheet { width: 100%; max-width: 560px; background: var(--card); border-radius: 22px 22px 0 0; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; animation: rise 0.2s ease-out; }
 .sheet-word { font-size: 26px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
 .sheet-meaning { font-size: 20px; font-weight: 700; color: var(--blue); margin: 0; }
@@ -504,3 +497,9 @@ a.btn { text-align: center; text-decoration: none; display: block; }
 .card.slim p { font-size: 14px; }
 details.teacher-note > summary { font-weight: 800; cursor: pointer; }
 details.teacher-note[open] > summary { margin-bottom: 6px; }
+.streak-goal { display: grid; gap: 4px; }
+.streak-goal > div { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); }
+.streak-goal > div b { color: var(--amber); }
+.streak-goal .bar > i { background: linear-gradient(90deg, #ffb02e, #ff7a1a); }
+.cal-day.goal { border-color: #ff9a1f; background: var(--amber-soft); color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 154, 31, 0.25); font-weight: 800; }
+.recap-hint { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 8px; }

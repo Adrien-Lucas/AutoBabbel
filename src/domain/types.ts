@@ -244,6 +244,8 @@ export interface Recap {
   mistakes: RecapMistake[];
   advice: string[];
   weakPoints: string[];
+  /** Labels of the error notebook that say the same thing, to fold into one. */
+  merges?: { keep: string; drop: string[] }[];
 }
 
 export interface LessonRecord {
@@ -255,6 +257,8 @@ export interface LessonRecord {
   /** When the learner first acted in the lesson. Absent on lessons older than this field. */
   startedAt?: string;
   completedAt?: string;
+  /** Time actively spent on the lesson screen, pauses left out. */
+  activeMs?: number;
   recap?: Recap;
 }
 

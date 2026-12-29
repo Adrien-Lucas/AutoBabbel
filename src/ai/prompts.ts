@@ -101,7 +101,8 @@ ${JSON.stringify(input, null, 2)}
 - summary : 1 à 2 phrases, honnêtes et encourageantes, sur la séance.
 - mistakes : pour chaque erreur, reprends son exerciseId et explique en une ou deux phrases la règle ou le mécanisme derrière la bonne réponse. Un verdict "accent" signifie que seuls les accents (å, ä, ö) manquaient.
 - advice : 1 à 3 conseils concrets pour progresser, tirés de ces erreurs.
-- weakPoints : 0 à 3 étiquettes courtes et réutilisables des notions à retravailler (ex. "articles en / ett", "ordre des mots V2"). Liste vide s'il n'y a pas d'erreur.`;
+- weakPoints : 0 à 3 étiquettes courtes et réutilisables des notions à retravailler (ex. "articles en / ett", "ordre des mots V2"). Liste vide s'il n'y a pas d'erreur. knownPoints est le cahier d'erreurs de l'élève : si la notion y figure déjà, même formulée autrement, reprends son étiquette À L'IDENTIQUE au lieu d'en créer une nouvelle. N'en crée une que pour une notion vraiment absente, et choisis-la large (une règle de grammaire, pas un mot précis).
+- merges : range le cahier. knownPoints contient souvent la même notion sous plusieurs formulations (ex. "place de inte", "place de inte (principale / subordonnée)" et "ordre des mots V2 et place de inte/ändå" ; ou "articles en / ett" et "accord genre en / ett"). Pour chaque groupe de doublons : keep = l'étiquette à garder (la plus claire, recopiée à l'identique depuis knownPoints), drop = les autres, à l'identique aussi. Ne regroupe que ce qui se travaille vraiment ensemble ; deux règles voisines mais distinctes restent séparées. Liste vide s'il n'y a rien à regrouper.`;
 }
 
 export function gradePrompt(input: GradeInput): string {

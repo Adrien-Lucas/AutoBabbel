@@ -51,6 +51,8 @@ const KNOWN_BOX = 3;
 
 export function lessonMinutes(record: LessonRecord): number {
   if (!record.completedAt) return 0;
+  // Lessons timed by the screen itself: pauses are not in it.
+  if (record.activeMs !== undefined) return Math.max(1, Math.min(MAX_LESSON_MINUTES, Math.round(record.activeMs / 60_000)));
   if (!record.startedAt) return UNTIMED_LESSON_MINUTES;
   const minutes = (Date.parse(record.completedAt) - Date.parse(record.startedAt)) / 60_000;
   return Number.isFinite(minutes) ? Math.max(1, Math.min(MAX_LESSON_MINUTES, Math.round(minutes))) : UNTIMED_LESSON_MINUTES;

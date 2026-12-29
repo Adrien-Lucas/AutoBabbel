@@ -25,7 +25,6 @@ import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
 import { Player } from './ui/Player';
-import { RecapScreen } from './ui/Recap';
 import { TestResultScreen } from './ui/TestResult';
 import { continueTest, gradeTestAnswer, startTest } from './logic/placement';
 import {
@@ -41,6 +40,8 @@ import type { PreparedControls, ReminderControls } from './ui/Settings';
 
 /** The settings screen is not needed to start: it is fetched just after, or when first opened. */
 const loadProgressPage = () => import('./ui/Progress').then((m) => m.ProgressPage);
+const loadRecapScreen = () => import('./ui/Recap').then((m) => m.RecapScreen);
+const loadRewardsScreen = () => import('./ui/Reward').then((m) => m.RewardsScreen);
 const loadSettingsScreen = () => import('./ui/Settings').then((m) => m.SettingsScreen);
 type SettingsScreenType = Awaited<ReturnType<typeof loadSettingsScreen>>;
 import { disableReminder, enableReminder, reminderAlive, reminderConfig, ReminderError, remindersSupported, testNotification } from './logic/reminders';
@@ -50,8 +51,8 @@ import { learn, loadTimes, saveTimes } from './domain/genprogress';
 import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
 import { useBack } from './logic/back';
+import { REWARD_FROM_STREAK } from './domain/reward';
 import { claimReward, completedDays, streakState } from './logic/rewards';
-import { RewardsScreen } from './ui/Reward';
 
 type Screen =
   | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'progress' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
@@ -98,15 +99,19 @@ export function App({ deps }: { deps: Deps }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
   const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
+  const [RecapScreen, setRecapScreen] = useState<Awaited<ReturnType<typeof loadRecapScreen>> | null>(null);
+  const [RewardsScreen, setRewardsScreen] = useState<Awaited<ReturnType<typeof loadRewardsScreen>> | null>(null);
   useEffect(() => {
     if (!ready || SettingsScreen) return;
     const fetchIt = () => {
       void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
       void loadProgressPage().then((c) => setProgressPage(() => c)).catch(() => undefined);
+      void loadRecapScreen().then((c) => setRecapScreen(() => c)).catch(() => undefined);
+      void loadRewardsScreen().then((c) => setRewardsScreen(() => c)).catch(() => undefined);
       void loadPlayers().catch(() => undefined);
     };
     // At once when the screen is wanted; otherwise shortly after start, so it also works offline later.
-    if (screen.name === 'settings' || screen.name === 'progress') return fetchIt();
+    if (screen.name === 'settings' || screen.name === 'progress' || screen.name === 'rewards' || screen.name === 'recap') return fetchIt();
     const timer = setTimeout(fetchIt, 2500);
     return () => clearTimeout(timer);
   }, [ready, screen.name, SettingsScreen]);
@@ -287,7 +292,7 @@ export function App({ deps }: { deps: Deps }) {
     const state = streakState(sum, all, settings);
     const streak = state.lastDay === today ? currentStreak(state, today, settings) : 0;
     // The reward is opened by hand after the recap; a second lesson the same day has none left.
-    const gift = !(await deps.repo.loadReward(today));
+    const gift = currentStreak(state, today, settings) >= REWARD_FROM_STREAK && !(await deps.repo.loadReward(today));
     setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift });
   };
 
@@ -358,7 +363,7 @@ export function App({ deps }: { deps: Deps }) {
     });
 
   /** Shows what a touched Swedish word means, which puts it in the reviews. */
-  const reveal = async (lesson: LessonRecord['lesson'], word: string, context: string) => {
+  const reveal = async (lesson: Pick<LessonRecord['lesson'], 'vocabulary' | 'level'>, word: string, context: string) => {
     const revealed = await revealWord(deps, lesson, word, context);
     if (revealed.added) setCards(await deps.repo.loadCards(day));
     return revealed;
@@ -570,10 +575,9 @@ export function App({ deps }: { deps: Deps }) {
         </div>
       )}
 
-      {screen.name === 'recap' && (
+      {screen.name === 'recap' && RecapScreen && (
         <RecapScreen
           record={screen.record}
-          reward={rewards.find((r) => r.day === screen.record.lesson.day)}
           streak={screen.streak}
           celebrate={screen.from === 'lesson' && !screen.intro}
           onGift={screen.gift ? () => setScreen({ name: 'unbox', streak: screen.streak ?? 0 }) : undefined}
@@ -593,6 +597,7 @@ export function App({ deps }: { deps: Deps }) {
             streak={screen.streak}
             sound={settings.sound}
             load={() => claimReward(deps)}
+            onReveal={(word, context) => reveal({ vocabulary: [], level: settings.level }, word, context)}
             onDone={async () => {
               setRewards(await deps.repo.listRewards());
               setScreen({ name: 'home' });
@@ -639,7 +644,7 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
 
-      {screen.name === 'rewards' && <RewardsScreen rewards={rewards} />}
+      {screen.name === 'rewards' && RewardsScreen && <RewardsScreen rewards={rewards} onReveal={(word, context) => reveal({ vocabulary: [], level: settings.level }, word, context)} />}
 
       {screen.name === 'settings' && SettingsScreen && <SettingsScreen onKeyHelp={openKeyHelp} reminder={reminder} prepared={bridge ? undefined : prepared} version={bridge && APP_VERSION ? `0.${APP_VERSION}` : undefined} update={update} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 

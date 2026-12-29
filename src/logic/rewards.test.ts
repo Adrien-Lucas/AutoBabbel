@@ -4,6 +4,7 @@ import { DEMO_REWARDS } from '../ai/demo-rewards';
 import type { AiProvider } from '../ai/provider';
 import { rewardPrompt } from '../ai/reward-prompt';
 import { finishedRecord, RAW_LESSON, RIGHT } from '../domain/fixtures';
+import { moreUrl } from '../domain/more';
 import { parseReward, RewardFormatError, type RewardInput } from '../domain/reward';
 import { DEFAULT_SETTINGS } from '../domain/types';
 import { Repo } from '../storage/repo';
@@ -96,22 +97,33 @@ describe('daily reward', () => {
   it('unlocks one reward a day and never repeats one', async () => {
     const { deps, repo, provider, lesson, nextDay } = setup();
     await lesson();
+    nextDay();
+    await lesson();
     const first = await claimReward(deps);
-    expect(first).toMatchObject({ day: '2026-01-05', streak: 1, milestone: false, title: 'Fika' });
+    expect(first).toMatchObject({ day: '2026-01-06', streak: 2, milestone: false, title: 'Fika' });
     expect(await claimReward(deps)).toEqual(first);
     expect(provider.generateReward).toHaveBeenCalledTimes(1);
     nextDay();
     await lesson();
     const second = await claimReward(deps);
     expect(second!.title).not.toBe('Fika');
-    expect(second!.streak).toBe(2);
-    expect(provider.generateReward).toHaveBeenLastCalledWith(expect.objectContaining({ previous: ['Fika'], streak: 2 }));
-    expect((await repo.listRewards()).map((r) => r.day)).toEqual(['2026-01-06', '2026-01-05']);
+    expect(second!.streak).toBe(3);
+    expect(provider.generateReward).toHaveBeenLastCalledWith(expect.objectContaining({ previous: ['Fika'], streak: 3 }));
+    expect((await repo.listRewards()).map((r) => r.day)).toEqual(['2026-01-07', '2026-01-06']);
+  });
+
+  it('gives no reward on the first day of a streak', async () => {
+    const { deps, provider, lesson } = setup();
+    await lesson();
+    expect(await claimReward(deps)).toBeUndefined();
+    expect(provider.generateReward).not.toHaveBeenCalled();
   });
 
   it('asks again when the AI repeats a past reward, then gives up', async () => {
     const generateReward = vi.fn().mockResolvedValue(DEMO_REWARDS[0]);
     const { deps, lesson, nextDay } = setup({ generateReward });
+    await lesson();
+    nextDay();
     await lesson();
     await claimReward(deps);
     nextDay();
@@ -127,14 +139,28 @@ describe('daily reward', () => {
       nextDay();
     }
     await lesson();
-    expect(await claimReward(deps)).toMatchObject({ streak: 7, milestone: true });
+    const reward = await claimReward(deps);
+    expect(reward).toMatchObject({ streak: 7, milestone: true });
+    expect(reward!.article!.length).toBeGreaterThan(400);
+    expect(reward!.more).toEqual([{ label: 'Des vidéos sur le fika', site: 'youtube', query: 'svensk fika' }]);
   });
 
-  it('rewards a bonus lesson on a break day outside the streak', async () => {
+  it('rewards a bonus lesson on a break day while a streak is running', async () => {
+    const { deps, repo, lesson, nextDay } = setup();
+    await lesson();
+    nextDay();
+    await lesson();
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, breakDays: [3] });
+    nextDay();
+    await lesson();
+    expect(await claimReward(deps)).toMatchObject({ day: '2026-01-07', streak: 0, milestone: false });
+  });
+
+  it('gives no reward for a bonus lesson without a streak', async () => {
     const { deps, repo, lesson } = setup();
     await repo.saveSettings({ ...DEFAULT_SETTINGS, breakDays: [1] });
     await lesson();
-    expect(await claimReward(deps)).toMatchObject({ streak: 0, milestone: false });
+    expect(await claimReward(deps)).toBeUndefined();
   });
 
   it('is erased with the progress', async () => {
@@ -174,7 +200,28 @@ describe('reward prompt', () => {
     expect(prompt).toContain('2 à 3 phrases');
   });
   it('asks for a longer piece on a milestone', () => {
-    expect(rewardPrompt({ ...INPUT, streak: 30, milestone: true })).toContain('palier (30 jours)');
+    const prompt = rewardPrompt({ ...INPUT, streak: 30, milestone: true });
+    expect(prompt).toContain('30 jours de suédois');
+    expect(prompt).toContain('400 et 700 mots');
+    expect(prompt).toContain('Tu ne donnes jamais d\'adresse web');
+  });
+
+  it('keeps a milestone only with its article, and its links only as searches', () => {
+    const input = { ...INPUT, streak: 7, milestone: true };
+    const raw = { kind: 'history', title: 'Vasa', sv: 'Kort.', fr: 'Court.', article: 'x'.repeat(500), articleFr: 'Résumé.', more: [
+      { label: 'Le musée', site: 'youtube', query: 'Vasamuseet' },
+      { label: 'Adresse inventée', site: 'web', query: 'https://example.com/vasa' },
+      { label: 'Site inconnu', site: 'tiktok', query: 'regalskeppet Vasa' },
+    ] };
+    const reward = parseReward(raw, input, META);
+    expect(reward.more).toEqual([
+      { label: 'Le musée', site: 'youtube', query: 'Vasamuseet' },
+      { label: 'Site inconnu', site: 'web', query: 'regalskeppet Vasa' },
+    ]);
+    expect(moreUrl(reward.more![0]!)).toBe('https://www.youtube.com/results?search_query=Vasamuseet');
+    expect(() => parseReward({ ...raw, article: 'trop court' }, input, META)).toThrow(RewardFormatError);
+    // An ordinary day never carries an article.
+    expect(parseReward(raw, { ...input, milestone: false }, META).article).toBeUndefined();
   });
 });
 

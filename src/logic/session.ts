@@ -18,7 +18,7 @@ import { buildReflectionInput, parsePlan, planForWriter, type LessonPlan } from 
 import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
 import { advance, streakFromHistory } from '../domain/streak';
-import { buildLessonContext, updateSummary } from '../domain/summary';
+import { buildLessonContext, renamePoints, updateSummary } from '../domain/summary';
 import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord, Recap, Settings } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 import type { Repo } from '../storage/repo';
@@ -224,7 +224,7 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
   record = await gradePending(deps, record);
 
   const settings = await deps.repo.loadSettings();
-  const input = buildRecapInput(record);
+  const input = buildRecapInput(record, (await deps.repo.loadSummary()).weakPoints.map((w) => w.label));
   let recap: Recap;
   try {
     const provider = deps.provider(settings);
@@ -251,6 +251,15 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
   const streak = advance(before, dayKey(deps.now()), settings);
   await deps.repo.saveSummary({ ...updateSummary(summary, completed, recap), streak });
   await deps.repo.saveLesson(completed);
+  // Labels that were merged are renamed in past recaps too, so their mistakes follow.
+  if (recap.merges?.length) {
+    const dropped = new Set(recap.merges.flatMap((m) => m.drop));
+    for (const past of await deps.repo.listLessons()) {
+      if (past.recap?.weakPoints.some((w) => dropped.has(w))) {
+        await deps.repo.saveLesson({ ...past, recap: { ...past.recap, weakPoints: renamePoints(past.recap.weakPoints, recap.merges) } });
+      }
+    }
+  }
   const today = dayKey(deps.now());
   await deps.repo.saveCards(addWords(await deps.repo.loadCards(today), completed.lesson.vocabulary, today, 'lesson'));
   return completed;

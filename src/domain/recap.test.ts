@@ -94,3 +94,34 @@ describe('matching correction', () => {
     expect(mistakes[0]?.given).toBe('hej ≠ oui, ja ≠ salut');
   });
 });
+
+describe('merges asked by the recap', () => {
+  const input = buildRecapInput(finishedRecord(WRONG), ['articles en / ett', 'accord genre en / ett', 'ordre des mots V2']);
+
+  it('gives the AI the notebook labels', () => {
+    expect(input.knownPoints).toEqual(['articles en / ett', 'accord genre en / ett', 'ordre des mots V2']);
+  });
+
+  it('keeps only merges between labels that exist, each used once', () => {
+    const recap = parseRecap(
+      {
+        summary: 's',
+        mistakes: [],
+        advice: [],
+        weakPoints: [],
+        merges: [
+          { keep: 'articles en / ett', drop: ['accord genre en / ett', 'articles en / ett', 'inventée'] },
+          { keep: 'inventée', drop: ['ordre des mots V2'] },
+          { keep: 'ordre des mots V2', drop: ['accord genre en / ett'] },
+          'n’importe quoi',
+        ],
+      },
+      input,
+    );
+    expect(recap.merges).toEqual([{ keep: 'articles en / ett', drop: ['accord genre en / ett'] }]);
+  });
+
+  it('accepts a recap without merges', () => {
+    expect(parseRecap({ summary: 's', mistakes: [], advice: [], weakPoints: [] }, input).merges).toEqual([]);
+  });
+});

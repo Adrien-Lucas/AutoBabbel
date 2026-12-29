@@ -31,6 +31,32 @@ export async function reload(page: Page) {
   await page.reload();
 }
 
+/**
+ * Gives the learner a streak that ran until yesterday, so that today's lesson
+ * is not its first day: rewards start on the second. The app must be open.
+ */
+export async function seedStreak(page: Page, count = 1) {
+  await page.getByTestId('streak-count').waitFor();
+  await page.evaluate(
+    (count) =>
+      new Promise<void>((resolve, reject) => {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        const lastDay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const open = indexedDB.open('autobabbel', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put({ streak: { count, lastDay, best: count } }, 'summary');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    count,
+  );
+  await page.reload();
+}
+
 export async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Générer la leçon' }).click();

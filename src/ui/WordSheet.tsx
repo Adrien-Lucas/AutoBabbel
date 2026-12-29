@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useBack } from '../logic/back';
 import { useState } from 'preact/hooks';
 import type { Revealed } from '../logic/words';
@@ -106,6 +107,30 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Makes the Swedish text inside it touchable: a tap on a word offers to reveal
+ * it. Without `onReveal` it is a plain container.
+ */
+export function Touchable({ onReveal, class: cls, children }: { onReveal?: (word: string, context: string) => Promise<Revealed>; class?: string; children: ComponentChildren }) {
+  const [picked, setPicked] = useState<Picked | null>(null);
+  return (
+    <div
+      class={cls}
+      onClick={
+        onReveal
+          ? (e) => {
+              const word = pickWord(e.target, e.clientX, e.clientY);
+              if (word) setPicked(word);
+            }
+          : undefined
+      }
+    >
+      {children}
+      {picked && onReveal && <WordSheet key={`${picked.word}|${picked.context}`} picked={picked} onReveal={onReveal} onClose={() => setPicked(null)} />}
     </div>
   );
 }

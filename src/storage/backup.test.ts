@@ -15,6 +15,8 @@ async function device() {
   provider.generateLesson = async () => structuredClone(RAW_LESSON);
   const deps: Deps = { repo, provider: () => provider, now: () => new Date(2026, 0, 5, 9) };
   await repo.saveSettings({ ...DEFAULT_SETTINGS, apiKey: 'sk-ant-secret', level: 'B1', breakDays: [0] });
+  // A streak already running: rewards start on its second day.
+  await repo.saveSummary({ ...(await repo.loadSummary()), streak: { count: 1, lastDay: '2026-01-04', best: 1 } });
   const record = await generateToday(deps);
   await completeLesson(deps, { ...finishedRecord(RIGHT, record.lesson.day), lesson: record.lesson });
   await claimReward(deps);
@@ -46,7 +48,7 @@ describe('backup', () => {
     expect(await repo.loadSettings()).toMatchObject({ apiKey: 'sk-ant-other', level: 'B1', breakDays: [0] });
     expect((await repo.listLessons()).map((l) => l.lesson.day)).toEqual(['2026-01-05']);
     expect((await repo.listRewards()).map((r) => r.title)).toEqual(['Fika']);
-    expect((await repo.loadSummary()).streak).toEqual({ count: 1, lastDay: '2026-01-05', best: 1 });
+    expect((await repo.loadSummary()).streak).toEqual({ count: 2, lastDay: '2026-01-05', best: 2 });
   });
 
   it('gives back exactly what was exported', async () => {
