@@ -5,7 +5,7 @@ import { Share } from '@capacitor/share';
 import type { NativeBridge, UpdateStep } from '../logic/platform';
 
 interface AppSetup {
-  status(): Promise<{ battery: boolean; autostart: boolean }>;
+  status(): Promise<{ battery: boolean; autostart: boolean; diary?: string; maker?: string }>;
   askBattery(): Promise<void>;
   openAutostart(): Promise<void>;
   plan(options: { times: number[] }): Promise<void>;
@@ -31,6 +31,10 @@ export const bridge: NativeBridge = {
   async permissions() {
     const [notifications, exact, setup] = await Promise.all([LocalNotifications.checkPermissions(), LocalNotifications.checkExactNotificationSetting(), AppSetup.status()]);
     return { notifications: notifications.display === 'granted', exactAlarms: exact.exact_alarm === 'granted', battery: setup.battery, autostart: setup.autostart };
+  },
+  async diary() {
+    const { diary, maker } = await AppSetup.status();
+    return { phone: maker ?? '', events: (diary ?? '').split('\n').filter(Boolean) };
   },
   async askNotifications() {
     await LocalNotifications.requestPermissions();

@@ -351,6 +351,9 @@ export function App({ deps }: { deps: Deps }) {
       hasKey: settings.apiKey.trim() !== '',
       aiErrors: readAiErrors(),
       pushes: await deps.repo.loadPushLog(),
+      version: APP_VERSION,
+      reminder: settings.reminder,
+      background: bridge ? await bridge.diary().catch(() => null) : undefined,
       today: (await deps.repo.loadLesson(dayKey(deps.now()))) ?? null,
     });
 

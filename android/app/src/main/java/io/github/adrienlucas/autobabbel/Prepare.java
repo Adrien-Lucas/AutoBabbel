@@ -22,6 +22,10 @@ final class Prepare {
 
     private static final String PREFS = "prepare";
     private static final String KEY_TIMES = "times";
+    private static final String KEY_HANDLED = "handled";
+    private static final String KEY_LOG = "log";
+    /** A missed hour is caught up the same day only. */
+    private static final long CATCH_UP_MS = 14L * 60 * 60 * 1000;
 
     private Prepare() {}
 
@@ -31,6 +35,40 @@ final class Prepare {
         for (long time : times) text.append(time).append(',');
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TIMES, text.toString()).apply();
         scheduleNext(context);
+    }
+
+    /** Keeps a short diary of what happened in the background, for the diagnostic copied from the settings. */
+    static void log(Context context, String what) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String[] lines = (prefs.getString(KEY_LOG, "") + new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date()) + " " + what).split("\n");
+        StringBuilder kept = new StringBuilder();
+        for (int i = Math.max(0, lines.length - 30); i < lines.length; i++) kept.append(lines[i]).append('\n');
+        prefs.edit().putString(KEY_LOG, kept.toString()).apply();
+    }
+
+    static String diary(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LOG, "");
+    }
+
+    /** The hour was dealt with: nothing to catch up for it. */
+    static void handled(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_HANDLED, System.currentTimeMillis()).apply();
+    }
+
+    /** True when a planned hour passed today without the phone doing anything, because it was off. */
+    static boolean missed(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long since = prefs.getLong(KEY_HANDLED, 0);
+        for (String part : prefs.getString(KEY_TIMES, "").split(",")) {
+            try {
+                long time = Long.parseLong(part.trim());
+                if (time <= now && time > since && now - time <= CATCH_UP_MS) return true;
+            } catch (NumberFormatException ignored) {
+                // An empty piece of the list.
+            }
+        }
+        return false;
     }
 
     /** Sets the alarm for the next planned moment, or removes it when none is left. */
@@ -53,8 +91,10 @@ final class Prepare {
         }
         if (next < 0) {
             alarms.cancel(pending);
+            log(context, "no hour left to plan");
             return;
         }
+        log(context, "alarm set for " + new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.ROOT).format(new java.util.Date(next)));
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarms.canScheduleExactAlarms()) {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending);

@@ -51,12 +51,14 @@ public class PrepareService extends Service {
                 startForeground(Prepare.ID_WORK, Prepare.working(this));
             }
         } catch (Exception refused) {
+            Prepare.log(this, "foreground refused: " + refused.getClass().getSimpleName());
             Prepare.remind(this, "Ta leçon du jour t’attend.");
             stopSelf();
             return START_NOT_STICKY;
         }
         if (running) return START_NOT_STICKY;
         running = true;
+        Prepare.log(this, "preparation started");
 
         PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (power != null) {
@@ -134,6 +136,7 @@ public class PrepareService extends Service {
         if (!running) return;
         running = false;
         main.removeCallbacksAndMessages(null);
+        Prepare.log(this, "preparation ended: " + result);
         if ("ready".equals(result)) Prepare.remind(this, "Ta leçon du jour est prête.");
         else if (!"none".equals(result)) Prepare.remind(this, "Ta leçon du jour t’attend.");
         if (page != null) {

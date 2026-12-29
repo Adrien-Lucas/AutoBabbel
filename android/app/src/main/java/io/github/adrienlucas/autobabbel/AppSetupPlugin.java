@@ -70,6 +70,8 @@ public class AppSetupPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("battery", batteryUnrestricted());
         result.put("autostart", AUTOSTART_MAKERS.contains(Build.MANUFACTURER.toLowerCase(Locale.ROOT)));
+        result.put("diary", Prepare.diary(getContext()));
+        result.put("maker", Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE);
         call.resolve(result);
     }
 

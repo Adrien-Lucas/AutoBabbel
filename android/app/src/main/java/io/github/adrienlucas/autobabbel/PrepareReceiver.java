@@ -9,11 +9,18 @@ public class PrepareReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (Prepare.ACTION_ALARM.equals(intent.getAction())) {
+        boolean alarm = Prepare.ACTION_ALARM.equals(intent.getAction());
+        Prepare.log(context, alarm ? "alarm rang" : "woken: " + intent.getAction());
+        // The phone was off at the planned hour: do now what was due then.
+        boolean late = !alarm && Prepare.missed(context);
+        if (late) Prepare.log(context, "catching up a missed hour");
+        if (alarm || late) {
+            Prepare.handled(context);
             try {
                 context.startForegroundService(new Intent(context, PrepareService.class));
             } catch (Exception refused) {
                 // Android would not let the app work now: the reminder alone, the lesson is written at opening.
+                Prepare.log(context, "service refused: " + refused.getClass().getSimpleName());
                 Prepare.remind(context, "Ta leçon du jour t’attend.");
             }
         }

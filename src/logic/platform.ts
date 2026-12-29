@@ -18,6 +18,8 @@ export interface UpdateStep {
 
 export interface NativeBridge {
   permissions(): Promise<Permissions>;
+  /** What the phone did in the background lately: alarms set and rung, preparations and how they ended. */
+  diary(): Promise<{ phone: string; events: string[] }>;
   askNotifications(): Promise<void>;
   askBattery(): Promise<void>;
   askExactAlarms(): Promise<void>;
