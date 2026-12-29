@@ -1,0 +1,12 @@
+.review, .review-end { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.review-word { font-size: 34px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.review-answer { font-size: 24px; font-weight: 700; color: var(--blue); margin: 0; overflow-wrap: anywhere; }
+.review-rate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.review-rate .btn { padding-left: 6px; padding-right: 6px; font-size: 15px; }
+.level-dots { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.level-dots > span { display: inline-flex; gap: 3px; }
+.level-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.level-dots i.on { background: var(--green); }
+.level-dots[data-level='1'] i.on { background: #f0a43a; }
+.level-dots[data-level='2'] i.on { background: #e0b400; }
+.review-count { font-size: 14px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -5,37 +5,44 @@ import { Confetti } from './Confetti';
 import { Review } from './Review';
 
 afterEach(cleanup);
-const card = (sv: string, fr: string, box = 0): Card => ({ sv, fr, box, due: '2026-12-22', lapses: 0, source: 'lesson' });
+const card = (sv: string, fr: string, level: Card['level'] = 0): Card => ({ sv, fr, level, ...(level > 0 ? { last: '2026-12-20' } : {}), lapses: 0, source: 'lesson' });
 const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('vocabulary review', () => {
-  it('hides the answer until asked, and asks well-known words from French', () => {
-    render(<Review cards={[card('hej', 'salut'), card('tack', 'merci', 1)]} onRate={vi.fn()} onExit={vi.fn()} />);
+  it('says where the session is and how well each word is known, and asks words in progress from French', () => {
+    render(<Review cards={[card('hej', 'salut'), card('tack', 'merci', 2)]} onRate={vi.fn()} onExit={vi.fn()} />);
+    expect(screen.getByTestId('review-count').textContent).toBe('1 / 2');
+    expect(screen.getByLabelText('Niveau : Nouveau')).toBeTruthy();
     expect(screen.getByText('hej')).toBeTruthy();
     expect(screen.queryByTestId('review-answer')).toBeNull();
     tap('Voir la réponse');
     expect(screen.getByTestId('review-answer').textContent).toBe('salut');
     tap('Je savais');
+    expect(screen.getByTestId('review-count').textContent).toBe('2 / 2');
+    expect(screen.getByLabelText('Niveau : En cours')).toBeTruthy();
     expect(screen.getByText('Comment dit-on en suédois ?')).toBeTruthy();
     expect(screen.getByText('merci')).toBeTruthy();
     tap('Voir la réponse');
     expect(screen.getByTestId('review-answer').textContent).toBe('tack');
   });
 
-  it('brings a forgotten word back at the end, rated only once', () => {
+  it('takes three answers; a word not known comes back at the end, rated only once', () => {
     const onRate = vi.fn();
     const onExit = vi.fn();
-    render(<Review cards={[card('hej', 'salut'), card('tack', 'merci')]} onRate={onRate} onExit={onExit} />);
+    render(<Review cards={[card('hej', 'salut'), card('tack', 'merci'), card('ja', 'oui')]} onRate={onRate} onExit={onExit} />);
     tap('Voir la réponse');
-    tap('À revoir');
+    tap('Je ne savais pas');
     expect(screen.getByText('tack')).toBeTruthy();
+    tap('Voir la réponse');
+    tap('J’ai hésité');
     tap('Voir la réponse');
     tap('Je savais');
     expect(screen.getByText('hej')).toBeTruthy();
+    expect(screen.getByText('À retravailler')).toBeTruthy();
     tap('Voir la réponse');
     tap('Je savais');
-    expect(onRate.mock.calls.map(([c, known]) => [c.sv, known])).toEqual([['hej', false], ['tack', true]]);
-    expect(screen.getByText('2 mots revus, dont 1 à revoir demain.')).toBeTruthy();
+    expect(onRate.mock.calls.map(([c, rating]) => [c.sv, rating])).toEqual([['hej', 'no'], ['tack', 'unsure'], ['ja', 'yes']]);
+    expect(screen.getByTestId('review-result').textContent).toBe('3 mots revus : 1 su, 1 hésité, 1 à retravailler.');
     tap('Terminer');
     expect(onExit).toHaveBeenCalled();
   });

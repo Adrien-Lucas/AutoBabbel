@@ -1,3 +1,4 @@
+import type { Session } from '../domain/review';
 import { REWARD_FROM_STREAK } from '../domain/reward';
 import type { UpdateStep } from '../logic/platform';
 import { useBack } from '../logic/back';
@@ -45,8 +46,10 @@ interface Props {
   /** Today's reward, once unlocked. */
   reward?: Reward;
   onClaim: () => void;
-  /** Words due for review today. */
-  review: number;
+  /** The next vocabulary review session. */
+  review: Session;
+  /** Words in a full session. */
+  reviewSize: number;
   onReview: () => void;
 }
 
@@ -237,19 +240,7 @@ export function Home(props: Props) {
         </section>
       )}
 
-      {props.review > 0 && (
-        <section class="card row" aria-label="Révision du vocabulaire">
-          <div>
-            <b>Révision</b>
-            <span class="muted small">
-              {props.review} {props.review > 1 ? 'mots à revoir' : 'mot à revoir'}
-            </span>
-          </div>
-          <button type="button" class="btn small" onClick={props.onReview}>
-            Réviser
-          </button>
-        </section>
-      )}
+      {(props.review.cards.length > 0 || props.review.doneToday > 0) && <ReviewRow review={props.review} size={props.reviewSize} onReview={props.onReview} />}
     </div>
   );
 }
@@ -293,5 +284,32 @@ export function UpdateNotice({ update, install }: { update: { name: string; url:
         </a>
       )}
     </p>
+  );
+}
+
+/** What the next review holds, said before it starts. */
+function ReviewRow({ review, size, onReview }: { review: Session; size: number; onReview: () => void }) {
+  const total = review.cards.length;
+  const old = total - review.fresh;
+  const done = review.doneToday >= size || total === 0;
+  const parts = [review.fresh > 0 ? `${review.fresh} ${review.fresh > 1 ? 'nouveaux' : 'nouveau'}` : '', old > 0 ? `${old} à consolider` : ''].filter(Boolean);
+  return (
+    <section class="card row" aria-label="Révision du vocabulaire">
+      <div>
+        <b>{done ? 'Révision du jour faite' : `Révision · ${total} ${total > 1 ? 'mots' : 'mot'}`}</b>
+        <span class="muted small" data-testid="review-plan">
+          {total === 0
+            ? `${review.doneToday} ${review.doneToday > 1 ? 'mots revus' : 'mot revu'} aujourd’hui. Rien d’autre à revoir.`
+            : done
+              ? `${review.doneToday} mots revus aujourd’hui. Encore une séance de ${total} ?`
+              : `${parts.join(', ')}${review.waiting > 0 ? ` · ${review.waiting} ${review.waiting > 1 ? 'nouveaux mots' : 'nouveau mot'} en attente` : ''}`}
+        </span>
+      </div>
+      {total > 0 && (
+        <button type="button" class={`btn small ${done ? 'ghost' : ''}`} onClick={onReview}>
+          {done ? 'Encore' : 'Réviser'}
+        </button>
+      )}
+    </section>
   );
 }

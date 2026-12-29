@@ -6,11 +6,17 @@ import { Icon } from './Icon';
 import { formatDay } from '../domain/day';
 import type { Focus } from '../domain/focus';
 import { SKILL_LABELS, SKILLS, type PlacementResult } from '../domain/placement';
-import type { Card } from '../domain/review';
+import { LEVEL_NAMES, levelCounts, sortCards, type Card } from '../domain/review';
+import { LevelDots } from './Review';
+import './words.css';
 import { buildNotebook, buildStats, focusOf, type NotebookEntry, type Stats } from '../domain/stats';
 import type { LessonRecord, WeakPoint } from '../domain/types';
 
 interface Props {
+  /** The vocabulary deck, for the list of words. */
+  cards?: readonly Card[];
+  onKnown?: (card: Card) => void;
+  onRemoveWord?: (card: Card) => void;
   /** Opens the placement test. Absent when it cannot be taken now. */
   onTest?: () => void;
   stats: Stats;
@@ -36,9 +42,12 @@ function duration(minutes: number): string {
 }
 
 /** Where the learner stands: figures, results over time, and the recurring mistakes to work on. */
-export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks, onTest }: Props) {
+export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks, onTest , cards, onKnown, onRemoveWord }: Props) {
   const [open, setOpen] = useState<string | undefined>();
   const [asking, setAsking] = useState(false);
+  const [words, setWords] = useState(false);
+  useBack(words, () => setWords(false));
+  if (words && cards) return <Words cards={cards} onKnown={onKnown} onRemove={onRemoveWord} onClose={() => setWords(false)} />;
   useBack(asking, () => setAsking(false));
   const tone = (percent: number) => (percent >= 80 ? 'good' : percent >= 50 ? 'mid' : 'low');
 
@@ -110,21 +119,17 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
             </section>
           )}
 
-          <section class="card">
+          <section class="card" aria-label="Vocabulaire">
             <h2>Vocabulaire</h2>
             <p>
               <b>{stats.words.total}</b> {stats.words.total > 1 ? 'mots' : 'mot'} en révision, dont <b>{stats.words.known}</b> bien {stats.words.known > 1 ? 'connus' : 'connu'}.
             </p>
-            {stats.words.total > 0 && (
+            {cards && cards.length > 0 && (
               <>
-                <div class="stack" aria-hidden="true">
-                  <i class="good" style={{ flexGrow: stats.words.known }} />
-                  <i class="mid" style={{ flexGrow: stats.words.learning }} />
-                  <i class="low" style={{ flexGrow: stats.words.fresh }} />
-                </div>
-                <p class="small muted">
-                  {stats.words.known} connus · {stats.words.learning} en cours · {stats.words.fresh} nouveaux ou oubliés
-                </p>
+                <LevelBar cards={cards} />
+                <button type="button" class="btn ghost" onClick={() => setWords(true)}>
+                  Voir mes mots
+                </button>
               </>
             )}
           </section>
@@ -214,7 +219,89 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
   );
 }
 
-interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'onTest' | 'streak' | 'weeks'> {
+/** How the deck is spread over the levels of knowledge. */
+function LevelBar({ cards }: { cards: readonly Card[] }) {
+  const counts = levelCounts(cards);
+  return (
+    <>
+      <div class="stack levels" aria-hidden="true">
+        {counts.map((n, level) => (
+          <i key={level} data-level={level} style={{ flexGrow: n }} />
+        ))}
+      </div>
+      <ul class="level-legend" data-testid="level-legend">
+        {counts.map((n, level) => (
+          <li key={level} data-level={level}>
+            <i /> {LEVEL_NAMES[level]} <b>{n}</b>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Every word of the deck, by level of knowledge and date of last review. */
+function Words({ cards, onKnown, onRemove, onClose }: { cards: readonly Card[]; onKnown?: (card: Card) => void; onRemove?: (card: Card) => void; onClose: () => void }) {
+  const [level, setLevel] = useState<number | undefined>();
+  const [open, setOpen] = useState<string | undefined>();
+  const counts = levelCounts(cards);
+  const shown = sortCards(cards).filter((c) => level === undefined || c.level === level);
+  return (
+    <div class="screen">
+      <button type="button" class="back-link" onClick={onClose}>
+        ‹ Progrès
+      </button>
+      <h1 class="screen-title">Mes mots</h1>
+      <LevelBar cards={cards} />
+      <div class="chips" role="group" aria-label="Filtrer par niveau">
+        <button type="button" class="chip" aria-pressed={level === undefined} onClick={() => setLevel(undefined)}>
+          Tous · {cards.length}
+        </button>
+        {counts.map((n, l) => (
+          <button key={l} type="button" class="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
+            {LEVEL_NAMES[l]} · {n}
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p class="muted">Aucun mot à ce niveau.</p>
+      ) : (
+        <ul class="words" data-testid="words">
+          {shown.map((c) => (
+            <li key={c.sv} class="word-row">
+              <button type="button" class="word-head" aria-expanded={open === c.sv} onClick={() => setOpen(open === c.sv ? undefined : c.sv)}>
+                <span>
+                  <b lang="sv">{c.sv}</b>
+                  <span class="muted">{c.fr}</span>
+                </span>
+                <span class="word-state">
+                  <LevelDots level={c.level} />
+                  <span class="muted small">{c.last ? `revu le ${formatDay(c.last)}` : 'jamais révisé'}</span>
+                </span>
+              </button>
+              {open === c.sv && (
+                <div class="word-actions">
+                  {onKnown && c.level < 4 && (
+                    <button type="button" class="btn small ghost" onClick={() => onKnown(c)}>
+                      Je le connais déjà
+                    </button>
+                  )}
+                  {onRemove && (
+                    <button type="button" class="btn small ghost" onClick={() => onRemove(c)}>
+                      Retirer de mes mots
+                    </button>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'onTest' | 'onKnown' | 'onRemoveWord' | 'streak' | 'weeks'> {
   lessons: readonly LessonRecord[];
   cards: readonly Card[];
   tests: readonly PlacementResult[];
@@ -223,5 +310,5 @@ interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'o
 
 /** The screen computed from the stored data. Loaded on demand, with its calculations. */
 export function ProgressPage({ lessons, cards, tests, weakPoints, ...rest }: PageProps) {
-  return <ProgressScreen stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons)} latest={tests[tests.length - 1]} {...rest} />;
+  return <ProgressScreen cards={cards} stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons)} latest={tests[tests.length - 1]} {...rest} />;
 }

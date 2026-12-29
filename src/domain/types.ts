@@ -276,6 +276,8 @@ export interface Settings {
   reminder: { enabled: boolean; hour: number };
   /** Share of new material in lessons, 0 (pure consolidation) to 10 (all new). */
   novelty: number;
+  /** Words in a vocabulary review session. */
+  reviewSize: number;
   /** A short sound when an answer is corrected and when a lesson ends. */
   sound: boolean;
   /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
@@ -314,6 +316,7 @@ export const DEFAULT_SETTINGS: Settings = {
   breaks: [],
   reminder: { enabled: false, hour: 19 },
   novelty: 5,
+  reviewSize: 15,
   sound: true,
   githubToken: '',
   provider: 'claude',

@@ -1,0 +1,23 @@
+.stack.levels i[data-level='0'], .level-legend li[data-level='0'] i { background: #c7cede; }
+.stack.levels i[data-level='1'], .level-legend li[data-level='1'] i { background: #f0a43a; }
+.stack.levels i[data-level='2'], .level-legend li[data-level='2'] i { background: #f2cf3f; }
+.stack.levels i[data-level='3'], .level-legend li[data-level='3'] i { background: #7cc96b; }
+.stack.levels i[data-level='4'], .level-legend li[data-level='4'] i { background: #2e9e4f; }
+.level-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+.level-legend li { display: flex; align-items: center; gap: 5px; }
+.level-legend li i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.level-legend b { color: var(--ink); }
+.back-link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.chip { border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.chip[aria-pressed='true'] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+.words { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.word-row { background: var(--card); border: 2px solid var(--line); border-radius: 16px; }
+.word-head { width: 100%; background: none; border: 0; padding: 12px 14px; font: inherit; color: inherit; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+.word-head > span:first-child { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.word-state { display: grid; gap: 2px; justify-items: end; flex: none; text-align: right; }
+.word-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.level-tile { position: relative; }
+.level-up { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-dark); display: grid; place-items: center; cursor: pointer; }
+.level-up svg { transform: rotate(-90deg); }
+.stack.levels { flex: none; }

@@ -24,6 +24,7 @@ async function next(page: Page) {
 }
 
 test('app walkthrough', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.clock.setFixedTime(new Date(2026, 0, 5, 9, 0));
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
@@ -113,6 +114,20 @@ test('app walkthrough', async ({ page }) => {
   await shot(page, '14d-reward-dossier');
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
   await shot(page, '15-home-done');
+
+  // Vocabulary review: what the session holds, a word with its level, then the list of words.
+  await page.getByRole('button', { name: 'Réviser' }).click();
+  await page.getByRole('button', { name: 'Voir la réponse' }).click();
+  await shot(page, '15b-review');
+  await page.getByRole('button', { name: 'Je savais' }).click();
+  await page.getByRole('button', { name: 'Voir la réponse' }).click();
+  await page.getByRole('button', { name: 'J’ai hésité' }).click();
+  await page.getByRole('button', { name: 'Quitter la révision' }).click();
+  await page.getByRole('button', { name: 'Progrès' }).click();
+  await page.getByRole('button', { name: 'Voir mes mots' }).click();
+  await shot(page, '15c-my-words');
+  await page.getByRole('button', { name: '‹ Progrès' }).click();
+  await page.getByRole('button', { name: 'Leçon', exact: true }).click();
   await page.setViewportSize({ width: size.width, height: 1500 });
   await shot(page, '15b-home-streak-full');
   await page.setViewportSize(size);

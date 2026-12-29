@@ -1,7 +1,6 @@
 import { addWords, findCard } from '../domain/review';
 import type { Lesson } from '../domain/types';
 import { knownWord, parseExplanation, type Explanation } from '../domain/word';
-import { dayKey } from '../domain/day';
 import { generateValidated } from '../ai/retry';
 import type { Deps } from './session';
 
@@ -15,8 +14,7 @@ export interface Revealed extends Explanation {
  * today. A word the app already knows costs no AI call.
  */
 export async function revealWord(deps: Deps, lesson: Pick<Lesson, 'vocabulary' | 'level'>, word: string, context: string): Promise<Revealed> {
-  const today = dayKey(deps.now());
-  const cards = await deps.repo.loadCards(today);
+  const cards = await deps.repo.loadCards();
   let found = knownWord(word, cards, lesson.vocabulary);
   if (!found) {
     const provider = deps.provider(await deps.repo.loadSettings());
@@ -25,6 +23,6 @@ export async function revealWord(deps: Deps, lesson: Pick<Lesson, 'vocabulary' |
   }
   if (!found.sv) return { ...found, added: false };
   if (findCard(cards, found.sv)) return { ...found, added: false };
-  await deps.repo.saveCards(addWords(cards, [found], today, 'tap'));
+  await deps.repo.saveCards(addWords(cards, [found], 'tap'));
   return { ...found, added: true };
 }

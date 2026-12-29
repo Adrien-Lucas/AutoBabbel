@@ -170,7 +170,7 @@ export function Gallery() {
       <section data-case="review">
         <h4>review</h4>
         <div style={{ height: '420px', display: 'flex' }}>
-          <Review cards={[{ sv: 'en kanelbulle', fr: 'une brioche à la cannelle', box: 0, due: '2026-01-05', lapses: 0, source: 'lesson' }]} onRate={noop} onExit={noop} />
+          <Review cards={[{ sv: 'en kanelbulle', fr: 'une brioche à la cannelle', level: 2, last: '2026-01-02', lapses: 0, source: 'lesson' }]} onRate={noop} onExit={noop} />
         </div>
       </section>
       <section data-case="word sheet">

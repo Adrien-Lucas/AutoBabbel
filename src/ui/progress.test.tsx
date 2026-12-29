@@ -9,8 +9,8 @@ import { ProgressScreen } from './Progress';
 
 afterEach(cleanup);
 
-const card = (sv: string, box: number): Card => ({ sv, fr: `fr-${sv}`, box, due: '2026-01-01', lapses: 0, source: 'lesson' });
-const CARDS = [card('hej', 0), card('tack', 1), card('en bok', 3), card('ett hus', 5)];
+const card = (sv: string, level: Card['level']): Card => ({ sv, fr: `fr-${sv}`, level, ...(level > 0 ? { last: '2026-12-01' } : {}), lapses: 0, source: 'lesson' });
+const CARDS = [card('hej', 0), card('tack', 1), card('en bok', 3), card('ett hus', 4)];
 
 function lesson(day: string, answers = RIGHT, extra: Partial<LessonRecord> = {}): LessonRecord {
   const record = finishedRecord(answers, day);
@@ -113,5 +113,27 @@ describe('the last reminder received', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Passer le test de niveau' }));
     fireEvent.click(screen.getByRole('button', { name: 'Passer le test' }));
     expect(onTest).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists the words by level, filters them, and lets one be marked known or removed', () => {
+    const onKnown = vi.fn();
+    const onRemoveWord = vi.fn();
+    render(<ProgressScreen cards={CARDS} stats={buildStats([lesson('2026-12-02')], CARDS, [])} notebook={[]} level="A2" onForget={vi.fn()} onKnown={onKnown} onRemoveWord={onRemoveWord} />);
+    expect(screen.getByTestId('level-legend').textContent).toContain('Nouveau 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mes mots' }));
+    expect(screen.getByRole('heading', { name: 'Mes mots' })).toBeTruthy();
+    const rows = () => [...screen.getByTestId('words').querySelectorAll('.word-row b')].map((b) => b.textContent);
+    expect(rows()).toEqual(['hej', 'tack', 'en bok', 'ett hus']);
+    expect(screen.getByTestId('words').textContent).toContain('jamais révisé');
+    expect(screen.getByTestId('words').textContent).toContain('revu le');
+    fireEvent.click(screen.getByRole('button', { name: 'Bien connu · 1' }));
+    expect(rows()).toEqual(['en bok']);
+    fireEvent.click(screen.getByRole('button', { name: /en bok/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Je le connais déjà' }));
+    expect(onKnown).toHaveBeenCalledWith(CARDS[2]);
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer de mes mots' }));
+    expect(onRemoveWord).toHaveBeenCalledWith(CARDS[2]);
+    fireEvent.click(screen.getByRole('button', { name: '‹ Progrès' }));
+    expect(screen.getByRole('heading', { name: 'Progrès' })).toBeTruthy();
   });
 });

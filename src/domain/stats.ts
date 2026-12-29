@@ -3,7 +3,7 @@ import type { Focus } from './focus';
 import { normalize } from './grading';
 import type { PlacementResult } from './placement';
 import { score } from './progress';
-import type { Card } from './review';
+import { KNOWN_LEVEL, type Card } from './review';
 import type { Exercise, LessonRecord, WeakPoint } from './types';
 
 export const TYPE_LABELS: Record<Exclude<Exercise['type'], 'note'>, string> = {
@@ -46,8 +46,6 @@ const MAX_LESSON_MINUTES = 45;
 /** Counted for a lesson finished before the app timed lessons. */
 const UNTIMED_LESSON_MINUTES = 10;
 const SCORES_SHOWN = 20;
-/** From this box on (a week between reviews), a word counts as known. */
-const KNOWN_BOX = 3;
 
 export function lessonMinutes(record: LessonRecord): number {
   if (!record.completedAt) return 0;
@@ -91,9 +89,9 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
     }),
     words: {
       total: cards.length,
-      fresh: cards.filter((c) => c.box === 0).length,
-      learning: cards.filter((c) => c.box > 0 && c.box < KNOWN_BOX).length,
-      known: cards.filter((c) => c.box >= KNOWN_BOX).length,
+      fresh: cards.filter((c) => c.level === 0).length,
+      learning: cards.filter((c) => c.level > 0 && c.level < KNOWN_LEVEL).length,
+      known: cards.filter((c) => c.level >= KNOWN_LEVEL).length,
     },
     levels: tests.map((t) => ({ date: t.date, level: t.level })),
   };

@@ -32,22 +32,32 @@ test('touch a word, confirm to see it, then review it from the home screen', asy
 
   await page.getByRole('button', { name: 'Quitter la leçon' }).click();
   const review = page.getByRole('region', { name: 'Révision du vocabulaire' });
-  await expect(review).toContainText('1 mot à revoir');
+  // What the session holds is said before it starts.
+  await expect(review).toContainText('Révision · 1 mot');
+  await expect(page.getByTestId('review-plan')).toHaveText('1 nouveau');
   await review.getByRole('button', { name: 'Réviser' }).click();
 
+  await expect(page.getByTestId('review-count')).toHaveText('1 / 1');
+  await expect(page.getByLabel('Niveau : Nouveau')).toBeVisible();
   await expect(page.getByText('Que veut dire ce mot ?')).toBeVisible();
   await expect(page.getByText('tack', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Voir la réponse' }).click();
   await expect(page.getByTestId('review-answer')).toHaveText('merci');
-  await page.getByRole('button', { name: 'Je savais' }).click();
-  await expect(page.getByText('1 mot revu, tous connus.')).toBeVisible();
+  await page.getByRole('button', { name: 'J’ai hésité' }).click();
+  await expect(page.getByTestId('review-result')).toHaveText('1 mot revu : 1 hésité.');
   await page.getByRole('button', { name: 'Terminer' }).click();
-  await expect(page.getByRole('region', { name: 'Révision du vocabulaire' })).toHaveCount(0);
+  await expect(page.getByTestId('review-plan')).toContainText('1 mot revu aujourd’hui. Rien d’autre à revoir.');
+  await expect(review.getByRole('button')).toHaveCount(0);
 
-  // Still nothing to review after a reload: the word comes back tomorrow.
-  // Going home took the back-button history entry away: let that finish first.
+  // Kept after a reload.
   await page.waitForFunction(() => document.documentElement.dataset.back !== 'leaving');
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Révision du vocabulaire' })).toHaveCount(0);
+  await expect(page.getByTestId('review-plan')).toContainText('1 mot revu aujourd’hui');
+
+  // The next day it is offered again, as a word being learnt.
+  await page.clock.setFixedTime(new Date(2026, 0, 6, 9, 0));
+  await page.reload();
+  await expect(page.getByTestId('review-plan')).toHaveText('1 à consolider');
+  await page.getByRole('button', { name: 'Réviser' }).click();
+  await expect(page.getByLabel('Niveau : En apprentissage')).toBeVisible();
 });

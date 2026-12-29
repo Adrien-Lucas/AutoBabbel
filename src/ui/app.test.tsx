@@ -351,7 +351,7 @@ describe('settings', () => {
     fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
     fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
     await waitFor(async () =>
-      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, sound: true, githubToken: '', provider: 'claude', keys: {} }),
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, reviewSize: 15, sound: true, githubToken: '', provider: 'claude', keys: {} }),
     );
     await click('Leçon');
     expect(screen.queryByText(/Aucune IA n’est branchée/)).toBeNull();

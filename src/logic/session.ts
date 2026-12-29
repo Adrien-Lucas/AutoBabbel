@@ -132,7 +132,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const kept = focus ? undefined : await deps.repo.loadPendingPlan();
   if (kept && kept.day === day && deps.now().getTime() - Date.parse(kept.at) < PLAN_KEPT_MS) plan = parsePlanOrNone(kept.plan);
   if (provider.name !== 'demo' && !plan && !focus) {
-    const hard = hardWords(await deps.repo.loadCards(day));
+    const hard = hardWords(await deps.repo.loadCards());
     onPhase?.('reflecting');
     try {
       const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates, news);
@@ -260,7 +260,6 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
       }
     }
   }
-  const today = dayKey(deps.now());
-  await deps.repo.saveCards(addWords(await deps.repo.loadCards(today), completed.lesson.vocabulary, today, 'lesson'));
+  await deps.repo.saveCards(addWords(await deps.repo.loadCards(), completed.lesson.vocabulary, 'lesson'));
   return completed;
 }

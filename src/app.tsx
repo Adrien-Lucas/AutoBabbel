@@ -6,8 +6,7 @@ import type { Focus } from './domain/focus';
 import { loadLessonChars, saveLessonChars } from './domain/genprogress';
 import { fetchBackup, fetchPrepared, lastRemoteBackup, sendBackup, sendDossier, syncStatus } from './logic/sync';
 import { revealWord } from './logic/words';
-import { dueCards, dueCount, findCard, rate, replaceCard, type Card } from './domain/review';
-import { Review } from './ui/Review';
+import { buildSession, findCard, markKnown, rate, removeCard, replaceCard, type Card } from './domain/review';
 import { playSound } from './ui/sounds';
 import { readAiErrors } from './ai/provider';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
@@ -41,6 +40,7 @@ import type { PreparedControls, ReminderControls } from './ui/Settings';
 /** The settings screen is not needed to start: it is fetched just after, or when first opened. */
 const loadProgressPage = () => import('./ui/Progress').then((m) => m.ProgressPage);
 const loadRecapScreen = () => import('./ui/Recap').then((m) => m.RecapScreen);
+const loadReview = () => import('./ui/Review').then((m) => m.Review);
 const loadRewardsScreen = () => import('./ui/Reward').then((m) => m.RewardsScreen);
 const loadSettingsScreen = () => import('./ui/Settings').then((m) => m.SettingsScreen);
 type SettingsScreenType = Awaited<ReturnType<typeof loadSettingsScreen>>;
@@ -100,6 +100,7 @@ export function App({ deps }: { deps: Deps }) {
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
   const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
   const [RecapScreen, setRecapScreen] = useState<Awaited<ReturnType<typeof loadRecapScreen>> | null>(null);
+  const [Review, setReview] = useState<Awaited<ReturnType<typeof loadReview>> | null>(null);
   const [RewardsScreen, setRewardsScreen] = useState<Awaited<ReturnType<typeof loadRewardsScreen>> | null>(null);
   useEffect(() => {
     if (!ready || SettingsScreen) return;
@@ -107,11 +108,12 @@ export function App({ deps }: { deps: Deps }) {
       void loadSettingsScreen().then((c) => setSettingsScreen(() => c)).catch(() => undefined);
       void loadProgressPage().then((c) => setProgressPage(() => c)).catch(() => undefined);
       void loadRecapScreen().then((c) => setRecapScreen(() => c)).catch(() => undefined);
+      void loadReview().then((c) => setReview(() => c)).catch(() => undefined);
       void loadRewardsScreen().then((c) => setRewardsScreen(() => c)).catch(() => undefined);
       void loadPlayers().catch(() => undefined);
     };
     // At once when the screen is wanted; otherwise shortly after start, so it also works offline later.
-    if (screen.name === 'settings' || screen.name === 'progress' || screen.name === 'rewards' || screen.name === 'recap') return fetchIt();
+    if (screen.name === 'settings' || screen.name === 'progress' || screen.name === 'rewards' || screen.name === 'recap' || screen.name === 'review') return fetchIt();
     const timer = setTimeout(fetchIt, 2500);
     return () => clearTimeout(timer);
   }, [ready, screen.name, SettingsScreen]);
@@ -153,7 +155,7 @@ export function App({ deps }: { deps: Deps }) {
       deps.repo.listRewards(),
     ]);
     setRewards(rw);
-    setCards(await deps.repo.loadCards(today));
+    setCards(await deps.repo.loadCards());
     // A reminder that is on needs a live subscription on this device.
     if (s.reminder.enabled && remindersSupported()) {
       const push = await deps.repo.loadPush();
@@ -286,7 +288,7 @@ export function App({ deps }: { deps: Deps }) {
     const all = await deps.repo.listLessons();
     setSummary(sum);
     setLessons(all);
-    setCards(await deps.repo.loadCards(dayKey(deps.now())));
+    setCards(await deps.repo.loadCards());
     void sendDossier(deps).then(() => sendBackup(deps));
     const today = dayKey(deps.now());
     const state = streakState(sum, all, settings);
@@ -297,6 +299,14 @@ export function App({ deps }: { deps: Deps }) {
   };
 
   /** From the home screen: the reward of the day still wrapped, as a present to open. */
+  const changeCards = (change: (current: Card[]) => Card[]) => {
+    setCards((current) => {
+      const next = change(current);
+      void deps.repo.saveCards(next);
+      return next;
+    });
+  };
+
   const claim = (current: number) => {
     void import('./ui/Celebrate').then((m) => setCelebrate(m));
     setScreen({ name: 'unbox', streak: current });
@@ -365,7 +375,7 @@ export function App({ deps }: { deps: Deps }) {
   /** Shows what a touched Swedish word means, which puts it in the reviews. */
   const reveal = async (lesson: Pick<LessonRecord['lesson'], 'vocabulary' | 'level'>, word: string, context: string) => {
     const revealed = await revealWord(deps, lesson, word, context);
-    if (revealed.added) setCards(await deps.repo.loadCards(day));
+    if (revealed.added) setCards(await deps.repo.loadCards());
     return revealed;
   };
 
@@ -489,9 +499,10 @@ export function App({ deps }: { deps: Deps }) {
           weeks={calendar(day, done, settings)}
           reward={rewards.find((r) => r.day === day)}
           onClaim={() => claim(streak.current)}
-          review={dueCount(cards, day)}
+          review={buildSession(cards, day, settings.reviewSize)}
+          reviewSize={settings.reviewSize}
           onReview={() => {
-            setSession(dueCards(cards, day));
+            setSession(buildSession(cards, day, settings.reviewSize).cards);
             setScreen({ name: 'review' });
           }}
         />
@@ -510,13 +521,13 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
 
-      {screen.name === 'review' && (
+      {screen.name === 'review' && Review && (
         <Review
           cards={session}
           sound={settings.sound}
-          onRate={(card, known) => {
+          onRate={(card, rating) => {
             setCards((current) => {
-              const next = replaceCard(current, rate(findCard(current, card.sv) ?? card, known, day));
+              const next = replaceCard(current, rate(findCard(current, card.sv) ?? card, rating, day));
               void deps.repo.saveCards(next);
               return next;
             });
@@ -629,6 +640,8 @@ export function App({ deps }: { deps: Deps }) {
           weakPoints={summary.weakPoints}
           level={settings.level}
           onTest={() => void openTest()}
+          onKnown={(card) => changeCards((current) => replaceCard(current, markKnown(findCard(current, card.sv) ?? card, day)))}
+          onRemoveWord={(card) => changeCards((current) => removeCard(current, card.sv))}
           onPractise={
             settings.apiKey.trim() && !generating && record?.status !== 'in_progress'
               ? (focus) => {

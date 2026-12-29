@@ -1,3 +1,4 @@
+import { SESSION_SIZES } from '../domain/review';
 import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain/types';
 import type { SyncStatus } from '../logic/sync';
 import { NEWS_CREDIT } from '../domain/news';
@@ -427,6 +428,18 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
             </button>
           ))}
         </div>
+      </div>
+
+      <div class="field">
+        <span id="review-size-label">Mots par séance de révision</span>
+        <div class="segmented" role="group" aria-labelledby="review-size-label">
+          {SESSION_SIZES.map((size) => (
+            <button key={size} type="button" aria-pressed={settings.reviewSize === size} onClick={() => set({ reviewSize: size })}>
+              {size}
+            </button>
+          ))}
+        </div>
+        <span class="hint">Environ un tiers de mots nouveaux, le reste parmi les mots en cours.</span>
       </div>
 
       <div class="field">

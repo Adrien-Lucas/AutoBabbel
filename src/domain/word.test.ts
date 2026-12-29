@@ -52,11 +52,11 @@ describe('revealing a word', () => {
     const revealed = await revealWord(deps, makeLesson(), 'gick', 'Jag gick hem.');
     expect(explain).toHaveBeenCalledWith({ word: 'gick', context: 'Jag gick hem.', level: 'A1' });
     expect(revealed).toEqual({ sv: 'att gå', fr: 'aller, marcher', note: 'prétérit de att gå', added: true });
-    expect(await repo.loadCards('2026-12-22')).toEqual([{ sv: 'att gå', fr: 'aller, marcher', box: 0, due: '2026-12-22', lapses: 0, source: 'tap' }]);
+    expect(await repo.loadCards()).toEqual([{ sv: 'att gå', fr: 'aller, marcher', level: 0, lapses: 0, source: 'tap' }]);
 
     const again = await revealWord(deps, makeLesson(), 'gick', 'Jag gick hem.');
     expect(again.added).toBe(false);
-    expect((await repo.loadCards('2026-12-22')).length).toBe(1);
+    expect((await repo.loadCards()).length).toBe(1);
   });
 
   it('costs no AI call for a word of the lesson, and adds nothing for a word that is not Swedish', async () => {
@@ -67,6 +67,6 @@ describe('revealing a word', () => {
     expect(explain).not.toHaveBeenCalled();
     const french = await revealWord(deps, makeLesson(), 'bonjour', 'bonjour');
     expect(french.added).toBe(false);
-    expect((await repo.loadCards('2026-12-22')).map((c) => c.sv)).toEqual(['tack']);
+    expect((await repo.loadCards()).map((c) => c.sv)).toEqual(['tack']);
   });
 });

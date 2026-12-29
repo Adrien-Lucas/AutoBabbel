@@ -399,10 +399,6 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 .check { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-weight: 600; }
 .check input { width: 22px; height: 22px; accent-color: var(--blue); flex: none; }
 
-.review, .review-end { align-items: center; justify-content: center; text-align: center; gap: 14px; }
-.review-word { font-size: 34px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
-.review-answer { font-size: 24px; font-weight: 700; color: var(--blue); margin: 0; overflow-wrap: anywhere; }
-.review-rate { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Feedback animations. Kept short, and off for people who ask for less motion. */
 @keyframes pop { 0% { transform: scale(0.92); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
@@ -443,10 +439,6 @@ details > summary { font-weight: 800; font-size: 16px; padding: 8px 0; cursor: p
 .chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .feedback .answer { white-space: pre-line; }
 
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tile { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
-.tile b { font-size: 24px; line-height: 1.1; }
-.tile span { font-size: 13px; color: var(--muted); }
 .chart { display: flex; align-items: flex-end; gap: 4px; height: 96px; }
 .chart i { flex: 1; min-width: 0; border-radius: 4px 4px 0 0; }
 .chart-legend { display: flex; justify-content: space-between; margin: 6px 0 0; }
@@ -503,6 +495,6 @@ details.teacher-note[open] > summary { margin-bottom: 6px; }
 .streak-goal .bar > i { background: linear-gradient(90deg, #ffb02e, #ff7a1a); }
 .cal-day.goal { border-color: #ff9a1f; background: var(--amber-soft); color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 154, 31, 0.25); font-weight: 800; }
 .recap-hint { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
-.level-tile { position: relative; }
-.level-up { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-dark); display: grid; place-items: center; cursor: pointer; }
-.level-up svg { transform: rotate(-90deg); }
+.tile { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 24px; line-height: 1.1; }
+.tile span { font-size: 13px; color: var(--muted); }

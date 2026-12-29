@@ -1,5 +1,5 @@
 import { buildDossier } from './dossier';
-import { addDays, addWords, parseCards, type Card } from '../domain/review';
+import { addWords, parseCards, type Card } from '../domain/review';
 import {
   DEFAULT_SETTINGS,
   EMPTY_SUMMARY,
@@ -157,11 +157,11 @@ export class Repo {
    * The vocabulary deck. On data older than the deck, it starts with the words
    * of past lessons, all due.
    */
-  async loadCards(today: string): Promise<Card[]> {
+  async loadCards(): Promise<Card[]> {
     const stored = await this.store.get<unknown>(REVIEW);
     if (stored !== undefined) return parseCards(stored);
     const summary = await this.loadSummary();
-    return addWords([], summary.vocabulary, addDays(today, -1), 'lesson');
+    return addWords([], summary.vocabulary, 'lesson');
   }
   saveCards(cards: Card[]): Promise<void> {
     return this.store.set(REVIEW, { cards });
