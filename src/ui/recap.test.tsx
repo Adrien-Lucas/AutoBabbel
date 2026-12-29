@@ -13,6 +13,25 @@ const played = (): LessonRecord => {
 };
 
 describe('recap', () => {
+  it('invites to a review right after a lesson, when words are waiting', () => {
+    const start = vi.fn();
+    const onClose = vi.fn();
+    render(<RecapScreen record={played()} onClose={onClose} closeLabel="Terminer" streak={1} celebrate review={{ count: 12, start }} />);
+    expect(screen.getByTestId('review-invite')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Réviser 12 mots' }));
+    expect(start).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('makes no such invitation without words to review, or while the reward is wrapped', () => {
+    render(<RecapScreen record={played()} onClose={vi.fn()} closeLabel="Terminer" streak={1} celebrate />);
+    expect(screen.queryByTestId('review-invite')).toBeNull();
+    cleanup();
+    render(<RecapScreen record={played()} onClose={vi.fn()} closeLabel="Terminer" streak={3} onGift={vi.fn()} review={{ count: 1, start: vi.fn() }} />);
+    expect(screen.queryByTestId('review-invite')).toBeNull();
+  });
+
   it('keeps the reward wrapped behind its own button', () => {
     const onGift = vi.fn();
     const onClose = vi.fn();

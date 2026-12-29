@@ -25,7 +25,11 @@ test('generate, play a perfect lesson, read the recap', async ({ page }) => {
   await expect(page.getByTestId('recap-summary')).toContainText('Sans faute');
   await expect(page.getByText('Tes erreurs')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Terminer' }).click();
+  // The lesson's words are waiting: the recap invites to review them straight away.
+  await expect(page.getByTestId('review-invite')).toBeVisible();
+  await page.getByRole('button', { name: /^Réviser \d+ mots?$/ }).click();
+  await expect(page.getByTestId('review-count')).toContainText('1 /');
+  await page.goBack();
   await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toHaveCount(0);
 });

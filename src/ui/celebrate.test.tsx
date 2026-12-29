@@ -52,6 +52,16 @@ describe('reward unboxing', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
+  it('offers to go on with a review once the reward is open', async () => {
+    const start = vi.fn();
+    render(<Unbox streak={3} load={async () => reward} sound={false} onDone={vi.fn()} review={{ count: 1, start }} />);
+    expect(screen.queryByTestId('review-invite')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));
+    expect(await screen.findByText('Fika', undefined, { timeout: 3000 })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter, puis réviser 1 mot' }));
+    expect(start).toHaveBeenCalled();
+  });
+
   it('says why when the reward cannot be written, and lets retry or leave', async () => {
     const load = vi.fn<() => Promise<Reward | undefined>>().mockRejectedValueOnce(new AiError('Connexion impossible. Vérifie ton réseau.')).mockResolvedValue(reward);
     const onDone = vi.fn();

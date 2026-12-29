@@ -4,6 +4,7 @@ import { isMilestone } from '../domain/streak';
 import { Confetti } from './Confetti';
 import { Icon } from './Icon';
 import { RewardCard } from './Reward';
+import { reviewLabel, type ReviewOffer } from './reviewOffer';
 import { playSound } from './sounds';
 import type { Revealed } from '../logic/words';
 import { Touchable } from './WordSheet';
@@ -46,12 +47,14 @@ interface UnboxProps {
   load: () => Promise<Reward | undefined>;
   sound: boolean;
   onDone: () => void;
+  /** Words are waiting: offers to go on with a review once the reward is kept. */
+  review?: ReviewOffer;
   /** Shows what a touched Swedish word of the reward means. */
   onReveal?: (word: string, context: string) => Promise<Revealed>;
 }
 
 /** The reward as a present to open: it shakes, bursts open, and the reward comes out. */
-export function Unbox({ streak, load, sound, onDone, onReveal }: UnboxProps) {
+export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxProps) {
   const [step, setStep] = useState<'closed' | 'opening' | 'open' | 'failed'>('closed');
   const [reward, setReward] = useState<Reward | undefined>();
   const [error, setError] = useState('');
@@ -111,6 +114,11 @@ export function Unbox({ streak, load, sound, onDone, onReveal }: UnboxProps) {
           <button type="button" class="btn green" onClick={onDone}>
             Ajouter à ma collection
           </button>
+          {review && (
+            <button type="button" class="btn ghost" data-testid="review-invite" onClick={review.start}>
+              Ajouter, puis {reviewLabel(review.count).toLowerCase()}
+            </button>
+          )}
         </>
       )}
     </div>

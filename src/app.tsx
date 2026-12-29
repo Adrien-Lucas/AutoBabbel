@@ -445,6 +445,22 @@ export function App({ deps }: { deps: Deps }) {
   const showTabs = TABS.some((tab) => tab.name === screen.name);
 
   // The back button: closes a guide first, then steps back from the screen. On the home screen it is not ours.
+  /** After a lesson: the review to go on with, when words are waiting and today's review is not done. */
+  const reviewOffer = (before?: () => Promise<void>) => {
+    const next = buildSession(cards, day, settings.reviewSize);
+    if (next.cards.length === 0 || next.doneToday >= settings.reviewSize) return undefined;
+    return {
+      count: next.cards.length,
+      start: () => {
+        void (async () => {
+          await before?.();
+          setSession(next.cards);
+          setScreen({ name: 'review' });
+        })();
+      },
+    };
+  };
+
   useBack(screen.name !== 'home', () => {
     switch (screen.name) {
       case 'finishing':
@@ -593,6 +609,7 @@ export function App({ deps }: { deps: Deps }) {
           celebrate={screen.from === 'lesson' && !screen.intro}
           onGift={screen.gift ? () => setScreen({ name: 'unbox', streak: screen.streak ?? 0 }) : undefined}
           onReveal={(word, context) => reveal(screen.record.lesson, word, context)}
+          review={screen.from === 'lesson' ? reviewOffer() : undefined}
           closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
           onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
         />
@@ -613,6 +630,7 @@ export function App({ deps }: { deps: Deps }) {
               setRewards(await deps.repo.listRewards());
               setScreen({ name: 'home' });
             }}
+            review={reviewOffer(async () => setRewards(await deps.repo.listRewards()))}
           />
         ) : (
           <div class="loading" role="status">

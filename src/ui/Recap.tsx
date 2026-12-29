@@ -1,3 +1,4 @@
+import { reviewLabel, type ReviewOffer } from './reviewOffer';
 import { useState } from 'preact/hooks';
 import type { Revealed } from '../logic/words';
 import { pickWord, WordSheet, type Picked } from './WordSheet';
@@ -21,9 +22,12 @@ interface Props {
   onGift?: () => void;
   /** Shows what a touched Swedish word means, as in a lesson. */
   onReveal?: (word: string, context: string) => Promise<Revealed>;
+  /** Right after a lesson, when words are waiting: offers to go on with a review. */
+  review?: ReviewOffer;
 }
 
-export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, onReveal, onGift }: Props) {
+
+export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, onReveal, onGift, review }: Props) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const { recap, lesson } = record;
   const { correct, total } = score(record);
@@ -149,9 +153,23 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
                 Reviens demain : dès le 2ᵉ jour de série, chaque leçon t’offre une récompense.
               </p>
             )}
-            <button type="button" class="btn" onClick={onClose}>
-              {closeLabel}
-            </button>
+            {review ? (
+              <>
+                <p class="recap-hint" data-testid="review-invite">
+                  Une courte révision maintenant ancre les mots de la leçon.
+                </p>
+                <button type="button" class="btn" onClick={review.start}>
+                  {reviewLabel(review.count)}
+                </button>
+                <button type="button" class="link" onClick={onClose}>
+                  {closeLabel}
+                </button>
+              </>
+            ) : (
+              <button type="button" class="btn" onClick={onClose}>
+                {closeLabel}
+              </button>
+            )}
           </>
         )}
       </footer>
