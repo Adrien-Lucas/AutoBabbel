@@ -11,7 +11,7 @@ android {
     namespace = "io.github.adrienlucas.autobabbel"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.adrienlucas.autobabbel"
+        applicationId "fr.autobabbel.app"
         minSdkVersion rootProject.ext.minSdkVersion
         // Each build made by GitHub gets a higher number, so it installs over the previous one.
         versionCode((System.getenv("APP_VERSION_CODE") ?: "1") as Integer)
@@ -25,8 +25,9 @@ android {
     }
     signingConfigs {
         // One fixed key for every build: Android only installs an update signed like the app it replaces.
+        // The identifier and this key were both renewed once, after a phone refused every build of the first ones.
         debug {
-            storeFile file("signing/autobabbel.keystore")
+            storeFile file("signing/autobabbel2.keystore")
             storePassword "android"
             keyAlias "autobabbel"
             keyPassword "android"

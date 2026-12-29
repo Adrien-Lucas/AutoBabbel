@@ -1,5 +1,5 @@
 {
-  "appId": "io.github.adrienlucas.autobabbel",
+  "appId": "fr.autobabbel.app",
   "appName": "AutoBabbel",
   "webDir": "dist",
   "plugins": {
