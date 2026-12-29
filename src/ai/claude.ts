@@ -53,7 +53,8 @@ export class ClaudeProvider implements AiProvider {
   }
 
   gradeAnswer(input: GradeInput): Promise<unknown> {
-    return this.ask(gradePrompt(input), GRADE_SCHEMA, 'low');
+    // A translation is checked against a model answer: the small model does it, faster and cheaper.
+    return this.ask(gradePrompt(input), GRADE_SCHEMA, 'low', undefined, true, input.type === 'translation');
   }
 
   generateTestStage(input: StageInput): Promise<unknown> {

@@ -33,13 +33,15 @@ describe('ChatGPT and DeepSeek', () => {
     expect(sent.messages[1]!.content).toContain('JSON');
   });
 
-  it('asks the larger model for corrections, and lists the models only once', async () => {
+  it('asks the larger model for corrections except translations, and lists the models only once', async () => {
     const http = service(['gpt-6-luna', 'gpt-6.1-terra'], reply('Voici : {"verdict":"correct"}'));
     const provider = new CompatProvider(OPENAI, 'sk-test', http);
-    expect(await provider.gradeAnswer({ exercise: { type: 'translate' }, answer: 'x' } as never)).toEqual({ verdict: 'correct' });
+    expect(await provider.gradeAnswer({ type: 'free_writing', answer: 'x' } as never)).toEqual({ verdict: 'correct' });
+    await provider.gradeAnswer({ type: 'translation', answer: 'x' } as never);
     await provider.explainWord(WORD);
     const posts = http.mock.calls.filter((c) => c[0] === 'POST').map((c) => (c[3] as { model: string }).model);
-    expect(posts).toEqual(['gpt-6.1-terra', 'gpt-6-luna']);
+    // A translation goes to the small model, like a touched word.
+    expect(posts).toEqual(['gpt-6.1-terra', 'gpt-6-luna', 'gpt-6-luna']);
     expect(http.mock.calls.filter((c) => c[0] === 'GET')).toHaveLength(1);
     expect(http.mock.calls[0]![1]).toBe('https://api.openai.com/v1/models');
   });

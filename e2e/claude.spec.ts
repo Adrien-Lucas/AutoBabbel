@@ -457,8 +457,9 @@ test('open answers are sent to Claude for grading', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Bonne réponse : Det är fint väder.');
   await expect(page.getByRole('status')).toContainText('fint, pas fin');
 
+  // A translation is corrected by the small model.
   const gradeCall = calls[1]!;
-  expect(gradeCall.body.model).toBe('claude-sonnet-5-6');
+  expect(gradeCall.body.model).toBe('claude-haiku-5-5');
   expect(gradeCall.body.output_config.effort).toBe('low');
   expect(JSON.stringify(gradeCall.body.output_config.format)).toContain('verdict');
   const prompt: string = gradeCall.body.messages[0].content;
@@ -476,8 +477,9 @@ test('open answers are sent to Claude for grading', async ({ page }) => {
   await passStreak(page);
 
   await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
-  // Lesson, two gradings, recap.
+  // Lesson, two gradings, recap. The free text stays with the main model.
   expect(calls).toHaveLength(4);
+  expect(calls[2]!.body.model).toBe('claude-sonnet-5-6');
   expect(calls[3]!.body.messages[0].content).toContain('fint, pas fin');
 });
 

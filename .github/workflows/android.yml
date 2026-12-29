@@ -2,13 +2,9 @@ name: Build the Android app
 
 # Builds the APK from the same code as the web version and attaches it to a
 # release of this repository, where it can be downloaded and installed.
+# Run by hand only: a new version reaches the phones when it is asked for,
+# not at every change to the code.
 on:
-  push:
-    branches: [claude/brave-goodall-80nqgt]
-    paths-ignore:
-      - 'data/**'
-      - 'public/news/**'
-      - '**.md'
   workflow_dispatch:
 
 permissions:

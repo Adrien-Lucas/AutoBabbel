@@ -58,7 +58,7 @@ With a GitHub token entered in Réglages, the phone leaves a copy of the learner
 
 The same web app is wrapped with Capacitor into an APK (`android/`, `capacitor.config.json`).
 
-- **Build:** `.github/workflows/android.yml` builds it on each push and attaches `autobabbel.apk` to the `android` release of the repository. There is no Android SDK in the cloud session, so the build runs on GitHub only.
+- **Build:** `.github/workflows/android.yml` is run by hand, when a new version is asked for; it builds the APK and attaches `autobabbel.apk` to the `android` release of the repository. There is no Android SDK in the cloud session, so the build runs on GitHub only.
 - **Locally:** Node 24, Java 21 and the Android SDK, then `npm run build && npx cap sync android && (cd android && ./gradlew assembleDebug)`.
 - **What differs inside the app** (`src/logic/platform.ts`, `src/native/bridge.ts`): reminders are planned on the phone (`src/domain/schedule.ts`) instead of pushed from GitHub; a guide at opening asks for the permissions they need (`src/ui/Setup.tsx`, `AppSetupPlugin.java`); a backup is exported through the share sheet; news transcripts are read from the published site.
 - **Morning lesson:** an alarm at the reminder hour (`Prepare.java`, `PrepareReceiver.java`) starts `PrepareService.java`, which loads the app's page unseen at `https://localhost/index.html#prepare`. That page shares the app's stored data, runs `src/logic/background.ts`, and reports `ready`, `waiting` or `none`; the service then shows the reminder. The Android app uses no GitHub token.
