@@ -140,7 +140,7 @@ export function Gallery() {
       />
       <section data-case="progress">
         <h4>progress</h4>
-        <ProgressScreen
+        <ProgressScreen onTest={() => undefined}
           level="A2"
           stats={{
             lessons: 14,

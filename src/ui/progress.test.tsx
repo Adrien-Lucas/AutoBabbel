@@ -101,4 +101,17 @@ describe('the last reminder received', () => {
     const at = new Date(2026, 11, 23, 7, 24).toISOString();
     expect(lastPushLine([{ at, outcome: 'shown', test: true }, { at, outcome: 'done' }])).toBe('Dernier rappel reçu : 23/12 à 07:24, non affiché, la leçon du jour était déjà faite.');
   });
+
+  it('offers the placement test from the level tile, after a confirmation', () => {
+    const onTest = vi.fn();
+    render(<ProgressScreen stats={buildStats([lesson('2026-12-02')], CARDS, [])} notebook={[]} level="A2" onForget={vi.fn()} onTest={onTest} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Passer le test de niveau' }));
+    expect(screen.getByRole('dialog', { name: 'Test de niveau' }).textContent).toContain('A2');
+    fireEvent.click(screen.getByRole('button', { name: 'Plus tard' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onTest).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer le test de niveau' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Passer le test' }));
+    expect(onTest).toHaveBeenCalledTimes(1);
+  });
 });

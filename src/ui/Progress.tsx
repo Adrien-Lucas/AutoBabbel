@@ -1,6 +1,8 @@
 import type { CalendarDay } from '../domain/streak';
 import { StreakCard, type StreakView } from './Streak';
 import { useState } from 'preact/hooks';
+import { useBack } from '../logic/back';
+import { Icon } from './Icon';
 import { formatDay } from '../domain/day';
 import type { Focus } from '../domain/focus';
 import { SKILL_LABELS, SKILLS, type PlacementResult } from '../domain/placement';
@@ -9,6 +11,8 @@ import { buildNotebook, buildStats, focusOf, type NotebookEntry, type Stats } fr
 import type { LessonRecord, WeakPoint } from '../domain/types';
 
 interface Props {
+  /** Opens the placement test. Absent when it cannot be taken now. */
+  onTest?: () => void;
   stats: Stats;
   notebook: NotebookEntry[];
   /** The latest placement test, for the level per skill. */
@@ -32,8 +36,10 @@ function duration(minutes: number): string {
 }
 
 /** Where the learner stands: figures, results over time, and the recurring mistakes to work on. */
-export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks }: Props) {
+export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks, onTest }: Props) {
   const [open, setOpen] = useState<string | undefined>();
+  const [asking, setAsking] = useState(false);
+  useBack(asking, () => setAsking(false));
   const tone = (percent: number) => (percent >= 80 ? 'good' : percent >= 50 ? 'mid' : 'low');
 
   return (
@@ -46,9 +52,14 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
       ) : (
         <>
           <div class="tiles">
-            <div class="tile">
+            <div class="tile level-tile">
               <b>{level}</b>
               <span>niveau</span>
+              {onTest && (
+                <button type="button" class="level-up" aria-label="Passer le test de niveau" onClick={() => setAsking(true)}>
+                  <Icon name="arrow" size={20} />
+                </button>
+              )}
             </div>
             <div class="tile">
               <b>{stats.lessons}</b>
@@ -176,11 +187,34 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
           </ul>
         </>
       )}
+      {asking && onTest && (
+        <div class="sheet-back" onClick={(e) => e.target === e.currentTarget && setAsking(false)}>
+          <div class="sheet" role="dialog" aria-label="Test de niveau">
+            <p class="sheet-word">Refaire le test de niveau ?</p>
+            <p class="small">
+              Une dizaine de minutes pour situer ton suédois de A1 à C2. Ton niveau actuel ({level}) sera remplacé par le résultat, et les prochaines leçons s’y adapteront.
+            </p>
+            <button
+              type="button"
+              class="btn"
+              onClick={() => {
+                setAsking(false);
+                onTest();
+              }}
+            >
+              Passer le test
+            </button>
+            <button type="button" class="btn ghost" onClick={() => setAsking(false)}>
+              Plus tard
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'streak' | 'weeks'> {
+interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'onTest' | 'streak' | 'weeks'> {
   lessons: readonly LessonRecord[];
   cards: readonly Card[];
   tests: readonly PlacementResult[];

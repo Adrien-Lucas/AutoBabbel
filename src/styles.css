@@ -503,3 +503,6 @@ details.teacher-note[open] > summary { margin-bottom: 6px; }
 .streak-goal .bar > i { background: linear-gradient(90deg, #ffb02e, #ff7a1a); }
 .cal-day.goal { border-color: #ff9a1f; background: var(--amber-soft); color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 154, 31, 0.25); font-weight: 800; }
 .recap-hint { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.level-tile { position: relative; }
+.level-up { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-dark); display: grid; place-items: center; cursor: pointer; }
+.level-up svg { transform: rotate(-90deg); }

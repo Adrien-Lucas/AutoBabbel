@@ -628,6 +628,7 @@ export function App({ deps }: { deps: Deps }) {
           tests={profile.tests}
           weakPoints={summary.weakPoints}
           level={settings.level}
+          onTest={() => void openTest()}
           onPractise={
             settings.apiKey.trim() && !generating && record?.status !== 'in_progress'
               ? (focus) => {
