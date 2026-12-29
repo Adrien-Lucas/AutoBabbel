@@ -1,0 +1,292 @@
+{
+ "id": "sr-2919331",
+ "summary": "Robot som flög över Finland kom från Ryssland. Assistanshunden Rex har det jobbigt under nyår. Deltagare på daglig verksamhet i Borås får mer pengar.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.1,
+   "text": "Du lyssnar på klartext, nyheter på ett enklare sätt."
+  },
+  {
+   "start": 7.2,
+   "text": "En rysk robot flög in över Finland i förra veckan."
+  },
+  {
+   "start": 12.2,
+   "text": "En robot är ett slags vapen som kan flyga långt genom luften."
+  },
+  {
+   "start": 16.1,
+   "text": "Finlands militär sköt ner roboten och nu har Rysslands president, Vladimir Putin,"
+  },
+  {
+   "start": 23.1,
+   "text": "sagt att roboten kom från Ryssland."
+  },
+  {
+   "start": 26.1,
+   "text": "Han har pratat med Finlands president, Alexander Stubb."
+  },
+  {
+   "start": 29.1,
+   "text": "Putin sa att det var ett misstag, att roboten"
+  },
+  {
+   "start": 33.1,
+   "text": "Rothon flög över Finland, berodde på ett tekniskt fel."
+  },
+  {
+   "start": 37.6,
+   "text": "Men flera experter är inte säkra på att det var ett misstag."
+  },
+  {
+   "start": 42.4,
+   "text": "De säger att Ryssland har velat testa Finland och Nato."
+  },
+  {
+   "start": 47.4,
+   "text": "Nato är ett samarbete mellan länder som hjälper varandra militärt"
+  },
+  {
+   "start": 52.5,
+   "text": "och Finland är med i Nato."
+  },
+  {
+   "start": 55.2,
+   "text": "Putin berättade på en träff för journalister"
+  },
+  {
+   "start": 58.8,
+   "text": "att samma typ av robot kan ha kärnvapen i sig."
+  },
+  {
+   "start": 63.1,
+   "text": "En robot som flög in över Finland hade inga kärnvapen."
+  },
+  {
+   "start": 68.2,
+   "text": "Vissa experter säger att Putins ord kan vara en varning eller ett dolt hot."
+  },
+  {
+   "start": 79.8,
+   "text": "Snart är det nyår, då brukar det skjutas upp många raketer och smällare."
+  },
+  {
+   "start": 84.8,
+   "text": "Det låter högt och många hundar brukar bli rädda."
+  },
+  {
+   "start": 88.8,
+   "text": "Extra besvärligt kan det bli om hunden är en assistanshund som ska hjälpa sin ägare."
+  },
+  {
+   "start": 94.8,
+   "text": "Lena Åneberg i Uppsala använder rum"
+  },
+  {
+   "start": 97.8,
+   "text": "Hon berättar att förra nyåret så blev det jättejobbigt både för henne och hennes assistanshund Rex."
+  },
+  {
+   "start": 106.8,
+   "text": "Det är inte bara under nyårsnatten eller den där enstaka minuten när det smäller dagarna innan som man påverkas."
+  },
+  {
+   "start": 114.8,
+   "text": "Det här kan hålla i sig i veckor av att man plötsligt har en hund som blir livrädd för allt som låter."
+  },
+  {
+   "start": 121.8,
+   "text": "För mig som sitter i rullstol så är det klart att framför allt de här situationerna vi hamnade i utomhus på promenad"
+  },
+  {
+   "start": 127.8,
+   "text": "blev ju direkt farliga för både mig och Rex i och med att jag glider med honom."
+  },
+  {
+   "start": 134.8,
+   "text": "Nu har Lina en ny assistanshund."
+  },
+  {
+   "start": 137.8,
+   "text": "Vad kan man då göra för att hundar inte ska vara så rädda?"
+  },
+  {
+   "start": 141.8,
+   "text": "Anette Andersson bor i Halmstad med sin hund Zelda."
+  },
+  {
+   "start": 145.8,
+   "text": "Och Zelda är jätterädd för smällare."
+  },
+  {
+   "start": 148.8,
+   "text": "Är vi ute på en promenad och det smäller, då får hon panik."
+  },
+  {
+   "start": 152.8,
+   "text": "Och då vill hon hem med en gång, så då drar hon hem att då nästan stryper sig för att det blir fullt."
+  },
+  {
+   "start": 157.8,
+   "text": "Nu försöker Anette lära Zelda att det händer något trevligt när det smäller."
+  },
+  {
+   "start": 163.8,
+   "text": "Så när det smäller så säger jag en viss mening med en viss röst och så går jag till kylskåpet."
+  },
+  {
+   "start": 169.8,
+   "text": "Och då får hon ost eller leverpastej eller någonting."
+  },
+  {
+   "start": 172.8,
+   "text": "Nu kan man ju inte hålla på och mata en hund med den typen av mat jämt och ständigt."
+  },
+  {
+   "start": 177.8,
+   "text": "Men jag försöker lindra ångesten för henne."
+  },
+  {
+   "start": 180.8,
+   "text": "Reporter Ulla Walldén"
+  },
+  {
+   "start": 182.8,
+   "text": "Nu får de som har daglig verksamhet i Borås mer pengar."
+  },
+  {
+   "start": 189.5,
+   "text": "Det var när de själva berättade för politikerna om sin låga ersättning som det blev ändring."
+  },
+  {
+   "start": 195.5,
+   "text": "Det berättar Louise Nilsson, som har daglig verksamhet i Borås."
+  },
+  {
+   "start": 200.5,
+   "text": "Det var vi väldigt tacksamma över för det hjälper väldigt många inom ekonomiskt."
+  },
+  {
+   "start": 205.5,
+   "text": "Louise Nilsson var en av flera i daglig verksamhet som gick runt och pratade med politikerna"
+  },
+  {
+   "start": 212.5,
+   "text": "när de satt i sina valstugor innan valet i höstas."
+  },
+  {
+   "start": 216.5,
+   "text": "Louise berättade för politiker"
+  },
+  {
+   "start": 219.5,
+   "text": "hur låg ersättningen var."
+  },
+  {
+   "start": 221.5,
+   "text": "Det finns de inom LSS"
+  },
+  {
+   "start": 223.5,
+   "text": "som inte har möjligheten"
+  },
+  {
+   "start": 225.5,
+   "text": "att kunna yttra sig så bra"
+  },
+  {
+   "start": 227.5,
+   "text": "så har vi försökt vara den rätten."
+  },
+  {
+   "start": 228.5,
+   "text": "Och nu höjs ersättningen"
+  },
+  {
+   "start": 230.5,
+   "text": "från 90 kronor om dagen"
+  },
+  {
+   "start": 232.5,
+   "text": "till 125 kronor."
+  },
+  {
+   "start": 234.5,
+   "text": "Niklas Arvidsson är politiker"
+  },
+  {
+   "start": 237.5,
+   "text": "i partiet Kristdemokraterna."
+  },
+  {
+   "start": 239.5,
+   "text": "Han tycker det var bra"
+  },
+  {
+   "start": 241.5,
+   "text": "att politikerna fick veta"
+  },
+  {
+   "start": 243.5,
+   "text": "hur daglig verksamhet fungerar."
+  },
+  {
+   "start": 245.5,
+   "text": "Det är fantastiskt hur"
+  },
+  {
+   "start": 247.5,
+   "text": "den här gruppen kom fram till alla politiker"
+  },
+  {
+   "start": 249.5,
+   "text": "skrivandestugorna med raka tydliga frågor, inte köpte politiker svar."
+  },
+  {
+   "start": 255.7,
+   "text": "Men egentligen borde ersättningen höjas ännu mer."
+  },
+  {
+   "start": 259.8,
+   "text": "Det tycker Maja Jonsson som också har daglig verksamhet i Borås."
+  },
+  {
+   "start": 264.6,
+   "text": "Hon betalar 80 kronor för färdtjänsten dit och sedan hem."
+  },
+  {
+   "start": 269.2,
+   "text": "Plus lunchen, den kostar nog 70 kronor per dag."
+  },
+  {
+   "start": 274.6,
+   "text": "Ja, gå och back varje dag."
+  },
+  {
+   "start": 277.2,
+   "text": "Klartext reporter här. Det var Ulla Wallin,"
+  },
+  {
+   "start": 279.5,
+   "text": "Det var allt för i kvällens avsnitt."
+  },
+  {
+   "start": 283.0,
+   "text": "Fler nyheter från oss på klartext hittar du bäst i appen Sveriges Radio."
+  },
+  {
+   "start": 288.4,
+   "text": "Jag som läser nyheterna för dig ikväll, jag heter Elias Andersson"
+  },
+  {
+   "start": 293.0,
+   "text": "och jag hoppas att du får en riktigt fin kväll."
+  },
+  {
+   "start": 297.0,
+   "text": "Vi hörs igen imorgon."
+  }
+ ]
+}
