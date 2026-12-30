@@ -1,7 +1,7 @@
 import type { Lang } from './langs';
 
 /** The colour of the browser's bars for each language learned: the dark shade of its theme (see styles.css). */
-const BAR: Record<Lang, string> = { sv: '#1456b8', en: '#141f57', fr: '#3127a0' };
+const BAR: Record<Lang, string> = { sv: '#1456b8', en: '#141f57', fr: '#182e8a' };
 
 /** Dresses the app in the colours of the language being learned. */
 export function applyTheme(learning: Lang): void {

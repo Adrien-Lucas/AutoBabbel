@@ -35,13 +35,13 @@
   --bg: #f4f5fa;
 }
 :root[data-learning='fr'] {
-  --blue: #4338ca;
-  --blue-dark: #3127a0;
-  --blue-soft: #ebe9fb;
-  --blue-light: #5d52e0;
-  --yellow: #ff8ea0;
-  --yellow-dark: #dc5f75;
-  --bg: #f6f5fc;
+  --blue: #2440b3;
+  --blue-dark: #182e8a;
+  --blue-soft: #e7ebfa;
+  --blue-light: #3d5ad6;
+  --yellow: #ff8a94;
+  --yellow-dark: #dc5f6b;
+  --bg: #f5f6fc;
 }
 
 * { box-sizing: border-box; }
