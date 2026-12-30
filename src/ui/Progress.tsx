@@ -1,3 +1,4 @@
+import { Target } from './exercises/Target';
 import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
 import type { CalendarDay } from '../domain/streak';
@@ -292,7 +293,7 @@ function Words({ cards, onKnown, onRemove, onClose }: { cards: readonly Card[]; 
             <li key={c.target} class="word-row">
               <button type="button" class="word-head" aria-expanded={open === c.target} onClick={() => setOpen(open === c.target ? undefined : c.target)}>
                 <span>
-                  <b lang={langs().target}>{c.target}</b>
+                  <b lang={langs().target}><Target text={c.target} /></b>
                   <span class="muted">{c.native}</span>
                 </span>
                 <span class="word-state">

@@ -1,3 +1,4 @@
+import type { Repair } from './repairs';
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
 import type { Lang } from '../lang/langs';
@@ -16,6 +17,8 @@ export const LESSON_MINUTES: Record<LessonLength, number> = { short: 8, normal: 
 export interface WordPair {
   target: string;
   native: string;
+  /** A noun's plural, when it is worth learning with the word. */
+  plural?: string;
 }
 
 /** A recording attached to an exercise. The transcript stays hidden until the exercise is answered. */
@@ -63,6 +66,8 @@ interface ExerciseBase {
   explanation?: string;
   /** The rules of the language this exercise was written to work on, by id (see `lang/skills`). */
   skills?: string[];
+  /** When the exercise brings back a past mistake: the id of that repair (see `repairs`). */
+  repair?: string;
 }
 
 /** A short lesson on a grammar point or vocabulary set. Nothing to answer. */
@@ -161,20 +166,48 @@ export interface ConversationExercise extends ExerciseBase {
   turns: number;
 }
 
-export type OpenExercise = TranslationExercise | ErrorCorrectionExercise | FreeWritingExercise | ConversationExercise;
+/** Rewrite a sentence as asked: in the past, in the negative, starting with another word… Graded by the AI. */
+export interface TransformExercise extends ExerciseBase {
+  type: 'transform';
+  /** The sentence to start from, in the language learned. */
+  sentence: string;
+  /** What to do with it, in the learner's language. */
+  instruction: string;
+  /** A model answer. */
+  reference: string;
+}
+/** A short text with several gaps to fill by typing. Graded on the device, gap by gap. */
+export interface ClozeExercise extends ExerciseBase {
+  type: 'cloze';
+  /** The text, each gap written `___`. */
+  text: string;
+  /** For each gap, in order, the accepted answers; the first is shown as the correction. */
+  answers: string[][];
+  translation?: string;
+}
+/** A quick round on the gender of nouns, put together by the app from the learner's own words. */
+export interface GenderExercise extends ExerciseBase {
+  type: 'gender';
+  /** The articles to choose between: « en », « ett ». */
+  choices: string[];
+  items: { word: string; native: string; answer: number }[];
+}
+export type OpenExercise = TranslationExercise | ErrorCorrectionExercise | TransformExercise | FreeWritingExercise | ConversationExercise;
 export type LocalExercise =
   | MultipleChoiceExercise
   | FillBlankExercise
   | WordOrderExercise
   | MatchingExercise
-  | DictationExercise;
+  | DictationExercise
+  | ClozeExercise
+  | GenderExercise;
 
 export type Exercise = NoteExercise | LocalExercise | OpenExercise;
 
 export type ExerciseType = Exercise['type'];
 export type GradedExercise = LocalExercise | OpenExercise;
 
-export const OPEN_TYPES = ['translation', 'error_correction', 'free_writing', 'conversation'] as const;
+export const OPEN_TYPES = ['translation', 'error_correction', 'transform', 'free_writing', 'conversation'] as const;
 
 export function lessonId(lesson: Lesson): string {
   return lesson.id ?? lesson.day;
@@ -194,6 +227,8 @@ export interface Lesson {
   /** The kind of lesson the tutor chose (see `FORMS`), and what it set out to teach that was new. */
   form?: string;
   newPoints?: string[];
+  /** Of the words the app asked to bring back, how many the lesson used. */
+  reused?: { asked: number; used: number };
   createdAt: string;
   level: Cefr;
   title: string;
@@ -207,7 +242,11 @@ export interface Lesson {
 export type Answer =
   | { type: 'multiple_choice'; choice: number }
   | { type: 'fill_blank'; text: string }
-  | { type: 'word_order'; words: string[] }
+  /** `tries`: 2 when the sentence was rebuilt at the second attempt. */
+  | { type: 'word_order'; words: string[]; tries?: number }
+  | { type: 'cloze'; texts: string[] }
+  /** The article picked for each word, as an index in `choices`. */
+  | { type: 'gender'; picks: number[] }
   /** Wrong pairings attempted before all pairs were matched: [svIndex, frIndex]. */
   | { type: 'matching'; mistakes: [number, number][] }
   | { type: 'dictation'; text: string }
@@ -390,6 +429,8 @@ export interface LearnerSummary {
   memory?: Memory;
   /** What the answers show, rule by rule. Absent until the first lesson planned with the skill book. */
   skills?: SkillBook;
+  /** Mistakes waiting to be brought back (see `repairs`). */
+  repairs?: Repair[];
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
   /** Recordings the learner found inaudible: never offered again. */

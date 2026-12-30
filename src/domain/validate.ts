@@ -18,11 +18,11 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(str).filter((s) => s !== '') : [];
 
-function pairs(v: unknown): WordPair[] {
+function pairs(v: unknown, plurals = false): WordPair[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter(isObj)
-    .map((p) => ({ target: str(p.target), native: str(p.native) }))
+    .map((p) => ({ target: str(p.target), native: str(p.native), ...(plurals && str(p.plural) ? { plural: str(p.plural) } : {}) }))
     .filter((p) => p.target !== '' && p.native !== '');
 }
 
@@ -68,7 +68,8 @@ export function parseExercise(
   // A note is read, not listened to. One sound per exercise: a recording comes before a bulletin.
   if (!draft || draft.type === 'note') return draft;
   const tagged = tags(raw.skills);
-  const withTags = tagged.length > 0 ? { ...draft, skills: tagged } : draft;
+  const repair = /^[a-z0-9]{1,12}$/.test(str(raw.repair)) ? str(raw.repair) : '';
+  const withTags = { ...draft, ...(tagged.length > 0 ? { skills: tagged } : {}), ...(repair ? { repair } : {}) };
   return audio ? { ...withTags, audio } : news ? { ...withTags, news } : withTags;
 }
 
@@ -160,6 +161,22 @@ function parseSilent(raw: Obj): Draft | null {
       if (normalize(sentence) === normalize(reference)) return null;
       return { type: 'error_correction', prompt, explanation, sentence, reference };
     }
+    case 'transform': {
+      const sentence = str(raw.sentence);
+      const instruction = str(raw.instruction);
+      const reference = str(raw.reference);
+      if (!prompt || !sentence || !instruction || !reference) return null;
+      if (normalize(sentence) === normalize(reference)) return null;
+      return { type: 'transform', prompt, explanation, sentence, instruction, reference };
+    }
+    case 'cloze': {
+      const text = str(raw.text);
+      const gaps = text.split(BLANK).length - 1;
+      const answers = (Array.isArray(raw.answers) ? raw.answers : []).map((a) => strings(a));
+      // One gap is a fill_blank; a text riddled with gaps cannot be read.
+      if (!prompt || gaps < 2 || gaps > 8 || answers.length !== gaps || answers.some((a) => a.length === 0)) return null;
+      return { type: 'cloze', prompt, explanation, text, answers, translation: str(raw.translation) || undefined };
+    }
     case 'free_writing': {
       const instructions = str(raw.instructions);
       if (!prompt || !instructions) return null;
@@ -236,7 +253,7 @@ export function parseLesson(
       theme: str(raw.theme),
       objectives: strings(raw.objectives),
       topics: strings(raw.topics),
-      vocabulary: pairs(raw.vocabulary),
+      vocabulary: pairs(raw.vocabulary, true),
       exercises,
     },
   };

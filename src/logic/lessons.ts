@@ -20,6 +20,9 @@ import { buildLessonContext, updateSummary } from '../domain/summary';
 import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord, Recap, Settings } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 
+import { genderOf, genderRound, missedWords } from '../domain/gender';
+import { normalize } from '../domain/grading';
+import { afterLesson, asExercise, dueRepairs, parseRepairs, repairBrief } from '../domain/repairs';
 import type { Deps } from './session';
 
 function parsePlanOrNone(raw: unknown, memory?: LessonPlan['memory']): LessonPlan | undefined {
@@ -153,7 +156,16 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   // Recordings that contain the words the tutor asked to be heard come first.
   const found = plan ? searchClips(index, plan.listen, settings.level, summary.heardClips ?? [], summary.badClips ?? []) : [];
   const offered = [...found, ...candidates.filter((c) => !found.some((f) => f.id === c.id))].slice(0, Math.max(candidates.length, found.length));
-  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, offered, news, { reuseWords: reuseWords(cards, day), skills: book.lines });
+  // Past mistakes come back: the first time as they were, then in a sentence the tutor writes anew.
+  const real = provider.name !== 'demo' && !focus;
+  const due = real ? dueRepairs(parseRepairs(summary.repairs), day) : [];
+  const rewritten = due.filter((r) => r.step > 0);
+  const reuse = reuseWords(cards, day);
+  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, offered, news, {
+    reuseWords: reuse,
+    skills: book.lines,
+    ...(rewritten.length > 0 ? { repairs: rewritten.map(repairBrief) } : {}),
+  });
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
     () => {
@@ -165,6 +177,16 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   );
   if (id !== day) lesson.id = id;
   if (provider.name !== 'demo') shuffleChoices(lesson, deps.random ?? Math.random);
+  if (real) {
+    // A repair the tutor wrote no new sentence for comes back as it was.
+    const written = new Set(lesson.exercises.map((e) => e.repair));
+    const asWas = due.filter((r) => !written.has(r.id)).map(asExercise);
+    const round = genderRound(cards, settings.learning, deps.random ?? Math.random);
+    lesson.exercises = [...(round ? [{ ...round, id: 'g1' }] : []), ...asWas, ...lesson.exercises];
+    const text = normalize(JSON.stringify(lesson.exercises));
+    const words = reuse.map((w) => normalize(w.replace(/\s*\(.*$/, '')).split(' ').pop()!).filter(Boolean);
+    if (words.length > 0) lesson.reused = { asked: words.length, used: words.filter((w) => text.includes(w)).length };
+  }
   if (plan) {
     lesson.teacherNote = plan.assessment;
     if (plan.form) lesson.form = plan.form;
@@ -270,8 +292,20 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
     settings,
   );
   const streak = advance(before, dayKey(deps.now()), settings);
-  await deps.repo.saveSummary({ ...updateSummary(summary, completed, recap), streak, ...(book.list.length > 0 ? { skills: applyLesson(summary.skills ?? {}, completed, book.known) } : {}) });
+  await deps.repo.saveSummary({
+    ...updateSummary(summary, completed, recap),
+    streak,
+    ...(book.list.length > 0 ? { skills: applyLesson(summary.skills ?? {}, completed, book.known), repairs: afterLesson(parseRepairs(summary.repairs), completed, dayKey(deps.now())) } : {}),
+  });
   await deps.repo.saveLesson(completed);
-  await deps.repo.saveCards(addWords(await deps.repo.loadCards(), completed.lesson.vocabulary, 'lesson'));
+  let deck = addWords(await deps.repo.loadCards(), completed.lesson.vocabulary, 'lesson');
+  // A noun whose article was missed in the quick round is a word not known yet.
+  for (const exercise of completed.lesson.exercises) {
+    const answer = completed.results[exercise.id]?.answer;
+    if (exercise.type !== 'gender' || answer?.type !== 'gender') continue;
+    const missed = new Set(missedWords(exercise, answer.picks));
+    deck = deck.map((card) => (missed.has(genderOf(card.target, settings.learning)?.noun ?? '') ? { ...card, lapses: card.lapses + 1 } : card));
+  }
+  await deps.repo.saveCards(deck);
   return completed;
 }

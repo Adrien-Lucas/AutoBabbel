@@ -114,6 +114,8 @@ export interface LessonContext {
   reuseWords?: string[];
   /** The rules of the language, `id : name`, to tag each exercise with. */
   skills?: string[];
+  /** Past mistakes to bring back in a new sentence. */
+  repairs?: { id: string; type: string; expected: string; skill?: string }[];
   recentRecaps: LearnerSummary['recentRecaps'];
   /** Per-skill levels from the last placement test, when one was taken. */
   skillLevels?: Record<string, string>;
@@ -144,7 +146,7 @@ export function buildLessonContext(
   skillLevels?: Record<string, string>,
   audioClips: AudioClip[] = [],
   news: readonly NewsBroadcast[] = [],
-  more: { reuseWords?: string[]; skills?: string[] } = {},
+  more: Pick<LessonContext, 'reuseWords' | 'skills' | 'repairs'> = {},
 ): LessonContext {
   return {
     ...(news.length > 0 ? { news: newsOffers(news) } : {}),
@@ -158,6 +160,7 @@ export function buildLessonContext(
     knownVocabulary: summary.vocabulary.slice(-60).map((p) => p.target),
     ...(more.reuseWords?.length ? { reuseWords: more.reuseWords } : {}),
     ...(more.skills?.length ? { skills: more.skills } : {}),
+    ...(more.repairs?.length ? { repairs: more.repairs } : {}),
     recentRecaps: summary.recentRecaps.slice(-2),
   };
 }

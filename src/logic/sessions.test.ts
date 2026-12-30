@@ -9,6 +9,7 @@ import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
 import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
 import { buildLessonContext } from '../domain/summary';
+import { grade } from '../domain/grading';
 import { parseLesson } from '../domain/validate';
 import { SR_EPISODES } from '../domain/news.fixture';
 import { completeLesson, dropLesson, generateToday, type Deps, defaultProvider } from './session';
@@ -566,5 +567,69 @@ describe('the skill book and the memory across lessons', () => {
     }
     // Twelve times the lessons: the journal is capped, the rest does not grow.
     expect(sizes[1]! - sizes[0]!).toBeLessThan(4000);
+  });
+});
+
+describe('what the app adds to a lesson by itself', () => {
+  /** Plays the lesson as it was generated, extra exercises included, with these answers. */
+  async function play(deps: Deps, record: LessonRecord, answers: Record<string, Answer>) {
+    const results = Object.fromEntries(
+      record.lesson.exercises.flatMap((e) => (e.type === 'note' || !answers[e.id] ? [] : [[e.id, { answer: answers[e.id]!, evaluation: grade(e, answers[e.id]!) }]])),
+    );
+    return completeLesson(deps, { ...record, position: record.lesson.exercises.length - 1, results });
+  }
+
+  it('brings a failed sentence back two days later as it was, then asks the tutor for a new one', async () => {
+    const { deps, repo, provider, clock } = setup();
+    // Quiz choices stay in the order they were written.
+    deps.random = () => 0.999;
+    const first = await generateToday(deps);
+    const blank = first.lesson.exercises[2]!;
+    await finish(deps, first, { ...RIGHT, [blank.id]: { type: 'fill_blank', text: 'faux' } });
+    expect((await repo.loadSummary()).repairs).toEqual([expect.objectContaining({ id: '1', step: 0, due: '2026-01-07' })]);
+
+    // The next day: too early.
+    clock.date = new Date(2026, 0, 6, 9);
+    const second = await generateToday(deps);
+    expect(second.lesson.exercises.some((e) => e.repair)).toBe(false);
+    await finish(deps, second);
+
+    // Two days later: the same exercise opens the lesson.
+    clock.date = new Date(2026, 0, 7, 9);
+    const third = await generateToday(deps);
+    expect(third.lesson.exercises[0]).toMatchObject({ id: 'r1', repair: '1', type: 'fill_blank' });
+    expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].repairs).toBeUndefined();
+    await play(deps, third, { ...RIGHT, r1: { type: 'fill_blank', text: (blank as { answers: string[] }).answers[0]! } });
+    expect((await repo.loadSummary()).repairs).toEqual([expect.objectContaining({ id: '1', step: 1, due: '2026-01-12' })]);
+
+    // Five days later the tutor is asked for a new sentence on the same point; without one, the old one is served.
+    clock.date = new Date(2026, 0, 12, 9);
+    const fourth = await generateToday(deps);
+    expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].repairs).toEqual([expect.objectContaining({ id: '1', type: 'fill_blank' })]);
+    expect(fourth.lesson.exercises[0]).toMatchObject({ repair: '1' });
+  });
+
+  it('opens with a quick round on the gender of the nouns already met, and counts a missed article against the word', async () => {
+    const { deps, repo } = setup();
+    deps.random = () => 0.999;
+    await repo.saveCards(['en bok', 'ett hus', 'ett råd', 'en katt', 'att gå'].map((target) => ({ target, native: `fr ${target}`, level: 1 as const, lapses: 0, source: 'lesson' as const, last: '2026-01-04' })));
+    const record = await generateToday(deps);
+    const round = record.lesson.exercises[0]!;
+    expect(round).toMatchObject({ id: 'g1', type: 'gender', choices: ['en', 'ett'] });
+    if (round.type !== 'gender') throw new Error('no round');
+    expect(round.items).toHaveLength(4);
+    const picks = round.items.map((item, i) => (i === 0 ? 1 - item.answer : item.answer));
+    const done = await play(deps, record, { ...RIGHT, g1: { type: 'gender', picks } });
+    expect(done.results.g1!.evaluation.verdict).toBe('partial');
+    const missed = (await repo.loadCards()).filter((c) => c.lapses > 0);
+    expect(missed.map((c) => c.target)).toEqual([`${round.choices[round.items[0]!.answer]} ${round.items[0]!.word}`]);
+    expect((await repo.loadSummary()).skills!.gender).toMatchObject({ ko: [1, 0, 0] });
+  });
+
+  it('tells how many of the words it asked to bring back the lesson used', async () => {
+    const { deps, repo } = setup();
+    await repo.saveCards([{ target: 'hej', native: 'bonjour', level: 1, lapses: 2, source: 'lesson', last: '2026-01-01' }, { target: 'ett flygplan', native: 'un avion', level: 1, lapses: 2, source: 'lesson', last: '2026-01-01' }]);
+    const record = await generateToday(deps);
+    expect(record.lesson.reused).toEqual({ asked: 2, used: 1 });
   });
 });

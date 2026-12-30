@@ -117,13 +117,44 @@ const skillIds = { type: 'array', items: { type: 'string' } } as const;
 
 const withClip = (variant: { properties: object; required: readonly string[] }) => ({
   ...variant,
-  properties: { ...variant.properties, clip: { type: 'string' }, news: { type: 'string' }, skills: skillIds },
-  required: [...variant.required, 'clip', 'news', 'skills'],
+  properties: { ...variant.properties, clip: { type: 'string' }, news: { type: 'string' }, skills: skillIds, repair: { type: 'string' } },
+  required: [...variant.required, 'clip', 'news', 'skills', 'repair'],
 });
+
+/** Exercise types of lessons only: the placement test does not use them. */
+const lessonOnly = [
+  {
+    type: 'object',
+    properties: {
+      type: { type: 'string', enum: ['transform'] },
+      prompt: { type: 'string' },
+      sentence: { type: 'string' },
+      instruction: { type: 'string' },
+      reference: { type: 'string' },
+      explanation: { type: 'string' },
+    },
+    required: ['type', 'prompt', 'sentence', 'instruction', 'reference', 'explanation'],
+    additionalProperties: false,
+  },
+  {
+    type: 'object',
+    properties: {
+      type: { type: 'string', enum: ['cloze'] },
+      prompt: { type: 'string' },
+      text: { type: 'string' },
+      answers: { type: 'array', items: { type: 'array', items: { type: 'string' } } },
+      translation: { type: 'string' },
+      explanation: { type: 'string' },
+    },
+    required: ['type', 'prompt', 'text', 'answers', 'translation', 'explanation'],
+    additionalProperties: false,
+  },
+] as const;
 
 const lessonExercise = {
   anyOf: [
     ...exercise.anyOf.map((variant) => (variant.properties.type.enum[0] === 'note' ? variant : withClip(variant))),
+    ...lessonOnly.map((variant) => withClip(variant)),
     {
       type: 'object',
       properties: {
@@ -163,7 +194,10 @@ export const LESSON_SCHEMA = {
     theme: { type: 'string' },
     objectives: { type: 'array', items: { type: 'string' } },
     topics: { type: 'array', items: { type: 'string' } },
-    vocabulary: { type: 'array', items: pair },
+    vocabulary: {
+      type: 'array',
+      items: { type: 'object', properties: { target: { type: 'string' }, native: { type: 'string' }, plural: { type: 'string' } }, required: ['target', 'native', 'plural'], additionalProperties: false },
+    },
     exercises: { type: 'array', items: lessonExercise },
   },
   required: ['title', 'theme', 'objectives', 'topics', 'vocabulary', 'exercises'],

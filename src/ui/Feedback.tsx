@@ -57,6 +57,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       {verdict === 'skipped' && <p>{exercise.audio ? t('Il ne compte pas dans ton score, et cet enregistrement ne te sera plus proposé.') : t('Il ne compte pas dans ton score.')}</p>}
       {verdict === 'accent' && <p>{specialLetters() ? t('Attention aux accents : {lettres} comptent.', { lettres: specialLetters() }) : t('Attention aux accents : ils comptent.')}</p>}
       {exercise.type === 'dictation' && verdict === 'partial' && <p>{t('Presque tout y est.')}</p>}
+      {exercise.type === 'word_order' && verdict === 'partial' && <p>{t('Réussi au deuxième essai.')}</p>}
 
       {exercise.type === 'matching' && verdict === 'wrong' && (
         <p>
@@ -84,7 +85,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           {exercise.type === 'dictation' && exercise.translation && <span class="muted"> — {exercise.translation}</span>}
         </p>
       )}
-      {exercise.type !== 'matching' && exercise.type !== 'dictation' && shown && changed && (verdict !== 'correct' || isOpen(exercise)) && (
+      {exercise.type !== 'matching' && exercise.type !== 'dictation' && exercise.type !== 'gender' && exercise.type !== 'cloze' && shown && changed && (verdict !== 'correct' || isOpen(exercise)) && (
         <p>
           {exercise.type === 'free_writing' || exercise.type === 'conversation' ? t('Version corrigée :') : t('Bonne réponse :')}{' '}
           <span class="answer" lang={langs().target}>{correction}</span>

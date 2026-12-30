@@ -44,6 +44,8 @@ export interface Card {
   lapses: number;
   /** Where the word comes from: a lesson's vocabulary, or a word the learner asked to see. */
   source: 'lesson' | 'tap';
+  /** A noun's plural, when the lesson gave one. */
+  plural?: string;
 }
 
 export type Rating = 'no' | 'unsure' | 'yes';
@@ -70,7 +72,7 @@ export function addWords(cards: readonly Card[], pairs: readonly WordPair[], sou
     const native = pair.native.trim();
     if (!target || !native || seen.has(key(target))) continue;
     seen.add(key(target));
-    out.push({ target, native, level: 0, lapses: 0, source });
+    out.push({ target, native, level: 0, lapses: 0, source, ...(pair.plural ? { plural: pair.plural } : {}) });
   }
   return out;
 }
@@ -182,9 +184,10 @@ export function parseCards(raw: unknown): Card[] {
   const out: Card[] = [];
   for (const c of list) {
     if (typeof c !== 'object' || c === null) continue;
-    const { target, native, level, last, box, due, lapses, source } = c as Record<string, unknown>;
+    const { target, native, level, last, box, due, lapses, source, plural } = c as Record<string, unknown>;
     if (typeof target !== 'string' || typeof native !== 'string') continue;
     const card: Card = { target, native, level: 0, lapses: typeof lapses === 'number' ? Math.max(0, Math.floor(lapses)) : 0, source: source === 'tap' ? 'tap' : 'lesson' };
+    if (typeof plural === 'string' && plural) card.plural = plural;
     if (typeof level === 'number') {
       card.level = Math.max(0, Math.min(TOP_LEVEL, Math.floor(level))) as Level;
       if (typeof last === 'string' && DAY.test(last)) card.last = last;

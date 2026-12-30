@@ -20,6 +20,9 @@ export const typeLabels = (): Record<GradedType, string> => ({
   error_correction: t('Correction d’erreur'),
   free_writing: t('Texte libre'),
   conversation: t('Conversation'),
+  transform: t('Transformation'),
+  cloze: t('Texte à trous'),
+  gender: t('Genre des noms'),
 });
 
 export interface TypeStat {

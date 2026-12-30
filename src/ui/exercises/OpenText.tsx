@@ -10,7 +10,7 @@ import type { ExerciseProps } from './types';
 export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<Exclude<OpenExercise, ConversationExercise>>) {
   const given = result && 'text' in result.answer ? result.answer.text : undefined;
   // Fixing a sentence starts from the sentence itself.
-  const initial = given ?? (exercise.type === 'error_correction' ? exercise.sentence : '');
+  const initial = given ?? (exercise.type === 'error_correction' || exercise.type === 'transform' ? exercise.sentence : '');
   const [text, setText] = useState(initial);
   const field = useRef<HTMLTextAreaElement>(null);
   const locked = result !== undefined || busy === true;
@@ -35,6 +35,12 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
       )}
       {exercise.type === 'error_correction' && (
         <p class="source faulty" lang={langs().target}>{exercise.sentence}</p>
+      )}
+      {exercise.type === 'transform' && (
+        <>
+          <p class="source" lang={langs().target}>{exercise.sentence}</p>
+          <p class="instruction">{exercise.instruction}</p>
+        </>
       )}
       {exercise.type === 'free_writing' && (
         <>

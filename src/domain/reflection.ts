@@ -115,6 +115,7 @@ function describeLesson(record: LessonRecord): ReflectionInput['recentLessons'][
     theme: lesson.theme,
     level: lesson.level,
     ...(lesson.form ? { form: lesson.form } : {}),
+    ...(lesson.reused ? { reusedWords: `${lesson.reused.used}/${lesson.reused.asked}` } : {}),
     topics: lesson.topics,
     shape: lesson.exercises.map((e) => e.type),
     score: `${s.correct}/${s.total}`,

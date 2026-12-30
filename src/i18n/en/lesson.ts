@@ -195,4 +195,15 @@ export default {
     "This isn’t a word to learn: nothing was added.",
   "Transcription automatique du passage : les noms et les chiffres peuvent être faux.":
     "Automatic transcript of the passage: names and numbers may be wrong.",
+  "Reprise d’une erreur passée": "Back to a past mistake",
+  "Transformation": "Rewriting",
+  "Texte à trous": "Gapped text",
+  "Genre des noms": "Noun gender",
+  "{a} ou {b} ? Choisis l’article de chaque nom.": "{a} or {b}? Pick the article of each noun.",
+  "Trou {n}": "Gap {n}",
+  "Pas tout à fait. Les mots en rouge ne sont pas à leur place : encore un essai.": "Not quite. The words in red are out of place: one more try.",
+  "Réussi au deuxième essai.": "Right at the second try.",
+  "L’article n’était pas le bon : ce mot reste à retravailler.": "That was not the right article: this word still needs work.",
+  "D’abord son article :": "First, its article:",
+  "pluriel : {mot}": "plural: {mot}",
 } satisfies Record<string, string>;

@@ -10,3 +10,6 @@
 .level-dots[data-level='1'] i.on { background: #f0a43a; }
 .level-dots[data-level='2'] i.on { background: #e0b400; }
 .review-count { font-size: 14px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.review-rate.two { grid-template-columns: 1fr 1fr; }
+.review-rate.two .btn { font-size: 20px; }
+.review-plural { margin: 0; color: var(--muted); font-weight: 600; }

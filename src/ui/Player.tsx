@@ -59,6 +59,8 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
   // Draft and failed answer are tied to their exercise, so moving on can never
   // wipe an answer given to the next one.
   const [draftFor, setDraftFor] = useState<{ id: string; answer: Answer | null } | null>(null);
+  /** A first attempt that was wrong, on an exercise that allows a second one. */
+  const [retryFor, setRetryFor] = useState<{ id: string; answer: Answer } | null>(null);
   /** The answer the AI could not grade, kept so it can be retried or deferred. */
   const [failedFor, setFailedFor] = useState<{ id: string; answer: Answer } | null>(null);
 
@@ -86,7 +88,13 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
       return evaluation;
     };
     if (sound) unlockSound();
+    if (exercise.type === 'word_order' && answer.type === 'word_order' && retryFor?.id === id) answer = { ...answer, tries: 2 };
     const local = gradeLocally(exercise, answer);
+    // A sentence put in the wrong order gets one more attempt, with the misplaced words shown.
+    if (local?.verdict === 'wrong' && exercise.type === 'word_order' && retryFor?.id !== id) {
+      if (sound) playSound('wrong');
+      return setRetryFor({ id, answer });
+    }
     if (local) return onRecord(recordResult(record, answer, heard(local)));
     setGrading(true);
     setFailed(null);
@@ -135,6 +143,7 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
           exercise={exercise}
           result={result}
           busy={grading || failed !== null}
+          retry={retryFor?.id === exercise.id ? retryFor.answer : undefined}
           onDraft={setDraft}
           onSubmit={submit}
           onConverse={onConverse}

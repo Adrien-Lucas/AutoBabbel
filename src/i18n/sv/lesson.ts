@@ -195,4 +195,15 @@ export default {
     "Det här är inget ord att lära sig: inget har lagts till.",
   "Transcription automatique du passage : les noms et les chiffres peuvent être faux.":
     "Automatisk transkribering av avsnittet: namn och siffror kan vara fel.",
+  "Reprise d’une erreur passée": "Tillbaka till ett tidigare fel",
+  "Transformation": "Omskrivning",
+  "Texte à trous": "Lucktext",
+  "Genre des noms": "Substantivens genus",
+  "{a} ou {b} ? Choisis l’article de chaque nom.": "{a} eller {b}? Välj artikel för varje substantiv.",
+  "Trou {n}": "Lucka {n}",
+  "Pas tout à fait. Les mots en rouge ne sont pas à leur place : encore un essai.": "Inte riktigt. Orden i rött står på fel plats: ett försök till.",
+  "Réussi au deuxième essai.": "Rätt på andra försöket.",
+  "L’article n’était pas le bon : ce mot reste à retravailler.": "Det var inte rätt artikel: det här ordet behöver övas mer.",
+  "D’abord son article :": "Först dess artikel:",
+  "pluriel : {mot}": "plural: {mot}",
 } satisfies Record<string, string>;

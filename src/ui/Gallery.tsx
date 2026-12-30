@@ -27,9 +27,11 @@ interface CaseProps {
   answer?: Answer;
   /** For AI-graded answers, the verdict to display. */
   evaluation?: Evaluation;
+  /** A first attempt that was wrong. */
+  retry?: Answer;
 }
 
-function Case({ title, exercise, answer, evaluation }: CaseProps) {
+function Case({ title, exercise, answer, evaluation, retry }: CaseProps) {
   const res =
     answer && exercise.type !== 'note'
       ? evaluation
@@ -39,7 +41,7 @@ function Case({ title, exercise, answer, evaluation }: CaseProps) {
   return (
     <section data-case={title}>
       <h4>{title}</h4>
-      <ExerciseView exercise={exercise} result={res} onDraft={noop} onSubmit={noop} onSkip={noop} />
+      <ExerciseView exercise={exercise} result={res} retry={retry} onDraft={noop} onSubmit={noop} onSkip={noop} />
       {res && exercise.type !== 'note' && (
         <div class={`player-foot ${res.evaluation.verdict}`}>
           <Feedback exercise={exercise} result={res} />
@@ -48,6 +50,29 @@ function Case({ title, exercise, answer, evaluation }: CaseProps) {
     </section>
   );
 }
+
+const TRANSFORM: Exercise = { id: 'tf', type: 'transform', prompt: 'Transforme la phrase', sentence: 'Jag äter frukost klockan sju.', instruction: 'Mets la phrase au passé (prétérit).', reference: 'Jag åt frukost klockan sju.', explanation: 'äta est irrégulier : äter, åt, ätit.' };
+const CLOZE: Exercise = {
+  id: 'cz',
+  type: 'cloze',
+  prompt: 'Complète le récit au prétérit',
+  text: 'Igår ___ (gå) vi till stan. Vi ___ (köpa) en bok och ___ (äta) lunch på ett kafé.',
+  answers: [['gick'], ['köpte'], ['åt']],
+  translation: 'Hier nous sommes allés en ville. Nous avons acheté un livre et déjeuné dans un café.',
+  repair: '3',
+};
+const GENDER: Exercise = {
+  id: 'gd',
+  type: 'gender',
+  prompt: 'en ou ett ? Choisis l’article de chaque nom.',
+  choices: ['en', 'ett'],
+  items: [
+    { word: 'förslag', native: 'une proposition', answer: 1 },
+    { word: 'bok', native: 'un livre', answer: 0 },
+    { word: 'råd', native: 'un conseil', answer: 1 },
+    { word: 'förening', native: 'une association', answer: 0 },
+  ],
+};
 
 /** Every exercise type in its main states, for visual review. Open with `#gallery`. */
 const RICH_NOTE: NoteExercise = {
@@ -203,6 +228,13 @@ export function Gallery() {
       <Case title="word order" exercise={order} />
       <Case title="word order, correct" exercise={order} answer={{ type: 'word_order', words: order.words }} />
       <Case title="word order, wrong" exercise={order} answer={{ type: 'word_order', words: ['Jag', 'heter', 'från'] }} />
+      <Case title="word order, second try" exercise={order} retry={{ type: 'word_order', words: [order.words[1]!, order.words[0]!, ...order.words.slice(2)] }} />
+      <Case title="word order, right at the second try" exercise={order} answer={{ type: 'word_order', words: order.words, tries: 2 }} />
+      <Case title="cloze, a repair" exercise={CLOZE} />
+      <Case title="cloze, mixed" exercise={CLOZE} answer={{ type: 'cloze', texts: ['gick', 'köpade', 'at'] }} />
+      <Case title="gender round" exercise={GENDER} />
+      <Case title="gender round, one missed" exercise={GENDER} answer={{ type: 'gender', picks: [1, 0, 0, 0] }} />
+      <Case title="transform" exercise={TRANSFORM} />
       <Case title="matching" exercise={match} />
       <Case title="matching, with mistakes" exercise={match} answer={{ type: 'matching', mistakes: [[0, 1]] }} />
       <Case title="translation" exercise={pick('translation')} />

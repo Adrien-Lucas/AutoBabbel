@@ -7,6 +7,8 @@ export interface ExerciseProps<E> {
   /** The answer is being graded by the AI: input is frozen meanwhile. */
   busy?: boolean;
   /** Reports the answer being composed, or `null` while it is incomplete. */
+  /** A first attempt that was wrong, when the exercise allows a second one. */
+  retry?: Answer;
   onDraft: (answer: Answer | null) => void;
   /** Submits an answer without going through the Check button. */
   onSubmit: (answer: Answer) => void;

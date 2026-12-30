@@ -82,7 +82,22 @@ export function grade(exercise: GradedExercise, answer: Answer): Evaluation {
       const given = (answer as { words: string[] }).words.join(' ');
       const accepted = [exercise.words.join(' '), ...exercise.alternatives];
       // Tiles carry their own spelling, so an accent slip cannot happen here.
-      return evaluation(gradeText(given, accepted) === 'correct' ? 'correct' : 'wrong');
+      if (gradeText(given, accepted) !== 'correct') return evaluation('wrong');
+      // Rebuilt at the second attempt: right in the end, but not yet sure.
+      return evaluation((answer as { tries?: number }).tries === 2 ? 'partial' : 'correct');
+    }
+    case 'cloze': {
+      const texts = (answer as { texts: string[] }).texts;
+      const marks = exercise.answers.map((accepted, i) => gradeText(texts[i] ?? '', accepted));
+      const right = marks.filter((m) => m === 'correct').length;
+      if (right === marks.length) return evaluation('correct');
+      if (marks.every((m) => m !== 'wrong')) return evaluation('accent');
+      return evaluation(right * 2 >= marks.length ? 'partial' : 'wrong');
+    }
+    case 'gender': {
+      const picks = (answer as { picks: number[] }).picks;
+      const missed = exercise.items.filter((item, i) => picks[i] !== item.answer).length;
+      return evaluation(missed === 0 ? 'correct' : missed * 3 <= exercise.items.length ? 'partial' : 'wrong');
     }
     case 'dictation':
       return evaluation(gradeDictation((answer as { text: string }).text, exercise.audio.text));
@@ -116,7 +131,7 @@ export const SKIPPED: Evaluation = { verdict: 'skipped', correct: false };
 /** What the AI needs to grade one open answer. */
 export interface GradeInput {
   level: string;
-  type: 'translation' | 'error_correction' | 'free_writing' | 'conversation';
+  type: 'translation' | 'error_correction' | 'transform' | 'free_writing' | 'conversation';
   /** For a conversation: the whole exchange, the learner's lines marked « Élève ». */
   conversation?: string;
   /** The instruction given to the learner. */
@@ -168,6 +183,8 @@ function gradeInput(exercise: GradedExercise, answer: Answer, level: string): Gr
         reference: exercise.reference,
         answer: text,
       };
+    case 'transform':
+      return { level, type: exercise.type, task: exercise.instruction, source: exercise.sentence, reference: exercise.reference, answer: text };
     case 'free_writing':
       return {
         level,

@@ -83,7 +83,7 @@ export class CompatProvider implements AiProvider {
     return this.ask(recapPrompt(input), RECAP_SCHEMA, true);
   }
   gradeAnswer(input: GradeInput): Promise<unknown> {
-    return this.ask(gradePrompt(input), GRADE_SCHEMA, input.type === 'translation');
+    return this.ask(gradePrompt(input), GRADE_SCHEMA, input.type === 'translation' || input.type === 'transform');
   }
   generateTestStage(input: StageInput): Promise<unknown> {
     return this.ask(testStagePrompt(input), TEST_STAGE_SCHEMA);

@@ -1,4 +1,5 @@
 import { instructionsOf } from '../../domain/passages';
+import { t } from '../../i18n';
 import { useEffect, useState } from 'preact/hooks';
 import { DictationView } from './Dictation';
 import type { Line } from '../../domain/conversation';
@@ -41,13 +42,14 @@ export function ExerciseView(props: ViewProps) {
     <>
       {audio && ready && <ready.AudioPlayer clip={audio} onSkip={skip} />}
       {news && ready && <ready.NewsPlayer news={news} instructions={instructionsOf(props.exercise)} onSkip={skip} />}
-      <Silent {...props} />
+      {props.exercise.type !== 'note' && props.exercise.repair && <span class="tag repair">{t('Reprise d’une erreur passée')}</span>}
+      <Silent {...props} extra={ready} />
     </>
   );
 }
 
-function Silent(props: ViewProps) {
-  const { exercise, onConverse, onSkip: _onSkip, ...rest } = props;
+function Silent(props: ViewProps & { extra?: Players }) {
+  const { exercise, onConverse, onSkip: _onSkip, extra, ...rest } = props;
   switch (exercise.type) {
     case 'note':
       return <NoteView exercise={exercise} />;
@@ -61,8 +63,13 @@ function Silent(props: ViewProps) {
       return <MatchingView exercise={exercise} {...rest} />;
     case 'dictation':
       return <DictationView exercise={exercise} {...rest} />;
+    case 'cloze':
+      return extra ? <extra.ClozeView exercise={exercise} {...rest} /> : null;
+    case 'gender':
+      return extra ? <extra.GenderView exercise={exercise} {...rest} /> : null;
     case 'translation':
     case 'error_correction':
+    case 'transform':
     case 'free_writing':
       return <OpenTextView exercise={exercise} {...rest} />;
     case 'conversation':

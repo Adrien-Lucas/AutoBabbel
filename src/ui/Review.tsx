@@ -1,3 +1,5 @@
+import { genderChoices, genderOf } from '../domain/gender';
+import { Target } from './exercises/Target';
 import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
 import { useState } from 'preact/hooks';
@@ -38,6 +40,8 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   const [shown, setShown] = useState(false);
   const [first, setFirst] = useState<Record<string, Rating>>({});
   const [finished, setFinished] = useState(0);
+  /** The article picked for the noun on screen, before its answer is shown. */
+  const [article, setArticle] = useState<number | null>(null);
   const card = queue[0];
   const total = cards.length;
 
@@ -75,6 +79,10 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   const front = toSwedish ? card.native : card.target;
   const back = toSwedish ? card.target : card.native;
   const again = card.target in first;
+  // A noun asked from the learner's language: its article is picked first, before the word is shown.
+  const noun = toSwedish ? genderOf(card.target, langs().target) : undefined;
+  const articles = noun ? genderChoices(langs().target) : [];
+  const missed = noun !== undefined && article !== null && article !== noun.gender;
 
   const answer = (rating: Rating) => {
     if (!again) {
@@ -89,6 +97,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
       setQueue(queue.slice(1));
     }
     setShown(false);
+    setArticle(null);
   };
 
   return (
@@ -108,11 +117,19 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
         {again ? <span class="level-dots">{t('À retravailler')}</span> : <LevelDots level={card.level} />}
         <p class="muted">{toSwedish ? t('Comment dit-on en {langue} ?', { langue: learned() }) : t('Que veut dire ce mot ?')}</p>
         <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
-          {front}
+          {toSwedish ? front : <Target text={front} />}
         </p>
         {shown && (
           <p class="review-answer pop" lang={toSwedish ? langs().target : langs().native} data-testid="review-answer">
-            {back}
+            {toSwedish ? <Target text={back} /> : back}
+          </p>
+        )}
+        {shown && card.plural && (
+          <p class="review-plural" lang={langs().target}>{t('pluriel : {mot}', { mot: card.plural })}</p>
+        )}
+        {shown && missed && (
+          <p class="banner error" role="status">
+            {t('L’article n’était pas le bon : ce mot reste à retravailler.')}
           </p>
         )}
       </main>
@@ -125,10 +142,31 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
             <button type="button" class="btn amber" onClick={() => answer('unsure')}>
               {t('J’ai hésité')}
             </button>
-            <button type="button" class="btn green" onClick={() => answer('yes')}>
+            <button type="button" class="btn green" disabled={missed} onClick={() => answer('yes')}>
               {t('Je savais')}
             </button>
           </div>
+        ) : noun ? (
+          <>
+            <p class="small muted">{t('D’abord son article :')}</p>
+            <div class="review-rate two">
+              {articles.map((choice, i) => (
+                <button
+                  key={choice}
+                  type="button"
+                  class="btn ghost"
+                  lang={langs().target}
+                  onClick={() => {
+                    if (sound) unlockSound();
+                    setArticle(i);
+                    setShown(true);
+                  }}
+                >
+                  <span class={`g${i}`}>{choice}</span>
+                </button>
+              ))}
+            </div>
+          </>
         ) : (
           <button
             type="button"

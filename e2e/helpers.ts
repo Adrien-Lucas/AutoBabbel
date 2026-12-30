@@ -157,8 +157,13 @@ export async function answer(page: Page, lessonTitle: string, strategy: Strategy
     await main.getByRole('textbox').fill(strategy === 'right' ? (expected as string) : 'fel svar');
   }
   await page.getByRole('button', { name: 'Vérifier' }).click();
+  // A sentence in the wrong order gets a second try: the same order again is a wrong answer.
+  if (type === 'word_order' && strategy !== 'right') {
+    await expect(page.locator('.retry-hint')).toBeVisible();
+    await page.getByRole('button', { name: 'Vérifier' }).click();
+  }
   // Open answers are graded asynchronously.
-  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.locator('.feedback')).toBeVisible();
 }
 
 /** Plays the lesson from the current exercise to the recap screen. */

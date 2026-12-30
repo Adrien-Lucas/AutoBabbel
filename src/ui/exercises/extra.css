@@ -1,0 +1,18 @@
+.cloze { line-height: 2.3; font-size: 19px; }
+.gap { font: inherit; font-weight: 700; border: 0; border-bottom: 3px solid var(--line); background: var(--card); border-radius: 8px 8px 0 0; padding: 0 6px; margin: 0 3px; max-width: 100%; text-align: center; color: var(--blue-dark); }
+.gap:focus { outline: none; border-color: var(--blue); }
+.gap.right { border-color: var(--green); color: var(--green-dark); }
+.gap.near { border-color: var(--amber); color: var(--amber); }
+.gap.bad { border-color: var(--red); color: var(--red-dark); text-decoration: line-through; }
+.gap-fix { color: var(--green-dark); }
+.gender-done { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-weight: 700; }
+.gender-done li::before { content: '✓ '; color: var(--green); }
+.gender-done li.ko::before { content: '✗ '; color: var(--red); }
+.gender-done li.ko { background: var(--red-soft); border-radius: 8px; padding: 2px 6px; }
+.gender-card { text-align: center; display: grid; gap: 8px; margin-top: 12px; }
+.gender-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn.gender, .btn.gender.g0, .btn.gender.g1 { font-size: 22px; color: #fff; }
+.btn.gender.g0 { background: #1d6fd6; box-shadow: 0 4px 0 #1553a3; }
+.btn.gender.g1 { background: #d9622b; box-shadow: 0 4px 0 #a84818; }
+.retry-hint { border-radius: 12px; padding: 10px 12px; background: var(--amber-soft); color: #6b4500; font-weight: 600; font-size: 14px; }
+.gender-word { font-size: 34px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
