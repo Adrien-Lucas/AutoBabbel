@@ -1,0 +1,296 @@
+{
+ "id": "sr-2919440",
+ "summary": "Många blir sjuka just nu. Få skyddsrum är anpassade för personer med funktionsnedsättningar. Johannes och Sofia gör sig redo inför nyår.",
+ "model": "KBLab/kb-whisper-small",
+ "seconds": 300,
+ "segments": [
+  {
+   "start": 3.7,
+   "text": "Du lyssnar på klartext, nyheter på ett enklare sätt."
+  },
+  {
+   "start": 7.7,
+   "text": "Det är många som är sjuka just nu."
+  },
+  {
+   "start": 10.7,
+   "text": "Folkhälsomyndigheten säger att många smittats av influensa och covid-19 de senaste veckorna."
+  },
+  {
+   "start": 16.7,
+   "text": "Flera sjukhus har också haft extra mycket att göra, bland annat i Östersund där Anna-Lena Alfred är chef."
+  },
+  {
+   "start": 23.7,
+   "text": "Hon säger att det har varit svårt att hitta vårdplatser till alla som behöver hjälp."
+  },
+  {
+   "start": 29.7,
+   "text": "Men det beror inte bara på att folk har varit sjuka i influensa"
+  },
+  {
+   "start": 33.7,
+   "text": "eller covid?"
+  },
+  {
+   "start": 35.7,
+   "text": "Det är alltifrån halkskador. Det är ju väldigt isigt utomhus om du nog har märkt."
+  },
+  {
+   "start": 41.7,
+   "text": "Skidskador. Mycket turister som åker skidor. Någon enstaka bilolycka, skoter kanske."
+  },
+  {
+   "start": 48.7,
+   "text": "En del influensa, covid."
+  },
+  {
+   "start": 51.7,
+   "text": "När många kommer tillbaka till skola eller jobb efter julledigheten,"
+  },
+  {
+   "start": 56.7,
+   "text": "tror Folkhälsomyndigheten att smittspridningen kommer fortsätta öka."
+  },
+  {
+   "start": 60.7,
+   "text": "P4 Jämtland intervjuade."
+  },
+  {
+   "start": 65.7,
+   "text": "Så ska det handla om de rum som man ska kunna ta skydd i om det skulle bli krig i Sverige."
+  },
+  {
+   "start": 73.1,
+   "text": "Just nu gör man i ordning gamla skyddsrum så att de kan användas igen."
+  },
+  {
+   "start": 77.9,
+   "text": "Men väldigt få skyddsrum är anpassade för personer med funktionsnedsättning."
+  },
+  {
+   "start": 85.8,
+   "text": "Nej, men det känns förjävligt på ren svenska och funderingarna är hur ska man lösa hans"
+  },
+  {
+   "start": 90.4,
+   "text": "situation i händelse av ett krig till exempel."
+  },
+  {
+   "start": 93.0,
+   "text": "Var ska han befinna sig?"
+  },
+  {
+   "start": 94.6,
+   "text": "Andreas Rung i Västerås är pappa till"
+  },
+  {
+   "start": 97.3,
+   "text": "17-åriga Alvin Blomberg."
+  },
+  {
+   "start": 100.2,
+   "text": "Han är också aktiv i Riksförbundet för rörelsehindrade barn och ungdomar."
+  },
+  {
+   "start": 105.3,
+   "text": "Hans son Alvin är förlamad och använder rullstol."
+  },
+  {
+   "start": 108.9,
+   "text": "Jag tycker det är ett jätteproblem och det är framför allt"
+  },
+  {
+   "start": 112.0,
+   "text": "en syn på personer med funktionsnedsättning"
+  },
+  {
+   "start": 115.1,
+   "text": "att de uppenbarligen inte är lika skyddsvärda som oss andra."
+  },
+  {
+   "start": 118.0,
+   "text": "De får hitta andra alternativ och det tycker jag är rätt chockerande, faktiskt."
+  },
+  {
+   "start": 123.0,
+   "text": "Det finns nästan inga skyddsrum i Sverige som är byggda för personer"
+  },
+  {
+   "start": 127.3,
+   "text": "Det är en fullständigt vansinnig prioritering som politikerna har gjort."
+  },
+  {
+   "start": 139.3,
+   "text": "Mikael Andersson Elfgren är politiker i partiet Moderaterna i Västmanland."
+  },
+  {
+   "start": 145.3,
+   "text": "Han står i ett skyddsrum som har en brant ramp för rullstol."
+  },
+  {
+   "start": 150.3,
+   "text": "Men nödutgången är jättesmal och man måste kunna klättra uppför en stege."
+  },
+  {
+   "start": 157.3,
+   "text": "Det ska det vara, åtminstone tills reglerna ändras, säger Mikael Andersson Elfgren."
+  },
+  {
+   "start": 163.2,
+   "text": "Just nu inväntar vi de rekommendationer och riktlinjer"
+  },
+  {
+   "start": 166.2,
+   "text": "som kommer från Myndigheten för civilt försvar."
+  },
+  {
+   "start": 168.5,
+   "text": "De har fått det uppdraget av regeringen."
+  },
+  {
+   "start": 171.4,
+   "text": "Vårt stora fokus just nu handlar om att få de skyddsrum"
+  },
+  {
+   "start": 175.1,
+   "text": "som vi har funktionsdugliga."
+  },
+  {
+   "start": 177.1,
+   "text": "Det har de inte varit under alldeles för lång tid."
+  },
+  {
+   "start": 179.6,
+   "text": "P4 Västmanland intervjuade. Klartextreporter: Ulla Walldén."
+  },
+  {
+   "start": 186.5,
+   "text": "I morgon är det nyårsafton."
+  },
+  {
+   "start": 189.1,
+   "text": "Johannes Lundberg från den dagliga verksamheten Mosaikteatern i Stockholm"
+  },
+  {
+   "start": 194.9,
+   "text": "vet hur han ska fira in det nya året."
+  },
+  {
+   "start": 198.0,
+   "text": "Ja, trerätters."
+  },
+  {
+   "start": 200.2,
+   "text": "Men vad de tre rätterna kommer att bli vet Johannes inte riktigt än."
+  },
+  {
+   "start": 205.4,
+   "text": "Men han vet däremot vilken rätt som är hans favoriträtt."
+  },
+  {
+   "start": 210.6,
+   "text": "Det är...lax."
+  },
+  {
+   "start": 214.6,
+   "text": "Sofia Wittmark är dansare på Mosaikteatern i Stockholm."
+  },
+  {
+   "start": 219.1,
+   "text": "ser fram emot nästa år, för då fyller hon jämnt."
+  },
+  {
+   "start": 223.1,
+   "text": "Då är jag 40."
+  },
+  {
+   "start": 226.7,
+   "text": "Sofia planerar att ha ett kalas när hon fyller år."
+  },
+  {
+   "start": 230.5,
+   "text": "Då är det stor fest. Jag ska plugga till Alakroposarj."
+  },
+  {
+   "start": 235.9,
+   "text": "Och jag ska plugga till musik, teater, Kroppesaj."
+  },
+  {
+   "start": 241.1,
+   "text": "Och de vill genom komma."
+  },
+  {
+   "start": 244.0,
+   "text": "Och Sofia längtar till att hon kan börja planera för sin fest, men hon har gått"
+  },
+  {
+   "start": 249.1,
+   "text": "om tid att göra det."
+  },
+  {
+   "start": 251.3,
+   "text": "Ja, för då är vi på sommar."
+  },
+  {
+   "start": 254.9,
+   "text": "Det är långt kvar till till sommar."
+  },
+  {
+   "start": 258.1,
+   "text": "Sen var det det här med nyårslöfte."
+  },
+  {
+   "start": 260.9,
+   "text": "Att man lovar sig själv att man ska börja med något,"
+  },
+  {
+   "start": 264.1,
+   "text": "eller kanske sluta med något."
+  },
+  {
+   "start": 266.4,
+   "text": "Johannes har ingen plan för något nyårslöfte i år."
+  },
+  {
+   "start": 270.3,
+   "text": "Nej, det har jag redan haft, på länge sen."
+  },
+  {
+   "start": 274.0,
+   "text": "Vad var det för något nyårslöfte?"
+  },
+  {
+   "start": 276.1,
+   "text": "Det var att jag slutade där,"
+  },
+  {
+   "start": 279.1,
+   "text": "Det slutade i röken."
+  },
+  {
+   "start": 281.1,
+   "text": "Och något annat nyårslöfte ska du inte ha?"
+  },
+  {
+   "start": 283.3,
+   "text": "Nej."
+  },
+  {
+   "start": 285.0,
+   "text": "Klartextreporter där, det var Malin Haag."
+  },
+  {
+   "start": 288.2,
+   "text": "Och det var allt för kvällens sändning av klartext."
+  },
+  {
+   "start": 292.0,
+   "text": "Fler nyheter finns i appen Sveriges radio."
+  },
+  {
+   "start": 295.5,
+   "text": "Jag heter Elias Andersson och önskar dig ett riktigt gott nytt år."
+  }
+ ]
+}
