@@ -18,6 +18,8 @@ export interface AudioClip {
   id: string;
   text: string;
   seconds: number;
+  /** How hard the sentence itself is, judged on its text: the level from which it can be followed by ear. */
+  level?: Cefr;
 }
 
 /** One stretch of a bulletin as a speech-recognition model heard it. */

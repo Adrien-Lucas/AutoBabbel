@@ -49,7 +49,7 @@ Les quatre types suivants sont à réponse libre, et c'est toi qui corrigeras la
 
 Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
 
-const LISTENING = () => `Écoute. Le profil contient audioClips : de vrais enregistrements de locuteurs natifs, avec pour chacun son id, sa transcription exacte (text) et sa durée. Ce sont des phrases d'actualité ou d'encyclopédie, dites à vitesse normale : elles sont souvent plus difficiles que le niveau de l'élève. C'est donc la tâche que tu adaptes au niveau, pas l'enregistrement : un débutant peut repérer un mot, un nom, un nombre ou le sujet général ; un élève avancé peut tout écrire ou tout traduire.
+const LISTENING = () => `Écoute. Le profil contient audioClips : de vrais enregistrements de locuteurs natifs, avec pour chacun son id, sa transcription exacte (text), sa durée et level : le niveau à partir duquel la phrase elle-même (vocabulaire, syntaxe, noms propres, chiffres) se suit à l'oreille, estimé sur son texte. Ce sont des phrases d'actualité ou d'encyclopédie, dites à vitesse normale. Sers-toi de level comme d'un indice : choisis de préférence des enregistrements au niveau de l'élève ou juste au-dessus, et réserve à un enregistrement plus difficile une tâche plus simple. C'est la tâche que tu adaptes au niveau autant que l'enregistrement : un débutant peut repérer un mot, un nom, un nombre ou le sujet général ; un élève avancé peut tout écrire ou tout traduire.
 
 - Tous les types d'exercices sauf "note" ont un champ clip : mets-y l'id d'un enregistrement pour que l'exercice se fasse à l'oreille, ou une chaîne vide pour un exercice sans audio. Avec un clip, l'application affiche un lecteur (réécoute libre, vitesse normale ou lente), garde la transcription cachée, puis la montre après la réponse.
 - N'écris donc jamais dans prompt, question ou options ce qui donnerait la réponse en la lisant. Avec "translation" (direction "to-native") et un clip, source est la transcription exacte : l'application la cache. Avec "fill_blank" et un clip, sentence est la transcription dont un mot est remplacé par "___".
@@ -72,7 +72,7 @@ Actualité : news liste les derniers journaux ${target().news?.describe ?? ''} q
 
 const LISTENING_FOR_PLAN = () => `
 
-Écoute : audioClips liste de vrais enregistrements de locuteurs natifs (phrases d'actualité ou d'encyclopédie, à vitesse normale, souvent plus difficiles que le niveau de l'élève) disponibles pour cette leçon. Tout exercice peut se faire à l'oreille sur l'un d'eux, et il existe une dictée corrigée mot à mot. C'est la tâche qu'on adapte au niveau, pas l'enregistrement. L'élève veut entraîner son oreille régulièrement ; à toi de juger quand et comment, et de citer les id retenus dans guidance.`;
+Écoute : audioClips liste de vrais enregistrements de locuteurs natifs (phrases d'actualité ou d'encyclopédie, à vitesse normale) disponibles pour cette leçon, avec level : le niveau à partir duquel la phrase elle-même se suit à l'oreille, estimé sur son texte. Tout exercice peut se faire à l'oreille sur l'un d'eux, et il existe une dictée corrigée mot à mot. Choisis d'abord ceux qui sont au niveau de l'élève ou juste au-dessus ; sur un enregistrement plus difficile, c'est la tâche qu'on simplifie. L'élève veut entraîner son oreille régulièrement ; à toi de juger quand et comment, et de citer les id retenus dans guidance.`;
 
 export function lessonPrompt(context: LessonContext, plan?: WriterPlan): string {
   return `Écris la prochaine leçon.

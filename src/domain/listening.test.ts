@@ -131,6 +131,37 @@ describe('pickClips', () => {
     expect(words).toEqual([...words].sort((x, y) => x - y));
   });
 
+  describe('with sentences rated by difficulty', () => {
+    const LEVELS = ['A2', 'B1', 'B2', 'C1'] as const;
+    // 80 sentences, 20 of each level; the easy ones are not the short ones.
+    const rated = Array.from({ length: 80 }, (_, i) => ({ id: String(i), text: `t${i}`, words: 20 - (i % 4) * 4, seconds: 5, level: LEVELS[i % 4]! }));
+    const levelOf = (id: string) => rated[Number(id)]!.level;
+
+    it('offers mostly sentences within reach and a few one level above, never harder while those remain', () => {
+      const picked = pickClips(rated, 'B1', [], 16);
+      expect(picked).toHaveLength(16);
+      expect(picked.filter((c) => ['A2', 'B1'].includes(levelOf(c.id)))).toHaveLength(12);
+      expect(picked.filter((c) => levelOf(c.id) === 'B2')).toHaveLength(4);
+      // The level goes with the recording, for the AI, and the easiest come first.
+      expect(picked.every((c) => c.level === levelOf(c.id))).toBe(true);
+      expect(picked[0]!.level).toBe('A2');
+    });
+
+    it('goes to harder sentences only when the easier ones run out', () => {
+      const picked = pickClips(rated, 'A1', [], 30);
+      // Nothing is rated A1: the 20 A2 sentences, then the next level up.
+      expect(picked.filter((c) => c.level === 'A2')).toHaveLength(20);
+      expect(picked.filter((c) => c.level === 'B1')).toHaveLength(10);
+    });
+
+    it('skips what was heard, and what was found inaudible', () => {
+      const heard = rated.filter((c) => c.level === 'A2').map((c) => c.id);
+      const picked = pickClips(rated, 'A2', heard, 16, Math.random, ['1']);
+      expect(picked.some((c) => heard.includes(c.id) || c.id === '1')).toBe(false);
+      expect(picked.every((c) => c.level === 'B1')).toBe(true);
+    });
+  });
+
   it('returns nothing without an index', () => {
     expect(pickClips([], 'A1', [])).toEqual([]);
   });

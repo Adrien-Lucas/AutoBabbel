@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { langs } from '../lang/langs';
-import type { AudioClip, Cefr, Lesson } from './types';
+import { CEFR_LEVELS, type AudioClip, type Cefr, type Lesson } from './types';
 
 /** One recording of a language's corpus, as listed in `public/audio/<language>/index.json`. */
 export interface Clip {
@@ -9,6 +9,8 @@ export interface Clip {
   text: string;
   words: number;
   seconds: number;
+  /** How hard the sentence itself is, judged on its text. Absent in an index made before sentences were rated. */
+  level?: Cefr;
 }
 
 /** Recordings come from FLEURS (Google), licensed CC BY 4.0. */
@@ -44,23 +46,49 @@ export function pickClips(
   /** Recordings the learner found inaudible. */
   bad: readonly string[] = [],
 ): AudioClip[] {
-  const pool = index.filter((c) => c.words <= MAX_WORDS[level] && !bad.includes(c.id));
+  const usable = index.filter((c) => !bad.includes(c.id));
   const seen = new Set(heard);
-  const fresh = pool.filter((c) => !seen.has(c.id));
-  const from = fresh.length >= count ? fresh : pool;
-  const drawn = [...from];
-  for (let i = drawn.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [drawn[i], drawn[j]] = [drawn[j]!, drawn[i]!];
+  const shuffled = (list: readonly Clip[]) => {
+    const drawn = [...list];
+    for (let i = drawn.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [drawn[i], drawn[j]] = [drawn[j]!, drawn[i]!];
+    }
+    return drawn;
+  };
+  const offer = (list: readonly Clip[]) =>
+    list.map(({ id, text, seconds, level: rated }) => (rated ? { id, text, seconds, level: rated } : { id, text, seconds }));
+
+  if (!usable.some((c) => c.level)) {
+    // An index without ratings: the length of the sentence is the only clue.
+    const pool = usable.filter((c) => c.words <= MAX_WORDS[level]);
+    const fresh = pool.filter((c) => !seen.has(c.id));
+    return offer(shuffled(fresh.length >= count ? fresh : pool).slice(0, count).sort((a, b) => a.words - b.words));
   }
-  return drawn
-    .slice(0, count)
-    .sort((a, b) => a.words - b.words)
-    .map(({ id, text, seconds }) => ({ id, text, seconds }));
+
+  // Rated sentences: mostly ones within the learner's reach, a few one level above to stretch the ear,
+  // and harder ones only when there is nothing else, as few sentences of a news corpus are easy.
+  const rank = (c: Clip) => (c.level ? CEFR_LEVELS.indexOf(c.level) : CEFR_LEVELS.length - 1);
+  const mine = CEFR_LEVELS.indexOf(level);
+  const picked: Clip[] = [];
+  const take = (list: readonly Clip[], most: number) => {
+    const fresh = list.filter((c) => !seen.has(c.id) && !picked.includes(c));
+    picked.push(...shuffled(fresh).slice(0, Math.max(0, Math.min(most, count - picked.length))));
+  };
+  take(usable.filter((c) => rank(c) <= mine), Math.ceil(count * 0.75));
+  take(usable.filter((c) => rank(c) === mine + 1), count);
+  take(usable.filter((c) => rank(c) <= mine), count);
+  for (let harder = mine + 2; harder < CEFR_LEVELS.length && picked.length < count; harder++) take(usable.filter((c) => rank(c) === harder), count);
+  // Everything within reach was heard already: heard ones come back.
+  if (picked.length < count) {
+    const again = usable.filter((c) => rank(c) <= mine + 1 && !picked.includes(c));
+    picked.push(...shuffled(again).slice(0, count - picked.length));
+  }
+  return offer(picked.sort((a, b) => rank(a) - rank(b) || a.words - b.words));
 }
 
 export function clipMap(index: readonly Clip[]): Map<string, AudioClip> {
-  return new Map(index.map(({ id, text, seconds }) => [id, { id, text, seconds }]));
+  return new Map(index.map(({ id, text, seconds, level }) => [id, level ? { id, text, seconds, level } : { id, text, seconds }]));
 }
 
 /** Ids of the recordings and news bulletins a lesson plays, each once. */

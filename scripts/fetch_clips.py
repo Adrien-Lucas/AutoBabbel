@@ -54,6 +54,16 @@ def main() -> None:
         if name.endswith(".ogg") and name[:-4] not in kept:
             os.remove(os.path.join(out, name))
     index = [{"id": sid, "text": rows[sid][2], "words": rows[sid][3], "seconds": rows[sid][4]} for sid in kept]
+    # Each sentence's difficulty was judged once on its text (scripts/clip_levels): a new sentence has none yet.
+    levels = {}
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clip_levels", f"{lang}.tsv"), encoding="utf8") as f:
+            levels = dict(line.split("\t") for line in f.read().splitlines() if "\t" in line)
+    except OSError:
+        pass
+    for clip in index:
+        if clip["id"] in levels:
+            clip["level"] = levels[clip["id"]]
     with open(os.path.join(out, "index.json"), "w", encoding="utf8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
     print(lang, len(index), "recordings")
