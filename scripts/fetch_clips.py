@@ -51,7 +51,8 @@ def main() -> None:
     # Shorter sentences first when there are too many: every level needs short ones.
     kept = sorted(sorted(kept, key=lambda sid: rows[sid][3])[:MAX_CLIPS], key=int)
     for name in os.listdir(out):
-        if name.endswith(".ogg") and name[:-4] not in kept:
+        # Only this corpus's own recordings, whose names are numbers: the other corpora (scripts/add_clips.py) stay.
+        if name.endswith(".ogg") and name[:-4].isdigit() and name[:-4] not in kept:
             os.remove(os.path.join(out, name))
     index = [{"id": sid, "text": rows[sid][2], "words": rows[sid][3], "seconds": rows[sid][4]} for sid in kept]
     # Each sentence's difficulty was judged once on its text (scripts/clip_levels): a new sentence has none yet.
@@ -64,6 +65,11 @@ def main() -> None:
     for clip in index:
         if clip["id"] in levels:
             clip["level"] = levels[clip["id"]]
+    try:
+        with open(os.path.join(out, "index.json"), encoding="utf8") as f:
+            index += [clip for clip in json.load(f) if not clip["id"].isdigit()]
+    except OSError:
+        pass
     with open(os.path.join(out, "index.json"), "w", encoding="utf8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
     print(lang, len(index), "recordings")

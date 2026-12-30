@@ -13,8 +13,14 @@ export interface Clip {
   level?: Cefr;
 }
 
-/** Recordings come from FLEURS (Google), licensed CC BY 4.0. */
-export const audioCredit = (): string => t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.');
+/**
+ * Where the recordings come from: FLEURS (Google, CC BY 4.0) for every language, and for Swedish also
+ * NST (Nordic Language Technology, published by Språkbanken, CC0).
+ */
+export const audioCredit = (): string =>
+  langs().target === 'sv'
+    ? t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.')
+    : t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.');
 
 /**
  * Where the recordings are fetched from. A web page takes them next to itself;
@@ -110,6 +116,7 @@ export async function fetchClips(): Promise<Clip[]> {
 
 /** Downloads a lesson's recordings ahead, so the service worker can serve them offline. */
 export function warmClips(ids: readonly string[]): void {
-  // News bulletins are streamed from their broadcaster, not stored: only sentence recordings, whose ids are numbers.
-  for (const id of ids.filter((i) => /^\d+$/.test(i))) void fetch(clipUrl(id)).catch(() => undefined);
+  // News bulletins are streamed from their broadcaster, not stored: only sentence recordings, whose ids are
+  // a number, after a letter for the corpora other than the first.
+  for (const id of ids.filter((i) => /^[a-z]?\d+$/.test(i))) void fetch(clipUrl(id)).catch(() => undefined);
 }

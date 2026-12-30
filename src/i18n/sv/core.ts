@@ -9,6 +9,8 @@ export default {
   'Journaux : Journal en français facile, RFI, écoutés depuis rfi.fr. Transcription automatique par le modèle Whisper.': 'Nyheter: Journal en français facile, RFI, strömmade från rfi.fr. Automatisk transkribering med modellen Whisper.',
   'Journaux : NPR News Now, écoutés depuis npr.org, avec transcription automatique par le modèle Whisper ; Simple English News Daily, écoutés depuis send7.org.':
     'Nyheter: NPR News Now, som spelas upp från npr.org, med automatisk transkribering av modellen Whisper; Simple English News Daily, som spelas upp från send7.org.',
+  'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.':
+    'Inspelningar: korpusen FLEURS (Google), licens CC BY 4.0, och korpusen NST (Språkbanken), allmän egendom.',
   'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.': 'Inspelningar: korpusen FLEURS (Google), licens CC BY 4.0.',
   '{question} (à l’écoute du journal {programme} du {date}, résumé : « {resume} »)': '{question} (lyssning på {programme} från {date}, sammanfattning: ”{resume}”)',
   '{question} (à l’écoute de : « {texte} »)': '{question} (lyssning på: ”{texte}”)',
