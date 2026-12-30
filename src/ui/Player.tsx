@@ -152,7 +152,14 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
       </main>
 
       <footer class={`player-foot ${verdict ?? ''}`}>
-        {exercise.type !== 'note' && result && <Feedback exercise={exercise} result={result} />}
+        {exercise.type !== 'note' && result && (
+          <Feedback
+            key={exercise.id}
+            exercise={exercise}
+            result={result}
+            onFixed={(fixed) => onRecord({ ...record, results: { ...record.results, [exercise.id]: { ...result, evaluation: { ...result.evaluation, fixed } } } })}
+          />
+        )}
 
         {canAdvance(record) ? (
           <button type="button" class={`btn ${BUTTON_TONE[verdict ?? ''] ?? ''}`} onClick={next}>

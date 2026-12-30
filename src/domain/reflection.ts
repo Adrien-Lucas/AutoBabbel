@@ -1,3 +1,4 @@
+import { checkpointDue, type Checkpoint } from './checkpoint';
 import { newsOffers, type NewsOffer } from './summary';
 import { describeGiven, describeQuestion } from './describe';
 import { gradedExercises, score } from './progress';
@@ -65,6 +66,10 @@ export interface ReflectionInput {
   journal: string[];
   /** The forms of the latest lessons, oldest first, and the one this lesson may not take again. */
   recentForms: string[];
+  /** The lesson to plan is a checkpoint, whose form is fixed. */
+  checkpointDue?: boolean;
+  /** Marks out of 100 of the latest checkpoint lessons. */
+  checkpoints?: Checkpoint[];
   forbiddenForm?: string;
   /** Recordings available for listening exercises in the next lesson. */
   audioClips: AudioClip[];
@@ -189,6 +194,8 @@ export function buildReflectionInput(
     coveredTopics: summary.topics.slice(-40),
     journal: completed.slice(0, -RECENT_LESSONS).slice(-JOURNAL_LINES).map(journalLine),
     recentForms: forms.slice(-5),
+    ...(checkpointDue(summary.lessonsCompleted) ? { checkpointDue: true } : {}),
+    ...(summary.checkpoints?.length ? { checkpoints: summary.checkpoints.slice(-3) } : {}),
     ...(forbidden ? { forbiddenForm: forbidden } : {}),
     audioClips,
     news: newsOffers(news),

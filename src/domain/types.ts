@@ -1,3 +1,4 @@
+import type { Checkpoint } from './checkpoint';
 import type { Repair } from './repairs';
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
@@ -271,6 +272,8 @@ export interface Evaluation {
   correct: boolean;
   /** AI grading only: the learner's text, corrected. */
   corrected?: string;
+  /** For each mistake of `faults`, whether the learner then fixed it without seeing the answer. */
+  fixed?: boolean[];
   /** AI grading only: one short explanation per mistake, in French. */
   comments?: string[];
   /** AI grading only: each mistake on its own, filed under a rule. */
@@ -431,6 +434,8 @@ export interface LearnerSummary {
   skills?: SkillBook;
   /** Mistakes waiting to be brought back (see `repairs`). */
   repairs?: Repair[];
+  /** The marks of each checkpoint lesson, oldest first. */
+  checkpoints?: Checkpoint[];
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
   /** Recordings the learner found inaudible: never offered again. */

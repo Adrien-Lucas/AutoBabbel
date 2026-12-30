@@ -1,6 +1,6 @@
 import type { planForWriter } from './reflection';
 
-type WriterPlan = ReturnType<typeof planForWriter>;
+export type WriterPlan = ReturnType<typeof planForWriter>;
 
 /** One recurring mistake to practise, with what the learner actually got wrong. */
 export interface Focus {

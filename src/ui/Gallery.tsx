@@ -245,6 +245,23 @@ export function Gallery() {
         evaluation={{ verdict: 'partial', correct: false, corrected: 'Tack, hej då!', comments: ['Il manque l’accent : « då », pas « da ».'] }}
       />
       <Case title="error correction" exercise={pick('error_correction')} />
+      <Case
+        title="free writing, marks and mistakes"
+        exercise={pick('free_writing')}
+        answer={{ type: 'free_writing', text: 'Jag vill ha en råd. Jag inte vill gå.' }}
+        evaluation={{
+          verdict: 'partial',
+          correct: false,
+          corrected: 'Jag vill ha ett råd. Jag vill inte gå.',
+          comments: ['a', 'b', 'Pour aller plus loin, relie tes phrases avec « eftersom ».'],
+          faults: [
+            { quote: 'en råd', fix: 'ett råd', rule: '« råd » est un nom neutre.', hint: 'Vérifie le genre de « råd ».', skill: 'gender' },
+            { quote: 'Jag inte vill', fix: 'Jag vill inte', rule: 'Dans une principale, « inte » suit le verbe.', hint: 'Où va « inte » ?', skill: 'adverb-place' },
+          ],
+          fixed: [true, false],
+          scores: { message: 4, grammar: 2, vocabulary: 3 },
+        }}
+      />
       <Case title="free writing" exercise={pick('free_writing')} />
       <Case
         title="free writing, pending"

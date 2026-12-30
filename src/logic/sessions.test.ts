@@ -633,3 +633,40 @@ describe('what the app adds to a lesson by itself', () => {
     expect(record.lesson.reused).toEqual({ asked: 2, used: 1 });
   });
 });
+
+describe('the checkpoint, every seventh lesson', () => {
+  it('is written to a fixed plan, carries nothing added, and leaves its marks', async () => {
+    const { deps, repo, provider } = setup();
+    await repo.saveSummary({ ...(await repo.loadSummary()), lessonsCompleted: 6 });
+    await repo.saveCards(['en bok', 'ett hus', 'ett råd', 'en katt'].map((target) => ({ target, native: 'x', level: 1 as const, lapses: 0, source: 'lesson' as const })));
+    const record = await generateToday(deps);
+    expect(vi.mocked(provider.planLesson).mock.calls[0]![0].checkpointDue).toBe(true);
+    const plan = vi.mocked(provider.generateLesson).mock.calls[0]![1]!;
+    expect(plan.guidance).toContain('LEÇON BILAN');
+    expect(plan.theme).toBe('Au café');
+    expect(record.lesson.form).toBe('bilan');
+    expect(record.lesson.exercises.some((e) => e.type === 'gender')).toBe(false);
+
+    await finish(deps, record);
+    const summary = await repo.loadSummary();
+    expect(summary.checkpoints).toEqual([{ day: '2026-01-05', comprehension: 100, accuracy: 100 }]);
+    // The lesson after it is an ordinary one again.
+    expect(vi.mocked(provider.planLesson).mock.calls).toHaveLength(1);
+  });
+});
+
+describe('a quiz answered by the length of its options', () => {
+  const quiz = (id: string, right: string) => ({ id, type: 'multiple_choice' as const, prompt: 'p', options: ['court', right, 'bref'], answer: 1 });
+  const blank = (id: string) => ({ id, type: 'fill_blank' as const, prompt: 'p', sentence: 'a ___', answers: ['b'] });
+
+  it('is taken out of the lesson, unless that leaves too little', async () => {
+    const { dropGuessable } = await import('./lessons');
+    const lesson = { ...parseLesson(structuredClone(RAW_LESSON), { day: '2026-01-05', level: 'A1' }).lesson };
+    lesson.exercises = [quiz('a', 'une réponse nettement plus longue que les autres'), quiz('b', 'moyen'), blank('c'), blank('d'), blank('e')];
+    expect(dropGuessable(lesson)).toBe(1);
+    expect(lesson.exercises.map((e) => e.id)).toEqual(['b', 'c', 'd', 'e']);
+    lesson.exercises = [quiz('a', 'une réponse nettement plus longue que les autres'), blank('c'), blank('d')];
+    expect(dropGuessable(lesson)).toBe(0);
+    expect(lesson.exercises).toHaveLength(3);
+  });
+});

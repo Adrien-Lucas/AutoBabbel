@@ -5,7 +5,7 @@ import { lastLesson, wordOfTheDay } from '../domain/home';
 import type { Card } from '../domain/review';
 import { buildNotebook, buildStats, focusOf, lessonMinutes } from '../domain/stats';
 import type { LessonRecord } from '../domain/types';
-import { ProgressScreen } from './Progress';
+import { ProgressPage, ProgressScreen } from './Progress';
 
 afterEach(cleanup);
 
@@ -135,5 +135,45 @@ describe('the last reminder received', () => {
     expect(onRemoveWord).toHaveBeenCalledWith(CARDS[2]);
     fireEvent.click(screen.getByRole('button', { name: '‹ Progrès' }));
     expect(screen.getByRole('heading', { name: 'Progrès' })).toBeTruthy();
+  });
+});
+
+describe('what the progress page shows of the tutor', () => {
+  const memory = { learner: ['Vit à Lyon, apprend pour un déménagement à Göteborg.'], teaching: ['Retient mieux avec des tableaux.'], threads: [] };
+
+  it('lists what the tutor remembers, each line removable, and the marks of the checkpoints', async () => {
+    const onForgetMemory = vi.fn();
+    render(
+      <ProgressPage
+        lessons={[]}
+        cards={[]}
+        tests={[]}
+        weakPoints={[{ label: 'Genre des noms : en ou ett', count: 2, lastSeen: '2026-12-01' }]}
+        skillBook={{ gender: { ok: [0, 0, 0], ko: [0, 2, 0], run: 0, last: '2026-12-01', lastKo: '2026-12-01' } }}
+        checkpoints={[{ day: '2026-11-01', comprehension: 80, accuracy: 55, writing: 40 }, { day: '2026-12-01', comprehension: 85, accuracy: 70 }]}
+        memory={memory}
+        onForgetMemory={onForgetMemory}
+        level="B1"
+        onForget={vi.fn()}
+      />,
+    );
+    const card = screen.getByRole('region', { name: 'Ce que ton professeur retient' });
+    expect(card.textContent).toContain('Vit à Lyon');
+    expect(card.textContent).not.toContain('À reprendre');
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer : Retient mieux avec des tableaux.' }));
+    expect(onForgetMemory).toHaveBeenCalledWith('teaching', 0);
+
+    // The latest mark of each skill; writing was not played in the last checkpoint.
+    expect(screen.getByTestId('mark-comprehension').textContent).toContain('85');
+    expect(screen.getByTestId('mark-accuracy').textContent).toContain('70');
+    expect(screen.getByTestId('mark-writing').textContent).toContain('40');
+    // The notebook says how far the rule is, once the rules of the language are loaded.
+    expect(await screen.findByText('fragile')).toBeTruthy();
+  });
+
+  it('shows neither card to a learner with no memory and no checkpoint yet', () => {
+    render(<ProgressPage lessons={[]} cards={[]} tests={[]} weakPoints={[]} memory={{ learner: [], teaching: [], threads: [] }} level="A1" onForget={vi.fn()} />);
+    expect(screen.queryByRole('region', { name: 'Ce que ton professeur retient' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Bilans' })).toBeNull();
   });
 });

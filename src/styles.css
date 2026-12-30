@@ -523,3 +523,20 @@ details.teacher-note[open] > summary { margin-bottom: 6px; }
 .tile.misplaced { border-color: var(--red); background: var(--red-soft); color: var(--red-dark); }
 .tag.repair { align-self: flex-start; font-size: 12px; padding: 3px 10px; }
 .instruction { font-weight: 700; }
+.scores { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.scores li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; }
+.score-dots { display: inline-flex; gap: 3px; }
+.score-dots i { width: 14px; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.12); }
+.score-dots i.on { background: currentColor; }
+.faults { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 8px; }
+.faults li { overflow-wrap: anywhere; }
+.faults s { color: var(--red-dark); }
+.faults b { color: var(--green-dark); }
+.faults .small { display: block; }
+.tag.fixed { margin-left: 6px; padding: 1px 8px; font-size: 11px; background: var(--green-soft); color: var(--green-dark); }
+.fixes { display: grid; gap: 10px; margin: 6px 0; }
+.fix-title { font-weight: 700; margin: 0; }
+.fix { display: grid; gap: 4px; }
+.fix-quote { font-weight: 700; color: var(--red-dark); }
+.fix .text-input { padding: 10px 12px; font-size: 16px; }
+.fix-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

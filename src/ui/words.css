@@ -21,3 +21,20 @@
 .level-up { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-dark); display: grid; place-items: center; cursor: pointer; }
 .level-up svg { transform: rotate(-90deg); }
 .stack.levels { flex: none; }
+.skill-status { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--line); color: var(--muted); white-space: nowrap; }
+.skill-status.fragile { background: var(--red-soft); color: var(--red-dark); }
+.skill-status.guided, .skill-status.free { background: var(--amber-soft); color: #6b4500; }
+.skill-status.acquired { background: var(--green-soft); color: var(--green-dark); }
+.marks { width: 100%; height: auto; }
+.marks .axis { stroke: var(--line); stroke-width: 1; }
+.marks polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.mark-comprehension polyline, .mark-comprehension circle, .mark-comprehension i { stroke: #1d6fd6; fill: #1d6fd6; background: #1d6fd6; }
+.mark-accuracy polyline, .mark-accuracy circle, .mark-accuracy i { stroke: #2a9d4b; fill: #2a9d4b; background: #2a9d4b; }
+.mark-writing polyline, .mark-writing circle, .mark-writing i { stroke: #d9622b; fill: #d9622b; background: #d9622b; }
+.marks polyline { fill: none !important; }
+.mark-legend { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.mark-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.memory-title { font-size: 14px; margin: 12px 0 4px; }
+.memory { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.memory li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.memory .icon-btn { flex: none; width: 28px; height: 28px; }

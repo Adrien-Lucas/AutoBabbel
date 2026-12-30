@@ -1,9 +1,14 @@
+import type { ComponentChildren } from 'preact';
+import type { Checkpoint } from '../domain/checkpoint';
+import type { Memory } from '../domain/memory';
+import { loadSkills, type SkillBook, type SkillStatus } from '../domain/skills';
+import type { Skill } from '../lang/skills/types';
 import { Target } from './exercises/Target';
 import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
 import type { CalendarDay } from '../domain/streak';
 import { StreakCard, type StreakView } from './Streak';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useBack } from '../logic/back';
 import { Icon } from './Icon';
 import { formatDay } from '../domain/day';
@@ -33,6 +38,8 @@ interface Props {
   /** The streak with its calendar of the last weeks. */
   streak?: StreakView;
   weeks?: CalendarDay[][];
+  /** Shown under the error notebook. */
+  children?: ComponentChildren;
 }
 
 /** A text with its `\u0001…\u0002` stretches in bold: the numbers of a translated sentence. */
@@ -51,7 +58,7 @@ function duration(minutes: number): string {
 }
 
 /** Where the learner stands: figures, results over time, and the recurring mistakes to work on. */
-export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks, onTest , cards, onKnown, onRemoveWord }: Props) {
+export function ProgressScreen({ stats, notebook, latest, level, onPractise, onForget, streak, weeks, onTest , cards, onKnown, onRemoveWord, children }: Props) {
   const [open, setOpen] = useState<string | undefined>();
   const [asking, setAsking] = useState(false);
   const [words, setWords] = useState(false);
@@ -186,7 +193,10 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
             {notebook.map((entry) => (
               <li key={entry.label} class="card">
                 <button type="button" class="notebook-head" aria-expanded={open === entry.label} onClick={() => setOpen(open === entry.label ? undefined : entry.label)}>
-                  <span>{entry.label}</span>
+                  <span>
+                    {entry.label}
+                    {entry.status && <small class={`skill-status ${entry.status}`}>{statusName(entry.status)}</small>}
+                  </span>
                   <b class="count">{t('{n} fois', { n: entry.count })}</b>
                 </button>
                 {open === entry.label && (
@@ -214,6 +224,7 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
           </ul>
         </>
       )}
+      {children}
       {asking && onTest && (
         <div class="sheet-back" onClick={(e) => e.target === e.currentTarget && setAsking(false)}>
           <div class="sheet" role="dialog" aria-label={t('Test de niveau')}>
@@ -328,9 +339,116 @@ interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'o
   cards: readonly Card[];
   tests: readonly PlacementResult[];
   weakPoints: readonly WeakPoint[];
+  skillBook?: SkillBook;
+  checkpoints?: readonly Checkpoint[];
+  memory?: Memory;
+  /** Removes one line of what the tutor remembers. */
+  onForgetMemory?: (part: keyof Memory, index: number) => void;
+}
+
+/** How far the learner is with a rule, in the app's language. */
+function statusName(status: SkillStatus): string {
+  switch (status) {
+    case 'fragile':
+      return t('fragile');
+    case 'recognised':
+      return t('reconnue');
+    case 'guided':
+      return t('employée avec aide');
+    case 'free':
+      return t('employée librement');
+    case 'acquired':
+      return t('acquise');
+  }
+}
+
+const MARKS = ['comprehension', 'accuracy', 'writing'] as const;
+const markName = (mark: (typeof MARKS)[number]): string => (mark === 'comprehension' ? t('Compréhension') : mark === 'accuracy' ? t('Règles') : t('Expression'));
+
+/** The marks of the checkpoint lessons, as one line per skill. */
+function Checkpoints({ list }: { list: readonly Checkpoint[] }) {
+  const shown = list.slice(-8);
+  const x = (i: number) => (shown.length === 1 ? 150 : 10 + (i * 280) / (shown.length - 1));
+  const y = (value: number) => 90 - value * 0.8;
+  return (
+    <section class="card" aria-label={t('Bilans')}>
+      <h2>{t('Bilans')}</h2>
+      <p class="small muted">{t('Toutes les 7 leçons, une leçon bilan au même format mesure où tu en es. Notes sur 100.')}</p>
+      <svg class="marks" viewBox="0 0 300 100" role="img" aria-label={t('Évolution des notes des bilans')}>
+        <line x1="10" y1="90" x2="290" y2="90" class="axis" />
+        <line x1="10" y1="10" x2="290" y2="10" class="axis" />
+        {MARKS.map((mark) => {
+          const points = shown.flatMap((c, i) => (c[mark] === undefined ? [] : [[x(i), y(c[mark]!)] as const]));
+          return (
+            <g key={mark} class={`mark-${mark}`}>
+              <polyline points={points.map((p) => p.join(',')).join(' ')} />
+              {points.map(([px, py]) => (
+                <circle key={px} cx={px} cy={py} r="3.5" />
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="mark-legend">
+        {MARKS.map((mark) => {
+          const last = [...shown].reverse().find((c) => c[mark] !== undefined)?.[mark];
+          return (
+            <li key={mark} class={`mark-${mark}`} data-testid={`mark-${mark}`}>
+              <i /> {markName(mark)} <b>{last ?? '–'}</b>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** What the tutor keeps about the learner from one lesson to the next, each line removable. */
+function MemoryCard({ memory, onForget }: { memory: Memory; onForget?: (part: keyof Memory, index: number) => void }) {
+  const parts: [keyof Memory, string][] = [
+    ['learner', t('Sur toi')],
+    ['teaching', t('Sur ta façon d’apprendre')],
+    ['threads', t('À reprendre')],
+  ];
+  return (
+    <section class="card" aria-label={t('Ce que ton professeur retient')}>
+      <h2>{t('Ce que ton professeur retient')}</h2>
+      <p class="small muted">{t('Le professeur relit ces notes avant chaque leçon et les met à jour après. Retire ce qui est faux ou ne te regarde plus.')}</p>
+      {parts.map(([part, title]) =>
+        memory[part].length === 0 ? null : (
+          <div key={part}>
+            <h3 class="memory-title">{title}</h3>
+            <ul class="memory">
+              {memory[part].map((line, i) => (
+                <li key={line}>
+                  <span>{line}</span>
+                  {onForget && (
+                    <button type="button" class="icon-btn" aria-label={t('Retirer : {note}', { note: line })} onClick={() => onForget(part, i)}>
+                      <Icon name="cross" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ),
+      )}
+    </section>
+  );
 }
 
 /** The screen computed from the stored data. Loaded on demand, with its calculations. */
-export function ProgressPage({ lessons, cards, tests, weakPoints, ...rest }: PageProps) {
-  return <ProgressScreen cards={cards} stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons)} latest={tests[tests.length - 1]} {...rest} />;
+export function ProgressPage({ lessons, cards, tests, weakPoints, skillBook, checkpoints = [], memory, onForgetMemory, ...rest }: PageProps) {
+  const [list, setList] = useState<readonly Skill[]>([]);
+  useEffect(() => {
+    void loadSkills(langs().target).then(setList).catch(() => undefined);
+  }, []);
+  const rules = skillBook ? { book: skillBook, list, appLang: langs().native } : undefined;
+  const remembered = memory && memory.learner.length + memory.teaching.length + memory.threads.length > 0;
+  return (
+    <ProgressScreen cards={cards} stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons, rules)} latest={tests[tests.length - 1]} {...rest}>
+      {checkpoints.length > 0 && <Checkpoints list={checkpoints} />}
+      {remembered && <MemoryCard memory={memory} onForget={onForgetMemory} />}
+    </ProgressScreen>
+  );
 }

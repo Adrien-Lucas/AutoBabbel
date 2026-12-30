@@ -120,3 +120,64 @@ describe('a noun in a review', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
+
+describe('a corrected text', () => {
+  const writing: Exercise = { id: 'f', type: 'free_writing', prompt: 'Raconte', instructions: 'Raconte ta journée.', guidance: [], minWords: 3 };
+  const evaluation = {
+    verdict: 'partial' as const,
+    correct: false,
+    corrected: 'Jag vill ha ett råd. Jag vill inte gå.',
+    comments: ['« en råd » → « ett råd » : Råd est neutre.', '« jag inte vill » → « jag vill inte » : inte après le verbe.', 'Essaie « eftersom ».'],
+    faults: [
+      { quote: 'en råd', fix: 'ett råd', rule: 'Råd est neutre.', hint: 'Vérifie le genre de « råd ».', skill: 'gender' },
+      { quote: 'jag inte vill', fix: 'jag vill inte', rule: 'inte après le verbe.', hint: 'Où va « inte » dans une principale ?', skill: 'adverb-place' },
+    ],
+    scores: { message: 4, grammar: 2, vocabulary: 3 },
+  };
+
+  it('shows its three marks, then lets the learner rewrite their mistakes before the answers', async () => {
+    const game = play(writing);
+    game.onGrade.mockResolvedValue(evaluation);
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Jag vill ha en råd. Jag inte vill gå.' } });
+    click('Vérifier');
+    await waitFor(() => expect(game.get().results.f).toBeTruthy());
+    game.refresh();
+
+    expect(screen.getByTestId('score-grammar').textContent).toContain('2/5');
+    // The mistakes are quoted with a hint; neither the fixes nor the corrected text are shown yet.
+    expect(screen.getByText('Vérifie le genre de « råd ».')).toBeTruthy();
+    expect(screen.queryByText('ett råd')).toBeNull();
+    expect(screen.queryByText(/Version corrigée/)).toBeNull();
+
+    const fields = [...document.querySelectorAll<HTMLInputElement>('.fix input')];
+    expect(fields).toHaveLength(2);
+    fireEvent.input(fields[0]!, { target: { value: 'Ett råd' } });
+    game.refresh();
+    fireEvent.input(document.querySelectorAll<HTMLInputElement>('.fix input')[1]!, { target: { value: 'jag vill gå inte' } });
+    click('Vérifier mes corrections');
+    expect(game.get().results.f!.evaluation.fixed).toEqual([true, false]);
+    game.refresh();
+
+    const lines = [...document.querySelectorAll('.faults li')];
+    expect(lines).toHaveLength(2);
+    expect(lines[0]!.textContent).toContain('corrigé par toi');
+    expect(lines[1]!.textContent).toContain('jag vill inte');
+    expect(lines[1]!.textContent).not.toContain('corrigé par toi');
+    expect(screen.getByText(/Version corrigée/)).toBeTruthy();
+    // The tutor's tip is kept; the lines repeating the mistakes are not shown twice.
+    expect(screen.getByText('Essaie « eftersom ».')).toBeTruthy();
+    expect(document.querySelectorAll('.comments li')).toHaveLength(1);
+  });
+
+  it('can go straight to the correction', async () => {
+    const game = play(writing);
+    game.onGrade.mockResolvedValue(evaluation);
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Jag vill ha en råd. Jag inte vill gå.' } });
+    click('Vérifier');
+    await waitFor(() => expect(game.get().results.f).toBeTruthy());
+    game.refresh();
+    click('Voir la correction');
+    expect(document.querySelectorAll('.faults li')).toHaveLength(2);
+    expect(game.get().results.f!.evaluation.fixed).toBeUndefined();
+  });
+});

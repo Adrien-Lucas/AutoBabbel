@@ -23,6 +23,8 @@ import { parseLesson } from '../domain/validate';
 import { genderOf, genderRound, missedWords } from '../domain/gender';
 import { normalize } from '../domain/grading';
 import { afterLesson, asExercise, dueRepairs, parseRepairs, repairBrief } from '../domain/repairs';
+import { CHECKPOINT, checkpointDue, checkpointPlan, checkpointResult, parseCheckpoints } from '../domain/checkpoint';
+import type { Cefr } from '../domain/types';
 import type { Deps } from './session';
 
 function parsePlanOrNone(raw: unknown, memory?: LessonPlan['memory']): LessonPlan | undefined {
@@ -72,6 +74,25 @@ async function withSkillBook(deps: Deps, summary: LearnerSummary, settings: Sett
   return next;
 }
 
+/**
+ * Removes the quizzes whose right answer stands out by its length alone: they
+ * are answered without understanding. The lesson keeps them if it would
+ * otherwise be left too short.
+ */
+export function dropGuessable(lesson: Lesson): number {
+  const guessable = (e: Lesson['exercises'][number]): boolean => {
+    if (e.type !== 'multiple_choice' || e.options.length < 3) return false;
+    const right = e.options[e.answer]!.length;
+    const others = e.options.filter((_, i) => i !== e.answer).map((o) => o.length);
+    return right >= 25 && right > Math.max(...others) * 1.5;
+  };
+  const kept = lesson.exercises.filter((e) => !guessable(e));
+  const dropped = lesson.exercises.length - kept.length;
+  if (dropped === 0 || kept.filter((e) => e.type !== 'note').length < 4) return 0;
+  lesson.exercises = kept;
+  return dropped;
+}
+
 /** Puts the choices of every quiz in a random order, so the place of the right one tells nothing. */
 function shuffleChoices(lesson: Lesson, random: () => number): void {
   for (const exercise of lesson.exercises) {
@@ -116,7 +137,9 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const profile = await deps.repo.loadProfile();
   const cards = await deps.repo.loadCards();
   const index = (await deps.clips?.().catch(() => [])) ?? [];
-  const candidates = pickClips(index, settings.level, summary.heardClips ?? [], undefined, undefined, summary.badClips ?? []);
+  // Recordings follow what the learner understands, which the placement test rates apart from what they write.
+  const ear = (latestResult(profile)?.skills?.reading as Cefr | undefined) ?? settings.level;
+  const candidates = pickClips(index, ear, summary.heardClips ?? [], undefined, undefined, summary.badClips ?? []);
   // The built-in demo lessons are fixed: no need to ask for today's news.
   const news =
     provider.name === 'demo' || !deps.news
@@ -158,7 +181,9 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const offered = [...found, ...candidates.filter((c) => !found.some((f) => f.id === c.id))].slice(0, Math.max(candidates.length, found.length));
   // Past mistakes come back: the first time as they were, then in a sentence the tutor writes anew.
   const real = provider.name !== 'demo' && !focus;
-  const due = real ? dueRepairs(parseRepairs(summary.repairs), day) : [];
+  // Every seventh lesson is a checkpoint, of a fixed form: nothing is added to it.
+  const checkpoint = real && checkpointDue(summary.lessonsCompleted);
+  const due = real && !checkpoint ? dueRepairs(parseRepairs(summary.repairs), day) : [];
   const rewritten = due.filter((r) => r.step > 0);
   const reuse = reuseWords(cards, day);
   const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, offered, news, {
@@ -169,19 +194,23 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
     () => {
-      const writerPlan = focus ? focusPlan(focus) : plan ? planForWriter(plan) : undefined;
+      const own = plan ? planForWriter(plan) : undefined;
+      const writerPlan = focus ? focusPlan(focus) : checkpoint ? checkpointPlan(settings.level, own) : own;
       if (options.onWritten) return provider.generateLesson(context, writerPlan, options.onWritten);
       return writerPlan ? provider.generateLesson(context, writerPlan) : provider.generateLesson(context);
     },
     (raw) => parseLesson(raw, { day, level: settings.level, createdAt: deps.now().toISOString() }, clipMap(index), new Map(news.map((n) => [n.id, n]))),
   );
   if (id !== day) lesson.id = id;
-  if (provider.name !== 'demo') shuffleChoices(lesson, deps.random ?? Math.random);
+  if (provider.name !== 'demo') {
+    dropGuessable(lesson);
+    shuffleChoices(lesson, deps.random ?? Math.random);
+  }
   if (real) {
     // A repair the tutor wrote no new sentence for comes back as it was.
     const written = new Set(lesson.exercises.map((e) => e.repair));
     const asWas = due.filter((r) => !written.has(r.id)).map(asExercise);
-    const round = genderRound(cards, settings.learning, deps.random ?? Math.random);
+    const round = checkpoint ? undefined : genderRound(cards, settings.learning, deps.random ?? Math.random);
     lesson.exercises = [...(round ? [{ ...round, id: 'g1' }] : []), ...asWas, ...lesson.exercises];
     const text = normalize(JSON.stringify(lesson.exercises));
     const words = reuse.map((w) => normalize(w.replace(/\s*\(.*$/, '')).split(' ').pop()!).filter(Boolean);
@@ -190,6 +219,9 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   if (plan) {
     lesson.teacherNote = plan.assessment;
     if (plan.form) lesson.form = plan.form;
+  }
+  if (checkpoint) lesson.form = CHECKPOINT;
+  if (plan) {
     if (plan.newPoints.length > 0) lesson.newPoints = plan.newPoints;
     await deps.repo.saveSummary({ ...(await deps.repo.loadSummary()), memory: plan.memory });
   }
@@ -295,6 +327,7 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
   await deps.repo.saveSummary({
     ...updateSummary(summary, completed, recap),
     streak,
+    ...(completed.lesson.form === CHECKPOINT ? { checkpoints: [...parseCheckpoints(summary.checkpoints), checkpointResult(completed)].slice(-30) } : {}),
     ...(book.list.length > 0 ? { skills: applyLesson(summary.skills ?? {}, completed, book.known), repairs: afterLesson(parseRepairs(summary.repairs), completed, dayKey(deps.now())) } : {}),
   });
   await deps.repo.saveLesson(completed);

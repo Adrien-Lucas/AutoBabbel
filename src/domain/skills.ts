@@ -103,6 +103,9 @@ export function lessonEvidence(record: LessonRecord, known: ReadonlySet<string>)
     const broken = new Set((evaluation.faults ?? []).map((f) => f.skill ?? '').filter((id) => known.has(id)));
     const right = evaluation.correct || evaluation.verdict === 'accent';
     for (const skill of broken) out.push({ skill, rung, ok: false });
+    // A mistake the learner then fixed alone, from a hint: the rule is within reach with help.
+    const mended = new Set((evaluation.faults ?? []).filter((f, i) => evaluation.fixed?.[i] && known.has(f.skill ?? '')).map((f) => f.skill!));
+    for (const skill of mended) out.push({ skill, rung: 'guided', ok: true });
     for (const skill of tagged) {
       if (broken.has(skill)) continue;
       // A text judged wrong with no fault named proves nothing either way about its rules.

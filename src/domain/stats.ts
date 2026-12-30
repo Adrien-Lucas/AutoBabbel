@@ -1,3 +1,6 @@
+import type { Lang } from '../lang/langs';
+import type { Skill } from '../lang/skills/types';
+import { skillLabel, statusOf, type SkillBook, type SkillStatus } from './skills';
 import { t } from '../i18n';
 import { counts } from './types';
 import type { Focus } from './focus';
@@ -108,6 +111,16 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
 export interface NotebookEntry extends WeakPoint {
   /** What the learner got wrong in the lessons where this point was noted, latest first. */
   examples: Focus['examples'];
+  /** The rule of the language this point is, and how far the learner is with it. */
+  skill?: string;
+  status?: SkillStatus;
+}
+
+/** The rules of the language and the learner's record on each, to tie the notebook to them. */
+export interface Rules {
+  book: SkillBook;
+  list: readonly Skill[];
+  appLang: Lang;
 }
 
 const EXAMPLES_KEPT = 3;
@@ -116,20 +129,30 @@ const EXAMPLES_KEPT = 3;
  * The recurring mistakes, most frequent first, each with mistakes from the
  * lessons whose recap noted it.
  */
-export function buildNotebook(weakPoints: readonly WeakPoint[], lessons: readonly LessonRecord[]): NotebookEntry[] {
+export function buildNotebook(weakPoints: readonly WeakPoint[], lessons: readonly LessonRecord[], rules?: Rules): NotebookEntry[] {
+  const ids = new Map((rules?.list ?? []).map((s) => [normalize(skillLabel(s, rules!.appLang)), s.id]));
   const latestFirst = [...lessons].filter((l) => l.recap).sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
   return [...weakPoints]
     .sort((a, b) => b.count - a.count || b.lastSeen.localeCompare(a.lastSeen))
     .map((point) => {
       const key = normalize(point.label);
-      const examples = latestFirst
+      const skill = ids.get(key);
+      // The learner's own words filed under this rule by the corrections, when there are some.
+      const filed = skill
+        ? latestFirst
+            .flatMap((l) => Object.values(l.results).flatMap((r) => r.evaluation.faults ?? []))
+            .filter((f) => f.skill === skill)
+            .map((f) => ({ question: f.rule, given: f.quote, expected: f.fix }))
+        : [];
+      const noted = latestFirst
         .filter((l) => l.recap!.weakPoints.some((w) => normalize(w) === key))
         .flatMap((l) => l.recap!.mistakes)
         .filter((m) => m.given && m.expected)
-        .slice(0, EXAMPLES_KEPT)
         .map(({ question, given, expected }) => ({ question, given, expected }));
-      return { ...point, examples };
+      const examples = (filed.length > 0 ? filed : noted).slice(0, EXAMPLES_KEPT);
+      const record = skill ? rules?.book[skill] : undefined;
+      return { ...point, examples, ...(skill ? { skill } : {}), ...(record ? { status: statusOf(record) } : {}) };
     });
 }
 
-export const focusOf = (entry: NotebookEntry): Focus => ({ rule: entry.label, examples: entry.examples });
+export const focusOf = (entry: NotebookEntry): Focus => ({ rule: entry.label, examples: entry.examples, ...(entry.skill ? { skill: entry.skill } : {}) });

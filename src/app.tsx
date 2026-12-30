@@ -758,6 +758,15 @@ export function App({ deps }: { deps: Deps }) {
           cards={cards}
           tests={profile.tests}
           weakPoints={summary.weakPoints}
+          skillBook={summary.skills}
+          checkpoints={summary.checkpoints}
+          memory={summary.memory}
+          onForgetMemory={(part, index) => {
+            if (!summary.memory) return;
+            const next = { ...summary, memory: { ...summary.memory, [part]: summary.memory[part].filter((_, i) => i !== index) } };
+            setSummary(next);
+            void deps.repo.saveSummary(next);
+          }}
           level={settings.level}
           onTest={() => void openTest()}
           onKnown={(card) => changeCards((current) => replaceCard(current, markKnown(findCard(current, card.target) ?? card, day)))}
