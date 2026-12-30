@@ -1,0 +1,492 @@
+{
+ "id": "rfi-a51f05bed4",
+ "summary": "Cisjordanie: Noël à Bethléem / Pause dans la guerre entre la Russie et l'Ukraine / France: ne pas oublier Christophe Gleizes.... Le Journal en français facile du jeudi 24 décembre 2026, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 8.8,
+   "text": "Bonjour à toutes et à tous, à l'écoute d'Refi, en direct de Paris, il est 17h."
+  },
+  {
+   "start": 13.8,
+   "text": "Le journal en français fasciné, Adrien Delgrange"
+  },
+  {
+   "start": 17.8,
+   "text": "16h, temps universel, bienvenue à toutes et à tous, nous sommes le 24 décembre."
+  },
+  {
+   "start": 23.8,
+   "text": "Mettre en pause la guerre pour Noël, la Russie et l'Ukraine ont accepté un cessez-le-feu de 48h,"
+  },
+  {
+   "start": 30.8,
+   "text": "un arrêt des combats qui semble tenir."
+  },
+  {
+   "start": 33.8,
+   "text": "Reportage dans ce journal en 6 Jordanie nous serons à Bethléem où les"
+  },
+  {
+   "start": 38.6,
+   "text": "célébrations de Noël ont déjà commencé. Dans ce journal aussi en France, la date"
+  },
+  {
+   "start": 43.6,
+   "text": "des élections présidentielles a changé. Un changement qui pourrait être un sujet"
+  },
+  {
+   "start": 48.6,
+   "text": "de discussion ce soir au réveillon et puis enfin ne pas oublier Christophe"
+  },
+  {
+   "start": 53.6,
+   "text": "Glaes, un rassemblement était organisé aujourd'hui à Agin pour demander à"
+  },
+  {
+   "start": 59.5,
+   "text": "à l'Algérie de libérer ce journaliste français."
+  },
+  {
+   "start": 62.7,
+   "text": "Un témoignage pour commencer ce journal, un témoignage russe pour montrer l'espoir"
+  },
+  {
+   "start": 71.3,
+   "text": "que peut faire naître un cessez-le-feu chez les habitants car cet arrêt des combats,"
+  },
+  {
+   "start": 76.2,
+   "text": "cette trêve est un soulagement pour celles et ceux qui vivent dans les zones frontalières"
+  },
+  {
+   "start": 81.5,
+   "text": "régulièrement frappées par des missiles."
+  },
+  {
+   "start": 84.4,
+   "text": "Yegor est étudiant, il vit en Russie à Belgorod, une ville particulièrement touchée"
+  },
+  {
+   "start": 90.4,
+   "text": "depuis les premières années du conflit."
+  },
+  {
+   "start": 92.5,
+   "text": "Bien sûr qu'on attend ce genre de nouvelles, mais on ne veut pas seulement d'une trèvre"
+  },
+  {
+   "start": 99.4,
+   "text": "de deux ou trois jours, on aimerait que cela soit plus long pour pouvoir vraiment souffler."
+  },
+  {
+   "start": 104.2,
+   "text": "Tous ceux qui vivent ici à Belgorod le savent."
+  },
+  {
+   "start": 107.6,
+   "text": "Quand c'est tranquille, c'est que ça va se gâter plus tard, le calme avant la tempête."
+  },
+  {
+   "start": 112.0,
+   "text": "Si je pouvais parler au leader impliqué dans le conflit, je leur demanderai ce qu'ils"
+  },
+  {
+   "start": 116.4,
+   "text": "pensent des gens ordinaires qui, des deux côtés, doivent subir tout ça, qui ont vu leur projet"
+  },
+  {
+   "start": 121.5,
+   "text": "tomber à l'eau. J'aimerais demander pourquoi est-ce que cela doit continuer ? Pourquoi n'est-il pas"
+  },
+  {
+   "start": 126.5,
+   "text": "possible d'en finir ? Il y a de l'espoir encore, il y en a toujours eu et il y en aura toujours. Mais bon,"
+  },
+  {
+   "start": 133.2,
+   "text": "je ne sais pas."
+  },
+  {
+   "start": 137.5,
+   "text": "un soulagement mesuré pour Yegor témoignage recueillie en Russie à part"
+  },
+  {
+   "start": 144.2,
+   "text": "Thomas de Saint-Légé sur le terrain depuis hier soir c'est globalement la calmie"
+  },
+  {
+   "start": 149.8,
+   "text": "dans de nombreuses villes russes et ukrainiennes habituellement sous le feu"
+  },
+  {
+   "start": 154.4,
+   "text": "des bombardements. C'est le feu qui reste quand même fragile le président"
+  },
+  {
+   "start": 158.8,
+   "text": "ukrainien rapporte des attaques russes très localisées un peu plus tôt dans"
+  },
+  {
+   "start": 163.4,
+   "text": "dans la journée, c'est la Russie qui elle dénonce des attaques ukrainiennes, chacun s'accusent."
+  },
+  {
+   "start": 169.2,
+   "text": "C'est un schéma qui se répète pour l'historien Guillaume Lascongaria s'il est au téléphone"
+  },
+  {
+   "start": 174.7,
+   "text": "avec Paul Lonsin-Spinelli."
+  },
+  {
+   "start": 176.2,
+   "text": "On a une forme au bout de la 5e année de guerre de répétition dans ces trèves"
+  },
+  {
+   "start": 182.2,
+   "text": "qui sont élas, systématiquement violées, dans les deux cas, qui peut s'expliquer"
+  },
+  {
+   "start": 187.1,
+   "text": "d'ailleurs par trois raisons."
+  },
+  {
+   "start": 188.6,
+   "text": "D'abord, l'étendue de la zone de front, le fait qu'une grande partie aujourd'hui"
+  },
+  {
+   "start": 192.6,
+   "text": "des attaques se font aussi presque de manière quasiment automatisée."
+  },
+  {
+   "start": 196.3,
+   "text": "On a une très grande mécanisation, une très grande robotisation de cette guerre avec des équipements qui sont quasiment autonomes."
+  },
+  {
+   "start": 202.4,
+   "text": "Et puis, une dernière chose, c'est l'absence de volonté, au moins de la part de la Russie,"
+  },
+  {
+   "start": 207.4,
+   "text": "de vraiment s'engager dans une forme de cesser le feu, presque honnête, même quand elle le compose."
+  },
+  {
+   "start": 213.2,
+   "text": "C'est trèves, est-ce qu'elles ont quand même un intérêt pour les deux armées, pour se réorganiser, par exemple ou se reposer ?"
+  },
+  {
+   "start": 219.0,
+   "text": "Non, parce que cela ne dure pas suffisamment longtemps."
+  },
+  {
+   "start": 221.9,
+   "text": "C'est essentiellement pour la population civile que ces trèves sont essentielles,"
+  },
+  {
+   "start": 226.3,
+   "text": "parce qu'elles permettent dans les deux camps, finalement, de fêter."
+  },
+  {
+   "start": 230.2,
+   "text": "Comme si on était dans une situation normale, ce que la situation n'est pas,"
+  },
+  {
+   "start": 234.3,
+   "text": "les fêtes de Noël, d'une part, et puis les deux fêtes à venir,"
+  },
+  {
+   "start": 238.3,
+   "text": "de la fin d'année contre le 31 décembre et le 2 janvier,"
+  },
+  {
+   "start": 241.6,
+   "text": "et puis un peu plus tard, la Noël orthodoxe."
+  },
+  {
+   "start": 244.4,
+   "text": "Des propos recueillis à la mi-journée par Paul Lonsin-Spinelli, depuis le président ukrainien"
+  },
+  {
+   "start": 251.6,
+   "text": "demande de prolonger cette trêve jusqu'au 7 janvier prochain et pour l'instant la Russie"
+  },
+  {
+   "start": 257.9,
+   "text": "n'a pas donné son accord."
+  },
+  {
+   "start": 259.6,
+   "text": "La demande d'Emmanuel Macron au président iranien, le président français demande à"
+  },
+  {
+   "start": 268.9,
+   "text": "à Massoud Pézech, qui ont d'arrêté les actions hostiles des actions contre la France."
+  },
+  {
+   "start": 275.1,
+   "text": "Les deux hommes se sont parlé au téléphone aujourd'hui, d'après le chef de l'État"
+  },
+  {
+   "start": 279.2,
+   "text": "français."
+  },
+  {
+   "start": 280.2,
+   "text": "La France qui accuse notamment Théérand d'être à l'origine de cyberattaques"
+  },
+  {
+   "start": 284.2,
+   "text": "contre des réfrigérateurs."
+  },
+  {
+   "start": 286.1,
+   "text": "C'était dans la nuit du 11 au 12 octobre dernier, la température des réfrigérateurs"
+  },
+  {
+   "start": 291.5,
+   "text": "d'environ 700 supermarchés en France avait été déréglée à distance de nombreux"
+  },
+  {
+   "start": 297.4,
+   "text": "aliments avaient dû être jetés à la poubelle. RFI il est 18h05 à Bethléem. La célébration"
+  },
+  {
+   "start": 305.4,
+   "text": "de Noël, dans cette ville de 6 Jordanie, est particulièrement symbolique car selon la"
+  },
+  {
+   "start": 311.0,
+   "text": "tradition chrétienne, Jésus est né à Bethléem. Mais cette année encore, à Bethléem, le"
+  },
+  {
+   "start": 317.4,
+   "text": "coeur n'y est pas. La guerre de Gaza, la guerre entre Israël et l'Iran ont découragé"
+  },
+  {
+   "start": 323.3,
+   "text": "les touristes et les pèlerins à venir, un drame économique, un manque d'argent criant"
+  },
+  {
+   "start": 329.4,
+   "text": "pour les commerçants de Bethléem pour RFI, Martin Dumas-Prinbeau est sur place."
+  },
+  {
+   "start": 334.6,
+   "text": "Avant veille de Noël, la Bethléem est la place de la mangeoire qui fait face à la"
+  },
+  {
+   "start": 338.8,
+   "text": "basilique de la nativité et trop calme pour se tenoncier d'une baraque à frites."
+  },
+  {
+   "start": 344.6,
+   "text": "Je suis là depuis ce matin et j'ai tout juste fait 50 chéquels, à peine 10 dollars."
+  },
+  {
+   "start": 351.0,
+   "text": "Les pèlerins ont déserté la ville de naissance du Christ."
+  },
+  {
+   "start": 356.0,
+   "text": "À tabler devant une bière, ce touriste irlandais se sent bien seul."
+  },
+  {
+   "start": 360.0,
+   "text": "J'étais déjà venu en 2018 et l'endroit était bondé, les restaurants étaient pleins."
+  },
+  {
+   "start": 366.0,
+   "text": "Aujourd'hui, ça paraît vide."
+  },
+  {
+   "start": 369.0,
+   "text": "Pour une ville dont l'économie repose très largement sur le tourisme,"
+  },
+  {
+   "start": 372.0,
+   "text": "les commerçants sont les premiers à payer les prix de cette désertion."
+  },
+  {
+   "start": 376.0,
+   "text": "Pour les affaires, c'est zéro. Les touristes ont disparu."
+  },
+  {
+   "start": 380.0,
+   "text": "Jammal tient une boutique de souvenir de père en fils depuis 1918."
+  },
+  {
+   "start": 386.0,
+   "text": "Il a eu le Covid depuis les guerres et maintenant les déclarations de Trump sur l'Iran."
+  },
+  {
+   "start": 391.0,
+   "text": "Ça dissuade les gens, il y a eu beaucoup d'annulation."
+  },
+  {
+   "start": 394.0,
+   "text": "À part un groupe ou deux, vous ne verrez que des gens du pays."
+  },
+  {
+   "start": 401.0,
+   "text": "Le traditionnel sapin de Noël a tout de même été illuminé"
+  },
+  {
+   "start": 404.0,
+   "text": "pour la deuxième année consécutive après deux ans d'interruption suite au 7 octobre."
+  },
+  {
+   "start": 409.0,
+   "text": "double. Martin Dumaprinbeau bête les M.R.F.I."
+  },
+  {
+   "start": 412.4,
+   "text": "Toujours au Proche-Orient, nous apprenons qu'en Syrie, trois personnes ont été tuées"
+  },
+  {
+   "start": 417.6,
+   "text": "aujourd'hui à Damas, victime de l'explosion d'une voiture. C'est ce que viennent de"
+  },
+  {
+   "start": 424.1,
+   "text": "déclarer les autorités syriennes. Ce massacre au Burkina Faso, au moins 30 civils ont"
+  },
+  {
+   "start": 431.0,
+   "text": "été tués par des hommes armés dans l'est du pays, des hommes non identifiés d'après"
+  },
+  {
+   "start": 437.4,
+   "text": "les autorités. Ce massacre aurait eu lieu près des villages de Fada et de Gourma et nous y reviendrons"
+  },
+  {
+   "start": 444.8,
+   "text": "dans nos prochaines éditions."
+  },
+  {
+   "start": 446.4,
+   "text": "L'actualité en France, ce sont les dates de l'élection présidentielle avancée d'une"
+  },
+  {
+   "start": 455.6,
+   "text": "semaine. L'idée est d'éloigner le second tour du 1er mai car c'est une journée de"
+  },
+  {
+   "start": 461.1,
+   "text": "manifestation en France le 1er mai. Alors après des rencontres avec les différents"
+  },
+  {
+   "start": 466.2,
+   "text": "chef de partis politiques, résultat des courses, l'élection aura lieu les dimanches 11 et"
+  },
+  {
+   "start": 473.1,
+   "text": "25 avril prochain, des dates qui tombent sur celles des vacances scolaires, alors de quoi"
+  },
+  {
+   "start": 478.3,
+   "text": "peut-être alimenter des discussions ce soir pour celles et ceux qui vont réveillonner."
+  },
+  {
+   "start": 483.3,
+   "text": "Au-delà des dates, il y a aussi des sujets en ce qui concerne les opinions politiques"
+  },
+  {
+   "start": 488.5,
+   "text": "qui ne sont pas toujours les mêmes, de quoi provoquer des discussions parfois animées."
+  },
+  {
+   "start": 493.8,
+   "text": "Voir houleuse, Marie Lecoq est allée à la rencontre de quelques parisiens."
+  },
+  {
+   "start": 498.3,
+   "text": "Je pense pas qu'on va parler politique, mais ça dépend avec quel côté de la famille on est."
+  },
+  {
+   "start": 502.4,
+   "text": "Ça peut un peu finir en dispute, donc on va pas se gâcher le réun de Noël."
+  },
+  {
+   "start": 506.7,
+   "text": "J'ai la chance d'avoir une famille assez modérée, même avec des idées différentes."
+  },
+  {
+   "start": 511.1,
+   "text": "Mais chacun respecte ces idées, donc ça va à peu près quand même."
+  },
+  {
+   "start": 513.9,
+   "text": "Les fêtes, c'est parfait pour parler de ça. On en parle suffisamment toute l'année, donc c'est bon."
+  },
+  {
+   "start": 518.5,
+   "text": "Elle m'a convaincu il y a longtemps, donc je ne sais pas."
+  },
+  {
+   "start": 520.8,
+   "text": "On discutera politique parce que ça nous passionne la politique, on en parle souvent,"
+  },
+  {
+   "start": 524.1,
+   "text": "dès qu'on se voit on en parle, que ce soit conflictuel, je pense pas, non."
+  },
+  {
+   "start": 527.0,
+   "text": "Et puis leurs arguments sont assez redoutables, il n'y aura pas d'ani-croche, je crois pas."
+  },
+  {
+   "start": 531.2,
+   "text": "Des ani-croches, quelques différences, deux points de vue sur ses opinions politiques."
+  },
+  {
+   "start": 537.8,
+   "text": "Avant de refermer ce journal, n'oublions pas Christophe Gleize,"
+  },
+  {
+   "start": 541.6,
+   "text": "ce journaliste français, est emprisonné."
+  },
+  {
+   "start": 544.2,
+   "text": "Il est derrière les barreaux en Algérie depuis plus de 540 jours aujourd'hui,"
+  },
+  {
+   "start": 549.2,
+   "text": "dans le sud-ouest de la France, dans la ville où il est né, à Agin, un rassemblement avelieux."
+  },
+  {
+   "start": 555.3,
+   "text": "Alors pour Noël, c'est son club de foot qui voulait lui rendre hommage une solidarité"
+  },
+  {
+   "start": 559.9,
+   "text": "importante pour sa maman Sylvie Godard."
+  },
+  {
+   "start": 562.1,
+   "text": "Si il n'y avait pas cette mobilisation en France, moi j'aurais peur que le destin de"
+  },
+  {
+   "start": 569.0,
+   "text": "mon fils soit oublié. Il est innocent, il faut qu'il sorte, il faut qu'il soit"
+  },
+  {
+   "start": 575.0,
+   "text": "Gratier par le président Théboune, tous ces moments de mobilisation intense de la part"
+  },
+  {
+   "start": 582.5,
+   "text": "du monde du journalisme, du monde du sport, des élus locaux, ça nous touche énormément."
+  },
+  {
+   "start": 588.7,
+   "text": "Sylvie Godard, la maman de Christophe Gleize, qui se confiait au téléphone de Fanny Velé."
+  },
+  {
+   "start": 594.9,
+   "text": "RFI à Paris, il va être 17h10."
+  }
+ ]
+}
