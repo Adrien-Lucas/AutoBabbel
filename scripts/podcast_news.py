@@ -35,10 +35,15 @@ ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 # The feed address is asked from Apple's podcast directory, so a show that moves host is still found.
 SOURCES = {
     # Radio France Internationale, « Journal en français facile »: ten minutes of news in plain French.
-    "fr": {"prefix": "rfi", "apple": "1573764973", "transcribe": True},
+    "fr": [{"prefix": "rfi", "apple": "1573764973", "transcribe": True}],
     # « Simple English News Daily »: seven minutes of world news in plain English. Its makers sell the
     # transcripts, so none is published here: lessons work from the episode's own description.
-    "en": {"prefix": "send7", "apple": "1505603790", "transcribe": False},
+    # NPR News Now: five minutes of American news at natural speed, renewed every hour, so only the
+    # latest of each day is kept.
+    "en": [
+        {"prefix": "npr", "apple": "121493675", "transcribe": True, "hourly": True},
+        {"prefix": "send7", "apple": "1505603790", "transcribe": False},
+    ],
 }
 
 
@@ -71,7 +76,7 @@ def seconds_of(text):
     return total
 
 
-def bulletins(xml, prefix, now):
+def bulletins(xml, prefix, now, hourly=False):
     """Recent episodes with audio, most recent first."""
     out = []
     for item in ET.fromstring(xml).iter("item"):
@@ -106,7 +111,12 @@ def bulletins(xml, prefix, now):
             "link": link if link.startswith("https://") else "",
             "published": published,
         })
-    return sorted(out, key=lambda b: -b["published"])[:LISTED]
+    out.sort(key=lambda b: -b["published"])
+    if hourly:
+        # One bulletin a day: the latest.
+        days = set()
+        out = [b for b in out if not (b["date"] in days or days.add(b["date"]))]
+    return out[:LISTED]
 
 
 def listed(lang):
@@ -130,17 +140,27 @@ def main(argv):
     mode = argv[1] if len(argv) > 1 else "check"
     now = time.time()
     lists, todo, changed = {}, [], False
-    for lang, source in SOURCES.items():
-        try:
-            found = bulletins(get(feed_url(source)), source["prefix"], now)
-        except Exception as error:  # A source that is down must not stop the others.
-            print(f"{lang}: feed unavailable ({type(error).__name__})")
-            continue
+    for lang, sources in SOURCES.items():
+        found = []
+        for source in sources:
+            before = [b for b in listed(lang) if b["id"].startswith(source["prefix"] + "-")]
+            try:
+                mine = bulletins(get(feed_url(source)), source["prefix"], now, source.get("hourly", False))
+            except Exception as error:  # A source that is down keeps what it had, and must not stop the others.
+                print(f"{lang}/{source['prefix']}: feed unavailable ({type(error).__name__})")
+                found += before
+                continue
+            if source.get("hourly"):
+                # An hourly bulletin is replaced once a day, not at every run: a listed one of today stays.
+                today = time.strftime("%Y-%m-%d", time.gmtime(now))
+                kept = [b for b in before if b["date"] == today and (OUT / f"{b['id']}.json").exists()]
+                mine = kept or mine[:1]
+            missing = [b for b in mine if source["transcribe"] and not (OUT / f"{b['id']}.json").exists()]
+            todo += [(lang, b) for b in missing[:MAX_PER_RUN]]
+            found += mine
+            print(f"{lang}/{source['prefix']}: {len(mine)} recent bulletins, {len(missing)} without transcript")
         lists[lang] = found
         changed = changed or [public(b) for b in found] != listed(lang)
-        missing = [b for b in found if source["transcribe"] and not (OUT / f"{b['id']}.json").exists()]
-        todo += [(lang, b) for b in missing[:MAX_PER_RUN]]
-        print(f"{lang}: {len(found)} recent bulletins, {len(missing)} without transcript")
 
     if mode == "check":
         return 10 if todo else 11 if changed else 0
@@ -166,12 +186,11 @@ def main(argv):
             print(f"{b['id']}: {len(segments)} passages, {round(seconds)} s of audio in {round(time.time() - started)} s")
     # Transcripts of bulletins that left the lists are removed.
     keep = {b["id"] for found in lists.values() for b in found}
-    for lang, source in SOURCES.items():
-        if lang not in lists:
-            continue
-        for path in OUT.glob(f"{source['prefix']}-*.json"):
-            if path.stem not in keep:
-                path.unlink()
+    for lang, sources in SOURCES.items():
+        for source in sources:
+            for path in OUT.glob(f"{source['prefix']}-*.json"):
+                if lang in lists and path.stem not in keep:
+                    path.unlink()
     return 0
 
 

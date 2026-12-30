@@ -7,7 +7,8 @@ export default {
   'Affichée pendant que le téléphone écrit la leçon du jour.': 'Shown while the phone writes the lesson of the day.',
   'Préparation de la leçon du jour…': 'Preparing the lesson of the day…',
   'Journaux : Journal en français facile, RFI, écoutés depuis rfi.fr. Transcription automatique par le modèle Whisper.': 'News: Journal en français facile, RFI, streamed from rfi.fr. Automatic transcription by the Whisper model.',
-  'Journaux : Simple English News Daily, écoutés depuis send7.org.': 'News: Simple English News Daily, streamed from send7.org.',
+  'Journaux : NPR News Now, écoutés depuis npr.org, avec transcription automatique par le modèle Whisper ; Simple English News Daily, écoutés depuis send7.org.':
+    'Bulletins: NPR News Now, streamed from npr.org, with automatic transcription by the Whisper model; Simple English News Daily, streamed from send7.org.',
   'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.': 'Recordings: FLEURS corpus (Google), CC BY 4.0 licence.',
   '{question} (à l’écoute du journal {programme} du {date}, résumé : « {resume} »)': '{question} (listening to the {programme} bulletin of {date}, summary: “{resume}”)',
   '{question} (à l’écoute de : « {texte} »)': '{question} (listening to: “{texte}”)',

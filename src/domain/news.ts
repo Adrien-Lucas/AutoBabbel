@@ -14,6 +14,7 @@ export const NEWS_API = `https://api.sr.se/api/v2/episodes/index?programid=${PRO
 /** Who makes a bulletin, from its id: shown next to it, with the site it is streamed from. */
 export function newsSource(id: string): { name: string; site: string } {
   if (id.startsWith('rfi-')) return { name: 'RFI', site: 'rfi.fr' };
+  if (id.startsWith('npr-')) return { name: 'NPR', site: 'npr.org' };
   if (id.startsWith('send7-')) return { name: 'SEND7', site: 'send7.org' };
   return { name: 'Sveriges Radio', site: 'sverigesradio.se' };
 }
@@ -26,7 +27,7 @@ export function newsCredit(): string {
     case 'fr':
       return t('Journaux : Journal en français facile, RFI, écoutés depuis rfi.fr. Transcription automatique par le modèle Whisper.');
     case 'en':
-      return t('Journaux : Simple English News Daily, écoutés depuis send7.org.');
+      return t('Journaux : NPR News Now, écoutés depuis npr.org, avec transcription automatique par le modèle Whisper ; Simple English News Daily, écoutés depuis send7.org.');
   }
 }
 
@@ -101,7 +102,8 @@ function parseListed(raw: unknown[], now: Date, heard: readonly string[], count:
     const link = str(b.link);
     out.push({
       id,
-      program,
+      // A language can have a second programme, told apart by the bulletin's id.
+      program: id.startsWith('npr-') ? 'NPR News Now' : program,
       title: str(b.title) || program,
       date,
       summary,

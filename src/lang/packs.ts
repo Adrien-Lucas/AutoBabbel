@@ -72,7 +72,8 @@ export const PACKS: Record<Lang, Pack> = {
     sites: [{ id: 'bbc', label: 'BBC', search: 'https://www.bbc.co.uk/search?q=' }],
     news: {
       program: 'Simple English News Daily',
-      describe: '« Simple English News Daily » (sept minutes d\'actualité mondiale en anglais simple, dit posément)',
+      describe:
+        '« NPR News Now » (cinq minutes d\'actualité américaine, anglais américain à vitesse normale, exigeant : à réserver à un élève qui peut suivre un débit naturel) et « Simple English News Daily » (sept minutes d\'actualité mondiale en anglais simple, dit posément) ; program dit lequel',
     },
     clips: true,
   },

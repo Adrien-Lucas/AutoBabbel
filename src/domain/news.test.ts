@@ -126,3 +126,22 @@ describe('what the AI is told about the news', () => {
     }
   });
 });
+
+describe('the English news, which has two programmes', () => {
+  it('names each bulletin’s programme and its maker from its id', async () => {
+    const { setLangs, DEFAULT_LANGS } = await import('../lang/langs');
+    const { newsSource } = await import('./news');
+    setLangs({ native: 'fr', target: 'en' });
+    try {
+      const listed = [
+        { id: 'npr-a8501b1c45', title: '4am ET, December 30', date: '2026-12-30', seconds: 280, audio: 'https://example.org/a.mp3', summary: 'The latest headlines from NPR at the top of this hour.', link: '' },
+        { id: 'send7-d1e7ba9494', title: 'Wednesday', date: '2026-12-29', seconds: 613, audio: 'https://example.org/b.mp3', summary: 'Turkiye building. China Dune problems. UK case.', link: '' },
+      ];
+      const found = parseNews(listed, new Date(2026, 11, 30, 12));
+      expect(found.map((b) => b.program)).toEqual(['NPR News Now', 'Simple English News Daily']);
+      expect(found.map((b) => newsSource(b.id).name)).toEqual(['NPR', 'SEND7']);
+    } finally {
+      setLangs(DEFAULT_LANGS);
+    }
+  });
+});
