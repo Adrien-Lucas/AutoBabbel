@@ -181,6 +181,9 @@ def main(argv):
             if len(segments) < 3:
                 print(f"{b['id']}: nothing usable heard, skipped")
                 continue
+            # A sponsor's message added after the bulletin is not part of it: the feed says how long the bulletin is.
+            if b["seconds"] and seconds > b["seconds"] + 10:
+                segments = [x for x in segments if x["start"] < b["seconds"] + 3]
             data = {"id": b["id"], "summary": b["summary"], "model": MODEL_NAME, "seconds": round(seconds), "segments": segments}
             (OUT / f"{b['id']}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
             print(f"{b['id']}: {len(segments)} passages, {round(seconds)} s of audio in {round(time.time() - started)} s")
