@@ -1,13 +1,13 @@
 import type { ConverseInput } from '../domain/conversation';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
-import type { LessonPlan, ReflectionInput } from '../domain/reflection';
+import type { planForWriter, ReflectionInput } from '../domain/reflection';
 import type { RecapInput } from '../domain/recap';
 import type { RewardInput } from '../domain/reward';
 import type { LessonContext } from '../domain/summary';
 import type { WordInput } from '../domain/word';
 
-export type WriterPlan = Omit<LessonPlan, 'notebook' | 'assessment'>;
+export type WriterPlan = ReturnType<typeof planForWriter>;
 
 /**
  * Source of AI-written content. Every call returns raw JSON: the app validates

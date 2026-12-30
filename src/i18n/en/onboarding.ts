@@ -16,7 +16,7 @@ export default {
   Courte: "Short",
   Normale: "Normal",
   Longue: "Long",
-  "environ {n} écrans": "about {n} screens",
+  "environ {n} minutes": "about {n} minutes",
   "Tes centres d’intérêt (facultatif)": "Your interests (optional)",
   "Cuisine, randonnée, cinéma…": "Cooking, hiking, films…",
   "Les leçons y puiseront leurs thèmes.":

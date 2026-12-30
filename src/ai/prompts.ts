@@ -1,6 +1,6 @@
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
-import type { ReflectionInput } from '../domain/reflection';
+import { FORMS, type ReflectionInput } from '../domain/reflection';
 import type { WriterPlan } from './provider';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
@@ -47,7 +47,11 @@ Les quatre types suivants sont à réponse libre, et c'est toi qui corrigeras la
 - "free_writing" : prompt (intitulé court), instructions (ce que l'élève doit écrire, en ${N()}, précis et concret), guidance (0 à 4 mots ou structures à réutiliser), minWords (longueur minimale que tu juges adaptée à l'élève et à la tâche).
 - "conversation" : un jeu de rôle écrit entre l'élève et toi, réplique par réplique. prompt (intitulé court), scenario (la situation et le rôle de l'élève, en ${N()}, concrets : où il est, ce qu'il veut obtenir), partner (qui tu joues, en ${N()} : « la serveuse », « un collègue »), goals (1 à 3 choses que l'élève doit réussir à faire ou à dire, en ${N()}), opening (ta première réplique, en ${T()}, qui lance l'échange), turns (nombre de répliques que l'élève écrira, de 2 à 6 selon son niveau). Tu répondras à chacune de ses répliques sans le corriger, puis tu corrigeras l'ensemble à la fin. C'est l'exercice qui se rapproche le plus d'une vraie discussion : sers-t'en pour faire réutiliser en situation ce que la leçon vient d'enseigner, ou pour parler d'un sujet qui l'intéresse. Pas d'explanation ni de clip pour ce type.
 
-Le champ explanation donne en une phrase la règle ou l'astuce à retenir.`;
+Le champ explanation donne en une phrase la règle ou l'astuce à retenir.
+
+Chaque exercice (sauf "note") a aussi un champ skills : les id des règles de la langue qu'il met à l'épreuve, pris tels quels dans la liste skills du profil (0 à 2 par exercice ; liste vide pour un exercice de pur vocabulaire ou de compréhension générale). L'application s'en sert pour suivre, règle par règle, ce que l'élève reconnaît, produit avec aide, puis produit seul : ne mets que les règles sur lesquelles la bonne réponse repose vraiment.
+
+Qualité des QCM : toutes les options ont à peu près la même longueur et la même forme, les mauvaises sont plausibles pour cet élève (ses propres erreurs font de bons pièges), et la bonne n'est jamais la plus longue ni la plus détaillée. L'application mélange les options : n'écris pas « les deux premières » ni « aucune des réponses ci-dessus ».`;
 
 const LISTENING = () => `Écoute. Le profil contient audioClips : de vrais enregistrements de locuteurs natifs, avec pour chacun son id, sa transcription exacte (text), sa durée et level : le niveau à partir duquel la phrase elle-même (vocabulaire, syntaxe, noms propres, chiffres) se suit à l'oreille, estimé sur son texte. Ce sont des phrases d'actualité ou d'encyclopédie, dites à vitesse normale. Sers-toi de level comme d'un indice : choisis de préférence des enregistrements au niveau de l'élève ou juste au-dessus, et réserve à un enregistrement plus difficile une tâche plus simple. C'est la tâche que tu adaptes au niveau autant que l'enregistrement : un débutant peut repérer un mot, un nom, un nombre ou le sujet général ; un élève avancé peut tout écrire ou tout traduire.
 
@@ -96,7 +100,12 @@ Chaque écran doit avoir une raison d'être pour cet élève : ne mets pas un ex
 
 Les seules contraintes :
 - Niveau de l'élève : ${context.level}. C'est un repère, pas un plafond ni un plancher pour chaque exercice.
-- Durée : l'élève a choisi des leçons d'environ ${context.exerciseCount} écrans (10 à 15 minutes pour 10). Respecte ce budget de temps plutôt qu'un nombre exact : un long texte libre compte pour plusieurs écrans.
+- Durée : environ ${context.minutes} minutes de travail pour cet élève. C'est un budget de temps, pas un nombre d'écrans : une conversation ou un texte libre en prend plusieurs, un QCM quelques secondes. Trois écrans denses valent mieux que dix qui remplissent.
+- Dosage du neuf : une seule notion de grammaire nouvelle au plus, et pas plus de 8 mots nouveaux dans vocabulary. Donne chaque nom avec ce qu'il faut pour l'employer (${target().dictionary}).
+- Un mot nouveau se rencontre d'abord en contexte (dans un texte, un dialogue, une phrase d'exemple). Ne le fais pas « associer à sa traduction » juste après l'avoir donné dans un tableau : cela ne prouve rien. Fais-le plutôt employer, ou laisse l'application le faire réviser les jours suivants.
+- Réemploi : si le profil contient reuseWords, ce sont des mots déjà vus que l'application veut faire revenir. Glisse-en le plus possible dans tes phrases, tes textes et tes consignes de production, sans les réexpliquer.
+- Compréhension : à partir du niveau A2, une question sur un texte, un enregistrement ou un journal se pose et se répond en ${T()} (options en ${T()}). À partir de B1, préfère souvent à un QCM une réponse à écrire : une phrase en ${T()} qui répond à la question, ou quelques lignes qui résument ce qui a été lu ou entendu ("free_writing" court, avec clip ou news le cas échéant).
+- Progression d'une règle : reconnaître (QCM), puis produire avec aide (trou, ordre des mots, correction, traduction), puis produire seul (texte, conversation). Le plan dit où en est l'élève sur chaque règle ; ne redescends pas d'une marche sans raison.
 - Les formats disponibles sont ceux décrits ci-dessous, tels quels : l'application ne sait rien afficher d'autre.
 - Renseigne topics (les notions réellement travaillées, en ${N()}) et vocabulary (les mots nouveaux de la leçon, s'il y en a).
 
@@ -114,9 +123,7 @@ ${JSON.stringify(input, null, 2)}
 Écris le bilan en ${N()} :
 - summary : 1 à 2 phrases, honnêtes et encourageantes, sur la séance.
 - mistakes : pour chaque erreur, reprends son exerciseId et explique en une ou deux phrases la règle ou le mécanisme derrière la bonne réponse. Un verdict "accent" signifie que seuls les accents ou signes diacritiques manquaient.
-- advice : 1 à 3 conseils concrets pour progresser, tirés de ces erreurs.
-- weakPoints : 0 à 3 étiquettes courtes et réutilisables des notions à retravailler (ex. ${target().weakExamples}). Liste vide s'il n'y a pas d'erreur. knownPoints est le cahier d'erreurs de l'élève : si la notion y figure déjà, même formulée autrement, reprends son étiquette À L'IDENTIQUE au lieu d'en créer une nouvelle. N'en crée une que pour une notion vraiment absente, et choisis-la large (une règle de grammaire, pas un mot précis).
-- merges : range le cahier. knownPoints contient souvent la même notion sous plusieurs formulations (la même règle nommée de deux ou trois façons). Pour chaque groupe de doublons : keep = l'étiquette à garder (la plus claire, recopiée à l'identique depuis knownPoints), drop = les autres, à l'identique aussi. Ne regroupe que ce qui se travaille vraiment ensemble ; deux règles voisines mais distinctes restent séparées. Liste vide s'il n'y a rien à regrouper.`;
+- advice : 1 à 3 conseils concrets pour progresser, tirés de ces erreurs.`;
 }
 
 export function gradePrompt(input: GradeInput): string {
@@ -133,9 +140,11 @@ Critères :
 - Ignore la casse et la ponctuation finale. Des accents ou signes diacritiques manquants sont une vraie faute.
 
 Réponds avec :
-- verdict : "correct" si la réponse est juste (au plus un détail négligeable), "partial" si elle est compréhensible et globalement bonne mais contient de vraies fautes, "wrong" si le sens ou la consigne ne sont pas respectés.
+- faults : chaque faute de l'élève, une entrée par faute, sans limite de nombre et sans en regrouper deux : quote (ses mots fautifs, recopiés tels quels, le plus court passage qui contient la faute), fix (les mêmes mots corrigés), rule (une phrase en ${N()} qui donne la règle), hint (un indice en ${N()} qui met sur la voie sans donner la correction : « regarde le genre de ce nom », « où va le verbe après ce complément ? ») et skill (l'id de la règle enfreinte, pris tel quel dans skills ; chaîne vide si aucune ne convient). Liste vide si tout est juste. Les fautes les plus instructives d'abord.
+- scores : pour "free_writing" et "conversation", trois notes de 0 à 5 au niveau ${input.level} : message (se fait-il comprendre, la tâche est-elle remplie ?), grammar (justesse des formes et de l'ordre des mots), vocabulary (richesse et justesse des mots). Sois exigeant et constant d'une fois sur l'autre : 5 = irréprochable pour ce niveau, 3 = compréhensible avec des fautes régulières, 1 = difficile à comprendre. Pour les autres types, mets 0 partout.
+- verdict : "correct" si la réponse est juste (au plus un détail négligeable), "partial" si elle est compréhensible et globalement bonne mais contient de vraies fautes, "wrong" si le sens ou la consigne ne sont pas respectés. Pour un texte ou une conversation, "correct" veut dire : message et grammaire à 4 ou plus.
 - corrected : la réponse de l'élève corrigée, en changeant le moins de mots possible. Si elle est déjà juste, recopie-la telle quelle. Ne remplace pas son texte par reference s'il est correct autrement.
-- comments : pour chaque faute, une phrase en ${N()} qui cite la faute et donne la règle. Au plus 4, les plus utiles d'abord. Liste vide si tout est juste ; pour un "free_writing" réussi, tu peux ajouter un seul conseil pour aller plus loin.`;
+- comments : liste vide, sauf pour un texte réussi où tu peux donner un seul conseil pour aller plus loin.`;
 }
 
 export function testStagePrompt(input: StageInput): string {
@@ -197,34 +206,49 @@ Le thème et la forme découlent de ton diagnostic ; le dosage, de son réglage.
 }
 
 export function reflectionPrompt(input: ReflectionInput): string {
-  return `Avant d'écrire la prochaine leçon, relis le dossier complet de ton élève et décide ce dont il a besoin maintenant.
+  const forms = Object.entries(FORMS)
+    .map(([id, text]) => `- "${id}" : ${text}`)
+    .join('\n');
+  return `Avant d'écrire la prochaine leçon, relis le dossier de ton élève et décide ce dont il a besoin maintenant.
 
 Dossier (JSON) :
 ${JSON.stringify(input, null, 2)}
 
-Ce que contient le dossier : hardWords, s'il est présent, liste les mots qu'il oublie le plus souvent dans ses révisions de vocabulaire (à faire revenir en contexte quand la leçon s'y prête) ; son niveau et ses tests de niveau, ses dernières leçons en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu, chaque texte qu'il a écrit avec ta correction), ses points faibles récurrents avec leur fréquence, les thèmes et le vocabulaire déjà vus, le temps écoulé depuis la dernière leçon, et notebook : tes propres notes de suivi, écrites lors de tes réflexions précédentes.
+Ce que contient le dossier :
+- memory : ce que TU as retenu de lui lors de tes réflexions précédentes. learner : qui il est (sa vie, ses goûts, ses projets, ce qu'il a raconté dans ses textes). teaching : comment il apprend, tes hypothèses, ce qui a marché ou non, ce que tu prévoyais. threads : les fils à reprendre (une histoire commencée, une question restée ouverte). C'est ta seule mémoire au-delà des dernières leçons : tu ne reverras jamais les leçons anciennes en détail.
+- skills : son carnet de compétences, tenu par l'application à partir de toutes ses réponses. Pour chaque règle déjà travaillée : status ("fragile" = ratée récemment, "recognised" = reconnue dans des QCM, "guided" = produite avec aide, "free" = produite seul, "acquired" = produite seul plusieurs fois de suite sans faute), next (la marche à lui faire gravir maintenant : "recognise", "guided" ou "free"), ok et ko (réussites et échecs), last. unmetSkills : les règles jamais travaillées. Ce carnet fait foi sur ce qui est acquis ou non, plus que ton impression.
+- vocabulary : known (nombre de mots rencontrés), recent (les derniers), reuse (mots dus pour une révision, que l'application veut voir revenir dans la leçon), hard (ceux qu'il oublie le plus).
+- journal : toutes ses leçons plus anciennes, une ligne chacune (date, titre, forme, score, contenu). recentLessons : les dernières en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu ; chaque texte qu'il a écrit, avec scores sur 5 quand il y en a, et ta correction).
+- recentForms et forbiddenForm : les formes de ses dernières leçons.
+- son niveau, son dernier test de niveau, le temps écoulé depuis la dernière leçon.
 
-Réfléchis en professeur particulier, pas en générateur d'exercices. Tu as toute liberté sur le fond comme sur la forme de la leçon ; rien ne t'oblige à suivre un schéma, ni celui des leçons précédentes. Voici des questions à te poser, pas une liste à cocher :
+Réfléchis en professeur particulier, pas en générateur d'exercices. Voici des questions à te poser, pas une liste à cocher :
 - Quelles sont les causes derrière ses erreurs ? Une erreur isolée est un accident ; la même erreur dans plusieurs contextes est une règle non comprise, souvent une interférence de sa propre langue, ${the(native())}.
-- Qu'est-ce qui est acquis (réussi plusieurs fois, y compris en production libre), fragile (reconnu mais pas produit) ou jamais vu ?
+- Quelles règles "fragile" sont à reprendre maintenant, et à quelle marche ? Une règle ne se referme pas parce qu'on l'a réexpliquée, mais quand il la produit seul, plusieurs fois, à plusieurs jours d'écart. N'en ouvre pas plus de deux à la fois.
 - Que montrent ses textes libres : ce qu'il sait vraiment utiliser, et ce qu'il évite ?
 - Où en est le rythme : longue absence, ou plusieurs leçons le même jour (lessonsAlreadyDoneToday) ?
-- La difficulté est-elle bien réglée ? S'ennuie-t-il, ou perd-il pied ?
-- Tes hypothèses précédentes (notebook) se confirment-elles ?
-- Où en est l'équilibre entre réparer et avancer, par rapport au réglage de l'élève (novelty) ? Regarde tes dernières leçons (recentLessons, topics) : si elles s'en sont écartées, celle-ci corrige le tir.
-- Quelle forme de leçon servirait le mieux ce besoin-là, avec ce sujet-là ? Compare-la au déroulé des dernières leçons (recentLessons) : si tu t'apprêtes à refaire la même chose, demande-toi si c'est un choix ou une habitude.
+- La difficulté est-elle bien réglée ? S'il réussit presque tout en compréhension, la compréhension est trop facile : questions et réponses en ${T()}, réponses à écrire plutôt qu'à cocher.
+- Tes hypothèses précédentes (memory.teaching) se confirment-elles ?
+- Où en est l'équilibre entre réparer et avancer, par rapport à son réglage (novelty) ? Le journal te montre ce que tu as fait jusqu'ici.
 
-${balance(input.novelty)} Tiens compte de ses centres d'intérêt quand ils servent la leçon. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
+${balance(input.novelty)} Tiens compte de ses centres d'intérêt et de ce que tu sais de lui (memory.learner) quand cela sert la leçon : un exemple qui parle de sa vie se retient mieux. Pour une toute première leçon sans historique, appuie-toi sur le niveau et le test de niveau, et annonce ce que tu cherches à observer.
 
-L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre, conversation (jeu de rôle écrit de quelques répliques, où tu donnes la réplique à l'élève). Les quatre derniers sont corrigés par toi, sur le fond.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN() : ''}${input.news.length > 0 ? NEWS_FOR_PLAN() : ''}
+Forme de la leçon. Choisis-en une, celle qui sert le mieux le besoin du jour :
+${forms}
+${input.forbiddenForm ? `La dernière leçon était de forme "${input.forbiddenForm}" : celle-ci doit en prendre une autre.` : ''} À l'intérieur d'une forme tu restes libre des écrans et de leur ordre, et rien n'oblige une leçon à commencer par une explication ni à finir par une production. Durée visée : environ ${input.minutes} minutes, et non un nombre d'écrans.
+
+L'application propose ces écrans : note (texte à lire : explication, dialogue, lecture, culture…), QCM, phrase à trou, mots à remettre en ordre, paires à associer, traduction (dans les deux sens), correction d'une phrase fautive, texte libre, conversation (jeu de rôle écrit de quelques répliques, où tu donnes la réplique à l'élève). Les quatre derniers sont corrigés par toi, faute par faute, chaque faute rangée sous une règle du carnet.${input.audioClips.length > 0 ? LISTENING_FOR_PLAN() : ''}${input.news.length > 0 ? NEWS_FOR_PLAN() : ''}
 
 Réponds avec :
 - assessment : quelques phrases en ${N()} adressées à l'élève (tu), précises et honnêtes : où il en est, ce que tu as remarqué dans ses réponses, et pourquoi tu as choisi cette leçon et cette forme. Cite des faits de son dossier, pas des généralités.
 - theme : le thème de la leçon.
+- form : l'id de la forme choisie.
 - objectives : les objectifs concrets, formulés pour l'élève (autant qu'il en faut, souvent peu).
-- newPoints : ce que la leçon apporte de neuf (thème, vocabulaire, structures), indépendamment de ses erreurs. Vide seulement si son réglage demande de la consolidation pure.
+- newPoints : ce que la leçon apporte de neuf, indépendamment de ses erreurs : une seule notion de grammaire nouvelle au plus, et un champ de vocabulaire (8 mots nouveaux au plus). Vide seulement si son réglage demande de la consolidation pure.
 - review : les éléments à faire retravailler, chacun avec sa raison tirée du dossier. La liste peut être vide.
+- skills : les id des règles du carnet que la leçon travaille (celles à reprendre et, s'il y en a une, la nouvelle), 5 au plus.
+- listen : si la leçon gagnerait à faire entendre certains mots ou certaines formes, donne-les ici en ${T()} (mots du thème, formes de la règle du jour : 3 à 10 mots, tels qu'ils apparaîtraient dans une phrase). L'application cherchera parmi des milliers d'enregistrements ceux qui les contiennent et les proposera pour la leçon. Liste vide sinon.
 - difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
-- guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans et en quelle proportion, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.
-- notebook : tes notes de suivi mises à jour (200 mots au plus, en ${N()}, pour toi seul) : constats durables sur l'élève, hypothèses à vérifier, ce qui a marché ou non, ce que tu prévois pour la suite. Réécris-les entièrement : garde ce qui reste vrai, retire ce qui est périmé.`;
+- guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, les mots de vocabulary.reuse à faire revenir, la marche visée pour chaque règle, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.
+- memory : ta mémoire mise à jour, en ${N()}, pour toi seul. Réécris les trois listes entièrement, une idée par ligne : garde ce qui reste vrai, corrige ce qui a changé, retire ce qui est périmé ou que le carnet de compétences dit déjà. learner (30 lignes au plus) : ajoute ce que ses derniers textes t'ont appris sur lui. teaching (20 au plus) : constats durables, hypothèses à vérifier, ce que tu prévois pour les prochaines leçons. threads (12 au plus) : ce qu'il vaut la peine de reprendre avec lui. N'y recopie ni scores, ni listes d'enregistrements, ni ce qui figure déjà dans le journal : l'application s'en charge.`;
 }

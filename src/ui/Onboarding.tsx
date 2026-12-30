@@ -1,6 +1,6 @@
 import { IosInstall } from './IosInstall';
 import { useState } from 'preact/hooks';
-import { CEFR_LEVELS, DEFAULT_SETTINGS, EXERCISE_COUNT, type Cefr, type LessonLength, type Settings } from '../domain/types';
+import { CEFR_LEVELS, DEFAULT_SETTINGS, LESSON_MINUTES, type Cefr, type LessonLength, type Settings } from '../domain/types';
 import { langName, loadTexts, locale, OWN_NAME, t } from '../i18n';
 import { firstOther, LANGS, learnable, setLangs, type Lang } from '../lang/langs';
 import { applyTheme, logoUrl } from '../lang/theme';
@@ -138,7 +138,7 @@ export function Onboarding({ canRemind, onDone, onRestore }: Props) {
             {lengths.map(([value, label]) => (
               <button key={value} type="button" class="onb-row" aria-pressed={draft.lessonLength === value} onClick={() => set({ lessonLength: value })}>
                 <b>{label}</b>
-                <span class="muted small">{t('environ {n} écrans', { n: EXERCISE_COUNT[value] })}</span>
+                <span class="muted small">{t('environ {n} minutes', { n: LESSON_MINUTES[value] })}</span>
               </button>
             ))}
           </div>

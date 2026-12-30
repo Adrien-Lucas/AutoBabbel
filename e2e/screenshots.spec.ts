@@ -152,7 +152,7 @@ test('teacher note on a lesson written by the AI', async ({ page }) => {
     assessment:
       'Tu es à l’aise avec les salutations, mais « en » et « ett » te coûtent encore des points et tes phrases restent très courtes. Aujourd’hui on commande au café : tu reverras le genre des noms et tu écriras trois phrases de suite.',
     theme: 'Au café',
-    notebook: 'Genre des noms fragile.',
+    memory: { learner: [], teaching: ['Genre des noms fragile.'], threads: [] },
   };
   const lesson = {
     title: 'På kafé',

@@ -131,7 +131,7 @@ describe('AI grading in the player', () => {
     const busy = (await screen.findByRole('button', { name: /Correction…/ })) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
     expect(field().disabled).toBe(true);
-    expect(gradeAnswer).toHaveBeenCalledWith(expect.objectContaining({ type: 'translation', answer: 'Tack hej' }));
+    await waitFor(() => expect(gradeAnswer).toHaveBeenCalledWith(expect.objectContaining({ type: 'translation', answer: 'Tack hej' })));
 
     resolve({ verdict: 'partial', corrected: 'Tack, hej då!', comments: ['Il manque « då » pour dire au revoir.'] });
     const feedback = await screen.findByRole('status');

@@ -1,10 +1,12 @@
-import type { LessonPlan } from './reflection';
+import type { planForWriter } from './reflection';
 
-type WriterPlan = Omit<LessonPlan, 'notebook' | 'assessment'>;
+type WriterPlan = ReturnType<typeof planForWriter>;
 
 /** One recurring mistake to practise, with what the learner actually got wrong. */
 export interface Focus {
   rule: string;
+  /** Id of the rule in the skill book, when it is one. */
+  skill?: string;
   examples: { question: string; given: string; expected: string }[];
 }
 
@@ -19,6 +21,7 @@ export function focusPlan(focus: Focus): WriterPlan {
     objectives: [`Ne plus se tromper sur : ${focus.rule}`],
     newPoints: [],
     review: [focus.rule],
+    skills: focus.skill ? [focus.skill] : [],
     difficulty: 'same',
     guidance:
       `Séance d’entraînement demandée par l’élève sur une seule règle qu’il rate souvent : ${focus.rule}. ` +

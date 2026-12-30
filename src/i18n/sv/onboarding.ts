@@ -16,7 +16,7 @@ export default {
   Courte: "Kort",
   Normale: "Normal",
   Longue: "Lång",
-  "environ {n} écrans": "cirka {n} skärmar",
+  "environ {n} minutes": "cirka {n} minuter",
   "Tes centres d’intérêt (facultatif)": "Dina intressen (valfritt)",
   "Cuisine, randonnée, cinéma…": "Matlagning, vandring, film…",
   "Les leçons y puiseront leurs thèmes.":

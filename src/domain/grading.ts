@@ -1,7 +1,7 @@
 import { native, target } from '../lang/packs';
 import { learnerText, transcript } from './conversation';
 import { transcriptText } from './news';
-import { isOpen, type Answer, type Evaluation, type GradedExercise, type Verdict } from './types';
+import { isOpen, type Answer, type Evaluation, type Fault, type GradedExercise, type Scores, type Verdict } from './types';
 
 /** Lowercases, drops punctuation and collapses spaces. Keeps diacritics. */
 export function normalize(text: string): string {
@@ -132,12 +132,15 @@ export interface GradeInput {
   newsSummary?: string;
   /** Automatic transcript of that bulletin, with times; names and numbers may be wrong. */
   newsTranscript?: string;
+  /** The rules of the language, `id : name`, to file each mistake under. */
+  skills?: string[];
   answer: string;
 }
 
-export function buildGradeInput(exercise: GradedExercise, answer: Answer, level: string): GradeInput {
+export function buildGradeInput(exercise: GradedExercise, answer: Answer, level: string, skills: readonly string[] = []): GradeInput {
   return {
     ...gradeInput(exercise, answer, level),
+    ...(skills.length > 0 ? { skills: [...skills] } : {}),
     ...(exercise.audio ? { heard: exercise.audio.text } : {}),
     ...(exercise.news ? { newsSummary: exercise.news.summary } : {}),
     ...(exercise.news?.transcript ? { newsTranscript: transcriptText(exercise.news.transcript) } : {}),
@@ -213,10 +216,41 @@ export function parseGrade(raw: unknown): Evaluation {
   const list = Array.isArray(comments)
     ? comments.filter((c): c is string => typeof c === 'string').map((c) => c.trim()).filter(Boolean)
     : [];
+  const found = parseFaults((raw as Record<string, unknown>).faults);
+  const marks = parseScores((raw as Record<string, unknown>).scores);
   return {
     verdict,
     correct: verdict === 'correct',
     corrected: text || undefined,
-    comments: list.slice(0, 6),
+    // Each mistake reads as a comment too: what was written, what it should be, and why.
+    comments: [...found.map((f) => `« ${f.quote} » → « ${f.fix} » : ${f.rule}`), ...list].slice(0, MAX_FAULTS + 1),
+    ...(found.length > 0 || Array.isArray((raw as Record<string, unknown>).faults) ? { faults: found } : {}),
+    ...(marks ? { scores: marks } : {}),
   };
+}
+
+const MAX_FAULTS = 15;
+
+function parseFaults(raw: unknown): Fault[] {
+  if (!Array.isArray(raw)) return [];
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  const out: Fault[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const f = item as Record<string, unknown>;
+    const quote = text(f.quote);
+    const fix = text(f.fix);
+    if (!quote || !fix || quote === fix) continue;
+    out.push({ quote, fix, rule: text(f.rule), ...(text(f.hint) ? { hint: text(f.hint) } : {}), ...(text(f.skill) ? { skill: text(f.skill) } : {}) });
+  }
+  return out.slice(0, MAX_FAULTS);
+}
+
+/** Marks out of 5. All zero means the answer was not a text to mark. */
+function parseScores(raw: unknown): Scores | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const r = raw as Record<string, unknown>;
+  const mark = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(5, Math.round(v))) : 0);
+  const scores = { message: mark(r.message), grammar: mark(r.grammar), vocabulary: mark(r.vocabulary) };
+  return scores.message + scores.grammar + scores.vocabulary > 0 ? scores : undefined;
 }

@@ -113,10 +113,12 @@ const exercise = {
 } as const;
 
 /** `clip` and `news` are required so they cost no optional parameter: an empty string means none. */
+const skillIds = { type: 'array', items: { type: 'string' } } as const;
+
 const withClip = (variant: { properties: object; required: readonly string[] }) => ({
   ...variant,
-  properties: { ...variant.properties, clip: { type: 'string' }, news: { type: 'string' } },
-  required: [...variant.required, 'clip', 'news'],
+  properties: { ...variant.properties, clip: { type: 'string' }, news: { type: 'string' }, skills: skillIds },
+  required: [...variant.required, 'clip', 'news', 'skills'],
 });
 
 const lessonExercise = {
@@ -130,8 +132,9 @@ const lessonExercise = {
         clip: { type: 'string' },
         translation: { type: 'string' },
         explanation: { type: 'string' },
+        skills: skillIds,
       },
-      required: ['type', 'prompt', 'clip', 'translation', 'explanation'],
+      required: ['type', 'prompt', 'clip', 'translation', 'explanation', 'skills'],
       additionalProperties: false,
     },
     {
@@ -145,8 +148,9 @@ const lessonExercise = {
         opening: { type: 'string' },
         turns: { type: 'integer' },
         news: { type: 'string' },
+        skills: skillIds,
       },
-      required: ['type', 'prompt', 'scenario', 'partner', 'goals', 'opening', 'turns', 'news'],
+      required: ['type', 'prompt', 'scenario', 'partner', 'goals', 'opening', 'turns', 'news', 'skills'],
       additionalProperties: false,
     },
   ],
@@ -180,18 +184,8 @@ export const RECAP_SCHEMA = {
       },
     },
     advice: { type: 'array', items: { type: 'string' } },
-    weakPoints: { type: 'array', items: { type: 'string' } },
-    merges: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { keep: { type: 'string' }, drop: { type: 'array', items: { type: 'string' } } },
-        required: ['keep', 'drop'],
-        additionalProperties: false,
-      },
-    },
   },
-  required: ['summary', 'mistakes', 'advice', 'weakPoints', 'merges'],
+  required: ['summary', 'mistakes', 'advice'],
   additionalProperties: false,
 } as const;
 
@@ -201,8 +195,23 @@ export const GRADE_SCHEMA = {
     verdict: { type: 'string', enum: ['correct', 'partial', 'wrong'] },
     corrected: { type: 'string' },
     comments: { type: 'array', items: { type: 'string' } },
+    faults: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { quote: { type: 'string' }, fix: { type: 'string' }, rule: { type: 'string' }, hint: { type: 'string' }, skill: { type: 'string' } },
+        required: ['quote', 'fix', 'rule', 'hint', 'skill'],
+        additionalProperties: false,
+      },
+    },
+    scores: {
+      type: 'object',
+      properties: { message: { type: 'integer' }, grammar: { type: 'integer' }, vocabulary: { type: 'integer' } },
+      required: ['message', 'grammar', 'vocabulary'],
+      additionalProperties: false,
+    },
   },
-  required: ['verdict', 'corrected', 'comments'],
+  required: ['faults', 'scores', 'verdict', 'corrected', 'comments'],
   additionalProperties: false,
 } as const;
 
@@ -257,8 +266,16 @@ export const PLAN_SCHEMA = {
     review: stringList,
     difficulty: { type: 'string', enum: ['easier', 'same', 'harder'] },
     guidance: { type: 'string' },
-    notebook: { type: 'string' },
+    form: { type: 'string', enum: ['decouverte', 'atelier', 'ecoute', 'reparation', 'lecture', 'conversation'] },
+    skills: stringList,
+    listen: stringList,
+    memory: {
+      type: 'object',
+      properties: { learner: stringList, teaching: stringList, threads: stringList },
+      required: ['learner', 'teaching', 'threads'],
+      additionalProperties: false,
+    },
   },
-  required: ['assessment', 'theme', 'objectives', 'newPoints', 'review', 'difficulty', 'guidance', 'notebook'],
+  required: ['assessment', 'theme', 'form', 'objectives', 'newPoints', 'review', 'skills', 'listen', 'difficulty', 'guidance', 'memory'],
   additionalProperties: false,
 } as const;

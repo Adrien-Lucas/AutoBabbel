@@ -1,4 +1,5 @@
 import { langs } from '../lang/langs';
+import { normalize } from './grading';
 import { CEFR_LEVELS, type AudioClip, type Cefr, type Lesson } from './types';
 
 /** One recording of a language's corpus, as listed in `public/audio/<language>/index.json`. */
@@ -93,6 +94,29 @@ export function clipMap(index: readonly Clip[]): Map<string, AudioClip> {
 /** Ids of the recordings and news bulletins a lesson plays, each once. */
 export function lessonClips(lesson: Lesson): string[] {
   return [...new Set(lesson.exercises.flatMap((e) => (e.audio ? [e.audio.id] : e.news ? [e.news.id] : [])))];
+}
+
+/**
+ * Recordings that contain words the tutor asked for, the ones with most of
+ * them first. Never above one level past the learner's, never one found
+ * inaudible, and those not heard yet before the others.
+ */
+export function searchClips(index: readonly Clip[], words: readonly string[], level: Cefr, heard: readonly string[] = [], bad: readonly string[] = [], limit = 8): AudioClip[] {
+  const wanted = [...new Set(words.map(normalize).filter((w) => w.length > 1))];
+  if (wanted.length === 0) return [];
+  const top = CEFR_LEVELS.indexOf(level) + 1;
+  const seen = new Set(heard);
+  const banned = new Set(bad);
+  return index
+    .filter((c) => !banned.has(c.id) && (c.level === undefined || CEFR_LEVELS.indexOf(c.level) <= top))
+    .map((c) => {
+      const text = ` ${normalize(c.text)} `;
+      return { c, hits: wanted.filter((w) => text.includes(` ${w} `)).length };
+    })
+    .filter((x) => x.hits > 0)
+    .sort((a, b) => b.hits - a.hits || Number(seen.has(a.c.id)) - Number(seen.has(b.c.id)) || a.c.words - b.c.words)
+    .slice(0, limit)
+    .map(({ c }) => ({ id: c.id, text: c.text, seconds: c.seconds, ...(c.level ? { level: c.level } : {}) }));
 }
 
 /** Reads the index of the language being learned. No index means lessons without listening. */

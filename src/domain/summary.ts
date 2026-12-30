@@ -4,7 +4,7 @@ import type { AudioClip, NewsBroadcast, WeakPoint } from './types';
 import { normalize } from './grading';
 import { score } from './progress';
 import {
-  EXERCISE_COUNT,
+  LESSON_MINUTES,
   type LearnerSummary,
   type LessonRecord,
   type Recap,
@@ -104,12 +104,16 @@ export function updateSummary(
 /** What the AI receives to write the next lesson. */
 export interface LessonContext {
   level: string;
-  exerciseCount: number;
+  /** The time the lesson should take. */
+  minutes: number;
   interests: string;
   lessonsCompleted: number;
   coveredTopics: string[];
   knownVocabulary: string[];
-  weakPoints: string[];
+  /** Words due for a review, to bring back in the lesson's sentences. */
+  reuseWords?: string[];
+  /** The rules of the language, `id : name`, to tag each exercise with. */
+  skills?: string[];
   recentRecaps: LearnerSummary['recentRecaps'];
   /** Per-skill levels from the last placement test, when one was taken. */
   skillLevels?: Record<string, string>;
@@ -118,7 +122,6 @@ export interface LessonContext {
   /** News bulletins the lesson may be built on. Only their summary is known. */
   news?: NewsOffer[];
 }
-
 /** What the AI is told about a bulletin. */
 export type NewsOffer = Pick<NewsBroadcast, 'id' | 'program' | 'date' | 'summary' | 'seconds'> & {
   /** Automatic transcript with times, when one exists. */
@@ -141,18 +144,20 @@ export function buildLessonContext(
   skillLevels?: Record<string, string>,
   audioClips: AudioClip[] = [],
   news: readonly NewsBroadcast[] = [],
+  more: { reuseWords?: string[]; skills?: string[] } = {},
 ): LessonContext {
   return {
     ...(news.length > 0 ? { news: newsOffers(news) } : {}),
     ...(audioClips.length > 0 ? { audioClips } : {}),
     ...(skillLevels ? { skillLevels } : {}),
     level: settings.level,
-    exerciseCount: EXERCISE_COUNT[settings.lessonLength],
+    minutes: LESSON_MINUTES[settings.lessonLength],
     interests: settings.interests.trim(),
     lessonsCompleted: summary.lessonsCompleted,
     coveredTopics: summary.topics.slice(-30),
-    knownVocabulary: summary.vocabulary.slice(-150).map((p) => p.target),
-    weakPoints: summary.weakPoints.slice(0, 8).map((w) => w.label),
-    recentRecaps: summary.recentRecaps.slice(-3),
+    knownVocabulary: summary.vocabulary.slice(-60).map((p) => p.target),
+    ...(more.reuseWords?.length ? { reuseWords: more.reuseWords } : {}),
+    ...(more.skills?.length ? { skills: more.skills } : {}),
+    recentRecaps: summary.recentRecaps.slice(-2),
   };
 }

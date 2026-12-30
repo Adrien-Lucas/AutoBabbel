@@ -101,11 +101,11 @@ describe('demo lessons: every exercise is solvable as written', () => {
 
 describe('prompts', () => {
   it('lesson prompt carries the learner context and every exercise type', () => {
-    const prompt = lessonPrompt({ ...context(3), interests: 'randonnée', weakPoints: ['articles en / ett'] });
+    const prompt = lessonPrompt({ ...context(3), interests: 'randonnée', reuseWords: ['en katt (un chat)'] });
     expect(prompt).toContain('"level": "A1"');
     expect(prompt).toContain('randonnée');
-    expect(prompt).toContain('articles en / ett');
-    expect(prompt).toContain('environ 10 écrans');
+    expect(prompt).toContain('en katt (un chat)');
+    expect(prompt).toContain('environ 15 minutes');
     for (const type of ['note', 'multiple_choice', 'fill_blank', 'word_order', 'matching']) {
       expect(prompt).toContain(`"${type}"`);
     }

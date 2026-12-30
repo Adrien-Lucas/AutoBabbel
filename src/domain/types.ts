@@ -1,12 +1,17 @@
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
 import type { Lang } from '../lang/langs';
+import type { Memory } from './memory';
+import type { SkillBook } from './skills';
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Cefr = (typeof CEFR_LEVELS)[number];
 
 export type LessonLength = 'short' | 'normal' | 'long';
 
 export const EXERCISE_COUNT: Record<LessonLength, number> = { short: 6, normal: 10, long: 14 };
+
+/** The time a lesson of each length should take, in minutes: what the tutor is given as a budget. */
+export const LESSON_MINUTES: Record<LessonLength, number> = { short: 8, normal: 15, long: 25 };
 
 export interface WordPair {
   target: string;
@@ -56,6 +61,8 @@ interface ExerciseBase {
   prompt: string;
   /** Rule or reminder shown with the correction, in French. */
   explanation?: string;
+  /** The rules of the language this exercise was written to work on, by id (see `lang/skills`). */
+  skills?: string[];
 }
 
 /** A short lesson on a grammar point or vocabulary set. Nothing to answer. */
@@ -184,6 +191,9 @@ export interface Lesson {
   day: string;
   /** The tutor's word to the learner on why this lesson, from the reflection before writing it. */
   teacherNote?: string;
+  /** The kind of lesson the tutor chose (see `FORMS`), and what it set out to teach that was new. */
+  form?: string;
+  newPoints?: string[];
   createdAt: string;
   level: Cefr;
   title: string;
@@ -224,6 +234,32 @@ export interface Evaluation {
   corrected?: string;
   /** AI grading only: one short explanation per mistake, in French. */
   comments?: string[];
+  /** AI grading only: each mistake on its own, filed under a rule. */
+  faults?: Fault[];
+  /** AI grading of a text or a conversation: marks out of 5. */
+  scores?: Scores;
+}
+
+/** One mistake in a written answer. */
+export interface Fault {
+  /** The learner's words, as written. */
+  quote: string;
+  /** The same words, corrected. */
+  fix: string;
+  /** The rule, in the learner's language. */
+  rule: string;
+  /** A clue that points at the mistake without giving the correction. */
+  hint?: string;
+  /** Id of the rule broken (see `lang/skills`), when the mistake falls under one. */
+  skill?: string;
+}
+
+/** How a text did, each mark from 0 to 5. */
+export interface Scores {
+  /** Is the message understood, and the task done? */
+  message: number;
+  grammar: number;
+  vocabulary: number;
 }
 
 export interface ExerciseResult {
@@ -247,6 +283,8 @@ export interface Recap {
   mistakes: RecapMistake[];
   advice: string[];
   weakPoints: string[];
+  /** Ids of the rules this lesson's answers broke. Absent on lessons older than the skill book. */
+  skills?: string[];
   /** Labels of the error notebook that say the same thing, to fold into one. */
   merges?: { keep: string; drop: string[] }[];
 }
@@ -346,8 +384,12 @@ export interface LearnerSummary {
   vocabulary: WordPair[];
   weakPoints: WeakPoint[];
   recentRecaps: { day: string; title: string; score: string; summary: string }[];
-  /** The AI tutor's private running notes on the learner, rewritten at each reflection. */
+  /** The tutor's single free-form notebook of earlier versions: read once, to start the memory. */
   notebook?: string;
+  /** What the tutor remembers of the learner, rewritten at each reflection. */
+  memory?: Memory;
+  /** What the answers show, rule by rule. Absent until the first lesson planned with the skill book. */
+  skills?: SkillBook;
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
   /** Recordings the learner found inaudible: never offered again. */

@@ -62,19 +62,18 @@ describe('buildLessonContext', () => {
   it('reflects settings for a new learner', () => {
     expect(buildLessonContext({ ...DEFAULT_SETTINGS, interests: ' cuisine ' }, EMPTY_SUMMARY)).toEqual({
       level: 'A1',
-      exerciseCount: 10,
+      minutes: 15,
       interests: 'cuisine',
       lessonsCompleted: 0,
       coveredTopics: [],
       knownVocabulary: [],
-      weakPoints: [],
       recentRecaps: [],
     });
   });
 
   it('follows lesson length', () => {
-    expect(buildLessonContext({ ...DEFAULT_SETTINGS, lessonLength: 'short' }, EMPTY_SUMMARY).exerciseCount).toBe(6);
-    expect(buildLessonContext({ ...DEFAULT_SETTINGS, lessonLength: 'long' }, EMPTY_SUMMARY).exerciseCount).toBe(14);
+    expect(buildLessonContext({ ...DEFAULT_SETTINGS, lessonLength: 'short' }, EMPTY_SUMMARY).minutes).toBe(8);
+    expect(buildLessonContext({ ...DEFAULT_SETTINGS, lessonLength: 'long' }, EMPTY_SUMMARY).minutes).toBe(25);
   });
 
   it('stays bounded however long the history', () => {
@@ -88,9 +87,8 @@ describe('buildLessonContext', () => {
     const context = buildLessonContext(DEFAULT_SETTINGS, big);
     expect(context.coveredTopics).toHaveLength(30);
     expect(context.coveredTopics.at(-1)).toBe('topic 59');
-    expect(context.knownVocabulary).toHaveLength(150);
-    expect(context.weakPoints).toEqual(['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7']);
-    expect(context.recentRecaps).toHaveLength(3);
+    expect(context.knownVocabulary).toHaveLength(60);
+    expect(context.recentRecaps).toHaveLength(2);
     expect(JSON.stringify(context).length).toBeLessThan(6000);
   });
 });

@@ -4,11 +4,11 @@ import { LESSON_SCHEMA, TEST_STAGE_SCHEMA } from '../ai/schemas';
 import { describeExpected, describeGiven, describeQuestion } from './describe';
 import { CLIP_MAP, CLIPS } from './fixtures';
 import { grade, gradeDictation } from './grading';
-import { clipUrl, lessonClips, pickClips } from './listening';
+import { clipUrl, lessonClips, pickClips, searchClips } from './listening';
 import { EMPTY_PROFILE } from './placement';
 import { buildReflectionInput } from './reflection';
 import { buildLessonContext, updateSummary } from './summary';
-import { DEFAULT_SETTINGS, EMPTY_SUMMARY, type DictationExercise, type GradedExercise, type LessonRecord } from './types';
+import { DEFAULT_SETTINGS, EMPTY_SUMMARY, type Cefr, type DictationExercise, type GradedExercise, type LessonRecord } from './types';
 import { parseExercise, parseLesson } from './validate';
 
 const meta = { day: '2026-01-05', level: 'A1' as const };
@@ -216,5 +216,27 @@ describe('heard recordings', () => {
     const once = updateSummary({ ...EMPTY_SUMMARY, heardClips: ['115'] }, record, recap);
     expect(once.heardClips).toEqual(['115', '213', '308']);
     expect(updateSummary(once, record, recap).heardClips).toEqual(['115', '213', '308']);
+  });
+});
+
+describe('searchClips', () => {
+  const clip = (id: string, text: string, level: Cefr) => ({ id, text, seconds: 3, words: text.split(' ').length, level });
+  const index = [
+    clip('a', 'Biblioteket stängs på grund av brist på pengar.', 'B1'),
+    clip('b', 'Skatten höjs och biblioteket stängs.', 'B1'),
+    clip('c', 'Skatten höjs av riksdagen efter en lång debatt om finanserna.', 'C2'),
+    clip('d', 'Katten sover.', 'A1'),
+  ];
+
+  it('finds the recordings that hold the words asked for, most hits first, never far above the level', () => {
+    expect(searchClips(index, ['höjs', 'stängs', 'Biblioteket'], 'B1').map((c) => c.id)).toEqual(['b', 'a']);
+    expect(searchClips(index, ['höjs'], 'C1').map((c) => c.id)).toEqual(['b', 'c']);
+  });
+
+  it('matches whole words, leaves out recordings found inaudible, and puts those not heard first', () => {
+    expect(searchClips(index, ['katt'], 'B1')).toEqual([]);
+    expect(searchClips(index, ['stängs'], 'B1', ['a'], ['b']).map((c) => c.id)).toEqual(['a']);
+    expect(searchClips(index, ['stängs'], 'B1', ['a']).map((c) => c.id)).toEqual(['b', 'a']);
+    expect(searchClips(index, [], 'B1')).toEqual([]);
   });
 });

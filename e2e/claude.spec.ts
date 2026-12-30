@@ -78,7 +78,10 @@ const PLAN = {
   review: ['verbe är : raté 1 fois'],
   difficulty: 'same',
   guidance: 'Un texte libre sur le temps du jour.',
-  notebook: 'Carnet : élève motivé, oublie les accents.',
+  form: 'decouverte',
+  skills: [],
+  listen: [],
+  memory: { learner: [], teaching: ['Élève motivé, oublie les accents.'], threads: [] },
 };
 
 const isPlan = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Avant d');
@@ -166,7 +169,8 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   await expect(page.getByTestId('recap-summary')).toHaveText('Bilan écrit par Claude.');
   await expect(page.locator('.mistake')).toContainText('Explication de Claude.');
   await expect(page.locator('.mistake')).toContainText('Det är soligt.');
-  await expect(page.locator('.tag')).toHaveText('verbe är');
+  // Points to rework now come from the rules the answers broke, not from the recap's wording: none here.
+  await expect(page.locator('.tag')).toHaveCount(0);
 
   expect(calls).toHaveLength(2);
   const recapCall = calls[1]!;
@@ -243,7 +247,7 @@ test('the teacher reflects on the whole record before writing each lesson', asyn
 
   expect(plans).toHaveLength(1);
   expect(plans[0]!.body.output_config.effort).toBe('high');
-  expect(JSON.stringify(plans[0]!.body.output_config.format)).toContain('notebook');
+  expect(JSON.stringify(plans[0]!.body.output_config.format)).toContain('memory');
   expect(plans[0]!.body.messages[0].content).toContain('"recentLessons": []');
   // The writer gets the plan, not the private notebook.
   const written: string = calls[0]!.body.messages[0].content;
@@ -264,10 +268,12 @@ test('the teacher reflects on the whole record before writing each lesson', asyn
   // A second lesson the same day: the reflection now reads the first one and its own notebook.
   await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
-  expect(plans).toHaveLength(2);
+  // The fake tutor names the same form again: it is asked once more, then its plan is taken.
+  expect(plans).toHaveLength(3);
   const dossier: string = plans[1]!.body.messages[0].content;
+  expect(dossier).toContain('"forbiddenForm": "decouverte"');
   expect(dossier).toContain('"lessonsAlreadyDoneToday": 1');
-  expect(dossier).toContain('Carnet : élève motivé');
+  expect(dossier).toContain('Élève motivé, oublie les accents.');
   expect(dossier).toContain('Leçon venue de Claude');
   expect(dossier).toContain('"given": "pluie"');
   expect(dossier).toContain('Bilan écrit par Claude.');
@@ -424,7 +430,7 @@ test('news: the latest Sveriges Radio bulletin is offered, played and questioned
 
   // Next lesson: that bulletin is no longer offered.
   await page.getByRole('button', { name: 'Nouvelle leçon' }).click();
-  await expect.poll(() => plans.length).toBe(2);
+  await expect.poll(() => plans.length).toBeGreaterThanOrEqual(2);
   expect(plans[1]!.body.messages[0].content).not.toContain('"id": "sr-11"');
   expect(plans[1]!.body.messages[0].content).toContain('"id": "sr-9"');
 });

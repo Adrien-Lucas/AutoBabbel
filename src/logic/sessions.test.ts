@@ -21,7 +21,10 @@ const PLAN = {
   review: ['en / ett : raté 2 fois'],
   difficulty: 'same',
   guidance: 'Deux exercices sur en / ett, texte libre : commander.',
-  notebook: 'Élève régulier. Genre des noms fragile.',
+  form: 'decouverte',
+  skills: ['gender'],
+  listen: [],
+  memory: { learner: ['Aime le café.'], teaching: ['Genre des noms fragile.'], threads: [] },
 };
 
 function setup(overrides: Partial<AiProvider> = {}) {
@@ -122,25 +125,29 @@ describe('reflection before writing', () => {
     const record = await generateToday(deps, (p) => phases.push(p));
     expect(phases).toEqual(['reflecting', 'writing']);
     expect(provider.planLesson).toHaveBeenCalledWith(
-      expect.objectContaining({ today: '2026-01-05', lessonsCompleted: 0, daysSinceLastLesson: null, recentLessons: [], notebook: '' }),
+      expect.objectContaining({ today: '2026-01-05', lessonsCompleted: 0, daysSinceLastLesson: null, recentLessons: [], memory: { learner: [], teaching: [], threads: [] }, journal: [], minutes: 15 }),
     );
     const [, plan] = vi.mocked(provider.generateLesson).mock.calls[0]!;
     expect(plan).toEqual({
       theme: 'Au café',
+      form: 'decouverte',
       objectives: ['Commander une boisson'],
       newPoints: ['vill ha'],
       review: ['en / ett : raté 2 fois'],
+      skills: ['gender'],
       difficulty: 'same',
       guidance: 'Deux exercices sur en / ett, texte libre : commander.',
     });
     expect(record.lesson.teacherNote).toBe(PLAN.assessment);
-    expect((await repo.loadSummary()).notebook).toBe(PLAN.notebook);
+    expect(record.lesson.form).toBe('decouverte');
+    expect(record.lesson.newPoints).toEqual(['vill ha']);
+    expect((await repo.loadSummary()).memory).toEqual(PLAN.memory);
   });
 
   it('gives the next reflection the detail of past lessons and its own notebook', async () => {
     const { deps, repo, provider, clock } = setup();
     await finish(deps, await generateToday(deps), { ...RIGHT, ...WRONG });
-    expect((await repo.loadSummary()).notebook).toBe(PLAN.notebook);
+    expect((await repo.loadSummary()).memory).toEqual(PLAN.memory);
 
     clock.date = new Date(2026, 0, 8, 9);
     await generateToday(deps);
@@ -150,11 +157,12 @@ describe('reflection before writing', () => {
       lessonsCompleted: 1,
       daysSinceLastLesson: 3,
       lessonsAlreadyDoneToday: 0,
-      notebook: PLAN.notebook,
-      weakPoints: [{ label: 'en / ett', count: 1 }],
+      memory: PLAN.memory,
+      forbiddenForm: 'decouverte',
+      recentForms: ['decouverte'],
     });
     expect(input.recentLessons).toHaveLength(1);
-    expect(input.recentLessons[0]).toMatchObject({ day: '2026-01-05', title: 'Leçon test', recap: 'Bilan IA', advice: ['Relis.'] });
+    expect(input.recentLessons[0]).toMatchObject({ day: '2026-01-05', title: 'Leçon test', recap: 'Bilan IA', form: 'decouverte' });
     expect(input.recentLessons[0]!.mistakes.length).toBeGreaterThan(0);
     expect(input.recentLessons[0]!.shape).toEqual(['note', 'multiple_choice', 'fill_blank', 'word_order', 'matching']);
     expect(input.recentLessons[0]!.mistakes[0]).toEqual(
@@ -196,7 +204,7 @@ describe('reflection before writing', () => {
   it('keeps the notebook when a lesson is completed', async () => {
     const { deps, repo } = setup();
     await finish(deps, await generateToday(deps));
-    expect(await repo.loadSummary()).toMatchObject({ lessonsCompleted: 1, notebook: PLAN.notebook });
+    expect(await repo.loadSummary()).toMatchObject({ lessonsCompleted: 1, memory: PLAN.memory });
   });
 });
 
@@ -225,7 +233,7 @@ describe('buildReflectionInput', () => {
     });
   });
 
-  it('ignores unfinished lessons, keeps the six most recent, and adds test results', () => {
+  it('ignores unfinished lessons, rereads the three most recent, keeps a line on the others, and adds test results', () => {
     const lessons = Array.from({ length: 8 }, (_, i) => {
       const record = finishedRecord(RIGHT, `2026-01-0${i + 1}`);
       const lesson = { ...record.lesson, createdAt: `2026-01-0${i + 1}T08:00:00.000Z` };
@@ -236,7 +244,9 @@ describe('buildReflectionInput', () => {
       tests: [{ date: '2026-01-02T10:00:00.000Z', level: 'A2' as const, justification: 'ok', source: 'ai' as const, score: { correct: 8, total: 12 }, skills: { grammar: 'A2' as const, vocabulary: 'B1' as const, reading: 'A2' as const, writing: 'A1' as const } }],
     };
     const input = buildReflectionInput({ ...DEFAULT_SETTINGS, interests: ' ski ' }, EMPTY_SUMMARY, profile, lessons.reverse(), '2026-01-10');
-    expect(input.recentLessons.map((l) => l.day)).toEqual(['2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07']);
+    expect(input.recentLessons.map((l) => l.day)).toEqual(['2026-01-05', '2026-01-06', '2026-01-07']);
+    expect(input.journal).toHaveLength(4);
+    expect(input.journal[0]).toMatch(/^01-01 · /);
     expect(input.daysSinceLastLesson).toBe(3);
     expect(input.interests).toBe('ski');
     expect(input.skillLevels).toEqual({ grammar: 'A2', vocabulary: 'B1', reading: 'A2', writing: 'A1' });
@@ -245,12 +255,16 @@ describe('buildReflectionInput', () => {
 });
 
 describe('parsePlan', () => {
-  it('cleans a plan and hides the notebook from the writer', () => {
-    const plan = parsePlan({ ...PLAN, difficulty: 'impossible', objectives: ['a', '', 3, 'b'], notebook: 'x'.repeat(5000) });
+  it('cleans a plan and keeps the memory from the writer', () => {
+    const plan = parsePlan({ ...PLAN, difficulty: 'impossible', objectives: ['a', '', 3, 'b'], form: 'inconnue', memory: { learner: Array.from({ length: 80 }, (_, i) => `fait ${i} ${'x'.repeat(400)}`) } }, { learner: [], teaching: ['avant'], threads: [] });
     expect(plan.difficulty).toBe('same');
     expect(plan.objectives).toEqual(['a', 'b']);
-    expect(plan.notebook).toHaveLength(2500);
-    expect(planForWriter(plan)).not.toHaveProperty('notebook');
+    expect(plan.form).toBeUndefined();
+    expect(plan.memory.learner).toHaveLength(30);
+    expect(plan.memory.learner[0]!.length).toBeLessThanOrEqual(240);
+    // A part the tutor left out keeps what it held.
+    expect(plan.memory.teaching).toEqual(['avant']);
+    expect(planForWriter(plan)).not.toHaveProperty('memory');
     expect(planForWriter(plan)).not.toHaveProperty('assessment');
   });
 
@@ -475,5 +489,82 @@ describe('the AI service', () => {
     const back = switchService({ ...deepseek, apiKey: 'sk-ds' }, 'claude');
     expect(back).toMatchObject({ provider: 'claude', apiKey: 'sk-ant-1' });
     expect(switchService(back, 'deepseek').apiKey).toBe('sk-ds');
+  });
+});
+
+describe('the skill book and the memory across lessons', () => {
+  const TAGGED = () => {
+    const raw = structuredClone(RAW_LESSON) as { exercises: Record<string, unknown>[] };
+    raw.exercises[1]!.skills = ['gender'];
+    raw.exercises[2]!.skills = ['definite', 'not-a-rule'];
+    return raw;
+  };
+
+  it('files a finished lesson rule by rule, and names what was broken', async () => {
+    const { deps, repo } = setup({ generateLesson: vi.fn().mockImplementation(async () => TAGGED()) });
+    const record = await generateToday(deps);
+    const [, quiz, blank] = record.lesson.exercises;
+    expect(quiz!.skills).toEqual(['gender']);
+    const done = await finish(deps, record, { ...RIGHT, [blank!.id]: { type: 'fill_blank', text: 'faux' } });
+    expect(done.recap).toMatchObject({ skills: ['definite'], weakPoints: ['Forme définie du nom (-en, -et, -na)'] });
+    const summary = await repo.loadSummary();
+    expect(summary.skills).toMatchObject({ gender: { ok: [1, 0, 0], run: 1 }, definite: { ko: [0, 1, 0], run: 0 } });
+    expect(summary.weakPoints).toEqual([expect.objectContaining({ label: 'Forme définie du nom (-en, -et, -na)', count: 1 })]);
+  });
+
+  it('gives the tutor the skill book, the words to bring back and the forbidden form', async () => {
+    const { deps, repo, provider, clock } = setup({ generateLesson: vi.fn().mockImplementation(async () => TAGGED()) });
+    const record = await generateToday(deps);
+    await finish(deps, record, { ...RIGHT, [record.lesson.exercises[2]!.id]: { type: 'fill_blank', text: 'faux' } });
+    await repo.saveCards([{ target: 'en katt', native: 'un chat', level: 1, lapses: 3, source: 'lesson', last: '2026-01-01' }]);
+    clock.date = new Date(2026, 0, 8, 9);
+    await generateToday(deps);
+    const input = vi.mocked(provider.planLesson).mock.calls.at(-1)![0];
+    expect(input.skills.map((s) => [s.id, s.status, s.next])).toEqual([['definite', 'fragile', 'guided'], ['gender', 'recognised', 'guided']]);
+    expect(input.unmetSkills).toContain('v2 : Verbe en deuxième position (V2)');
+    expect(input.vocabulary).toMatchObject({ reuse: ['en katt (un chat)'], hard: ['en katt'] });
+    expect(input.forbiddenForm).toBe('decouverte');
+    // The same form again: the tutor is asked once more, then its plan is taken.
+    expect(provider.planLesson).toHaveBeenCalledTimes(3);
+    const [context] = vi.mocked(provider.generateLesson).mock.calls.at(-1)!;
+    expect(context.reuseWords).toEqual(['en katt (un chat)']);
+    expect(context.skills).toContain('gender : Genre des noms : en ou ett');
+  });
+
+  it('starts the skill book from the earlier error notebook, under the names of the rules', async () => {
+    const { deps, repo } = setup();
+    const old = finishedRecord(RIGHT, '2026-01-02');
+    await repo.saveLesson({ ...old, recap: { source: 'ai', summary: 's', mistakes: [], advice: [], weakPoints: ['articles en / ett', 'autre chose'] } });
+    await repo.saveSummary({ ...(await repo.loadSummary()), weakPoints: [{ label: 'articles en / ett', count: 2, lastSeen: '2026-01-02' }, { label: 'accord genre en / ett', count: 1, lastSeen: '2026-01-01' }, { label: 'autre chose', count: 1, lastSeen: '2026-01-01' }], notebook: 'Élève sérieux.\nAime l’escalade.' });
+    await generateToday(deps);
+    const summary = await repo.loadSummary();
+    expect(summary.weakPoints).toEqual([{ label: 'Genre des noms : en ou ett', count: 3, lastSeen: '2026-01-02' }, { label: 'autre chose', count: 1, lastSeen: '2026-01-01' }]);
+    expect(summary.skills!.gender).toMatchObject({ ko: [0, 3, 0] });
+    expect((await repo.loadLesson('2026-01-02'))!.recap!.weakPoints).toEqual(['Genre des noms : en ou ett', 'autre chose']);
+  });
+
+  it('starts the memory from the earlier notebook, and stays small however many lessons were done', async () => {
+    const { deps, repo, provider, clock } = setup();
+    await repo.saveSummary({ ...(await repo.loadSummary()), notebook: 'Élève sérieux.\nAime l’escalade.' });
+    await generateToday(deps);
+    expect(vi.mocked(provider.planLesson).mock.calls[0]![0].memory.teaching).toEqual(['Élève sérieux.', 'Aime l’escalade.']);
+
+    const sizes: number[] = [];
+    for (const count of [10, 120]) {
+      const lessons = Array.from({ length: count }, (_, i) => {
+        const day = new Date(2025, 0, 1 + i).toISOString().slice(0, 10);
+        const record = finishedRecord({ ...RIGHT, ...WRONG }, day);
+        return { ...record, status: 'completed' as const, lesson: { ...record.lesson, createdAt: `${day}T08:00:00.000Z`, form: 'atelier' } };
+      });
+      for (const lesson of lessons) await repo.saveLesson(lesson);
+      clock.date = new Date(2026, 5, 1 + count, 9);
+      await generateToday(deps);
+      const input = vi.mocked(provider.planLesson).mock.calls.at(-1)![0];
+      expect(input.recentLessons).toHaveLength(3);
+      expect(input.journal.length).toBeLessThanOrEqual(40);
+      sizes.push(JSON.stringify(input).length);
+    }
+    // Twelve times the lessons: the journal is capped, the rest does not grow.
+    expect(sizes[1]! - sizes[0]!).toBeLessThan(4000);
   });
 });

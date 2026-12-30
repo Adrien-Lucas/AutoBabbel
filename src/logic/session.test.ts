@@ -65,7 +65,7 @@ describe('generateToday', () => {
     expect(record.lesson.exercises).toHaveLength(5);
     expect(await repo.loadLesson('2026-01-05')).toEqual(record);
     expect(provider.generateLesson).toHaveBeenCalledWith(
-      expect.objectContaining({ level: 'A1', exerciseCount: 10, lessonsCompleted: 0 }),
+      expect.objectContaining({ level: 'A1', minutes: 15, lessonsCompleted: 0 }),
     );
   });
 
@@ -91,7 +91,7 @@ describe('generateToday', () => {
     const record = await generateToday(deps);
     expect(record.lesson.level).toBe('B2');
     expect(provider.generateLesson).toHaveBeenCalledWith(
-      expect.objectContaining({ level: 'B2', exerciseCount: 6, interests: 'ski' }),
+      expect.objectContaining({ level: 'B2', minutes: 8, interests: 'ski' }),
     );
   });
 

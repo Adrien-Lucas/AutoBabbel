@@ -308,7 +308,6 @@ describe('the next day', () => {
         lessonsCompleted: 1,
         coveredTopics: ['salutations', 'articles'],
         knownVocabulary: ['hej', 'tack'],
-        weakPoints: ['accents'],
       }),
       undefined,
       expect.any(Function),

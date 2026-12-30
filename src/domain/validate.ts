@@ -26,6 +26,9 @@ function pairs(v: unknown): WordPair[] {
     .filter((p) => p.target !== '' && p.native !== '');
 }
 
+/** Ids of the rules an exercise works on. Which ones exist is checked where they are used. */
+const tags = (v: unknown): string[] => [...new Set(strings(v).filter((s) => /^[a-z0-9-]{2,40}$/.test(s)))].slice(0, 3);
+
 function unique(items: string[]): boolean {
   return new Set(items.map(normalize)).size === items.length;
 }
@@ -55,6 +58,7 @@ export function parseExercise(
       audio,
       translation: str(raw.translation) || undefined,
       explanation: str(raw.explanation) || undefined,
+      ...(tags(raw.skills).length > 0 ? { skills: tags(raw.skills) } : {}),
     };
   }
   const bulletin = str(raw.news);
@@ -63,7 +67,9 @@ export function parseExercise(
   const draft = parseSilent(raw);
   // A note is read, not listened to. One sound per exercise: a recording comes before a bulletin.
   if (!draft || draft.type === 'note') return draft;
-  return audio ? { ...draft, audio } : news ? { ...draft, news } : draft;
+  const tagged = tags(raw.skills);
+  const withTags = tagged.length > 0 ? { ...draft, skills: tagged } : draft;
+  return audio ? { ...withTags, audio } : news ? { ...withTags, news } : withTags;
 }
 
 function parseSilent(raw: Obj): Draft | null {

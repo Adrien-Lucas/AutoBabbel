@@ -122,9 +122,22 @@ describe('parseGrade', () => {
   it('a correct grade needs neither correction nor comment', () => {
     expect(parseGrade({ verdict: 'correct' })).toEqual({ verdict: 'correct', correct: true, corrected: undefined, comments: [] });
   });
-  it('caps the comments', () => {
-    const comments = Array.from({ length: 12 }, (_, i) => `c${i}`);
-    expect(parseGrade({ verdict: 'wrong', corrected: 'x', comments }).comments).toHaveLength(6);
+  it('reads each mistake with its rule, and turns it into a comment', () => {
+    const faults = [
+      { quote: 'en råd', fix: 'ett råd', rule: 'Råd est neutre.', hint: 'Regarde le genre.', skill: 'gender' },
+      { quote: 'same', fix: 'same', rule: 'rien à corriger', hint: '', skill: '' },
+      { quote: '', fix: 'x', rule: '', hint: '', skill: '' },
+    ];
+    const grade = parseGrade({ verdict: 'partial', corrected: 'Jag vill ha ett råd.', comments: [], faults, scores: { message: 4, grammar: 9, vocabulary: -1 } });
+    expect(grade.faults).toEqual([{ quote: 'en råd', fix: 'ett råd', rule: 'Råd est neutre.', hint: 'Regarde le genre.', skill: 'gender' }]);
+    expect(grade.comments).toEqual(['« en råd » → « ett råd » : Råd est neutre.']);
+    expect(grade.scores).toEqual({ message: 4, grammar: 5, vocabulary: 0 });
+  });
+  it('keeps no marks for an answer that is not a text, and caps the mistakes', () => {
+    const faults = Array.from({ length: 30 }, (_, i) => ({ quote: `a${i}`, fix: `b${i}`, rule: 'r', hint: '', skill: '' }));
+    const grade = parseGrade({ verdict: 'wrong', corrected: 'x', comments: [], faults, scores: { message: 0, grammar: 0, vocabulary: 0 } });
+    expect(grade.scores).toBeUndefined();
+    expect(grade.faults).toHaveLength(15);
   });
   it.each([
     ['null', null],

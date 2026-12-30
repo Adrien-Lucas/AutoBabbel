@@ -40,7 +40,7 @@ test.skipIf(!key)('lesson, correction and recap against the real API', async () 
   const dossier = buildReflectionInput(settings, EMPTY_SUMMARY, EMPTY_PROFILE, [], '2026-01-05');
   const plan = parsePlan(await call('reflection', () => provider.planLesson(dossier)));
   console.log(`  note: ${plan.assessment}`);
-  console.log(`  theme: ${plan.theme}; notebook: ${plan.notebook.length} characters`);
+  console.log(`  theme: ${plan.theme}; form: ${plan.form}; memory: ${plan.memory.learner.length + plan.memory.teaching.length + plan.memory.threads.length} lines`);
   const raw = (await call('lesson', () => provider.generateLesson(context, planForWriter(plan)))) as { exercises?: unknown[] };
   const { lesson } = parseLesson(raw, { day: '2026-01-05', level: settings.level, createdAt: new Date().toISOString() });
   const types = lesson.exercises.map((e) => e.type);
