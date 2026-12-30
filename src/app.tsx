@@ -28,7 +28,6 @@ import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
 import { Player } from './ui/Player';
-import { TestResultScreen } from './ui/TestResult';
 import { continueTest, gradeTestAnswer, startTest } from './logic/placement';
 import {
   EMPTY_PROFILE,
@@ -112,6 +111,11 @@ export function App({ deps }: { deps: Deps }) {
     setPicking(true);
     void import('./ui/LanguageSheet').then((m) => setLanguagePicker(() => m.LanguagePicker));
   };
+  // Seen once in a while: loaded when a test ends.
+  const [TestResultScreen, setTestResultScreen] = useState<typeof import('./ui/TestResult').TestResultScreen | null>(null);
+  useEffect(() => {
+    if (screen.name === 'test-result' && !TestResultScreen) void import('./ui/TestResult').then((m) => setTestResultScreen(() => m.TestResultScreen));
+  }, [screen.name]);
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
   const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
   const [RecapScreen, setRecapScreen] = useState<Awaited<ReturnType<typeof loadRecapScreen>> | null>(null);
@@ -689,7 +693,7 @@ export function App({ deps }: { deps: Deps }) {
           </div>
         ))}
 
-      {screen.name === 'test-result' && (
+      {screen.name === 'test-result' && TestResultScreen && (
         <TestResultScreen result={screen.result} onClose={() => setScreen({ name: 'home' })} />
       )}
 

@@ -306,7 +306,9 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   // Both calls were offered real recordings with their transcript, short ones at A1.
   const offered = JSON.parse(String(plans[0]!.body.messages[0].content).split('Dossier (JSON) :')[1]!.split('\n\nCe que contient')[0]!).audioClips;
   expect(offered.length).toBe(16);
-  expect(offered.every((c: { text: string }) => c.text.split(' ').length <= 9)).toBe(true);
+  // A beginner is offered the easiest sentences there are, by their rated level and not by their length.
+  expect(offered.every((c: { level: string }) => ['A1', 'A2', 'B1'].includes(c.level))).toBe(true);
+  expect(offered.filter((c: { level: string }) => c.level !== 'B1').length).toBeGreaterThanOrEqual(12);
   const written: string = calls[0]!.body.messages[0].content;
   expect(written).toContain(`"id": "${offered[0].id}"`);
   expect(written).toContain('"dictation"');
