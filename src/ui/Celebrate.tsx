@@ -1,10 +1,11 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'preact/hooks';
 import type { Reward } from '../domain/reward';
 import { isMilestone } from '../domain/streak';
 import { Confetti } from './Confetti';
 import { Icon } from './Icon';
 import { RewardCard } from './Reward';
-import { reviewLabel, type ReviewOffer } from './reviewOffer';
+import type { ReviewOffer } from './reviewOffer';
 import { playSound } from './sounds';
 import type { Revealed } from '../logic/words';
 import { Touchable } from './WordSheet';
@@ -21,7 +22,7 @@ export function StreakIntro({ streak, onContinue }: { streak: number; onContinue
   const milestone = isMilestone(streak);
 
   return (
-    <div class="celebrate" role="dialog" aria-label="Ta série">
+    <div class="celebrate" role="dialog" aria-label={t('Ta série')}>
       {landed && <Confetti pieces={milestone ? 110 : 45} />}
       <div class={`big-flame ${landed ? 'lit' : ''}`}>
         <i class="halo" />
@@ -29,13 +30,13 @@ export function StreakIntro({ streak, onContinue }: { streak: number; onContinue
       </div>
       <p class="streak-count" data-testid="streak-intro-count" aria-live="polite">
         <b key={shown}>{shown}</b>
-        <span>jour{streak > 1 ? 's' : ''} de suite</span>
+        <span>{streak > 1 ? t('jours de suite') : t('jour de suite')}</span>
       </p>
       <p class="celebrate-line">
-        {milestone ? `Palier atteint : ${streak} jours !` : streak === 1 ? 'Ta série commence aujourd’hui.' : 'Ta série continue. Bien joué !'}
+        {milestone ? t('Palier atteint : {n} jours !', { n: streak }) : streak === 1 ? t('Ta série commence aujourd’hui.') : t('Ta série continue. Bien joué !')}
       </p>
       <button type="button" class="btn" onClick={onContinue}>
-        Voir mon bilan
+        {t('Voir mon bilan')}
       </button>
     </div>
   );
@@ -72,35 +73,35 @@ export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxPr
       setStep('open');
       if (sound) playSound('done');
     } catch (e) {
-      setError(e instanceof Error && e.name === 'AiError' ? e.message : 'La récompense n’a pas pu être écrite.');
+      setError(e instanceof Error && e.name === 'AiError' ? e.message : t('La récompense n’a pas pu être écrite.'));
       setStep('failed');
     }
   };
 
   return (
-    <div class="celebrate unbox" role="dialog" aria-label="Ta récompense">
+    <div class="celebrate unbox" role="dialog" aria-label={t('Ta récompense')}>
       {step === 'open' && <Confetti pieces={isMilestone(streak) ? 120 : 70} />}
       {step !== 'open' && (
         <>
-          <p class="celebrate-line">{streak > 0 ? `Série de ${streak} jour${streak > 1 ? 's' : ''} : voici ton cadeau.` : 'Leçon bonus : voici ton cadeau.'}</p>
-          <button type="button" class={`present ${step}`} aria-label="Ouvrir le cadeau" disabled={step === 'opening'} onClick={() => void open()}>
+          <p class="celebrate-line">{streak > 1 ? t('Série de {n} jours : voici ton cadeau.', { n: streak }) : streak > 0 ? t('Série de {n} jour : voici ton cadeau.', { n: streak }) : t('Leçon bonus : voici ton cadeau.')}</p>
+          <button type="button" class={`present ${step}`} aria-label={t('Ouvrir le cadeau')} disabled={step === 'opening'} onClick={() => void open()}>
             <i class="glow" />
             <i class="lid" />
             <i class="box" />
             <i class="ribbon" />
           </button>
-          {step === 'closed' && <p class="muted">Touche le cadeau pour l’ouvrir.</p>}
-          {step === 'opening' && <p class="muted" role="status">Ça s’ouvre…</p>}
+          {step === 'closed' && <p class="muted">{t('Touche le cadeau pour l’ouvrir.')}</p>}
+          {step === 'opening' && <p class="muted" role="status">{t('Ça s’ouvre…')}</p>}
           {step === 'failed' && (
             <>
               <p class="banner error" role="alert">
-                {error} Elle t’attend sur l’écran d’accueil.
+                {error} {t('Elle t’attend sur l’écran d’accueil.')}
               </p>
               <button type="button" class="btn" onClick={() => void open()}>
-                Réessayer
+                {t('Réessayer')}
               </button>
               <button type="button" class="btn ghost" onClick={onDone}>
-                Plus tard
+                {t('Plus tard')}
               </button>
             </>
           )}
@@ -112,11 +113,11 @@ export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxPr
             <RewardCard reward={reward} />
           </Touchable>
           <button type="button" class="btn green" onClick={onDone}>
-            Ajouter à ma collection
+            {t('Ajouter à ma collection')}
           </button>
           {review && (
             <button type="button" class="btn ghost" data-testid="review-invite" onClick={review.start}>
-              Ajouter, puis {reviewLabel(review.count).toLowerCase()}
+              {review.count > 1 ? t('Ajouter, puis réviser {n} mots', { n: review.count }) : t('Ajouter, puis réviser 1 mot')}
             </button>
           )}
         </>

@@ -3,6 +3,8 @@
  * the phone leaves the learner's file there, and picks up the lesson a
  * scheduled job wrote from it. Reached with a token the learner creates.
  */
+import { t } from '../i18n';
+
 export interface Remote {
   /** Stores the learner's file. */
   upload(text: string): Promise<void>;
@@ -39,9 +41,9 @@ function utf8ToBase64(text: string): string {
 }
 
 function explain(status: number): string {
-  if (status === 401) return 'GitHub refuse le jeton : il est faux ou expiré.';
-  if (status === 403 || status === 404) return 'Le jeton n’a pas accès au dépôt : il lui faut la permission « Contents » en lecture et écriture sur ce dépôt.';
-  return `GitHub a répondu une erreur (${status}).`;
+  if (status === 401) return t('GitHub refuse le jeton : il est faux ou expiré.');
+  if (status === 403 || status === 404) return t('Le jeton n’a pas accès au dépôt : il lui faut la permission « Contents » en lecture et écriture sur ce dépôt.');
+  return t('GitHub a répondu une erreur ({status}).', { status });
 }
 
 export function githubRemote(token: string, repo: string, request: typeof fetch = fetch): Remote {
@@ -51,7 +53,7 @@ export function githubRemote(token: string, repo: string, request: typeof fetch 
     try {
       return await request(input, { ...init, cache: 'no-store' });
     } catch {
-      throw new RemoteError('GitHub est injoignable. Vérifie ta connexion.');
+      throw new RemoteError(t('GitHub est injoignable. Vérifie ta connexion.'));
     }
   };
   const put = async (path: string, text: string, message: string) => {

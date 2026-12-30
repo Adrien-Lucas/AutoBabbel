@@ -1,13 +1,14 @@
+import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
-import { PACKS, target } from '../lang/packs';
+import { PACKS } from '../lang/packs';
 import type { MoreLink } from './reward';
 
 /** The name of the site a link searches, for the language being learned. */
 export function siteLabel(site: string): string {
   if (site === 'youtube') return 'YouTube';
-  if (site === 'wikipedia') return `Wikipédia en ${target().name}`;
+  if (site === 'wikipedia') return t('Wikipédia en {langue}', { langue: learned() });
   const own = Object.values(PACKS).flatMap((p) => p.sites).find((s) => s.id === site);
-  return own ? own.label : 'Recherche web';
+  return own ? own.label : t('Recherche web');
 }
 
 /** The address of a search on the site: the AI names what to look for, never an address it could get wrong. */

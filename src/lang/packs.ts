@@ -29,7 +29,7 @@ export interface Pack {
   /** Sites a milestone reading may point to, besides YouTube, Wikipedia and a web search. */
   sites: { id: string; label: string; search: string }[];
   /** The news bulletin lessons may work on, when there is one. */
-  news?: { program: string; describe: string; credit: string };
+  news?: { program: string; describe: string };
   /** True when recordings of sentences exist for listening exercises. */
   clips: boolean;
 }
@@ -54,7 +54,6 @@ export const PACKS: Record<Lang, Pack> = {
     news: {
       program: 'Klartext',
       describe: '« Klartext » de Sveriges Radio (cinq minutes d\'actualité en suédois simple, dit posément)',
-      credit: 'Klartext, Sveriges Radio (sverigesradio.se). KB-Whisper, KBLab.',
     },
     clips: true,
   },
@@ -71,7 +70,11 @@ export const PACKS: Record<Lang, Pack> = {
     weakExamples: '"present perfect / prétérit", "prépositions in / on / at"',
     wordsHeading: 'Words to remember',
     sites: [{ id: 'bbc', label: 'BBC', search: 'https://www.bbc.co.uk/search?q=' }],
-    clips: false,
+    news: {
+      program: 'Simple English News Daily',
+      describe: '« Simple English News Daily » (sept minutes d\'actualité mondiale en anglais simple, dit posément)',
+    },
+    clips: true,
   },
   fr: {
     code: 'fr',
@@ -86,7 +89,11 @@ export const PACKS: Record<Lang, Pack> = {
     weakExamples: '"accord du participe passé", "genre des noms"',
     wordsHeading: 'Mots à retenir',
     sites: [{ id: 'arte', label: 'Arte', search: 'https://www.arte.tv/fr/search/?q=' }],
-    clips: false,
+    news: {
+      program: 'Journal en français facile',
+      describe: '« Journal en français facile » de RFI (dix minutes d\'actualité en français simple, dit posément)',
+    },
+    clips: true,
   },
 };
 

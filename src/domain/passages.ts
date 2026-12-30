@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Exercise, TranscriptSegment } from './types';
 
 /** A stretch of a recording that can be played on its own, in seconds. */
@@ -14,7 +15,7 @@ export function clock(seconds: number): string {
 }
 
 const TIME = String.raw`(\d{1,2}):([0-5]\d)`;
-const RANGE = new RegExp(String.raw`${TIME}\s*(?:à|et|jusqu['’]à|-|–|—|→)\s*${TIME}`, 'g');
+const RANGE = new RegExp(String.raw`${TIME}\s*(?:à|et|jusqu['’]à|to|and|until|till|och|-|–|—|→)\s*${TIME}`, 'g');
 const SINGLE = new RegExp(TIME, 'g');
 
 /** The text the learner reads before answering: the only place passages are looked for. */
@@ -24,7 +25,7 @@ export function instructionsOf(exercise: Exercise): string {
 }
 
 /**
- * The passages an instruction points to: « de 0:56 à 3:20 » is that range,
+ * The passages an instruction points to: « de 0:56 à 3:20 » (or « from 0:56 to 3:20 », « från 0:56 till 3:20 ») is that range,
  * « vers 2:36 » the sentence said at that moment (or a few seconds around it
  * when the recording has no sentence times).
  */
@@ -45,12 +46,12 @@ export function passagesIn(text: string, total: number, sentences: readonly Pass
     const at = Number(match[1]) * 60 + Number(match[2]);
     if (at > total) continue;
     const i = sentences.findIndex((s) => at >= s.from && at < s.to);
-    if (i < 0) add(at - 4, at + 12, `Vers ${clock(at)}`);
+    if (i < 0) add(at - 4, at + 12, t('Vers {heure}', { heure: clock(at) }));
     else {
       // The time given is approximate: take the sentence and enough of what follows to make eight seconds.
       let j = i;
       while (sentences[j]!.to - sentences[i]!.from < 8 && j + 1 < sentences.length) j++;
-      add(Math.max(sentences[i]!.from, at - 6), sentences[j]!.to, `Vers ${clock(at)}`);
+      add(Math.max(sentences[i]!.from, at - 6), sentences[j]!.to, t('Vers {heure}', { heure: clock(at) }));
     }
   }
   return found.sort((a, b) => a.from - b.from || a.to - b.to);

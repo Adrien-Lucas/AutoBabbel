@@ -3,6 +3,7 @@ import { dayKey } from '../domain/day';
 import { dossierFingerprint } from '../storage/dossier';
 import { adoptPrepared, parsePrepared } from './prepare';
 import type { Deps } from './session';
+import { t } from '../i18n';
 
 const SENT = 'autobabbel:dossier-sent';
 const SEEN = 'autobabbel:prepared-seen';
@@ -61,10 +62,10 @@ export async function sendDossier(deps: Deps, force = false): Promise<boolean> {
     if (!force && read(SENT) === fingerprint) return false;
     await remote.upload(JSON.stringify(dossier));
     write(SENT, fingerprint);
-    report(deps, true, 'Dossier envoyé.');
+    report(deps, true, t('Dossier envoyé.'));
     return true;
   } catch (error) {
-    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : 'L’envoi du dossier a échoué.');
+    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : t('L’envoi du dossier a échoué.'));
     return false;
   }
 }
@@ -83,7 +84,7 @@ export async function fetchPrepared(deps: Deps): Promise<boolean> {
     if (taken) deps.warm?.(prepared.record.lesson.exercises.flatMap((e) => ('audio' in e && e.audio ? [e.audio.id] : [])));
     return taken;
   } catch (error) {
-    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : 'La leçon préparée n’a pas pu être lue.');
+    report(deps, false, error instanceof Error && error.name === 'RemoteError' ? error.message : t('La leçon préparée n’a pas pu être lue.'));
     return false;
   }
 }
@@ -118,13 +119,13 @@ export async function sendBackup(deps: Deps, force = false): Promise<boolean> {
 /** The backup stored in the repository. Throws a message for the learner when there is none or it cannot be read. */
 export async function fetchBackup(deps: Deps): Promise<Backup> {
   const remote = deps.remote?.(await deps.repo.loadSettings());
-  if (!remote) throw new BackupError('Ajoute d’abord ton jeton GitHub ci-dessus.');
+  if (!remote) throw new BackupError(t('Ajoute d’abord ton jeton GitHub ci-dessus.'));
   let text: string | undefined;
   try {
     text = await remote.downloadBackup();
   } catch (error) {
-    throw new BackupError(error instanceof Error && error.name === 'RemoteError' ? error.message : 'La sauvegarde n’a pas pu être lue.');
+    throw new BackupError(error instanceof Error && error.name === 'RemoteError' ? error.message : t('La sauvegarde n’a pas pu être lue.'));
   }
-  if (text === undefined) throw new BackupError('Aucune sauvegarde sur GitHub pour l’instant.');
+  if (text === undefined) throw new BackupError(t('Aucune sauvegarde sur GitHub pour l’instant.'));
   return parseBackup(text);
 }

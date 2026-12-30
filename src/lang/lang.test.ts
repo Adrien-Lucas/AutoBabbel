@@ -86,3 +86,11 @@ describe('the app’s texts', () => {
     expect(locale()).toBe('en-GB');
   });
 });
+
+describe('listening passages named in another language', () => {
+  it('are found whatever the words around the times', async () => {
+    const { passagesIn } = await import('../domain/passages');
+    expect(passagesIn('Listen from 0:56 to 1:20, then around 2:36.', 300).map((p) => [p.from, p.to])).toEqual([[56, 80], [152, 168]]);
+    expect(passagesIn('Lyssna från 0:10 till 0:30.', 300).map((p) => [p.from, p.to])).toEqual([[10, 30]]);
+  });
+});

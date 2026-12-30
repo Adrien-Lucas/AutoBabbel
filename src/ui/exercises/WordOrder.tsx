@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import { useMemo, useState } from 'preact/hooks';
 import { shuffle } from '../../domain/shuffle';
@@ -35,7 +36,7 @@ export function WordOrderView({ exercise, result, onDraft }: ExerciseProps<WordO
     <>
       <h2 class="prompt">{exercise.prompt}</h2>
       <p class="source">{exercise.source}</p>
-      <div class={`answer-line ${state}`} aria-label="Ta phrase" data-testid="answer-line" lang={langs().target}>
+      <div class={`answer-line ${state}`} aria-label={t('Ta phrase')} data-testid="answer-line" lang={langs().target}>
         {picked.map((i) => (
           <button
             key={i}
@@ -48,7 +49,7 @@ export function WordOrderView({ exercise, result, onDraft }: ExerciseProps<WordO
           </button>
         ))}
       </div>
-      <div class="bank" aria-label="Mots disponibles" data-testid="bank" lang={langs().target}>
+      <div class="bank" aria-label={t('Mots disponibles')} data-testid="bank" lang={langs().target}>
         {bank.map((word, i) => {
           const used = picked.includes(i);
           return (

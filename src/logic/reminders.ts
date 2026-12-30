@@ -1,5 +1,7 @@
 import type { Settings } from '../domain/types';
 import type { Repo } from '../storage/repo';
+import { learned, t } from '../i18n';
+import { langs } from '../lang/langs';
 
 /** What this device needs to receive pushes, and what the sender needs to reach it. Never part of a backup. */
 export interface PushState {
@@ -50,16 +52,16 @@ export function remindersSupported(): boolean {
 
 async function registration(): Promise<ServiceWorkerRegistration> {
   const reg = await navigator.serviceWorker.getRegistration();
-  if (!reg) throw new ReminderError('L’app n’est pas encore prête hors ligne. Recharge la page puis réessaie.');
+  if (!reg) throw new ReminderError(t('L’app n’est pas encore prête hors ligne. Recharge la page puis réessaie.'));
   return reg;
 }
 
 /** Asks for permission and subscribes this device to pushes. */
 export async function enableReminder(repo: Repo): Promise<PushState> {
-  if (!remindersSupported()) throw new ReminderError('Ce navigateur ne sait pas recevoir de notifications pour cette app.');
+  if (!remindersSupported()) throw new ReminderError(t('Ce navigateur ne sait pas recevoir de notifications pour cette app.'));
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
-    throw new ReminderError('Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur, puis réessaie.');
+    throw new ReminderError(t('Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur, puis réessaie.'));
   }
   const reg = await registration();
   const keys = await generateVapidKeys();
@@ -71,7 +73,11 @@ export async function enableReminder(repo: Repo): Promise<PushState> {
     await repo.savePush(state);
     return state;
   } catch (cause) {
-    throw new ReminderError(`L’abonnement aux notifications a échoué${cause instanceof Error && cause.message ? ` : ${cause.message}` : '.'}`);
+    throw new ReminderError(
+      cause instanceof Error && cause.message
+        ? t('L’abonnement aux notifications a échoué : {cause}', { cause: cause.message })
+        : t('L’abonnement aux notifications a échoué.'),
+    );
   }
 }
 
@@ -96,13 +102,19 @@ export async function reminderAlive(push: PushState): Promise<boolean> {
   }
 }
 
+/** The title of the reminder: « C’est l’heure du suédois ! », « C’est l’heure de l’anglais ! ». */
+export function reminderTitle(): string {
+  const langue = learned();
+  return /^[aeiouyh]/i.test(langue) ? t('C’est l’heure de l’{langue} !', { langue }) : t('C’est l’heure du {langue} !', { langue });
+}
+
 /** Shows a notification from the device itself, to check they are displayed. */
 export async function testNotification(): Promise<void> {
   const reg = await registration();
-  await reg.showNotification('C’est l’heure du suédois !', {
-    body: 'Voici à quoi ressemblera ton rappel.',
+  await reg.showNotification(reminderTitle(), {
+    body: t('Voici à quoi ressemblera ton rappel.'),
     icon: './icon-192.png',
     tag: 'lesson-reminder',
-    lang: 'fr',
+    lang: langs().native,
   });
 }

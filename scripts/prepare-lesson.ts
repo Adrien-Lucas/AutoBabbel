@@ -55,7 +55,7 @@ async function main(): Promise<number> {
     provider: new ClaudeProvider(key, trial ? { model: trial, onUsage: (u) => usage.push(u) } : { model: modelId((dossier.data.settings as { model?: unknown } | undefined)?.model) }),
     force: trial !== '',
     now: () => new Date(),
-    clips: async () => (readJson('public/audio/index.json') as Clip[] | null) ?? [],
+    clips: async () => (readJson('public/audio/sv/index.json') as Clip[] | null) ?? [],
     news: fetchNews,
     onWritten: (chars) => (streamed = chars),
     transcript: async (id) => (/^sr-\d+$/.test(id) ? readJson(`public/news/${id}.json`) : null),

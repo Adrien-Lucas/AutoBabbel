@@ -1,17 +1,27 @@
+import { t } from '../i18n';
 import { target } from '../lang/packs';
 import type { Cefr } from './types';
 
 export const REWARD_KINDS = ['fact', 'history', 'idiom', 'culture', 'proverb', 'word'] as const;
 export type RewardKind = (typeof REWARD_KINDS)[number];
 
-export const KIND_LABEL: Record<RewardKind, string> = {
-  fact: 'Le savais-tu ?',
-  history: 'Un peu d’histoire',
-  idiom: 'Expression',
-  culture: 'Culture',
-  proverb: 'Proverbe',
-  word: 'Un mot, une histoire',
-};
+/** What a reward of each kind is headed with, in the app's language. */
+export function kindLabel(kind: RewardKind): string {
+  switch (kind) {
+    case 'fact':
+      return t('Le savais-tu ?');
+    case 'history':
+      return t('Un peu d’histoire');
+    case 'idiom':
+      return t('Expression');
+    case 'culture':
+      return t('Culture');
+    case 'proverb':
+      return t('Proverbe');
+    case 'word':
+      return t('Un mot, une histoire');
+  }
+}
 
 /** The piece unlocked by the first lesson completed on a day. */
 export interface Reward {

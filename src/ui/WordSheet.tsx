@@ -1,3 +1,4 @@
+import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
 import type { ComponentChildren } from 'preact';
 import { useBack } from '../logic/back';
@@ -66,14 +67,14 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
     try {
       setShown(await onReveal(picked.word, picked.context));
     } catch (e) {
-      setError(e instanceof Error && e.name === 'AiError' ? e.message : 'La traduction n’a pas pu être obtenue. Réessaie.');
+      setError(e instanceof Error && e.name === 'AiError' ? e.message : t('La traduction n’a pas pu être obtenue. Réessaie.'));
       setState('error');
     }
   };
 
   return (
     <div class="sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet" role="dialog" aria-label={`Le mot ${picked.word}`}>
+      <div class="sheet" role="dialog" aria-label={t('Le mot {mot}', { mot: picked.word })}>
         <p class="sheet-word" lang={langs().target}>
           {shown?.target || picked.word}
         </p>
@@ -85,25 +86,25 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
                   {shown.native}
                 </p>
                 {shown.note && <p class="small">{shown.note}</p>}
-                <p class="small muted">{shown.added ? 'Ajouté à tes révisions.' : 'Déjà dans tes révisions.'}</p>
+                <p class="small muted">{shown.added ? t('Ajouté à tes révisions.') : t('Déjà dans tes révisions.')}</p>
               </>
             ) : (
-              <p class="small">Ce n’est pas un mot suédois : rien n’a été ajouté.</p>
+              <p class="small">{t('Ce n’est pas un mot {langue} : rien n’a été ajouté.', { langue: learned() })}</p>
             )}
             <button type="button" class="btn" onClick={onClose}>
-              Continuer
+              {t('Continuer')}
             </button>
           </>
         ) : (
           <>
             <p class="small">
-              {state === 'error' ? error : 'Voir sa traduction ? Le mot sera ajouté à tes révisions.'}
+              {state === 'error' ? error : t('Voir sa traduction ? Le mot sera ajouté à tes révisions.')}
             </p>
             <button type="button" class="btn" disabled={state === 'loading'} aria-busy={state === 'loading'} onClick={reveal}>
-              {state === 'loading' ? 'Un instant…' : state === 'error' ? 'Réessayer' : 'Révéler'}
+              {state === 'loading' ? t('Un instant…') : state === 'error' ? t('Réessayer') : t('Révéler')}
             </button>
             <button type="button" class="link" onClick={onClose}>
-              Annuler
+              {t('Annuler')}
             </button>
           </>
         )}

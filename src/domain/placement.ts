@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { counts } from './types';
 import { describeExpected, describeGiven, describeQuestion } from './describe';
 import { gradedExercises, newRecord } from './progress';
@@ -15,12 +16,13 @@ import { parseExercise } from './validate';
 export const SKILLS = ['grammar', 'vocabulary', 'reading', 'writing'] as const;
 export type Skill = (typeof SKILLS)[number];
 
-export const SKILL_LABELS: Record<Skill, string> = {
-  grammar: 'Grammaire',
-  vocabulary: 'Vocabulaire',
-  reading: 'Lecture',
-  writing: 'Écriture',
-};
+/** The names of the skills in the app's language. A function: the language is known only once the app has started. */
+export const skillLabels = (): Record<Skill, string> => ({
+  grammar: t('Grammaire'),
+  vocabulary: t('Vocabulaire'),
+  reading: t('Lecture'),
+  writing: t('Écriture'),
+});
 
 export const TEST_STAGES = 3;
 export const QUESTIONS_PER_STAGE = 4;
@@ -240,7 +242,12 @@ export function localEstimate(items: TestItem[], date: string): PlacementResult 
     skills,
     source: 'local',
     score,
-    justification: `Tu as réussi ${score.correct} question${score.correct > 1 ? 's' : ''} sur ${score.total}. Le niveau ${level} est le plus élevé où la majorité de tes réponses sont justes.`,
+    justification:
+      score.correct > 1
+        ? t('Tu as réussi {n} questions sur {total}. Le niveau {niveau} est le plus élevé où la majorité de tes réponses sont justes.', { n: score.correct, total: score.total, niveau: level })
+        : score.correct === 1
+          ? t('Tu as réussi {n} question sur {total}. Le niveau {niveau} est le plus élevé où la majorité de tes réponses sont justes.', { n: score.correct, total: score.total, niveau: level })
+          : t('Tu as réussi 0 question sur {total}. Le niveau {niveau} est le plus élevé où la majorité de tes réponses sont justes.', { total: score.total, niveau: level }),
   };
 }
 

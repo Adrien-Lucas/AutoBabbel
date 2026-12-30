@@ -52,7 +52,7 @@ public class PrepareService extends Service {
             }
         } catch (Exception refused) {
             Prepare.log(this, "foreground refused: " + refused.getClass().getSimpleName());
-            Prepare.remind(this, "Ta leçon du jour t’attend.");
+            Prepare.remind(this, Prepare.text(this, "waiting", "Ta leçon du jour t’attend."));
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -137,8 +137,8 @@ public class PrepareService extends Service {
         running = false;
         main.removeCallbacksAndMessages(null);
         Prepare.log(this, "preparation ended: " + result);
-        if ("ready".equals(result)) Prepare.remind(this, "Ta leçon du jour est prête.");
-        else if (!"none".equals(result)) Prepare.remind(this, "Ta leçon du jour t’attend.");
+        if ("ready".equals(result)) Prepare.remind(this, Prepare.text(this, "ready", "Ta leçon du jour est prête."));
+        else if (!"none".equals(result)) Prepare.remind(this, Prepare.text(this, "waiting", "Ta leçon du jour t’attend."));
         if (page != null) {
             page.stopLoading();
             page.destroy();

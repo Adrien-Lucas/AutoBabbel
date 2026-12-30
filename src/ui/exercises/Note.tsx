@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import type { NoteExercise } from '../../domain/types';
 import { Markdown } from '../Markdown';
@@ -5,7 +6,7 @@ import { Markdown } from '../Markdown';
 export function NoteView({ exercise }: { exercise: NoteExercise }) {
   return (
     <article class="note-card">
-      <span class="eyebrow muted">{exercise.prompt || 'À retenir'}</span>
+      <span class="eyebrow muted">{exercise.prompt || t('À retenir')}</span>
       <h2>{exercise.title}</h2>
       <Markdown text={exercise.body} />
       {exercise.examples.length > 0 && (

@@ -1,10 +1,10 @@
-import { learned, OWN_NAME } from '../i18n';
+import { learned, OWN_NAME, t } from '../i18n';
 import { LANGS } from '../lang/langs';
 import { SESSION_SIZES } from '../domain/review';
 import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain/types';
 import type { SyncStatus } from '../logic/sync';
-import { NEWS_CREDIT } from '../domain/news';
-import { AUDIO_CREDIT } from '../domain/listening';
+import { newsCredit } from '../domain/news';
+import { audioCredit } from '../domain/listening';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useEffect, useState } from 'preact/hooks';
@@ -12,10 +12,10 @@ import { cleanBreaks } from '../domain/streak';
 import { backupContents, BackupError, parseBackup, type Backup } from '../storage/backup';
 import { CEFR_LEVELS, type Cefr, type LessonLength, type Settings } from '../domain/types';
 
-const LENGTHS: [LessonLength, string][] = [
-  ['short', 'Courte'],
-  ['normal', 'Normale'],
-  ['long', 'Longue'],
+const lengths = (): [LessonLength, string][] => [
+  ['short', t('Courte')],
+  ['normal', t('Normale')],
+  ['long', t('Longue')],
 ];
 
 interface Props {
@@ -76,21 +76,25 @@ export interface ReminderControls {
   log?: () => Promise<{ at: string; outcome: string; test?: boolean }[]>;
 }
 
-const OUTCOMES: Record<string, string> = {
-  shown: 'affiché',
-  done: 'non affiché, la leçon du jour était déjà faite',
-  break: 'non affiché, jour de pause',
-  off: 'non affiché, rappel désactivé',
-  refused: 'reçu, mais le téléphone a refusé de l’afficher',
-};
+const outcomes = (): Record<string, string> => ({
+  shown: t('affiché'),
+  done: t('non affiché, la leçon du jour était déjà faite'),
+  break: t('non affiché, jour de pause'),
+  off: t('non affiché, rappel désactivé'),
+  refused: t('reçu, mais le téléphone a refusé de l’afficher'),
+});
 
 /** « Dernier rappel reçu : 23/12 à 07:24, affiché. » */
 export function lastPushLine(log: { at: string; outcome: string; test?: boolean }[]): string {
   const last = log.find((entry) => !entry.test);
-  if (!last) return 'Aucun rappel reçu sur ce téléphone pour l’instant.';
+  if (!last) return t('Aucun rappel reçu sur ce téléphone pour l’instant.');
   const at = new Date(last.at);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `Dernier rappel reçu : ${pad(at.getDate())}/${pad(at.getMonth() + 1)} à ${pad(at.getHours())}:${pad(at.getMinutes())}, ${OUTCOMES[last.outcome] ?? last.outcome}.`;
+  return t('Dernier rappel reçu : {date} à {heure}, {issue}.', {
+    date: `${pad(at.getDate())}/${pad(at.getMonth() + 1)}`,
+    heure: `${pad(at.getHours())}:${pad(at.getMinutes())}`,
+    issue: outcomes()[last.outcome] ?? last.outcome,
+  });
 }
 
 function ReminderSection({ settings, onChange, reminder }: { settings: Settings; onChange: (s: Settings) => void; reminder: ReminderControls }) {
@@ -110,7 +114,7 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
       await action();
       if (done) setNote({ text: done });
     } catch (e) {
-      setNote({ text: e instanceof Error && e.name === 'ReminderError' ? e.message : 'Cela n’a pas fonctionné. Réessaie.', error: true });
+      setNote({ text: e instanceof Error && e.name === 'ReminderError' ? e.message : t('Cela n’a pas fonctionné. Réessaie.'), error: true });
     } finally {
       setBusy(false);
     }
@@ -121,22 +125,22 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
       try {
         await navigator.clipboard.writeText(text);
         setShown(undefined);
-        setNote({ text: 'Configuration copiée. Colle-la dans le secret REMINDER_CONFIG du dépôt GitHub.' });
+        setNote({ text: t('Configuration copiée. Colle-la dans le secret REMINDER_CONFIG du dépôt GitHub.') });
       } catch {
         setShown(text);
-        setNote({ text: 'Copie impossible : sélectionne le texte ci-dessous et copie-le.' });
+        setNote({ text: t('Copie impossible : sélectionne le texte ci-dessous et copie-le.') });
       }
     });
 
   return (
     <div class="field">
-      <span id="reminder-label">Rappel quotidien</span>
+      <span id="reminder-label">{t('Rappel quotidien')}</span>
       {!reminder.supported ? (
-        <span class="hint">Ce navigateur ne sait pas recevoir de notifications pour cette app.</span>
+        <span class="hint">{t('Ce navigateur ne sait pas recevoir de notifications pour cette app.')}</span>
       ) : !on ? (
         <>
           <span class="hint">
-            Une notification à l’heure de ton choix si la leçon du jour n’est pas faite. Pas de rappel les jours de pause.
+            {t('Une notification à l’heure de ton choix si la leçon du jour n’est pas faite. Pas de rappel les jours de pause.')}
           </span>
           <button
             type="button"
@@ -147,66 +151,66 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
               onChange({ ...settings, reminder: { ...settings.reminder, enabled: true } });
             })}
           >
-            Activer le rappel
+            {t('Activer le rappel')}
           </button>
         </>
       ) : (
         <>
           {reminder.stale && (
             <p class="banner error" role="alert">
-              Ce téléphone ne reçoit plus les rappels. Désactive puis réactive le rappel, et recopie la configuration.
+              {t('Ce téléphone ne reçoit plus les rappels. Désactive puis réactive le rappel, et recopie la configuration.')}
             </p>
           )}
           <label class="inline">
-            <span>Heure du rappel</span>
+            <span>{t('Heure du rappel')}</span>
             <select
-              aria-label="Heure du rappel"
+              aria-label={t('Heure du rappel')}
               value={settings.reminder.hour}
               onChange={(e) => onChange({ ...settings, reminder: { ...settings.reminder, hour: Number(e.currentTarget.value) } })}
             >
               {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>{h} h</option>
+                <option key={h} value={h}>{t('{h} h', { h })}</option>
               ))}
             </select>
           </label>
           {reminder.native ? (
             <>
               <span class="hint">
-                À cette heure, le téléphone écrit la leçon du jour, app fermée, puis te prévient qu’elle est prête. Sans connexion, il te
-                rappelle seulement la leçon. Rien si elle est déjà faite, ni les jours de pause.
+                {t('À cette heure, le téléphone écrit la leçon du jour, app fermée, puis te prévient qu’elle est prête. Sans connexion, il te rappelle seulement la leçon. Rien si elle est déjà faite, ni les jours de pause.')}
               </span>
               <button type="button" class="btn ghost" onClick={reminder.setup}>
-                Vérifier les autorisations
+                {t('Vérifier les autorisations')}
               </button>
               {reminder.prepareNow && (
                 <button
                   type="button"
                   class="btn ghost"
                   disabled={busy}
-                  onClick={() => void run(reminder.prepareNow!, 'Préparation lancée : tu peux quitter l’app, une notification arrive quand la leçon est prête.')}
+                  onClick={() => void run(reminder.prepareNow!, t('Préparation lancée : tu peux quitter l’app, une notification arrive quand la leçon est prête.'))}
                 >
-                  Essayer la préparation maintenant
+                  {t('Essayer la préparation maintenant')}
                 </button>
               )}
             </>
           ) : (
             <>
               <ol class="steps">
-                <li>Copie la configuration ci-dessous.</li>
+                <li>{t('Copie la configuration ci-dessous.')}</li>
                 <li>
-                  Dans le dépôt GitHub de l’app : Settings, Secrets and variables, Actions, New repository secret. Nom :{' '}
-                  <code>REMINDER_CONFIG</code>, valeur : le texte copié.
+                  {t('Dans le dépôt GitHub de l’app : Settings, Secrets and variables, Actions, New repository secret. Nom :')}{' '}
+                  <code>REMINDER_CONFIG</code>
+                  {t(', valeur : le texte copié.')}
                 </li>
-                <li>À refaire après avoir changé l’heure ou les jours de pause, ou réactivé le rappel.</li>
+                <li>{t('À refaire après avoir changé l’heure ou les jours de pause, ou réactivé le rappel.')}</li>
               </ol>
               <button type="button" class="btn ghost" disabled={busy} onClick={() => void copy()}>
-                Copier la configuration
+                {t('Copier la configuration')}
               </button>
-              {shown && <textarea class="diagnostic" readOnly aria-label="Configuration du rappel" value={shown} onFocus={(e) => e.currentTarget.select()} />}
+              {shown && <textarea class="diagnostic" readOnly aria-label={t('Configuration du rappel')} value={shown} onFocus={(e) => e.currentTarget.select()} />}
             </>
           )}
-          <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, reminder.native ? 'Le rappel d’essai arrive dans cinq secondes.' : 'Notification envoyée : regarde en haut de l’écran.')}>
-            Tester l’affichage
+          <button type="button" class="btn ghost" disabled={busy} onClick={() => void run(reminder.test, reminder.native ? t('Le rappel d’essai arrive dans cinq secondes.') : t('Notification envoyée : regarde en haut de l’écran.'))}>
+            {t('Tester l’affichage')}
           </button>
           {received !== undefined && !reminder.native && <span class="hint">{received}</span>}
           <button
@@ -219,11 +223,10 @@ function ReminderSection({ settings, onChange, reminder }: { settings: Settings;
               onChange({ ...settings, reminder: { ...settings.reminder, enabled: false } });
             })}
           >
-            Désactiver le rappel
+            {t('Désactiver le rappel')}
           </button>
           <span class="hint">
-            La configuration contient une clé secrète propre à ce téléphone : ne la colle nulle part ailleurs. Le rappel part
-            dans l’heure choisie, parfois avec du retard.
+            {t('La configuration contient une clé secrète propre à ce téléphone : ne la colle nulle part ailleurs. Le rappel part dans l’heure choisie, parfois avec du retard.')}
           </span>
         </>
       )}
@@ -252,7 +255,8 @@ function rememberBackup(day: string) {
   }
 }
 const SERVICE_LABELS: Record<AiService, string> = { claude: 'Claude', openai: 'ChatGPT', deepseek: 'DeepSeek' };
-const count = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const lessonCount = (n: number) => (n > 1 ? t('{n} leçons', { n }) : t('{n} leçon', { n }));
+const rewardCount = (n: number) => (n > 1 ? t('{n} récompenses', { n }) : t('{n} récompense', { n }));
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -267,23 +271,27 @@ function download(name: string, text: string) {
 
 /** What the lesson-content slider means at each of its eleven positions. */
 export function noveltyLabel(value: number): string {
-  if (value <= 0) return 'Consolidation pure : uniquement ce que tu as déjà vu et tes erreurs.';
-  if (value >= 10) return 'Nouveauté totale : que des thèmes et des notions jamais vus.';
-  if (value === 5) return 'Équilibré : moitié nouveautés, moitié consolidation.';
+  if (value <= 0) return t('Consolidation pure : uniquement ce que tu as déjà vu et tes erreurs.');
+  if (value >= 10) return t('Nouveauté totale : que des thèmes et des notions jamais vus.');
+  if (value === 5) return t('Équilibré : moitié nouveautés, moitié consolidation.');
   return value < 5
-    ? `Surtout de la consolidation : environ ${value * 10} % de nouveautés.`
-    : `Surtout des nouveautés : environ ${value * 10} % de nouveautés.`;
+    ? t('Surtout de la consolidation : environ {n} % de nouveautés.', { n: value * 10 })
+    : t('Surtout des nouveautés : environ {n} % de nouveautés.', { n: value * 10 });
 }
 
-const WEEK: [number, string, string][] = [
-  [1, 'L', 'Lundi'],
-  [2, 'M', 'Mardi'],
-  [3, 'M', 'Mercredi'],
-  [4, 'J', 'Jeudi'],
-  [5, 'V', 'Vendredi'],
-  [6, 'S', 'Samedi'],
-  [0, 'D', 'Dimanche'],
-];
+/** The days of the week from Monday: number, initial, full name. The initial is the first letter of the name. */
+const week = (): [number, string, string][] =>
+  (
+    [
+      [1, t('Lundi')],
+      [2, t('Mardi')],
+      [3, t('Mercredi')],
+      [4, t('Jeudi')],
+      [5, t('Vendredi')],
+      [6, t('Samedi')],
+      [0, t('Dimanche')],
+    ] as [number, string][]
+  ).map(([d, full]) => [d, full.charAt(0).toUpperCase(), full]);
 
 export function SettingsScreen({ settings, onChange, onReset, diagnostic, profile, testInProgress, onTest, today, onExport, onShare, onImport, reminder, prepared, version, update, onKeyHelp }: Props) {
   const [pending, setPending] = useState<Backup | undefined>();
@@ -300,9 +308,9 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       rememberBackup(today);
       setLastBackup(today);
       const { lessons, rewards } = backupContents(backup);
-      setBackupNote({ text: `Sauvegarde téléchargée : ${count(lessons, 'leçon')}, ${count(rewards, 'récompense')}. Garde ce fichier en lieu sûr.` });
+      setBackupNote({ text: t('Sauvegarde téléchargée : {lecons}, {recompenses}. Garde ce fichier en lieu sûr.', { lecons: lessonCount(lessons), recompenses: rewardCount(rewards) }) });
     } catch {
-      setBackupNote({ text: 'La sauvegarde a échoué.', error: true });
+      setBackupNote({ text: t('La sauvegarde a échoué.'), error: true });
     }
   };
   const pickFile = async (file: File | undefined) => {
@@ -311,16 +319,16 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
     try {
       setPending(parseBackup(await file.text()));
     } catch (e) {
-      setBackupNote({ text: e instanceof BackupError ? e.message : 'Ce fichier est illisible.', error: true });
+      setBackupNote({ text: e instanceof BackupError ? e.message : t('Ce fichier est illisible.'), error: true });
     }
   };
   const confirmImport = async () => {
     if (!pending) return;
     try {
       await onImport(pending);
-      setBackupNote({ text: 'Sauvegarde restaurée.' });
+      setBackupNote({ text: t('Sauvegarde restaurée.') });
     } catch {
-      setBackupNote({ text: 'La restauration a échoué. Tes données peuvent être incomplètes : réimporte le fichier.', error: true });
+      setBackupNote({ text: t('La restauration a échoué. Tes données peuvent être incomplètes : réimporte le fichier.'), error: true });
     }
     setPending(undefined);
   };
@@ -356,11 +364,11 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
 
   return (
     <div class="screen">
-      <h1 class="screen-title">Réglages</h1>
+      <h1 class="screen-title">{t('Réglages')}</h1>
 
       <fieldset class="field">
-        <legend>Langue de l’application</legend>
-        <div class="segmented" role="group" aria-label="Langue de l’application">
+        <legend>{t('Langue de l’application')}</legend>
+        <div class="segmented" role="group" aria-label={t('Langue de l’application')}>
           {LANGS.map((lang) => (
             <button key={lang} type="button" aria-pressed={settings.appLang === lang} onClick={() => set({ appLang: lang })}>
               {OWN_NAME[lang]}
@@ -368,13 +376,13 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           ))}
         </div>
         <span class="hint">
-          Les écrans et les explications du professeur sont dans cette langue. La langue apprise se choisit sur l’écran d’accueil ; ce ne peut pas être la même.
+          {t('Les écrans et les explications du professeur sont dans cette langue. La langue apprise se choisit sur l’écran d’accueil ; ce ne peut pas être la même.')}
         </span>
       </fieldset>
 
       <fieldset class="field">
-        <legend>Service IA</legend>
-        <div class="segmented" role="group" aria-label="Service IA">
+        <legend>{t('Service IA')}</legend>
+        <div class="segmented" role="group" aria-label={t('Service IA')}>
           {AI_SERVICES.map((choice) => (
             <button key={choice} type="button" aria-pressed={serviceOf(settings.provider) === choice} onClick={() => onChange(switchService(settings, choice))}>
               {SERVICE_LABELS[choice]}
@@ -384,7 +392,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       </fieldset>
 
       <label class="field">
-        <span>Clé API {SERVICE_LABELS[serviceOf(settings.provider)]}</span>
+        <span>{t('Clé API {service}', { service: SERVICE_LABELS[serviceOf(settings.provider)] })}</span>
         <input
           type="password"
           autocomplete="off"
@@ -393,47 +401,46 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           onInput={(e) => set({ apiKey: e.currentTarget.value.trim() })}
         />
         <span class="hint">
-          Elle reste sur cet appareil et n’est envoyée qu’à ce service. Sans clé, l’app fonctionne en mode démo avec des leçons
-          intégrées.
+          {t('Elle reste sur cet appareil et n’est envoyée qu’à ce service. Sans clé, l’app fonctionne en mode démo avec des leçons intégrées.')}
         </span>
         {onKeyHelp && (
           <button type="button" class="link" onClick={onKeyHelp}>
-            Comment obtenir une clé ?
+            {t('Comment obtenir une clé ?')}
           </button>
         )}
       </label>
 
       <label class="field">
-        <span>Mon niveau en {learned()}</span>
+        <span>{t('Mon niveau en {langue}', { langue: learned() })}</span>
         <select value={settings.level} onChange={(e) => set({ level: e.currentTarget.value as Cefr })}>
           {CEFR_LEVELS.map((level) => (
             <option key={level} value={level}>{level}</option>
           ))}
         </select>
-        <span class="hint">Choisis-le toi-même, ou laisse le test de niveau le déterminer.</span>
+        <span class="hint">{t('Choisis-le toi-même, ou laisse le test de niveau le déterminer.')}</span>
       </label>
 
       <button type="button" class="btn ghost" onClick={onTest}>
-        {testInProgress ? 'Reprendre le test de niveau' : 'Passer le test de niveau'}
+        {testInProgress ? t('Reprendre le test de niveau') : t('Passer le test de niveau')}
       </button>
       {profile.tests.length > 0 && (
-        <section class="history" aria-label="Historique de niveau">
-          {[...profile.tests].reverse().map((t) => (
-            <div class="history-item" key={t.date}>
+        <section class="history" aria-label={t('Historique de niveau')}>
+          {[...profile.tests].reverse().map((test) => (
+            <div class="history-item" key={test.date}>
               <div class="grow">
-                <b>Niveau {t.level}</b>
-                <span class="muted small">Test du {formatDay(t.date.slice(0, 10))}</span>
+                <b>{t('Niveau {niveau}', { niveau: test.level })}</b>
+                <span class="muted small">{t('Test du {date}', { date: formatDay(test.date.slice(0, 10)) })}</span>
               </div>
-              <span class="pill">{t.score.correct}/{t.score.total}</span>
+              <span class="pill">{test.score.correct}/{test.score.total}</span>
             </div>
           ))}
         </section>
       )}
 
       <div class="field">
-        <span id="length-label">Durée des leçons</span>
+        <span id="length-label">{t('Durée des leçons')}</span>
         <div class="segmented" role="group" aria-labelledby="length-label">
-          {LENGTHS.map(([value, label]) => (
+          {lengths().map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -447,7 +454,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       </div>
 
       <div class="field">
-        <span id="review-size-label">Mots par séance de révision</span>
+        <span id="review-size-label">{t('Mots par séance de révision')}</span>
         <div class="segmented" role="group" aria-labelledby="review-size-label">
           {SESSION_SIZES.map((size) => (
             <button key={size} type="button" aria-pressed={settings.reviewSize === size} onClick={() => set({ reviewSize: size })}>
@@ -455,58 +462,58 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
             </button>
           ))}
         </div>
-        <span class="hint">Environ un tiers de mots nouveaux, le reste parmi les mots en cours.</span>
+        <span class="hint">{t('Environ un tiers de mots nouveaux, le reste parmi les mots en cours.')}</span>
       </div>
 
       <div class="field">
-        <span id="break-label">Jours de pause</span>
+        <span id="break-label">{t('Jours de pause')}</span>
         <div class="segmented" role="group" aria-labelledby="break-label">
-          {WEEK.map(([d, short, full]) => (
+          {week().map(([d, short, full]) => (
             <button key={d} type="button" aria-label={full} aria-pressed={settings.breakDays.includes(d)} onClick={() => toggleDay(d)}>
               {short}
             </button>
           ))}
         </div>
         <span class="hint">
-          Ces jours-là, pas de leçon attendue : ta série ne se casse pas et n’avance pas. Une leçon faite quand même est un bonus.
+          {t('Ces jours-là, pas de leçon attendue : ta série ne se casse pas et n’avance pas. Une leçon faite quand même est un bonus.')}
         </span>
       </div>
 
       <div class="field">
-        <span>Pauses ponctuelles</span>
+        <span>{t('Pauses ponctuelles')}</span>
         {breaks.map((b) => (
           <div class="history-item" key={b.from + b.to}>
             <span class="grow">
-              {b.from === b.to ? `Le ${formatDay(b.from)}` : `Du ${formatDay(b.from)} au ${formatDay(b.to)}`}
+              {b.from === b.to ? t('Le {date}', { date: formatDay(b.from) }) : t('Du {debut} au {fin}', { debut: formatDay(b.from), fin: formatDay(b.to) })}
             </span>
             <button
               type="button"
               class="link"
-              aria-label={`Supprimer la pause du ${formatDay(b.from)}`}
+              aria-label={t('Supprimer la pause du {date}', { date: formatDay(b.from) })}
               onClick={() => onChange({ ...settings, breaks: breaks.filter((x) => x !== b) })}
             >
-              Supprimer
+              {t('Supprimer')}
             </button>
           </div>
         ))}
         <div class="dates">
           <label>
-            <span class="small muted">Du</span>
-            <input type="date" aria-label="Début de la pause" min={today} value={from} onInput={(e) => { setFrom(e.currentTarget.value); if (!to || to < e.currentTarget.value) setTo(e.currentTarget.value); }} />
+            <span class="small muted">{t('Du')}</span>
+            <input type="date" aria-label={t('Début de la pause')} min={today} value={from} onInput={(e) => { setFrom(e.currentTarget.value); if (!to || to < e.currentTarget.value) setTo(e.currentTarget.value); }} />
           </label>
           <label>
-            <span class="small muted">Au</span>
-            <input type="date" aria-label="Fin de la pause" min={from || today} value={to} onInput={(e) => setTo(e.currentTarget.value)} />
+            <span class="small muted">{t('Au')}</span>
+            <input type="date" aria-label={t('Fin de la pause')} min={from || today} value={to} onInput={(e) => setTo(e.currentTarget.value)} />
           </label>
         </div>
         <button type="button" class="btn ghost" disabled={!validBreak} onClick={addBreak}>
-          Ajouter cette pause
+          {t('Ajouter cette pause')}
         </button>
-        <span class="hint">Vacances, déplacement… Une pause se déclare à l’avance, à partir d’aujourd’hui.</span>
+        <span class="hint">{t('Vacances, déplacement… Une pause se déclare à l’avance, à partir d’aujourd’hui.')}</span>
       </div>
 
       <div class="field">
-        <span id="novelty-label">Contenu des leçons</span>
+        <span id="novelty-label">{t('Contenu des leçons')}</span>
         <input
           type="range"
           class="slider"
@@ -519,22 +526,22 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           onInput={(e) => set({ novelty: Number(e.currentTarget.value) })}
         />
         <div class="slider-ends">
-          <span>Consolidation</span>
-          <span>Nouveauté</span>
+          <span>{t('Consolidation')}</span>
+          <span>{t('Nouveauté')}</span>
         </div>
         <span class="hint" data-testid="novelty-text">{noveltyLabel(settings.novelty)}</span>
       </div>
 
       <label class="check">
         <input type="checkbox" checked={settings.sound} onChange={(e) => set({ sound: e.currentTarget.checked })} />
-        <span>Sons : une note à chaque correction et à la fin de la leçon</span>
+        <span>{t('Sons : une note à chaque correction et à la fin de la leçon')}</span>
       </label>
 
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
 
       {prepared && (
       <div class="field">
-        <label for="github-token">Leçon préparée le matin</label>
+        <label for="github-token">{t('Leçon préparée le matin')}</label>
         <input
           id="github-token"
           type="password"
@@ -544,8 +551,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
           onInput={(e) => set({ githubToken: e.currentTarget.value.trim() })}
         />
         <span class="hint">
-          Avec un jeton GitHub, ton dossier d’élève est déposé dans ton dépôt privé après chaque leçon, et la leçon du jour y est écrite à
-          l’heure du rappel : elle t’attend à l’ouverture de l’app. Le jeton reste sur cet appareil et n’est envoyé qu’à GitHub.
+          {t('Avec un jeton GitHub, ton dossier d’élève est déposé dans ton dépôt privé après chaque leçon, et la leçon du jour y est écrite à l’heure du rappel : elle t’attend à l’ouverture de l’app. Le jeton reste sur cet appareil et n’est envoyé qu’à GitHub.')}
         </span>
         {prepared && settings.githubToken && (
           <>
@@ -563,7 +569,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
                 }
               }}
             >
-              {syncing ? 'Envoi…' : 'Envoyer mon dossier maintenant'}
+              {syncing ? t('Envoi…') : t('Envoyer mon dossier maintenant')}
             </button>
             {(syncNote ?? prepared.status) && (
               <p class={`banner ${(syncNote ?? prepared.status)!.ok ? '' : 'error'}`} role="status" data-testid="sync-status">
@@ -575,60 +581,66 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         {prepared && prepared.available && settings.githubToken && (
           <>
             <span class="hint">
-              Une sauvegarde complète part aussi dans ton dépôt, une fois par jour.
-              {prepared.lastBackup ? ` Dernière : ${formatDay(prepared.lastBackup)}.` : ''}
+              {t('Une sauvegarde complète part aussi dans ton dépôt, une fois par jour.')}
+              {prepared.lastBackup ? ` ${t('Dernière : {date}.', { date: formatDay(prepared.lastBackup) })}` : ''}
             </span>
           </>
         )}
         {prepared && !prepared.available && settings.githubToken && (
-          <span class="hint">Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.</span>
+          <span class="hint">{t('Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.')}</span>
         )}
       </div>
       )}
 
       <label class="field">
-        <span>Centres d’intérêt</span>
+        <span>{t('Centres d’intérêt')}</span>
         <textarea
-          placeholder="Cuisine, randonnée, histoire viking…"
+          placeholder={t('Cuisine, randonnée, histoire viking…')}
           value={settings.interests}
           onInput={(e) => set({ interests: e.currentTarget.value })}
         />
-        <span class="hint">L’IA s’en sert pour choisir les thèmes des leçons.</span>
+        <span class="hint">{t('L’IA s’en sert pour choisir les thèmes des leçons.')}</span>
       </label>
 
       <div class="field">
-        <span>Sauvegarde</span>
+        <span>{t('Sauvegarde')}</span>
         <span class="hint">
-          Tes leçons, ta série et tes récompenses ne sont enregistrées que sur cet appareil. Exporte-les dans un fichier pour
-          les mettre à l’abri ou les reprendre sur un autre appareil. La clé API n’est pas dans le fichier.
-          {lastBackup ? ` Dernière sauvegarde : ${formatDay(lastBackup)}.` : ''}
+          {t('Tes leçons, ta série et tes récompenses ne sont enregistrées que sur cet appareil. Exporte-les dans un fichier pour les mettre à l’abri ou les reprendre sur un autre appareil. La clé API n’est pas dans le fichier.')}
+          {lastBackup ? ` ${t('Dernière sauvegarde : {date}.', { date: formatDay(lastBackup) })}` : ''}
         </span>
         <button type="button" class="btn ghost" onClick={() => void exportData()}>
-          Exporter mes données
+          {t('Exporter mes données')}
         </button>
         {pending ? (
           <div class="card">
-            <b>Remplacer les données de cet appareil ?</b>
+            <b>{t('Remplacer les données de cet appareil ?')}</b>
             <span class="muted small" data-testid="backup-summary">
-              Sauvegarde{pending.exportedAt ? ` du ${formatDay(pending.exportedAt.slice(0, 10))}` : ''} :{' '}
-              {count(backupContents(pending).lessons, 'leçon')}, {count(backupContents(pending).rewards, 'récompense')}. Tout ce qui
-              est sur cet appareil sera remplacé, sauf la clé API.
+              {pending.exportedAt
+                ? t('Sauvegarde du {date} : {lecons}, {recompenses}. Tout ce qui est sur cet appareil sera remplacé, sauf la clé API.', {
+                    date: formatDay(pending.exportedAt.slice(0, 10)),
+                    lecons: lessonCount(backupContents(pending).lessons),
+                    recompenses: rewardCount(backupContents(pending).rewards),
+                  })
+                : t('Sauvegarde : {lecons}, {recompenses}. Tout ce qui est sur cet appareil sera remplacé, sauf la clé API.', {
+                    lecons: lessonCount(backupContents(pending).lessons),
+                    recompenses: rewardCount(backupContents(pending).rewards),
+                  })}
             </span>
             <button type="button" class="btn" onClick={() => void confirmImport()}>
-              Oui, restaurer
+              {t('Oui, restaurer')}
             </button>
             <button type="button" class="btn ghost" onClick={() => setPending(undefined)}>
-              Annuler
+              {t('Annuler')}
             </button>
           </div>
         ) : (
           <>
           <label class="btn ghost file">
-            Importer une sauvegarde
+            {t('Importer une sauvegarde')}
             <input
               type="file"
               accept="application/json,.json"
-              aria-label="Fichier de sauvegarde"
+              aria-label={t('Fichier de sauvegarde')}
               onChange={(e) => {
                 const input = e.currentTarget;
                 void pickFile(input.files?.[0]);
@@ -645,11 +657,11 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
                 try {
                   setPending(await prepared.restore());
                 } catch (e) {
-                  setBackupNote({ text: e instanceof BackupError ? e.message : 'La sauvegarde n’a pas pu être lue.', error: true });
+                  setBackupNote({ text: e instanceof BackupError ? e.message : t('La sauvegarde n’a pas pu être lue.'), error: true });
                 }
               }}
             >
-              Restaurer depuis GitHub
+              {t('Restaurer depuis GitHub')}
               </button>
             )}
           </>
@@ -665,38 +677,38 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
 
       {version && (
         <div class="field">
-          <span>Application</span>
-          <span class="hint">Version {version}.{update ? '' : ' C’est la plus récente connue.'}</span>
+          <span>{t('Application')}</span>
+          <span class="hint">{update ? t('Version {version}.', { version }) : t('Version {version}. C’est la plus récente connue.', { version })}</span>
           {update && (
             <a class="btn ghost" href={update.url} target="_blank" rel="noopener">
-              Télécharger la version {update.name}
+              {t('Télécharger la version {version}', { version: update.name })}
             </a>
           )}
         </div>
       )}
 
       <button type="button" class="btn ghost" onClick={() => void copyDiagnostic()}>
-        Copier le diagnostic
+        {t('Copier le diagnostic')}
       </button>
       {report && (
         <>
           <p class="banner" role="status">
             {report.copied
-              ? 'Diagnostic copié. Colle-le dans la conversation.'
-              : 'Copie impossible : sélectionne le texte ci-dessous et copie-le.'}
+              ? t('Diagnostic copié. Colle-le dans la conversation.')
+              : t('Copie impossible : sélectionne le texte ci-dessous et copie-le.')}
           </p>
-          <textarea class="diagnostic" readOnly aria-label="Diagnostic" value={report.text} onFocus={(e) => e.currentTarget.select()} />
+          <textarea class="diagnostic" readOnly aria-label={t('Diagnostic')} value={report.text} onFocus={(e) => e.currentTarget.select()} />
         </>
       )}
 
       <p class="muted small">
-        {AUDIO_CREDIT} {NEWS_CREDIT}
+        {audioCredit()} {newsCredit()}
       </p>
 
       {confirming ? (
         <div class="card">
-          <b>Effacer toutes les leçons et la progression ?</b>
-          <span class="muted small">Les réglages sont conservés. Cette action est définitive.</span>
+          <b>{t('Effacer toutes les leçons et la progression ?')}</b>
+          <span class="muted small">{t('Les réglages sont conservés. Cette action est définitive.')}</span>
           <button
             type="button"
             class="btn red"
@@ -705,15 +717,15 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
               onReset();
             }}
           >
-            Oui, tout effacer
+            {t('Oui, tout effacer')}
           </button>
           <button type="button" class="btn ghost" onClick={() => setConfirming(false)}>
-            Annuler
+            {t('Annuler')}
           </button>
         </div>
       ) : (
         <button type="button" class="btn danger" onClick={() => setConfirming(true)}>
-          Réinitialiser la progression
+          {t('Réinitialiser la progression')}
         </button>
       )}
     </div>

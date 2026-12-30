@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { MODEL_IDS } from '../domain/types';
 import type { ConverseInput } from '../domain/conversation';
 import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
@@ -103,8 +104,8 @@ export class ClaudeProvider implements AiProvider {
       system: tutorSystem(),
     };
     const check = (stop: string | null) => {
-      if (stop === 'refusal') throw new AiError('L’IA a refusé de répondre à cette demande.');
-      if (stop === 'max_tokens') throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
+      if (stop === 'refusal') throw new AiError(t('L’IA a refusé de répondre à cette demande.'));
+      if (stop === 'max_tokens') throw new AiError(t('La réponse de l’IA a été coupée. Réessaie.'));
     };
 
     const textOf = (content: { type: string; text?: string }[]) => content.map((block) => (block.type === 'text' ? (block.text ?? '') : '')).join('');
@@ -174,25 +175,25 @@ export class ClaudeProvider implements AiProvider {
     } catch (error) {
       if (error instanceof AiError) throw error;
       if (error instanceof Anthropic.AuthenticationError) {
-        throw new AiError('Clé API refusée. Vérifie-la dans les réglages.', { cause: error });
+        throw new AiError(t('Clé API refusée. Vérifie-la dans les réglages.'), { cause: error });
       }
       if (error instanceof Anthropic.PermissionDeniedError) {
         // Covers a key without access to the model and an organisation network policy.
         const detail = apiMessage(error);
-        throw new AiError(`Accès refusé par le service IA${detail ? ` : ${detail}` : '.'}`, { cause: error });
+        throw new AiError(detail ? t('Accès refusé par le service IA : {detail}', { detail }) : t('Accès refusé par le service IA.'), { cause: error });
       }
       if (error instanceof Anthropic.RateLimitError) {
-        throw new AiError('Trop de requêtes pour le moment. Réessaie dans une minute.', { cause: error });
+        throw new AiError(t('Trop de requêtes pour le moment. Réessaie dans une minute.'), { cause: error });
       }
       if (error instanceof Anthropic.APIConnectionError) {
-        throw new AiError('Connexion impossible. Vérifie ton réseau.', { cause: error });
+        throw new AiError(t('Connexion impossible. Vérifie ton réseau.'), { cause: error });
       }
       if (error instanceof Anthropic.APIError) {
         const detail = apiMessage(error);
         logAiError(`${error.status ?? '?'} : ${detail ?? error.message}`);
-        throw new AiError(`Erreur du service IA (${error.status ?? '?'})${detail ? ` : ${detail}` : '.'}`, { cause: error });
+        throw new AiError(detail ? t('Erreur du service IA ({code}) : {detail}', { code: error.status ?? '?', detail }) : t('Erreur du service IA ({code}).', { code: error.status ?? '?' }), { cause: error });
       }
-      throw new AiError('La génération a échoué.', { cause: error });
+      throw new AiError(t('La génération a échoué.'), { cause: error });
     }
   }
 }
@@ -210,10 +211,10 @@ export function plainJsonInstruction(schema: object): string {
 export function extractJson(text: string): unknown {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new AiError('La réponse de l’IA est inutilisable. Réessaie.');
+  if (start < 0 || end <= start) throw new AiError(t('La réponse de l’IA est inutilisable. Réessaie.'));
   try {
     return JSON.parse(text.slice(start, end + 1));
   } catch (cause) {
-    throw new AiError('La réponse de l’IA est inutilisable. Réessaie.', { cause });
+    throw new AiError(t('La réponse de l’IA est inutilisable. Réessaie.'), { cause });
   }
 }

@@ -136,7 +136,7 @@ describe('pickClips', () => {
   });
 
   it('builds the address of a recording', () => {
-    expect(clipUrl('213')).toBe('./audio/fleurs/213.ogg');
+    expect(clipUrl('213')).toBe('./audio/sv/213.ogg');
   });
 });
 

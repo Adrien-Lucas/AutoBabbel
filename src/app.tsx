@@ -1,7 +1,6 @@
-import { loadTexts } from './i18n';
+import { loadTexts, t } from './i18n';
 import type { Lang } from './lang/langs';
 import type { LanguageOverview } from './storage/repo';
-import { LanguagePicker } from './ui/LanguagePicker';
 import { APP_VERSION, SITE_URL, autostartDone, missing, type NativeBridge } from './logic/platform';
 import { withGenerationLock } from './logic/lock';
 import type { Update } from './logic/update';
@@ -23,7 +22,7 @@ import {
   lessonId,
   type Settings,
 } from './domain/types';
-import { completeLesson, converseLine, dropLesson, generateToday, gradeOpenAnswer, type Deps, type GenerationPhase } from './logic/session';
+import { completeLesson, converseLine, dropLesson, generateToday, gradeOpenAnswer, hasDemo, type Deps, type GenerationPhase } from './logic/session';
 import { HistoryScreen } from './ui/History';
 import { Home } from './ui/Home';
 import { Icon, type IconName } from './ui/Icon';
@@ -65,23 +64,24 @@ type Screen =
   | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number; intro?: boolean; gift?: boolean }
   | { name: 'unbox'; streak: number };
 
-const TABS: { name: 'home' | 'history' | 'progress' | 'rewards' | 'settings'; label: string; icon: IconName }[] = [
-  { name: 'home', label: 'Leçon', icon: 'home' },
-  { name: 'history', label: 'Historique', icon: 'list' },
-  { name: 'progress', label: 'Progrès', icon: 'chart' },
-  { name: 'rewards', label: 'Collection', icon: 'gift' },
-  { name: 'settings', label: 'Réglages', icon: 'gear' },
+/** The bottom navigation. A function: its labels are in the app's language, known only once the app has started. */
+const tabs = (): { name: 'home' | 'history' | 'progress' | 'rewards' | 'settings'; label: string; icon: IconName }[] => [
+  { name: 'home', label: t('Leçon'), icon: 'home' },
+  { name: 'history', label: t('Historique'), icon: 'list' },
+  { name: 'progress', label: t('Progrès'), icon: 'chart' },
+  { name: 'rewards', label: t('Collection'), icon: 'gift' },
+  { name: 'settings', label: t('Réglages'), icon: 'gear' },
 ];
 
 function message(error: unknown): string {
   if (error instanceof Error && error.name === 'AiError') return error.message;
   if (error instanceof Error && error.name === 'TestFormatError') {
-    return 'L’IA a renvoyé un test inutilisable. Réessaie.';
+    return t('L’IA a renvoyé un test inutilisable. Réessaie.');
   }
   if (error instanceof Error && error.name === 'LessonFormatError') {
-    return 'L’IA a renvoyé une leçon inutilisable. Réessaie.';
+    return t('L’IA a renvoyé une leçon inutilisable. Réessaie.');
   }
-  return 'La génération a échoué. Réessaie.';
+  return t('La génération a échoué. Réessaie.');
 }
 
 export function App({ deps }: { deps: Deps }) {
@@ -103,6 +103,11 @@ export function App({ deps }: { deps: Deps }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [overview, setOverview] = useState<LanguageOverview[]>([]);
   const [picking, setPicking] = useState(false);
+  const [LanguagePicker, setLanguagePicker] = useState<typeof import('./ui/LanguageSheet').LanguagePicker | null>(null);
+  const openPicker = () => {
+    setPicking(true);
+    void import('./ui/LanguageSheet').then((m) => setLanguagePicker(() => m.LanguagePicker));
+  };
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
   const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
   const [RecapScreen, setRecapScreen] = useState<Awaited<ReturnType<typeof loadRecapScreen>> | null>(null);
@@ -155,7 +160,7 @@ export function App({ deps }: { deps: Deps }) {
     const s = await deps.repo.loadSettings();
     await loadTexts(s.appLang).catch(() => undefined);
     document.documentElement.lang = s.appLang;
-    const [sum, rec, all, prof, t, rw] = await Promise.all([
+    const [sum, rec, all, prof, placement, rw] = await Promise.all([
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
       deps.repo.listLessons(),
@@ -172,7 +177,7 @@ export function App({ deps }: { deps: Deps }) {
       setReminderStale(!push || !(await reminderAlive(push)));
     }
     setProfile(prof);
-    setTest(t);
+    setTest(placement);
     setDay(today);
     setSettings(s);
     setSummary(sum);
@@ -406,7 +411,7 @@ export function App({ deps }: { deps: Deps }) {
     await load();
   };
   /** Example lessons exist only for Swedish explained in French. */
-  const noDemo = !settings.apiKey && !(settings.learning === 'sv' && settings.appLang === 'fr');
+  const noDemo = !settings.apiKey && !hasDemo(settings);
 
   const prepared: PreparedControls = {
     available: deps.remote !== undefined && deps.remote({ ...settings, githubToken: settings.githubToken || 'x' }) !== undefined,
@@ -417,7 +422,7 @@ export function App({ deps }: { deps: Deps }) {
       await deps.repo.saveSettings(settings);
       await sendDossier(deps, true);
       await sendBackup(deps, true);
-      return syncStatus() ?? { at: '', ok: false, message: 'Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.' };
+      return syncStatus() ?? { at: '', ok: false, message: t('Cette fonction ne marche que dans l’app ouverte depuis son adresse github.io.') };
     },
   };
 
@@ -428,7 +433,7 @@ export function App({ deps }: { deps: Deps }) {
         stale: false,
         enable: async () => {
           await bridge.askNotifications();
-          if (!(await bridge.permissions()).notifications) throw new ReminderError('Les notifications sont bloquées pour l’app. Autorise-les dans les paramètres Android, puis réessaie.');
+          if (!(await bridge.permissions()).notifications) throw new ReminderError(t('Les notifications sont bloquées pour l’app. Autorise-les dans les paramètres Android, puis réessaie.'));
         },
         disable: async () => undefined,
         config: async () => '',
@@ -446,7 +451,7 @@ export function App({ deps }: { deps: Deps }) {
     disable: () => disableReminder(deps.repo),
     config: async () => {
       const push = await deps.repo.loadPush();
-      if (!push) throw new ReminderError('Le rappel n’est pas activé sur cet appareil.');
+      if (!push) throw new ReminderError(t('Le rappel n’est pas activé sur cet appareil.'));
       return reminderConfig(push, settings, Intl.DateTimeFormat().resolvedOptions().timeZone, new URL('./', location.href).href);
     },
     test: testNotification,
@@ -466,6 +471,7 @@ export function App({ deps }: { deps: Deps }) {
 
   if (!ready) return <div class="shell" aria-busy="true" />;
 
+  const TABS = tabs();
   const showTabs = TABS.some((tab) => tab.name === screen.name);
 
   // The back button: closes a guide first, then steps back from the screen. On the home screen it is not ours.
@@ -512,7 +518,7 @@ export function App({ deps }: { deps: Deps }) {
 
   return (
     <div class="shell">
-      {picking && (
+      {picking && LanguagePicker && (
         <LanguagePicker
           current={settings.learning}
           overview={overview}
@@ -536,7 +542,7 @@ export function App({ deps }: { deps: Deps }) {
           demo={!settings.apiKey}
           noDemo={noDemo}
           learning={settings.learning}
-          onPickLanguage={() => setPicking(true)}
+          onPickLanguage={openPicker}
           generating={generating}
           phase={phase}
           written={written}
@@ -598,7 +604,7 @@ export function App({ deps }: { deps: Deps }) {
           onFinish={advanceTest}
           sound={settings.sound}
           onExit={() => setScreen({ name: 'home' })}
-          finishLabel={stageCount(test) < TEST_STAGES ? 'Étape suivante' : 'Voir mon niveau'}
+          finishLabel={stageCount(test) < TEST_STAGES ? t('Étape suivante') : t('Voir mon niveau')}
           progressValue={testProgress(test)}
         />
       )}
@@ -610,10 +616,10 @@ export function App({ deps }: { deps: Deps }) {
               {testError}
             </p>
             <button type="button" class="btn" onClick={test ? advanceTest : openTest}>
-              Réessayer
+              {t('Réessayer')}
             </button>
             <button type="button" class="btn ghost" onClick={() => setScreen({ name: 'home' })}>
-              Quitter
+              {t('Quitter')}
             </button>
           </div>
         ) : (
@@ -621,10 +627,10 @@ export function App({ deps }: { deps: Deps }) {
             <span class="spinner big" />
             <b>
               {!test
-                ? 'Le professeur prépare ton test…'
+                ? t('Le professeur prépare ton test…')
                 : stageCount(test) < TEST_STAGES
-                  ? 'Le professeur choisit les questions suivantes…'
-                  : 'Le professeur évalue ton niveau…'}
+                  ? t('Le professeur choisit les questions suivantes…')
+                  : t('Le professeur évalue ton niveau…')}
             </b>
           </div>
         ))}
@@ -636,7 +642,7 @@ export function App({ deps }: { deps: Deps }) {
       {screen.name === 'finishing' && (
         <div class="loading" role="status">
           <span class="spinner big" />
-          <b>Le professeur relit tes réponses…</b>
+          <b>{t('Le professeur relit tes réponses…')}</b>
         </div>
       )}
 
@@ -648,7 +654,7 @@ export function App({ deps }: { deps: Deps }) {
           onGift={screen.gift ? () => setScreen({ name: 'unbox', streak: screen.streak ?? 0 }) : undefined}
           onReveal={(word, context) => reveal(screen.record.lesson, word, context)}
           review={screen.from === 'lesson' ? reviewOffer() : undefined}
-          closeLabel={screen.from === 'lesson' ? 'Terminer' : 'Retour'}
+          closeLabel={screen.from === 'lesson' ? t('Terminer') : t('Retour')}
           onClose={() => setScreen({ name: screen.from === 'history' ? 'history' : 'home' })}
         />
       )}
@@ -719,7 +725,7 @@ export function App({ deps }: { deps: Deps }) {
       {screen.name === 'settings' && SettingsScreen && <SettingsScreen onKeyHelp={openKeyHelp} reminder={reminder} prepared={bridge ? undefined : prepared} version={bridge && APP_VERSION ? `0.${APP_VERSION}` : undefined} update={update} today={day} onExport={() => deps.repo.exportBackup(deps.now())} onShare={bridge && ((name, text) => bridge.share(name, text))} onImport={restore} settings={settings} onChange={changeSettings} onReset={reset} diagnostic={diagnostic} profile={profile} testInProgress={test !== undefined} onTest={openTest} />}
 
       {showTabs && (
-        <nav class="tabs" aria-label="Navigation">
+        <nav class="tabs" aria-label={t('Navigation')}>
           {TABS.map((tab) => (
             <button
               key={tab.name}

@@ -38,6 +38,8 @@ jobs:
           export VITE_SITE_URL="https://$owner.github.io/${GITHUB_REPOSITORY#*/}/"
           export VITE_APP_VERSION="${{ github.run_number }}"
           npm run build
+          # Recordings are fetched from the site when a lesson needs them: the app stays small whatever the number of languages.
+          rm -rf dist/audio
           npx cap sync android
       - name: Build the APK
         working-directory: android

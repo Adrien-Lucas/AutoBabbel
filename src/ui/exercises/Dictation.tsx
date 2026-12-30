@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import type { DictationExercise } from '../../domain/types';
@@ -24,8 +25,8 @@ export function DictationView({ exercise, result, onDraft }: ExerciseProps<Dicta
         ref={field}
         class="text-input area"
         lang={langs().target}
-        aria-label="Ta réponse"
-        placeholder="Écris ce que tu entends"
+        aria-label={t('Ta réponse')}
+        placeholder={t('Écris ce que tu entends')}
         autocomplete="off"
         autocapitalize="sentences"
         autocorrect="off"

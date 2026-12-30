@@ -1,19 +1,32 @@
+import { t } from '../i18n';
+import { locale } from '../i18n';
+import { target } from '../lang/packs';
 import { learnerText } from './conversation';
 import type { Answer, GradedExercise } from './types';
 
 export const BLANK = '___';
 
+/**
+ * The letters of the language learned that a foreign keyboard lacks, as they read in a sentence:
+ * « å, ä et ö ». Empty when there are none, or too many to name.
+ */
+export function specialLetters(): string {
+  const { letters } = target();
+  if (letters.length === 0 || letters.length > 4) return '';
+  return new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(letters);
+}
+
 /** One-line text of what was asked, for the recap, the history and the AI. */
 export function describeQuestion(ex: GradedExercise): string {
   const asked = describeAsked(ex);
-  if (ex.news) return `${asked} (à l’écoute du journal ${ex.news.program} du ${ex.news.date}, résumé : « ${ex.news.summary} »)`;
-  return ex.audio && ex.type !== 'dictation' ? `${asked} (à l’écoute de : « ${ex.audio.text} »)` : asked;
+  if (ex.news) return t('{question} (à l’écoute du journal {programme} du {date}, résumé : « {resume} »)', { question: asked, programme: ex.news.program, date: ex.news.date, resume: ex.news.summary });
+  return ex.audio && ex.type !== 'dictation' ? t('{question} (à l’écoute de : « {texte} »)', { question: asked, texte: ex.audio.text }) : asked;
 }
 
 function describeAsked(ex: GradedExercise): string {
   switch (ex.type) {
     case 'dictation':
-      return `Dictée : ${ex.prompt}`;
+      return t('Dictée : {consigne}', { consigne: ex.prompt });
     case 'multiple_choice':
       return ex.question ? `${ex.prompt} — ${ex.question}` : ex.prompt;
     case 'fill_blank':
@@ -29,7 +42,7 @@ function describeAsked(ex: GradedExercise): string {
     case 'free_writing':
       return ex.instructions;
     case 'conversation':
-      return `Conversation : ${ex.scenario}`;
+      return t('Conversation : {scene}', { scene: ex.scenario });
   }
 }
 

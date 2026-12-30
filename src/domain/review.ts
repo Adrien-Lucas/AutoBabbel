@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import { normalize } from './grading';
 import type { WordPair } from './types';
@@ -9,7 +10,25 @@ import type { WordPair } from './types';
  */
 export type Level = 0 | 1 | 2 | 3 | 4;
 
+/** The levels' French names, which are also their keys for `t`: on screen, use `levelName`. */
 export const LEVEL_NAMES = ['Nouveau', 'En apprentissage', 'En cours', 'Bien connu', 'Acquis'] as const;
+/** The name of a level, in the app's language. */
+export function levelName(level: number): string {
+  switch (level) {
+    case 0:
+      return t('Nouveau');
+    case 1:
+      return t('En apprentissage');
+    case 2:
+      return t('En cours');
+    case 3:
+      return t('Bien connu');
+    case 4:
+      return t('Acquis');
+    default:
+      return '';
+  }
+}
 export const TOP_LEVEL: Level = 4;
 /** From this level on, a word counts as known. */
 export const KNOWN_LEVEL: Level = 3;

@@ -52,7 +52,7 @@ function view(exercise: Exercise, answer?: Answer) {
 describe('audio player', () => {
   it('plays the recording of the exercise, at normal or slow speed', () => {
     const { audio } = view(heard);
-    expect(audio?.getAttribute('src')).toBe('./audio/fleurs/213.ogg');
+    expect(audio?.getAttribute('src')).toBe('./audio/sv/213.ogg');
     fireEvent.click(screen.getByRole('button', { name: 'Écouter' }));
     expect(play).toHaveBeenCalledTimes(1);
     expect(audio!.playbackRate).toBe(1);

@@ -43,7 +43,7 @@ jobs:
             /scripts/
             /data/
             /public/news/
-            /public/audio/index.json
+            /public/audio/sv/index.json
             /package.json
             /package-lock.json
             /tsconfig.json

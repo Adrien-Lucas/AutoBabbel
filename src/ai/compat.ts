@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ConverseInput } from '../domain/conversation';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
@@ -128,22 +129,22 @@ export class CompatProvider implements AiProvider {
         response_format: { type: 'json_object' },
       });
     } catch (cause) {
-      throw new AiError('Connexion impossible. Vérifie ton réseau.', { cause });
+      throw new AiError(t('Connexion impossible. Vérifie ton réseau.'), { cause });
     }
     if (answer.status !== 200) throw this.failure(answer, model);
     const choice = (answer.body as { choices?: { finish_reason?: string; message?: { content?: unknown; refusal?: unknown } }[] } | undefined)?.choices?.[0];
-    if (choice?.finish_reason === 'content_filter' || choice?.message?.refusal) throw new AiError('L’IA a refusé de répondre à cette demande.');
-    if (choice?.finish_reason === 'length') throw new AiError('La réponse de l’IA a été coupée. Réessaie.');
+    if (choice?.finish_reason === 'content_filter' || choice?.message?.refusal) throw new AiError(t('L’IA a refusé de répondre à cette demande.'));
+    if (choice?.finish_reason === 'length') throw new AiError(t('La réponse de l’IA a été coupée. Réessaie.'));
     return extractJson(typeof choice?.message?.content === 'string' ? choice.message.content : '');
   }
 
   private failure(answer: HttpAnswer, model: string): AiError {
     const detail = messageOf(answer.body);
-    if (answer.status === 401) return new AiError('Clé API refusée. Vérifie-la dans les réglages.');
-    if (answer.status === 402) return new AiError('Le crédit de ton compte IA est épuisé. Recharge-le sur le site du service.');
-    if (answer.status === 429) return new AiError(`Trop de requêtes, ou crédit épuisé${detail ? ` : ${detail}` : '. Réessaie dans une minute.'}`);
+    if (answer.status === 401) return new AiError(t('Clé API refusée. Vérifie-la dans les réglages.'));
+    if (answer.status === 402) return new AiError(t('Le crédit de ton compte IA est épuisé. Recharge-le sur le site du service.'));
+    if (answer.status === 429) return new AiError(detail ? t('Trop de requêtes, ou crédit épuisé : {detail}', { detail }) : t('Trop de requêtes, ou crédit épuisé. Réessaie dans une minute.'));
     logAiError(`${this.service.name} ${model} ${answer.status} : ${detail ?? ''}`);
-    if (answer.status === 403) return new AiError(`Accès refusé par le service IA${detail ? ` : ${detail}` : '.'}`);
-    return new AiError(`Erreur du service IA (${answer.status})${detail ? ` : ${detail}` : '.'}`);
+    if (answer.status === 403) return new AiError(detail ? t('Accès refusé par le service IA : {detail}', { detail }) : t('Accès refusé par le service IA.'));
+    return new AiError(detail ? t('Erreur du service IA ({code}) : {detail}', { code: answer.status, detail }) : t('Erreur du service IA ({code}).', { code: answer.status }));
   }
 }

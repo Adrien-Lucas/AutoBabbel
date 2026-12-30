@@ -1,5 +1,6 @@
 import { DATA_VERSION, META, SETTINGS, splitKey, upgradeData } from './migrate';
 import type { Store } from './store';
+import { t } from '../i18n';
 
 /** Everything the app stores, except the API keys, which never leave the device. */
 export interface Backup {
@@ -46,16 +47,16 @@ export function parseBackup(text: string): Backup {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new BackupError('Ce fichier n’est pas une sauvegarde AutoBabbel.');
+    throw new BackupError(t('Ce fichier n’est pas une sauvegarde AutoBabbel.'));
   }
   if (!isObject(raw) || raw.app !== 'autobabbel' || !isObject(raw.data)) {
-    throw new BackupError('Ce fichier n’est pas une sauvegarde AutoBabbel.');
+    throw new BackupError(t('Ce fichier n’est pas une sauvegarde AutoBabbel.'));
   }
   if (typeof raw.version !== 'number' || raw.version < 1) {
-    throw new BackupError('Ce fichier n’est pas une sauvegarde AutoBabbel.');
+    throw new BackupError(t('Ce fichier n’est pas une sauvegarde AutoBabbel.'));
   }
   if (raw.version > DATA_VERSION) {
-    throw new BackupError('Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour puis réessaie.');
+    throw new BackupError(t('Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour puis réessaie.'));
   }
   const source = raw.version === 1 ? upgradeData(raw.data) : raw.data;
   const data: Record<string, unknown> = {};

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { counts } from './types';
 import type { Focus } from './focus';
 import { normalize } from './grading';
@@ -6,20 +7,23 @@ import { score } from './progress';
 import { KNOWN_LEVEL, type Card } from './review';
 import type { Exercise, LessonRecord, WeakPoint } from './types';
 
-export const TYPE_LABELS: Record<Exclude<Exercise['type'], 'note'>, string> = {
-  multiple_choice: 'Choix multiple',
-  fill_blank: 'Phrase à trous',
-  word_order: 'Ordre des mots',
-  matching: 'Paires',
-  dictation: 'Dictée',
-  translation: 'Traduction',
-  error_correction: 'Correction d’erreur',
-  free_writing: 'Texte libre',
-  conversation: 'Conversation',
-};
+type GradedType = Exclude<Exercise['type'], 'note'>;
+
+/** The names of the exercise types in the app's language. A function: the language is known only once the app has started. */
+export const typeLabels = (): Record<GradedType, string> => ({
+  multiple_choice: t('Choix multiple'),
+  fill_blank: t('Phrase à trous'),
+  word_order: t('Ordre des mots'),
+  matching: t('Paires'),
+  dictation: t('Dictée'),
+  translation: t('Traduction'),
+  error_correction: t('Correction d’erreur'),
+  free_writing: t('Texte libre'),
+  conversation: t('Conversation'),
+});
 
 export interface TypeStat {
-  type: keyof typeof TYPE_LABELS;
+  type: GradedType;
   label: string;
   correct: number;
   total: number;
@@ -59,6 +63,7 @@ export function lessonMinutes(record: LessonRecord): number {
 export function buildStats(lessons: readonly LessonRecord[], cards: readonly Card[], tests: readonly PlacementResult[]): Stats {
   const done = lessons.filter((l) => l.status === 'completed').sort((a, b) => (a.completedAt ?? '').localeCompare(b.completedAt ?? ''));
   const types = new Map<string, TypeStat>();
+  const labels = typeLabels();
   let correct = 0;
   let total = 0;
   for (const record of done) {
@@ -66,7 +71,7 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
       if (exercise.type === 'note') continue;
       const result = record.results[exercise.id];
       if (!result || !counts(result.evaluation.verdict)) continue;
-      const stat = types.get(exercise.type) ?? { type: exercise.type, label: TYPE_LABELS[exercise.type], correct: 0, total: 0 };
+      const stat = types.get(exercise.type) ?? { type: exercise.type, label: labels[exercise.type], correct: 0, total: 0 };
       stat.total += 1;
       total += 1;
       if (result.evaluation.correct) {
@@ -93,7 +98,7 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
       learning: cards.filter((c) => c.level > 0 && c.level < KNOWN_LEVEL).length,
       known: cards.filter((c) => c.level >= KNOWN_LEVEL).length,
     },
-    levels: tests.map((t) => ({ date: t.date, level: t.level })),
+    levels: tests.map((test) => ({ date: test.date, level: test.level })),
   };
 }
 

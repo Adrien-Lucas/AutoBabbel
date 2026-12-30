@@ -29,7 +29,7 @@ export interface TranscriptSegment {
 
 /** A news bulletin from Sveriges Radio, streamed from its site, with its official summary and, when one was made, an automatic transcript. */
 export interface NewsBroadcast {
-  /** `sr-` followed by the episode id. */
+  /** `sr-` followed by the episode id for Sveriges Radio; a podcast's short name and a hash otherwise. */
   id: string;
   program: string;
   title: string;

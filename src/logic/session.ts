@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+import { AiError } from '../ai/provider';
 import type { NativeBridge } from './platform';
 import { serviceOf } from '../domain/types';
 import type { Http } from '../ai/compat';
@@ -8,7 +10,6 @@ import type { ConversationExercise } from '../domain/types';
 import { addWords, hardWords } from '../domain/review';
 import { parseNews, parseTranscript } from '../domain/news';
 import { clipMap, lessonClips, pickClips, type Clip } from '../domain/listening';
-import { DemoProvider } from '../ai/demo';
 import type { AiProvider } from '../ai/provider';
 import { generateValidated } from '../ai/retry';
 import { dayKey } from '../domain/day';
@@ -63,10 +64,17 @@ function lazy(name: AiProvider['name'], load: () => Promise<AiProvider>): AiProv
   };
 }
 
+/** Whether the built-in example lessons fit the languages in use. */
+export const hasDemo = (settings: Pick<Settings, 'learning' | 'appLang'>): boolean => settings.learning === 'sv' && settings.appLang === 'fr';
+
 /** `http` replaces the browser's own requests for the services that need it: the Android app passes one. */
 export function defaultProvider(settings: Settings, http?: Http): AiProvider {
   const key = settings.apiKey.trim();
-  if (!key) return new DemoProvider(700);
+  if (!key) {
+    if (hasDemo(settings)) return lazy('demo', () => import('../ai/demo').then((m) => new m.DemoProvider(700)));
+    // The example lessons teach Swedish in French: any other pair needs a real AI.
+    return lazy('demo', () => Promise.reject(new AiError(t('Branche une IA dans les Réglages pour apprendre cette langue.'))));
+  }
   const service = serviceOf(settings.provider);
   if (service === 'claude') return lazy('claude', () => import('../ai/claude').then((m) => new m.ClaudeProvider(key)));
   return lazy(service, () => import('../ai/compat').then((m) => new m.CompatProvider(service === 'openai' ? m.OPENAI : m.DEEPSEEK, key, http)));

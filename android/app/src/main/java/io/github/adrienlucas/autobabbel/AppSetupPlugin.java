@@ -104,6 +104,13 @@ public class AppSetupPlugin extends Plugin {
         JSArray list = call.getArray("times", new JSArray());
         long[] times = new long[list.length()];
         for (int i = 0; i < times.length; i++) times[i] = list.optLong(i, 0);
+        // The texts of the notifications, in the app's language.
+        JSObject texts = call.getObject("texts", new JSObject());
+        java.util.Iterator<String> names = texts.keys();
+        while (names.hasNext()) {
+            String name = names.next();
+            Prepare.setText(getContext(), name, texts.optString(name, ""));
+        }
         Prepare.plan(getContext(), times);
         call.resolve();
     }

@@ -1,3 +1,6 @@
+import { t } from '../i18n';
+import { langs } from '../lang/langs';
+import { target } from '../lang/packs';
 import { dayKey } from './day';
 import type { NewsBroadcast, TranscriptSegment } from './types';
 
@@ -8,8 +11,27 @@ import type { NewsBroadcast, TranscriptSegment } from './types';
  */
 const PROGRAM_ID = 493;
 export const NEWS_API = `https://api.sr.se/api/v2/episodes/index?programid=${PROGRAM_ID}&format=json&size=10`;
-export const NEWS_CREDIT =
-  'Journaux : Klartext, Sveriges Radio, écoutés depuis sverigesradio.se. Transcription automatique par le modèle KB-Whisper de KBLab.';
+/** Who makes a bulletin, from its id: shown next to it, with the site it is streamed from. */
+export function newsSource(id: string): { name: string; site: string } {
+  if (id.startsWith('rfi-')) return { name: 'RFI', site: 'rfi.fr' };
+  if (id.startsWith('send7-')) return { name: 'SEND7', site: 'send7.org' };
+  return { name: 'Sveriges Radio', site: 'sverigesradio.se' };
+}
+
+/** The credit of the news of the language being learned, in the app's language. */
+export function newsCredit(): string {
+  switch (langs().target) {
+    case 'sv':
+      return t('Journaux : Klartext, Sveriges Radio, écoutés depuis sverigesradio.se. Transcription automatique par le modèle KB-Whisper de KBLab.');
+    case 'fr':
+      return t('Journaux : Journal en français facile, RFI, écoutés depuis rfi.fr. Transcription automatique par le modèle Whisper.');
+    case 'en':
+      return t('Journaux : Simple English News Daily, écoutés depuis send7.org.');
+  }
+}
+
+/** `sr-` and Sveriges Radio's episode number, or a podcast's short name and ten hexadecimal digits. */
+const BULLETIN_ID = /^(sr-\d+|[a-z0-9]+-[0-9a-f]{10})$/;
 
 const MAX_AGE_DAYS = 6;
 export const NEWS_CANDIDATES = 2;
@@ -30,6 +52,7 @@ function apiDate(v: unknown): Date | undefined {
  * recent first, without those already listened to.
  */
 export function parseNews(raw: unknown, now: Date, heard: readonly string[] = [], count = NEWS_CANDIDATES): NewsBroadcast[] {
+  if (Array.isArray(raw)) return parseListed(raw, now, heard, count);
   if (!isObj(raw) || !Array.isArray(raw.episodes)) return [];
   const oldest = new Date(now.getTime() - MAX_AGE_DAYS * 86_400_000);
   const seen = new Set<string>();
@@ -53,6 +76,38 @@ export function parseNews(raw: unknown, now: Date, heard: readonly string[] = []
       seconds: typeof e.listenpodfile.duration === 'number' ? e.listenpodfile.duration : 300,
       audioUrl,
       pageUrl: str(e.url),
+    });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, count);
+}
+
+/**
+ * The same for a language whose news is a podcast: the list comes from the
+ * file a scheduled job publishes next to the app (`news/<language>/index.json`).
+ */
+function parseListed(raw: unknown[], now: Date, heard: readonly string[], count: number): NewsBroadcast[] {
+  const program = target().news?.program;
+  if (!program) return [];
+  const oldest = dayKey(new Date(now.getTime() - MAX_AGE_DAYS * 86_400_000));
+  const out: NewsBroadcast[] = [];
+  for (const b of raw) {
+    if (!isObj(b)) continue;
+    const id = str(b.id);
+    const audioUrl = str(b.audio);
+    const summary = str(b.summary);
+    const date = str(b.date);
+    if (!BULLETIN_ID.test(id) || !audioUrl.startsWith('https://') || summary.length < 30 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (date < oldest || date > dayKey(new Date(now.getTime() + 86_400_000)) || heard.includes(id)) continue;
+    const link = str(b.link);
+    out.push({
+      id,
+      program,
+      title: str(b.title) || program,
+      date,
+      summary,
+      seconds: typeof b.seconds === 'number' && b.seconds > 0 ? b.seconds : 480,
+      audioUrl,
+      pageUrl: link.startsWith('https://') ? link : '',
     });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, count);
@@ -82,7 +137,7 @@ export const transcriptText = (segments: readonly TranscriptSegment[]): string =
 
 /** Fetches the transcript of one bulletin. Any failure means none. */
 export async function fetchTranscript(id: string, site = ''): Promise<unknown> {
-  if (!/^sr-\d+$/.test(id)) return null;
+  if (!BULLETIN_ID.test(id)) return null;
   try {
     const response = await fetch(transcriptUrl(id, site), { cache: 'no-cache' });
     return response.ok ? await response.json() : null;
@@ -91,10 +146,16 @@ export async function fetchTranscript(id: string, site = ''): Promise<unknown> {
   }
 }
 
-/** Asks Sveriges Radio for its latest bulletins. Any failure means lessons without news. */
-export async function fetchNews(): Promise<unknown> {
+/**
+ * Asks for the latest bulletins in the language being learned: Sveriges Radio's
+ * own API for Swedish, the list published next to the app for the others.
+ * Any failure means lessons without news.
+ */
+export async function fetchNews(site = ''): Promise<unknown> {
+  const lang = langs().target;
+  if (!target().news) return null;
   try {
-    const response = await fetch(NEWS_API);
+    const response = await fetch(lang === 'sv' ? NEWS_API : `${site || './'}news/${lang}/index.json`, lang === 'sv' ? undefined : { cache: 'no-cache' });
     return response.ok ? await response.json() : null;
   } catch {
     return null;

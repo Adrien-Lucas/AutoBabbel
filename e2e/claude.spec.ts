@@ -365,7 +365,7 @@ test('news: the latest Sveriges Radio bulletin is offered, played and questioned
       body: JSON.stringify({ episodes: [episode(11, aired, summary), episode(10, aired - 7_200_000, summary), episode(9, aired - 86_400_000, 'Elen är dyr just nu. Israel har fått en ny premiärminister.')] }),
     });
   });
-  await page.route('https://static-cdn.sr.se/**', (route) => route.fulfill({ path: 'public/audio/fleurs/213.ogg', contentType: 'audio/ogg' }));
+  await page.route('https://static-cdn.sr.se/**', (route) => route.fulfill({ path: 'public/audio/sv/213.ogg', contentType: 'audio/ogg' }));
 
   const NEWS_LESSON = {
     ...LESSON,
@@ -661,3 +661,55 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   await expect(page.getByText('Gustav Vasa blev kung år 1523.')).toBeVisible();
 });
 
+
+test('the app in English teaches French: its own lessons, recordings, news and instructions to the AI', async ({ page }) => {
+  const plans: Call[] = [];
+  const calls = await mockApi(page, () => ({ status: 200, json: message(LESSON) }), plans);
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    if (/\/(audio|news)\/fr\/index\.json$/.test(request.url())) fetched.push(new URL(request.url()).pathname.replace(/^.*\/(audio|news)\//, '$1/'));
+  });
+  await page.route('**/news/fr/index.json', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { id: 'rfi-0123456789', title: 'Journal du jour', date: new Date().toISOString().slice(0, 10), seconds: 600, audio: 'https://example.org/journal.mp3', summary: 'Au sommaire : les élections, la météo et un reportage sur les marchés de Noël.', link: '' },
+      ]),
+    }),
+  );
+  await setKey(page);
+
+  // The app's language is chosen in the settings.
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'Lesson', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Ready for your Swedish lesson?' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  // The language learned is chosen from the bubble in the corner of the home screen.
+  await page.getByRole('button', { name: 'Language you’re learning: Swedish. Change' }).click();
+  const picker = page.getByRole('dialog');
+  await expect(picker.getByTestId('lang-progress-fr')).toHaveText('Not started yet');
+  // English is the app's own language: it cannot be learned.
+  await expect(picker.getByRole('button', { name: /English/ })).toHaveCount(0);
+  await picker.getByRole('button', { name: /French/ }).click();
+  await expect(page.getByRole('heading', { name: 'Ready for your French lesson?' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Generate the lesson' }).click();
+  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();
+  const system = JSON.stringify(plans[0]!.body.system);
+  expect(system).toContain('Tu es un professeur de français pour un anglophone.');
+  expect(system).toContain('tout ce qui lui est destiné');
+  // French recordings and the French news were offered, not the Swedish ones.
+  expect(fetched.sort()).toEqual(['audio/fr/index.json', 'news/fr/index.json']);
+  const asked = JSON.stringify(calls[0]!.body.messages);
+  expect(asked).toContain('rfi-0123456789');
+  expect(asked).toContain('Journal en français facile');
+  expect(asked).not.toContain('Klartext');
+
+  // Swedish kept its own space: nothing of the French lesson shows there.
+  await page.getByRole('button', { name: 'Language you’re learning: French. Change' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Swedish/ }).click();
+  await expect(page.getByRole('heading', { name: 'Ready for your Swedish lesson?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toHaveCount(0);
+});

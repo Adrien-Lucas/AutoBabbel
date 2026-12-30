@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useActiveTime } from './activeTime';
 import type { Line } from '../domain/conversation';
 import type { ConversationExercise } from '../domain/types';
@@ -107,13 +108,13 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
     >
       {picked && onReveal && <WordSheet key={`${picked.word}|${picked.context}`} picked={picked} onReveal={onReveal} onClose={() => setPicked(null)} />}
       <header class="player-top">
-        <button type="button" class="icon-btn" aria-label="Quitter la leçon" onClick={onExit}>
+        <button type="button" class="icon-btn" aria-label={t('Quitter la leçon')} onClick={onExit}>
           <Icon name="cross" />
         </button>
         <div
           class="bar"
           role="progressbar"
-          aria-label="Progression"
+          aria-label={t('Progression')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(done * 100)}
@@ -140,31 +141,31 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
 
         {canAdvance(record) ? (
           <button type="button" class={`btn ${BUTTON_TONE[verdict ?? ''] ?? ''}`} onClick={next}>
-            {last ? (finishLabel ?? 'Terminer la leçon') : 'Continuer'}
+            {last ? (finishLabel ?? t('Terminer la leçon')) : t('Continuer')}
           </button>
         ) : failed ? (
           <>
             <p class="banner error" role="alert">
-              La correction n’a pas pu se faire. Vérifie ta connexion.
+              {t('La correction n’a pas pu se faire. Vérifie ta connexion.')}
             </p>
             <button type="button" class="btn" onClick={() => submit(failed)}>
-              Réessayer
+              {t('Réessayer')}
             </button>
             <button
               type="button"
               class="btn ghost"
               onClick={() => onRecord(recordResult(record, failed, PENDING))}
             >
-              Corriger plus tard
+              {t('Corriger plus tard')}
             </button>
           </>
         ) : exercise.type === 'conversation' && !grading ? (
           // A conversation is sent for correction by its last reply, not by a button.
-          <p class="small muted">La conversation sera corrigée en entier après ta dernière réplique.</p>
+          <p class="small muted">{t('La conversation sera corrigée en entier après ta dernière réplique.')}</p>
         ) : (
           <button type="button" class="btn" disabled={!draft || grading} onClick={() => draft && submit(draft)}>
-            {grading && <span class="spinner" role="progressbar" aria-label="Correction en cours" />}
-            {grading ? 'Correction…' : 'Vérifier'}
+            {grading && <span class="spinner" role="progressbar" aria-label={t('Correction en cours')} />}
+            {grading ? t('Correction…') : t('Vérifier')}
           </button>
         )}
       </footer>

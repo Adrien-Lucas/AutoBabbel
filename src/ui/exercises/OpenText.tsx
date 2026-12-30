@@ -1,3 +1,4 @@
+import { learned, own, t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { countWords } from '../../domain/grading';
@@ -30,7 +31,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
 
       {/* Translating by ear: the sentence is only heard until the answer is in. */}
       {exercise.type === 'translation' && !(exercise.audio && exercise.direction === 'to-native' && !result) && (
-        <p class="source" lang={exercise.direction === 'to-target' ? 'native' : 'target'}>{exercise.source}</p>
+        <p class="source" lang={exercise.direction === 'to-target' ? langs().native : langs().target}>{exercise.source}</p>
       )}
       {exercise.type === 'error_correction' && (
         <p class="source faulty" lang={langs().target}>{exercise.sentence}</p>
@@ -40,7 +41,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
           <p class="source">{exercise.instructions}</p>
           {exercise.guidance.length > 0 && (
             <div class="guidance">
-              <span class="muted small">À utiliser :</span>
+              <span class="muted small">{t('À utiliser :')}</span>
               {exercise.guidance.map((g) => (
                 <span class="tag blue" lang={langs().target} key={g}>{g}</span>
               ))}
@@ -53,8 +54,8 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
         ref={field}
         class={`text-input area ${exercise.type === 'free_writing' ? 'tall' : ''}`}
         lang={writesSwedish ? langs().target : langs().native}
-        aria-label="Ta réponse"
-        placeholder={writesSwedish ? 'Écris en suédois' : 'Écris en français'}
+        aria-label={t('Ta réponse')}
+        placeholder={t('Écris en {langue}', { langue: writesSwedish ? learned() : own() })}
         autocomplete="off"
         autocapitalize="sentences"
         autocorrect="off"
@@ -68,7 +69,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
         {writesSwedish && !locked ? <LetterKeys target={field} value={text} onChange={update} /> : <span />}
         {exercise.type === 'free_writing' && (
           <span class={`counter ${words >= minWords ? 'ok' : ''}`} data-testid="word-count">
-            {words} / {minWords} mots
+            {t('{n} / {min} mots', { n: words, min: minWords })}
           </span>
         )}
       </div>

@@ -1,11 +1,13 @@
 import { formatDay } from '../../domain/day';
+import { newsSource } from '../../domain/news';
 import { passagesIn, sentencesOf } from '../../domain/passages';
 import type { NewsBroadcast } from '../../domain/types';
 import { ListenPlayer } from './ListenPlayer';
 
-/** Streams a Sveriges Radio news bulletin, with the passages the exercise names. */
+/** Streams a news bulletin from its broadcaster, with the passages the exercise names. */
 export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroadcast; instructions?: string; onSkip?: () => void }) {
   const sentences = sentencesOf(news.transcript, news.seconds);
+  const source = newsSource(news.id);
   return (
     <ListenPlayer
       id={news.id}
@@ -16,7 +18,7 @@ export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroa
       onSkip={onSkip}
       head={
         <>
-          <b>{news.program} · Sveriges Radio</b>
+          <b>{news.program === source.name ? news.program : `${news.program} · ${source.name}`}</b>
           <span class="muted small">
             {formatDay(news.date)} · {Math.round(news.seconds / 60)} min
           </span>
@@ -25,7 +27,7 @@ export function NewsPlayer({ news, instructions = '', onSkip }: { news: NewsBroa
     >
       {news.pageUrl && (
         <a class="small" href={news.pageUrl} target="_blank" rel="noopener noreferrer">
-          sverigesradio.se
+          {source.site}
         </a>
       )}
     </ListenPlayer>

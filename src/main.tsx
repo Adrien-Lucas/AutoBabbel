@@ -1,7 +1,7 @@
 import { SITE_URL, backgroundHost, isNative, nativeBridge } from './logic/platform';
 import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
-import { fetchClips, warmClips } from './domain/listening';
+import { fetchClips, setAudioBase, warmClips } from './domain/listening';
 import { render } from 'preact';
 import { listenToBack } from './logic/back';
 import { App } from './app';
@@ -34,6 +34,8 @@ const provider: Deps['provider'] = (settings) =>
 
 // At the reminder hour the Android app loads this page unseen: it writes the lesson and reports, nothing else.
 const host = backgroundHost();
+// The Android app does not carry the recordings: it takes them from the site.
+if (isNative() || host) setAudioBase(SITE_URL);
 
 if (host) {
   const deps: Deps = {
@@ -42,7 +44,7 @@ if (host) {
     now: () => new Date(),
     clips: fetchClips,
     warm: warmClips,
-    news: fetchNews,
+    news: () => fetchNews(isNative() || host ? SITE_URL : ''),
     transcript: (id) => fetchTranscript(id, SITE_URL),
   };
   void import('./logic/background')
@@ -61,7 +63,7 @@ if (host) {
     now: () => new Date(),
     clips: fetchClips,
     warm: warmClips,
-    news: fetchNews,
+    news: () => fetchNews(isNative() || host ? SITE_URL : ''),
     // Transcripts are published daily on the site: the copies packed in the Android app would be stale.
     transcript: (id) => fetchTranscript(id, isNative() ? SITE_URL : ''),
     remote: (settings) => {

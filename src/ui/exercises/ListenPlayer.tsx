@@ -1,9 +1,16 @@
+import { t } from '../../i18n';
 import { useBack } from '../../logic/back';
 import './listen.css';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clock, type Passage } from '../../domain/passages';
 import { Icon } from '../Icon';
+
+/** A passage is named in French where it is found (« Vers 1:05 »): said here in the app's language. */
+function passageLabel(label: string): string {
+  const near = /^Vers (.+)$/.exec(label);
+  return near ? t('Vers {temps}', { temps: near[1]! }) : label;
+}
 
 /** Where each long recording was paused, so the next exercise on it resumes there. */
 const positions = new Map<string, number>();
@@ -118,7 +125,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
     void el.play()?.catch(() => setFailed(true));
   };
 
-  const pct = (t: number) => `${Math.max(0, Math.min(100, (t / (total || 1)) * 100))}%`;
+  const pct = (at: number) => `${Math.max(0, Math.min(100, (at / (total || 1)) * 100))}%`;
   const jump = total > 30 ? 5 : 2;
   const alone = range !== null;
   // Giving up is offered only after a real try, or when nothing can be played at all.
@@ -140,7 +147,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
       {head && <div class="listen-head">{head}</div>}
 
       <div class="listen-main">
-        <button type="button" class={`listen-play ${playing ? 'playing' : ''}`} aria-label={playing ? 'Pause' : 'Écouter'} onClick={toggle}>
+        <button type="button" class={`listen-play ${playing ? 'playing' : ''}`} aria-label={playing ? t('Pause') : t('Écouter')} onClick={toggle}>
           <Icon name={playing ? 'pause' : 'play'} size={28} />
         </button>
         <div class="listen-track-box">
@@ -153,8 +160,8 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
             <i class="thumb" style={{ left: pct(time) }} />
             <input
               type="range"
-              aria-label="Position dans l’enregistrement"
-              aria-valuetext={`${clock(time)} sur ${clock(total)}`}
+              aria-label={t('Position dans l’enregistrement')}
+              aria-valuetext={t('{temps} sur {total}', { temps: clock(time), total: clock(total) })}
               min={0}
               max={Math.max(1, Math.round(total * 10) / 10)}
               step={0.1}
@@ -170,33 +177,33 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
       </div>
 
       <div class="listen-row controls">
-        <button type="button" class="chip" aria-label={`Reculer de ${jump} secondes`} onClick={() => seek(time - jump)}>
+        <button type="button" class="chip" aria-label={t('Reculer de {n} secondes', { n: jump })} onClick={() => seek(time - jump)}>
           −{jump} s
         </button>
-        <button type="button" class="chip" aria-label={`Avancer de ${jump} secondes`} onClick={() => seek(time + jump)}>
+        <button type="button" class="chip" aria-label={t('Avancer de {n} secondes', { n: jump })} onClick={() => seek(time + jump)}>
           +{jump} s
         </button>
         <button type="button" class="chip" aria-pressed={rate === SLOW} onClick={() => speed(rate === SLOW ? 1 : SLOW)}>
-          Lentement
+          {t('Lentement')}
         </button>
         <button type="button" class="chip" aria-pressed={repeat} onClick={() => setRepeat(!repeat)}>
           <Icon name="repeat" size={18} />
-          En boucle
+          {t('En boucle')}
         </button>
       </div>
 
       {(passages.length > 0 || alone) && (
-        <div class="listen-row" role="group" aria-label="Passages">
+        <div class="listen-row" role="group" aria-label={t('Passages')}>
           {passages.map((p) => (
             <button key={`${p.from}-${p.to}`} type="button" class="chip asked" aria-pressed={range?.from === p.from && range.to === p.to} onClick={() => playAlone(p)}>
               <Icon name="play" size={14} />
-              {p.label}
+              {passageLabel(p.label)}
             </button>
           ))}
           {alone && (
             <button type="button" class="chip" onClick={whole}>
               <Icon name="cross" size={14} />
-              Tout écouter
+              {t('Tout écouter')}
             </button>
           )}
         </div>
@@ -204,25 +211,25 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
 
       {failed && (
         <p class="error small" role="alert">
-          L’enregistrement ne se charge pas. Vérifie ta connexion, puis réessaie.
+          {t('L’enregistrement ne se charge pas. Vérifie ta connexion, puis réessaie.')}
         </p>
       )}
       {onSkip && asking ? (
-          <div class="listen-warning" role="alertdialog" aria-label="Passer cet exercice">
-            <h4>À n’utiliser qu’en dernier recours</h4>
+          <div class="listen-warning" role="alertdialog" aria-label={t('Passer cet exercice')}>
+            <h4>{t('À n’utiliser qu’en dernier recours')}</h4>
             <p>
-              Un enregistrement difficile fait partie de l’entraînement : la vraie vie ne parle pas plus clairement. Avant de renoncer, réécoute, ralentis, isole un passage
-              et mets-le en boucle.
+              {t('Un enregistrement difficile fait partie de l’entraînement : la vraie vie ne parle pas plus clairement. Avant de renoncer, réécoute, ralentis, isole un passage et mets-le en boucle.')}
             </p>
             <p>
-              Ne passe cet exercice que si le son est <b>vraiment inaudible</b> : coupé, saturé ou couvert par du bruit. Il ne comptera pas dans ton score.
+              {t('Ne passe cet exercice que si le son est')} <b>{t('vraiment inaudible')}</b>
+              {t(' : coupé, saturé ou couvert par du bruit. Il ne comptera pas dans ton score.')}
             </p>
-            {!tried && <p class="small">Écoute d’abord au moins deux fois.</p>}
+            {!tried && <p class="small">{t('Écoute d’abord au moins deux fois.')}</p>}
             <button type="button" class="btn" onClick={() => setAsking(false)}>
-              Je réessaie
+              {t('Je réessaie')}
             </button>
             <button type="button" class="btn ghost danger" disabled={!tried} onClick={onSkip}>
-              L’audio est inaudible, passer
+              {t('L’audio est inaudible, passer')}
             </button>
           </div>
       ) : (
@@ -231,7 +238,7 @@ export function ListenPlayer({ id, src, seconds, head, passages = [], long = fal
             <span>{children}</span>
             {onSkip && (
               <button type="button" class="text-link small listen-skip" onClick={() => setAsking(true)}>
-                Audio inaudible ?
+                {t('Audio inaudible ?')}
               </button>
             )}
           </div>

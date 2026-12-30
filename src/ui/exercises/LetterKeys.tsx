@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { target as target_ } from '../../lang/packs';
 import type { RefObject } from 'preact';
 
@@ -14,13 +15,13 @@ export function LetterKeys({ target, value, onChange }: Props) {
   // Kept even when empty: the row is one side of a two-column footer.
   if (letters.length === 0) return <span />;
   return (
-    <div class="keys" aria-label="Lettres spéciales">
+    <div class="keys" aria-label={t('Lettres spéciales')}>
       {letters.map((letter) => (
         <button
           key={letter}
           type="button"
           class="key"
-          aria-label={`Insérer ${letter}`}
+          aria-label={t('Insérer {lettre}', { lettre: letter })}
           // Keep the focus (and the phone keyboard) on the field.
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {

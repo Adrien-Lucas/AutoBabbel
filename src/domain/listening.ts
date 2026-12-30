@@ -1,6 +1,8 @@
+import { t } from '../i18n';
+import { langs } from '../lang/langs';
 import type { AudioClip, Cefr, Lesson } from './types';
 
-/** One recording of the bundled corpus, as listed in `public/audio/index.json`. */
+/** One recording of a language's corpus, as listed in `public/audio/<language>/index.json`. */
 export interface Clip {
   id: string;
   /** What is said, word for word. */
@@ -10,11 +12,21 @@ export interface Clip {
 }
 
 /** Recordings come from FLEURS (Google), licensed CC BY 4.0. */
-export const AUDIO_CREDIT = 'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.';
+export const audioCredit = (): string => t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.');
 
-export const clipUrl = (id: string) => `./audio/fleurs/${id}.ogg`;
+/**
+ * Where the recordings are fetched from. A web page takes them next to itself;
+ * the Android app, which does not carry them, takes them from the site.
+ */
+let audioBase = './';
+export function setAudioBase(base: string): void {
+  audioBase = base.endsWith('/') ? base : `${base}/`;
+}
 
-/** Longest sentence offered at each level. The recordings are real-life Swedish, so even the short ones are demanding. */
+/** The recording of a sentence, in the language being learned. */
+export const clipUrl = (id: string) => `${audioBase}audio/${langs().target}/${id}.ogg`;
+
+/** Longest sentence offered at each level. The recordings are spoken at a natural pace, so even the short ones are demanding. */
 const MAX_WORDS: Record<Cefr, number> = { A1: 9, A2: 11, B1: 14, B2: 18, C1: 22, C2: 22 };
 
 export const CLIP_CANDIDATES = 16;
@@ -56,10 +68,10 @@ export function lessonClips(lesson: Lesson): string[] {
   return [...new Set(lesson.exercises.flatMap((e) => (e.audio ? [e.audio.id] : e.news ? [e.news.id] : [])))];
 }
 
-/** Reads the index served with the app. No index means lessons without listening. */
+/** Reads the index of the language being learned. No index means lessons without listening. */
 export async function fetchClips(): Promise<Clip[]> {
   try {
-    const response = await fetch('./audio/index.json');
+    const response = await fetch(`${audioBase}audio/${langs().target}/index.json`);
     if (!response.ok) return [];
     const data: unknown = await response.json();
     return Array.isArray(data) ? (data as Clip[]) : [];
@@ -70,6 +82,6 @@ export async function fetchClips(): Promise<Clip[]> {
 
 /** Downloads a lesson's recordings ahead, so the service worker can serve them offline. */
 export function warmClips(ids: readonly string[]): void {
-  // News bulletins are streamed from Sveriges Radio, not stored.
-  for (const id of ids.filter((i) => !i.startsWith('sr-'))) void fetch(clipUrl(id)).catch(() => undefined);
+  // News bulletins are streamed from their broadcaster, not stored: only sentence recordings, whose ids are numbers.
+  for (const id of ids.filter((i) => /^\d+$/.test(i))) void fetch(clipUrl(id)).catch(() => undefined);
 }

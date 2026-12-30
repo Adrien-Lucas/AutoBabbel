@@ -1,3 +1,4 @@
+import { learned, t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { BLANK } from '../../domain/describe';
@@ -31,7 +32,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
       {exercise.translation && <p class="translation">{exercise.translation}</p>}
 
       {exercise.options ? (
-        <div class="chips" role="radiogroup" aria-label="Choix">
+        <div class="chips" role="radiogroup" aria-label={t('Choix')}>
           {exercise.options.map((option) => (
             <button
               key={option}
@@ -55,8 +56,8 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
             class="text-input"
             type="text"
             lang={langs().target}
-            aria-label="Ta réponse"
-            placeholder="Écris en suédois"
+            aria-label={t('Ta réponse')}
+            placeholder={t('Écris en {langue}', { langue: learned() })}
             autocomplete="off"
             autocapitalize="off"
             autocorrect="off"

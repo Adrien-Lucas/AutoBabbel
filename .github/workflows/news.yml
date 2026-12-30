@@ -1,8 +1,11 @@
 name: Transcribe news
 
-# Writes an automatic transcript of the latest Klartext bulletins next to the
-# app, so lessons can work on what is actually said. Most runs find nothing new
-# and stop after a few seconds.
+# Publishes, next to the app, what listening on the day's news needs: an
+# automatic transcript of the latest Klartext bulletins (Swedish), and the list
+# of the latest bulletins of the French and English news podcasts, with a
+# transcript for the French one. Most runs find nothing new and stop after a
+# few seconds. A speech model is fetched only when a bulletin of its language
+# is waiting.
 
 on:
   schedule:
@@ -32,6 +35,10 @@ jobs:
           code=0
           python scripts/transcribe_news.py check || code=$?
           if [ "$code" = "10" ]; then echo "work=yes" >> "$GITHUB_OUTPUT"; elif [ "$code" != "0" ]; then exit "$code"; fi
+          # The podcasts: 10 means a transcript is waiting, 11 that only a list changed.
+          code=0
+          python scripts/podcast_news.py check || code=$?
+          if [ "$code" = "10" ]; then echo "podcast=model" >> "$GITHUB_OUTPUT"; elif [ "$code" = "11" ]; then echo "podcast=list" >> "$GITHUB_OUTPUT"; elif [ "$code" != "0" ]; then exit "$code"; fi
       - name: Speech model
         if: steps.check.outputs.work == 'yes'
         uses: actions/cache@v4
@@ -50,8 +57,31 @@ jobs:
             [ -s "$MODEL/$f" ] || curl -sSfL --retry 3 -o "$MODEL/$f" "$SOURCE/$f"
           done
           python scripts/transcribe_news.py run "$MODEL"
+      - name: Multilingual speech model
+        if: steps.check.outputs.podcast == 'model'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/whisper-small
+          key: whisper-small-536b0662
+      - name: Podcasts
+        if: steps.check.outputs.podcast != ''
+        env:
+          MODEL: ${{ runner.temp }}/whisper-small
+          SOURCE: https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120
+          WANTED: ${{ steps.check.outputs.podcast }}
+        run: |
+          if [ "$WANTED" = "model" ]; then
+            pip install --quiet faster-whisper==1.2.1 "av<16"
+            mkdir -p "$MODEL"
+            for f in model.bin config.json tokenizer.json vocabulary.txt; do
+              [ -s "$MODEL/$f" ] || curl -sSfL --retry 3 -o "$MODEL/$f" "$SOURCE/$f"
+            done
+            python scripts/podcast_news.py run "$MODEL"
+          else
+            python scripts/podcast_news.py run
+          fi
       - name: Publish
-        if: steps.check.outputs.work == 'yes'
+        if: steps.check.outputs.work == 'yes' || steps.check.outputs.podcast != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

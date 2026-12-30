@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import { reviewLabel, type ReviewOffer } from './reviewOffer';
 import { useState } from 'preact/hooks';
@@ -55,29 +56,29 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
           <h1 class="screen-title">{lesson.title}</h1>
         </div>
 
-        <div class={`score ${correct === total ? 'perfect' : ''}`} aria-label={`Score : ${correct} sur ${total}`}>
+        <div class={`score ${correct === total ? 'perfect' : ''}`} aria-label={t('Score : {correct} sur {total}', { correct, total })}>
           <b>
             {correct}
             <small> / {total}</small>
           </b>
-          <span class="muted">bonnes réponses</span>
+          <span class="muted">{t('bonnes réponses')}</span>
         </div>
 
         <p data-testid="recap-summary">{recap.summary}</p>
         {pendingCount > 0 && (
           <p class="banner">
             {pendingCount > 1
-              ? `${pendingCount} réponses n’ont pas pu être corrigées et ne comptent pas dans le score.`
-              : 'Une réponse n’a pas pu être corrigée et ne compte pas dans le score.'}
+              ? t('{n} réponses n’ont pas pu être corrigées et ne comptent pas dans le score.', { n: pendingCount })
+              : t('Une réponse n’a pas pu être corrigée et ne compte pas dans le score.')}
           </p>
         )}
         {recap.source === 'local' && (
-          <p class="banner">Le bilan détaillé de l’IA n’a pas pu être généré. Voici l’essentiel.</p>
+          <p class="banner">{t('Le bilan détaillé de l’IA n’a pas pu être généré. Voici l’essentiel.')}</p>
         )}
 
         {recap.mistakes.length > 0 && (
           <>
-            <h2 class="section-title">Tes erreurs</h2>
+            <h2 class="section-title">{t('Tes erreurs')}</h2>
             {recap.mistakes.map((m) => (
               <article class="mistake" key={m.exerciseId}>
                 <p class="q">{m.question}</p>
@@ -91,7 +92,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
 
         {recap.advice.length > 0 && (
           <>
-            <h2 class="section-title">Pour progresser</h2>
+            <h2 class="section-title">{t('Pour progresser')}</h2>
             <ul class="advice">
               {recap.advice.map((a) => (
                 <li key={a}>{a}</li>
@@ -102,7 +103,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
 
         {recap.weakPoints.length > 0 && (
           <>
-            <h2 class="section-title">À retravailler</h2>
+            <h2 class="section-title">{t('À retravailler')}</h2>
             <div class="tags">
               {recap.weakPoints.map((w) => (
                 <span class="tag" key={w}>{w}</span>
@@ -112,7 +113,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
         )}
 
         <details>
-          <summary>Toutes tes réponses</summary>
+          <summary>{t('Toutes tes réponses')}</summary>
           <ul class="answers">
             {gradedExercises(lesson).map((ex) => {
               const evaluation = record.results[ex.id]?.evaluation;
@@ -128,7 +129,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
                   <span>
                     {describeQuestion(ex)}
                     <br />
-                    <b lang={langs().target}>{skipped ? 'Passé (audio inaudible)' : pending ? 'Non corrigé' : answer}</b>
+                    <b lang={langs().target}>{skipped ? t('Passé (audio inaudible)') : pending ? t('Non corrigé') : answer}</b>
                   </span>
                 </li>
               );
@@ -141,7 +142,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
           <>
             <button type="button" class="btn gift" onClick={onGift}>
               <Icon name="gift" size={22} />
-              {(streak ?? 0) > 0 ? 'Récupérer ma récompense de série !' : 'Récupérer ma récompense !'}
+              {(streak ?? 0) > 0 ? t('Récupérer ma récompense de série !') : t('Récupérer ma récompense !')}
             </button>
             <button type="button" class="link" onClick={onClose}>
               {closeLabel}
@@ -151,13 +152,13 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
           <>
             {celebrate && streak === 1 && (
               <p class="recap-hint" data-testid="recap-hint">
-                Reviens demain : dès le 2ᵉ jour de série, chaque leçon t’offre une récompense.
+                {t('Reviens demain : dès le 2ᵉ jour de série, chaque leçon t’offre une récompense.')}
               </p>
             )}
             {review ? (
               <>
                 <p class="recap-hint" data-testid="review-invite">
-                  Une courte révision maintenant ancre les mots de la leçon.
+                  {t('Une courte révision maintenant ancre les mots de la leçon.')}
                 </p>
                 <button type="button" class="btn" onClick={review.start}>
                   {reviewLabel(review.count)}

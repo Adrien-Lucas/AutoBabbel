@@ -1,5 +1,6 @@
+import { t } from '../i18n';
 import { counts } from './types';
-import { describeCorrection, describeGiven, describeQuestion } from './describe';
+import { describeCorrection, describeGiven, describeQuestion, specialLetters } from './describe';
 import { gradedExercises, score, type Score } from './progress';
 import type { LessonRecord, Recap, RecapMistake } from './types';
 
@@ -43,13 +44,16 @@ export function localRecap(input: RecapInput): Recap {
   const perfect = input.mistakes.length === 0;
   const accents = input.mistakes.some((m) => m.verdict === 'accent');
   const advice: string[] = [];
-  if (accents) advice.push('Attention aux lettres å, ä et ö : elles changent le sens des mots.');
-  if (!perfect) advice.push('Relis les corrections ci-dessous avant la prochaine leçon.');
+  if (accents) {
+    const lettres = specialLetters();
+    advice.push(lettres ? t('Attention aux lettres {lettres} : elles changent le sens des mots.', { lettres }) : t('Attention aux accents : ils changent le sens des mots.'));
+  }
+  if (!perfect) advice.push(t('Relis les corrections ci-dessous avant la prochaine leçon.'));
   return {
     source: 'local',
     summary: perfect
-      ? `Sans faute : ${correct} sur ${total}. Bravo !`
-      : `${correct} bonnes réponses sur ${total}.`,
+      ? t('Sans faute : {correct} sur {total}. Bravo !', { correct, total })
+      : t('{correct} bonnes réponses sur {total}.', { correct, total }),
     mistakes: input.mistakes,
     advice,
     weakPoints: [],

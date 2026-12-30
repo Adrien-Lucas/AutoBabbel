@@ -1,3 +1,4 @@
+import { ofLearned, learned, t } from '../i18n';
 import type { Session } from '../domain/review';
 import { REWARD_FROM_STREAK } from '../domain/reward';
 import type { UpdateStep } from '../logic/platform';
@@ -76,10 +77,10 @@ function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | '
   const percent = generationPercent(phase, now - since, times, !demo, written);
   return (
     <div class="gen-progress">
-      <div class="bar" role="progressbar" aria-label="Avancement de la génération" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <div class="bar" role="progressbar" aria-label={t('Avancement de la génération')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
         <i style={{ width: `${percent}%` }} />
       </div>
-      <b data-testid="generation-percent">{percent} %</b>
+      <b data-testid="generation-percent">{t('{n} %', { n: percent })}</b>
     </div>
   );
 }
@@ -103,13 +104,13 @@ export function Home(props: Props) {
       {update && <UpdateNotice update={update} install={props.onInstall} />}
 
       {demo && (
-        <section class="card row warn" aria-label="Mode démo">
+        <section class="card row warn" aria-label={t('Mode démo')}>
           <div>
-            <b>Aucune IA n’est branchée</b>
-            <span class="muted small">{props.noDemo ? 'Il en faut une pour écrire tes leçons dans cette langue.' : 'Mode démo : trois leçons d’exemple.'}</span>
+            <b>{t('Aucune IA n’est branchée')}</b>
+            <span class="muted small">{props.noDemo ? t('Il en faut une pour écrire tes leçons dans cette langue.') : t('Mode démo : trois leçons d’exemple.')}</span>
           </div>
           <button type="button" class="btn small" onClick={props.onKeyHelp}>
-            Brancher une IA
+            {t('Brancher une IA')}
           </button>
         </section>
       )}
@@ -123,13 +124,13 @@ export function Home(props: Props) {
       <StreakCard streak={props.streak} weeks={props.weeks.slice(-1)} today={day} />
 
       {record?.status === 'in_progress' && (
-        <section class="card hero" aria-label="Leçon du jour">
-          <span class="eyebrow">Leçon du jour · {record.lesson.level}</span>
+        <section class="card hero" aria-label={t('Leçon du jour')}>
+          <span class="eyebrow">{t('Leçon du jour · {niveau}', { niveau: record.lesson.level })}</span>
           <h2>{record.lesson.title}</h2>
           {record.lesson.theme && <p class="muted">{record.lesson.theme}</p>}
           {(record.lesson.teacherNote || record.lesson.objectives.length > 0) && (
             <details class="teacher-note">
-              <summary>{record.lesson.teacherNote ? 'Le mot du professeur' : 'Objectifs'}</summary>
+              <summary>{record.lesson.teacherNote ? t('Le mot du professeur') : t('Objectifs')}</summary>
               {record.lesson.teacherNote && <Markdown text={record.lesson.teacherNote} />}
               {record.lesson.objectives.length > 0 && (
                 <ul class="objectives">
@@ -144,12 +145,12 @@ export function Home(props: Props) {
             <i style={{ width: `${progress(record) * 100}%` }} />
           </div>
           <button type="button" class="btn" onClick={onOpen}>
-            {progress(record) > 0 || record.position > 0 ? 'Continuer' : 'Commencer'}
+            {progress(record) > 0 || record.position > 0 ? t('Continuer') : t('Commencer')}
             <Icon name="arrow" />
           </button>
           {dropping ? (
             <div class="confirm">
-              <p class="small">Abandonner cette leçon ? Tes réponses seront effacées.</p>
+              <p class="small">{t('Abandonner cette leçon ? Tes réponses seront effacées.')}</p>
               <button
                 type="button"
                 class="btn ghost"
@@ -158,91 +159,91 @@ export function Home(props: Props) {
                   props.onDrop();
                 }}
               >
-                Oui, abandonner
+                {t('Oui, abandonner')}
               </button>
               <button type="button" class="link" onClick={() => setDropping(false)}>
-                Annuler
+                {t('Annuler')}
               </button>
             </div>
           ) : (
             <button type="button" class="link" onClick={() => setDropping(true)}>
-              Abandonner cette leçon
+              {t('Abandonner cette leçon')}
             </button>
           )}
         </section>
       )}
 
       {another && !generating && (
-        <section class="card done" aria-label="Leçon du jour">
-          <span class="eyebrow">Leçon terminée</span>
+        <section class="card done" aria-label={t('Leçon du jour')}>
+          <span class="eyebrow">{t('Leçon terminée')}</span>
           <h2>{record.lesson.title}</h2>
           <p>
-            {score(record).correct} bonnes réponses sur {score(record).total}.
+            {t('{n} bonnes réponses sur {total}.', { n: score(record).correct, total: score(record).total })}
           </p>
           <button type="button" class="btn green" onClick={onRecap}>
-            Voir le bilan
+            {t('Voir le bilan')}
           </button>
           <button type="button" class="btn ghost" onClick={onGenerate}>
             <Icon name="spark" />
-            {error ? 'Réessayer' : 'Nouvelle leçon'}
+            {error ? t('Réessayer') : t('Nouvelle leçon')}
           </button>
         </section>
       )}
 
       {(!record || (another && generating)) && (
-        <section class="card hero" aria-label={another ? 'Nouvelle leçon' : 'Leçon du jour'}>
-          <h2>{generating ? 'Ta leçon se prépare…' : 'Prêt pour ta leçon de suédois ?'}</h2>
+        <section class="card hero" aria-label={another ? t('Nouvelle leçon') : t('Leçon du jour')}>
+          <h2>{generating ? t('Ta leçon se prépare…') : t('Prêt pour ta leçon {deLangue} ?', { deLangue: ofLearned() })}</h2>
           {generating && (
             <p class="muted">
-              {props.phase === 'reflecting' ? 'Le professeur relit ton parcours. Cela peut prendre une minute ou deux.' : 'Le professeur écrit les exercices.'}
+              {props.phase === 'reflecting' ? t('Le professeur relit ton parcours. Cela peut prendre une minute ou deux.') : t('Le professeur écrit les exercices.')}
             </p>
           )}
           {generating && <GenerationProgress phase={props.phase} demo={demo} written={props.written} />}
           <button type="button" class="btn" disabled={generating} onClick={onGenerate}>
             {generating ? <span class="spinner" aria-hidden="true" /> : <Icon name="spark" />}
-            {generating ? 'Génération…' : error ? 'Réessayer' : 'Générer la leçon'}
+            {generating ? t('Génération…') : error ? t('Réessayer') : t('Générer la leçon')}
           </button>
         </section>
       )}
 
       {!props.reward && props.streak.doneToday && props.streak.current >= REWARD_FROM_STREAK && (
-        <section class="card row" aria-label="Récompense du jour">
+        <section class="card row" aria-label={t('Récompense du jour')}>
           <div>
-            <b>Ta récompense t’attend</b>
+            <b>{t('Ta récompense t’attend')}</b>
           </div>
           <button type="button" class="btn small" onClick={props.onClaim}>
             <Icon name="gift" size={18} />
-            Ouvrir
+            {t('Ouvrir')}
           </button>
         </section>
       )}
 
       {test && (
-        <section class="card slim" aria-label="Test de niveau">
+        <section class="card slim" aria-label={t('Test de niveau')}>
           <h2>
             {test === 'resume'
-              ? 'Ton test est en cours'
+              ? t('Ton test est en cours')
               : test === 'retest'
                 ? props.retest?.direction === 'up'
-                  ? 'Prêt pour le niveau suivant ?'
-                  : 'Et si on ajustait ton niveau ?'
-                : 'Quel est ton niveau ?'}
+                  ? t('Prêt pour le niveau suivant ?')
+                  : t('Et si on ajustait ton niveau ?')
+                : t('Quel est ton niveau ?')}
           </h2>
           <p class="muted" data-testid="test-card-text">
             {test === 'resume'
-              ? 'Tes réponses sont enregistrées : reprends où tu t’étais arrêté.'
+              ? t('Tes réponses sont enregistrées : reprends où tu t’étais arrêté.')
               : test === 'retest' && props.retest
                 ? props.retest.direction === 'up'
-                  ? `${props.retest.percent} % de bonnes réponses sur tes ${props.retest.lessons} dernières leçons : elles sont peut-être devenues trop faciles. Refais le test pour vérifier ton niveau.`
-                  : `${props.retest.percent} % de bonnes réponses sur tes ${props.retest.lessons} dernières leçons : elles sont peut-être trop difficiles. Refais le test pour retrouver le bon niveau.`
-                : 'Une dizaine de minutes pour situer ton suédois de A1 à C2 et adapter les leçons.'}
+                  ? t('{pourcent} % de bonnes réponses sur tes {n} dernières leçons : elles sont peut-être devenues trop faciles. Refais le test pour vérifier ton niveau.', { pourcent: props.retest.percent, n: props.retest.lessons })
+                  : t('{pourcent} % de bonnes réponses sur tes {n} dernières leçons : elles sont peut-être trop difficiles. Refais le test pour retrouver le bon niveau.', { pourcent: props.retest.percent, n: props.retest.lessons })
+                : t('Une dizaine de minutes pour situer ton {langue} de A1 à C2 et adapter les leçons.', { langue: learned() })}
           </p>
           <button type="button" class="btn" onClick={onTest}>
-            {test === 'resume' ? 'Reprendre le test' : test === 'retest' ? 'Refaire le test' : 'Passer le test'}
+            {test === 'resume' ? t('Reprendre le test') : test === 'retest' ? t('Refaire le test') : t('Passer le test')}
           </button>
           {(test === 'invite' || test === 'retest') && (
             <button type="button" class="link" onClick={onDismissTest}>
-              Plus tard
+              {t('Plus tard')}
             </button>
           )}
         </section>
@@ -270,25 +271,27 @@ export function UpdateNotice({ update, install }: { update: { name: string; url:
     <p class="banner update" role="status">
       <span>
         {step?.state === 'downloading'
-          ? `Téléchargement de la version ${update.name}… ${step.percent} %`
+          ? t('Téléchargement de la version {version}… {pourcent} %', { version: update.name, pourcent: step.percent })
           : step?.state === 'installing'
-            ? 'Installation… L’app va se fermer : rouvre-la ensuite.'
+            ? t('Installation… L’app va se fermer : rouvre-la ensuite.')
             : step?.state === 'confirm'
-              ? 'Téléchargé. Confirme l’installation dans la fenêtre d’Android, puis rouvre l’app.'
+              ? t('Téléchargé. Confirme l’installation dans la fenêtre d’Android, puis rouvre l’app.')
               : failed
                 ? step.message === 'cancelled'
-                  ? 'Mise à jour annulée.'
-                  : `La mise à jour n’a pas pu se faire${step.message ? ` (${step.message})` : ''}.`
-                : `Nouvelle version ${update.name} disponible.`}
+                  ? t('Mise à jour annulée.')
+                  : step.message
+                    ? t('La mise à jour n’a pas pu se faire ({raison}).', { raison: step.message })
+                    : t('La mise à jour n’a pas pu se faire.')
+                : t('Nouvelle version {version} disponible.', { version: update.name })}
       </span>
       {install && !busy && (
         <button type="button" class="btn small" onClick={start}>
-          {failed || step?.state === 'confirm' ? 'Réessayer' : 'Mettre à jour'}
+          {failed || step?.state === 'confirm' ? t('Réessayer') : t('Mettre à jour')}
         </button>
       )}
       {(!install || failed || step?.state === 'confirm') && (
         <a class={install ? 'link' : 'btn small'} href={update.url} target="_blank" rel="noopener">
-          {install ? 'Télécharger à la main' : 'Mettre à jour'}
+          {install ? t('Télécharger à la main') : t('Mettre à jour')}
         </a>
       )}
     </p>
@@ -300,22 +303,28 @@ function ReviewRow({ review, size, onReview }: { review: Session; size: number; 
   const total = review.cards.length;
   const old = total - review.fresh;
   const done = review.doneToday >= size || total === 0;
-  const parts = [review.fresh > 0 ? `${review.fresh} ${review.fresh > 1 ? 'nouveaux' : 'nouveau'}` : '', old > 0 ? `${old} à consolider` : ''].filter(Boolean);
+  const parts = [
+    review.fresh > 1 ? t('{n} nouveaux', { n: review.fresh }) : review.fresh > 0 ? t('{n} nouveau', { n: review.fresh }) : '',
+    old > 0 ? t('{n} à consolider', { n: old }) : '',
+  ].filter(Boolean);
+  const waiting = review.waiting > 1 ? t('{n} nouveaux mots en attente', { n: review.waiting }) : t('{n} nouveau mot en attente', { n: review.waiting });
   return (
-    <section class="card row" aria-label="Révision du vocabulaire">
+    <section class="card row" aria-label={t('Révision du vocabulaire')}>
       <div>
-        <b>{done ? 'Révision du jour faite' : `Révision · ${total} ${total > 1 ? 'mots' : 'mot'}`}</b>
+        <b>{done ? t('Révision du jour faite') : total > 1 ? t('Révision · {n} mots', { n: total }) : t('Révision · {n} mot', { n: total })}</b>
         <span class="muted small" data-testid="review-plan">
           {total === 0
-            ? `${review.doneToday} ${review.doneToday > 1 ? 'mots revus' : 'mot revu'} aujourd’hui. Rien d’autre à revoir.`
+            ? review.doneToday > 1
+              ? t('{n} mots revus aujourd’hui. Rien d’autre à revoir.', { n: review.doneToday })
+              : t('{n} mot revu aujourd’hui. Rien d’autre à revoir.', { n: review.doneToday })
             : done
-              ? `${review.doneToday} mots revus aujourd’hui. Encore une séance de ${total} ?`
-              : `${parts.join(', ')}${review.waiting > 0 ? ` · ${review.waiting} ${review.waiting > 1 ? 'nouveaux mots' : 'nouveau mot'} en attente` : ''}`}
+              ? t('{n} mots revus aujourd’hui. Encore une séance de {total} ?', { n: review.doneToday, total })
+              : `${parts.join(', ')}${review.waiting > 0 ? ` · ${waiting}` : ''}`}
         </span>
       </div>
       {total > 0 && (
         <button type="button" class={`btn small ${done ? 'ghost' : ''}`} onClick={onReview}>
-          {done ? 'Encore' : 'Réviser'}
+          {done ? t('Encore') : t('Réviser')}
         </button>
       )}
     </section>

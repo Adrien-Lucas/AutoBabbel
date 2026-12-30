@@ -21,7 +21,7 @@ public class PrepareReceiver extends BroadcastReceiver {
             } catch (Exception refused) {
                 // Android would not let the app work now: the reminder alone, the lesson is written at opening.
                 Prepare.log(context, "service refused: " + refused.getClass().getSimpleName());
-                Prepare.remind(context, "Ta leçon du jour t’attend.");
+                Prepare.remind(context, Prepare.text(context, "waiting", "Ta leçon du jour t’attend."));
             }
         }
         Prepare.scheduleNext(context);

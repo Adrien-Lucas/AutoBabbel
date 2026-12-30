@@ -1,3 +1,4 @@
+import { learned, t } from '../../i18n';
 import { langs } from '../../lang/langs';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { learnerTurns, type Line } from '../../domain/conversation';
@@ -71,7 +72,7 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
         )}
       </div>
 
-      <div class="chat" role="log" aria-label="Conversation">
+      <div class="chat" role="log" aria-label={t('Conversation')}>
         {shown.map((line, i) => (
           <div class={`bubble ${line.who}`} key={i}>
             {line.who === 'tutor' && <span class="bubble-who">{exercise.partner}</span>}
@@ -79,7 +80,7 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
           </div>
         ))}
         {waiting && (
-          <div class="bubble tutor typing" aria-label="Réponse en cours">
+          <div class="bubble tutor typing" aria-label={t('Réponse en cours')}>
             <i />
             <i />
             <i />
@@ -91,10 +92,10 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
       {failed && (
         <div class="confirm">
           <p class="banner error" role="alert">
-            La réponse n’est pas arrivée. Vérifie ta connexion.
+            {t('La réponse n’est pas arrivée. Vérifie ta connexion.')}
           </p>
           <button type="button" class="btn ghost" onClick={() => reply(lines)}>
-            Réessayer
+            {t('Réessayer')}
           </button>
         </div>
       )}
@@ -106,8 +107,8 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
             class="text-input area"
             lang={langs().target}
             rows={2}
-            placeholder="Ta réplique, en suédois"
-            aria-label="Ta réplique"
+            placeholder={t('Ta réplique, en {langue}', { langue: learned() })}
+            aria-label={t('Ta réplique')}
             autocapitalize="sentences"
             autocomplete="off"
             spellcheck={false}
@@ -118,11 +119,11 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
           <div class="chat-actions">
             <LetterKeys target={field} value={text} onChange={setText} />
             <span class="small muted" data-testid="turns-left">
-              {exercise.turns - written} {exercise.turns - written > 1 ? 'répliques restantes' : 'réplique restante'}
+              {exercise.turns - written > 1 ? t('{n} répliques restantes', { n: exercise.turns - written }) : t('{n} réplique restante', { n: exercise.turns - written })}
             </span>
           </div>
           <button type="button" class="btn" disabled={!text.trim() || waiting} onClick={send}>
-            Envoyer
+            {t('Envoyer')}
           </button>
         </div>
       )}

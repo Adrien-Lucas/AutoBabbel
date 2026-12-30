@@ -24,6 +24,18 @@ final class Prepare {
     private static final String KEY_TIMES = "times";
     private static final String KEY_HANDLED = "handled";
     private static final String KEY_LOG = "log";
+    private static final String KEY_TEXT = "text.";
+
+    /** Keeps a notification text in the app's language, as the app last gave it. */
+    static void setText(Context context, String name, String value) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TEXT + name, value).apply();
+    }
+
+    /** A notification text in the app's language; the French one until the app has given its own. */
+    static String text(Context context, String name, String french) {
+        String kept = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TEXT + name, "");
+        return kept == null || kept.isEmpty() ? french : kept;
+    }
     /** A missed hour is caught up the same day only. */
     private static final long CATCH_UP_MS = 14L * 60 * 60 * 1000;
 
@@ -115,13 +127,13 @@ final class Prepare {
     static void remind(Context context, String body) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) return;
-        NotificationChannel channel = new NotificationChannel(CHANNEL_REMINDER, "Rappel de la leçon", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Une notification par jour, à l’heure choisie.");
+        NotificationChannel channel = new NotificationChannel(CHANNEL_REMINDER, text(context, "channel", "Rappel de la leçon"), NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription(text(context, "channelNote", "Une notification par jour, à l’heure choisie."));
         manager.createNotificationChannel(channel);
         Notification notification = new Notification.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_stat_lesson)
             .setColor(0xFF1D63D6)
-            .setContentTitle("C’est l’heure du suédois !")
+            .setContentTitle(text(context, "title", "C’est l’heure du suédois !"))
             .setContentText(body)
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
@@ -137,14 +149,14 @@ final class Prepare {
     static Notification working(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager != null) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL_WORK, "Préparation de la leçon", NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription("Affichée pendant que le téléphone écrit la leçon du jour.");
+            NotificationChannel channel = new NotificationChannel(CHANNEL_WORK, text(context, "work", "Préparation de la leçon"), NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription(text(context, "workNote", "Affichée pendant que le téléphone écrit la leçon du jour."));
             manager.createNotificationChannel(channel);
         }
         return new Notification.Builder(context, CHANNEL_WORK)
             .setSmallIcon(R.drawable.ic_stat_lesson)
             .setColor(0xFF1D63D6)
-            .setContentTitle("Préparation de la leçon du jour…")
+            .setContentTitle(text(context, "working", "Préparation de la leçon du jour…"))
             .setOngoing(true)
             .setProgress(0, 0, true)
             .build();

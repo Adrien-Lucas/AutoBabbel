@@ -1,6 +1,7 @@
+import { learned, t } from '../i18n';
 import { langs } from '../lang/langs';
 import { useState } from 'preact/hooks';
-import { LEVEL_NAMES, TOP_LEVEL, type Card, type Rating } from '../domain/review';
+import { levelName, TOP_LEVEL, type Card, type Rating } from '../domain/review';
 import { Icon } from './Icon';
 import { playSound, unlockSound } from './sounds';
 import './review.css';
@@ -17,13 +18,13 @@ interface Props {
 /** How well a word is known: its level as dots, with its name. */
 export function LevelDots({ level }: { level: number }) {
   return (
-    <span class="level-dots" data-level={level} aria-label={`Niveau : ${LEVEL_NAMES[level]}`}>
+    <span class="level-dots" data-level={level} aria-label={t('Niveau : {niveau}', { niveau: levelName(level) })}>
       <span aria-hidden="true">
         {Array.from({ length: TOP_LEVEL }, (_, i) => (
           <i key={i} class={i < level ? 'on' : ''} />
         ))}
       </span>
-      {LEVEL_NAMES[level]}
+      {levelName(level)}
     </span>
   );
 }
@@ -43,20 +44,26 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   if (!card) {
     const count = (r: Rating) => Object.values(first).filter((v) => v === r).length;
     const parts = [
-      count('yes') > 0 ? `${count('yes')} ${count('yes') > 1 ? 'sus' : 'su'}` : '',
-      count('unsure') > 0 ? `${count('unsure')} ${count('unsure') > 1 ? 'hésités' : 'hésité'}` : '',
-      count('no') > 0 ? `${count('no')} à retravailler` : '',
+      count('yes') > 1 ? t('{n} sus', { n: count('yes') }) : count('yes') > 0 ? t('{n} su', { n: count('yes') }) : '',
+      count('unsure') > 1 ? t('{n} hésités', { n: count('unsure') }) : count('unsure') > 0 ? t('{n} hésité', { n: count('unsure') }) : '',
+      count('no') > 0 ? t('{n} à retravailler', { n: count('no') }) : '',
     ].filter(Boolean);
+    const detail = parts.join(', ');
     return (
       <div class="player">
         <main class="player-body review-end pop">
-          <h1>Révision terminée</h1>
+          <h1>{t('Révision terminée')}</h1>
           <p data-testid="review-result">
-            {total} {total > 1 ? 'mots revus' : 'mot revu'}
-            {parts.length > 0 ? ` : ${parts.join(', ')}.` : '.'}
+            {detail
+              ? total > 1
+                ? t('{n} mots revus : {detail}.', { n: total, detail })
+                : t('{n} mot revu : {detail}.', { n: total, detail })
+              : total > 1
+                ? t('{n} mots revus.', { n: total })
+                : t('{n} mot revu.', { n: total })}
           </p>
           <button type="button" class="btn" onClick={onExit}>
-            Terminer
+            {t('Terminer')}
           </button>
         </main>
       </div>
@@ -87,10 +94,10 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   return (
     <div class="player">
       <header class="player-top">
-        <button type="button" class="icon-btn" aria-label="Quitter la révision" onClick={onExit}>
+        <button type="button" class="icon-btn" aria-label={t('Quitter la révision')} onClick={onExit}>
           <Icon name="cross" />
         </button>
-        <div class="bar" role="progressbar" aria-label="Progression" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((finished / total) * 100)}>
+        <div class="bar" role="progressbar" aria-label={t('Progression')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((finished / total) * 100)}>
           <i style={{ width: `${(finished / total) * 100}%` }} />
         </div>
         <span class="review-count" data-testid="review-count">
@@ -98,8 +105,8 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
         </span>
       </header>
       <main class="player-body review" key={`${card.target}-${queue.length}-${finished}`}>
-        {again ? <span class="level-dots">À retravailler</span> : <LevelDots level={card.level} />}
-        <p class="muted">{toSwedish ? 'Comment dit-on en suédois ?' : 'Que veut dire ce mot ?'}</p>
+        {again ? <span class="level-dots">{t('À retravailler')}</span> : <LevelDots level={card.level} />}
+        <p class="muted">{toSwedish ? t('Comment dit-on en {langue} ?', { langue: learned() }) : t('Que veut dire ce mot ?')}</p>
         <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
           {front}
         </p>
@@ -113,13 +120,13 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
         {shown ? (
           <div class="review-rate">
             <button type="button" class="btn ghost" onClick={() => answer('no')}>
-              Je ne savais pas
+              {t('Je ne savais pas')}
             </button>
             <button type="button" class="btn amber" onClick={() => answer('unsure')}>
-              J’ai hésité
+              {t('J’ai hésité')}
             </button>
             <button type="button" class="btn green" onClick={() => answer('yes')}>
-              Je savais
+              {t('Je savais')}
             </button>
           </div>
         ) : (
@@ -131,7 +138,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
               setShown(true);
             }}
           >
-            Voir la réponse
+            {t('Voir la réponse')}
           </button>
         )}
       </footer>
