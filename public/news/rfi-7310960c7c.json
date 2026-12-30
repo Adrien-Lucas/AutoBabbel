@@ -1,0 +1,484 @@
+{
+ "id": "rfi-7310960c7c",
+ "summary": "Le Journal en français facile du lundi 28 décembre 2026, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 9.5,
+   "text": "Bonjour à toutes et à tous, nous sommes le lundi 28 décembre, il est 17h ici à Paris,"
+  },
+  {
+   "start": 16.1,
+   "text": "une heure de moins en temps universel."
+  },
+  {
+   "start": 17.9,
+   "text": "Le journal en français facile, Dianne Berger"
+  },
+  {
+   "start": 25.5,
+   "text": "A la une, le bombardement américain à Cuba, Donald Trump se félicite, malgré les critiques"
+  },
+  {
+   "start": 33.1,
+   "text": "et nombreuses partout sur la planète, d'après le président des États-Unis, Cuba développait"
+  },
+  {
+   "start": 38.7,
+   "text": "des armes sophistiquées, et l'île servait de base pour des puissances étrangères menaçantes,"
+  },
+  {
+   "start": 45.5,
+   "text": "un faux prétexte répond le gouvernement cubain."
+  },
+  {
+   "start": 48.5,
+   "text": "Les enquêteurs essayent de comprendre ce qui a mené au drame samedi dernier au concert"
+  },
+  {
+   "start": 53.8,
+   "text": "du rappeur Tiacola Ayaounde quand une bousculade a fait 21 morts parmi les fans de l'artiste."
+  },
+  {
+   "start": 61.2,
+   "text": "Et puis comment montrer sur une carte météo qu'il fait par exemple 45 degrés quand"
+  },
+  {
+   "start": 67.2,
+   "text": "le rouge foncé sert déjà pour les 40 degrés avec le réchauffement climatique et les spécialistes"
+  },
+  {
+   "start": 74.0,
+   "text": "ont dû revoir leur nuancer la palette des couleurs qu'ils utilisent."
+  },
+  {
+   "start": 78.2,
+   "text": "Jusqu'où iront les États-Unis à Cuba quelques heures après une première attaque contre"
+  },
+  {
+   "start": 86.5,
+   "text": "le port de la Havane, Donald Trump vient d'annoncer en conférence de presse qu'il"
+  },
+  {
+   "start": 91.6,
+   "text": "n'exclut pas d'aller jusqu'au bout, je cite, avec le régime communiste."
+  },
+  {
+   "start": 97.2,
+   "text": "Bonjour Daniel Vallon."
+  },
+  {
+   "start": 98.7,
+   "text": "Commençons par l'effet par le déroulé de l'attaque des F-35 des avions de combat furtifs"
+  },
+  {
+   "start": 105.0,
+   "text": "discrets ont frappé le port de la Havane dans la nuit."
+  },
+  {
+   "start": 108.3,
+   "text": "Oui, l'opération s'est déroulée à trois heures du matin, heure locale, six heures"
+  },
+  {
+   "start": 113.6,
+   "text": "en temps universel et selon le président américain Donald Trump, ce sont 32 bombes"
+  },
+  {
+   "start": 119.5,
+   "text": "guidées qui ont été utilisées par les avions américains."
+  },
+  {
+   "start": 122.9,
+   "text": "Les frappes ont ciblé des installations militaires et le chantier naval du port de la Havane"
+  },
+  {
+   "start": 128.7,
+   "text": "où Cuba construisait et testait des drones d'attaque selon Donald Trump, dans une conférence"
+  },
+  {
+   "start": 135.8,
+   "text": "de presse donnée depuis sa résidence de Mar-a-Lago en Floride. Le président américain a également"
+  },
+  {
+   "start": 143.0,
+   "text": "accusé Cuba de servir de base pour l'espionnage et d'autres activités menaçantes de puissance"
+  },
+  {
+   "start": 151.4,
+   "text": "étrangère contre les États-Unis. De son côté, Cuba a dénoncé une attaque"
+  },
+  {
+   "start": 156.0,
+   "text": "illégale et totalement injustifiée."
+  },
+  {
+   "start": 158.4,
+   "text": "Oui, Cuba n'a jamais cherché à se doter d'armes offensives menaçant les États-Unis"
+  },
+  {
+   "start": 164.7,
+   "text": "à déclarer le président cubain Miguel Diaz-Canel, le dirigeant cubain qui dénonce un faux prétexte"
+  },
+  {
+   "start": 172.7,
+   "text": "pour attaquer son pays et qui demande une réunion d'urgence de l'Assemblée générale"
+  },
+  {
+   "start": 178.6,
+   "text": "et du Conseil de sécurité de l'ONU."
+  },
+  {
+   "start": 180.8,
+   "text": "Pour leur part, les États-Unis n'ont pas l'intention de lancer de nouvelles frappes,"
+  },
+  {
+   "start": 185.9,
+   "text": "du moins ce qu'a déclaré Donald Trump, qui souhaite l'ouverture de négociations mais"
+  },
+  {
+   "start": 191.1,
+   "text": "sous un délai court. Selon le président américain, des discussions vont avoir lieu dès aujourd'hui"
+  },
+  {
+   "start": 197.4,
+   "text": "et demain. C'est le chef de la diplomatie américaine Marco Rubio qui sera chargé de"
+  },
+  {
+   "start": 203.4,
+   "text": "ces discussions. Si les dirigeants cubains n'apportent pas les bonnes réponses,"
+  },
+  {
+   "start": 208.6,
+   "text": "nous n'en resterons pas là, à menacer Donald Trump qui s'est dit prêt à aller"
+  },
+  {
+   "start": 213.3,
+   "text": "jusqu'au bout."
+  },
+  {
+   "start": 214.3,
+   "text": "Daniel Vallo du Service international. Les frappes américaines sont très critiquées et"
+  },
+  {
+   "start": 219.9,
+   "text": "pas juste à Cuba. Les voisins des États-Unis. Pour commencer, le Canada se dit fortement"
+  },
+  {
+   "start": 225.8,
+   "text": "préoccupé, inquiet. La présidente du Mexique, Claudia Schenbaum, demande quant à elle,"
+  },
+  {
+   "start": 231.8,
+   "text": "le respect sans condition de la souveraineté de l'île. Plus loin, le Kremlin condamne"
+  },
+  {
+   "start": 237.3,
+   "text": "une agression flagrante, évidente des États-Unis. L'Union européenne appelle à la retenue"
+  },
+  {
+   "start": 244.0,
+   "text": "Emmanuel Macron, le président français souligne que l'attaque a été menée en violation,"
+  },
+  {
+   "start": 249.5,
+   "text": "contrairement aux droits internationales."
+  },
+  {
+   "start": 252.1,
+   "text": "Nous n'avons pas besoin d'une nouvelle guerre, ajoute de son côté le ministre italien"
+  },
+  {
+   "start": 257.2,
+   "text": "des Affaires étrangères."
+  },
+  {
+   "start": 258.8,
+   "text": "Parmi les quelques pays qui prennent la défense de Washington, la Colombie, pour"
+  },
+  {
+   "start": 264.5,
+   "text": "Abelardo de la Esprit, et il y a le président très à droite du pays."
+  },
+  {
+   "start": 268.8,
+   "text": "Le monde libre, je cite, ne peut continuer à tolérer cette dictature communiste et meurtrière."
+  },
+  {
+   "start": 275.6,
+   "text": "L'évolution de la situation à Cuba, c'est aussi à suivre sur notre site internet avec"
+  },
+  {
+   "start": 281.7,
+   "text": "un fil d'actualité en direct rendez-vous sur www.rfi.fr."
+  },
+  {
+   "start": 287.0,
+   "text": "Le journal, un français facile."
+  },
+  {
+   "start": 291.1,
+   "text": "RFI, il est maintenant quasiment 17h05 à Yaoundé, au Cameroon."
+  },
+  {
+   "start": 296.6,
+   "text": "Diacola annonce l'annulation du reste de sa tournée africaine après le drame de samedi"
+  },
+  {
+   "start": 302.8,
+   "text": "dernier. Une bousculade, un mouvement de foule, a fait 21 morts et 31 blessés juste avant"
+  },
+  {
+   "start": 309.9,
+   "text": "son concert. Le gouvernement Camerounet annonce l'arrestation des organisateurs de l'événement."
+  },
+  {
+   "start": 315.6,
+   "text": "Une enquête est ouverte pour comprendre ce qui s'est passé. Et sur Internet, Richard"
+  },
+  {
+   "start": 321.3,
+   "text": "au Nannéna beaucoup raconte une situation chaotique."
+  },
+  {
+   "start": 325.3,
+   "text": "« Deux jours après le drame, les internautes ne décollèrent pas, ils égrenent un chapelet"
+  },
+  {
+   "start": 329.0,
+   "text": "de mise en cause, d'abord l'ouverture, tardive des portes, autour de 17h, alors que la foule"
+  },
+  {
+   "start": 333.9,
+   "text": "s'impatientait depuis plus de 2h. Les réseaux sociaux questionnent notamment le comportement"
+  },
+  {
+   "start": 338.8,
+   "text": "des militaires chargés de la sécurité. Ils sont accusés d'avoir raquetté des"
+  },
+  {
+   "start": 342.8,
+   "text": "spectateurs, détenteurs de billets pour les laisser entrer, alors même qu'ils"
+  },
+  {
+   "start": 346.8,
+   "text": "laissaient passer d'autres personnes non détentrices de billets contre un peu"
+  },
+  {
+   "start": 350.2,
+   "text": "d'argent. Des internautes parlent aussi d'un problème de gestion de la foule à l'entrée"
+  },
+  {
+   "start": 354.7,
+   "text": "du portail principal ou à Elie Lodram. Ils décrivent des portails fermés plus ouverts"
+  },
+  {
+   "start": 359.5,
+   "text": "dans le chaos, ce qui aurait engendré des poussées vers l'intérieur et la violente"
+  },
+  {
+   "start": 363.3,
+   "text": "bousculade qui a coûté la vie à 21 personnes. Le choix du stade militaire est par ailleurs"
+  },
+  {
+   "start": 368.0,
+   "text": "critiqué avant l'événement déjà. Plusieurs internautes attireraient l'attention"
+  },
+  {
+   "start": 372.1,
+   "text": "sur la capacité limitée de ce stade pour un artiste du niveau de tiacola. Le stade"
+  },
+  {
+   "start": 376.8,
+   "text": "militaire à une capacité de 5 000 places selon le gouvernement, alors que les organisateurs"
+  },
+  {
+   "start": 381.2,
+   "text": "attendaient 15 000 spectateurs. Le ministre de la communication a annoncé hier que les"
+  },
+  {
+   "start": 385.2,
+   "text": "organisateurs avaient été appriendés et que des enquêtes ont été ouvertes. Des internautes,"
+  },
+  {
+   "start": 390.0,
+   "text": "comme le rappeur engagé ex-afranque, craignent que la procédure ne conduise pas à sanctionner"
+  },
+  {
+   "start": 394.0,
+   "text": "les responsables. Le journaliste Bonnie Philippe lancait lui dans son émission de débat"
+  },
+  {
+   "start": 398.0,
+   "text": "dominical. Il ne se passera rien. Richard Onanena, Yaoundé, RFI."
+  },
+  {
+   "start": 402.1,
+   "text": "On reste sur le continent africain avec l'inquiétude de l'ONU, concernant la situation au Soudan."
+  },
+  {
+   "start": 408.6,
+   "text": "Le chef de l'ONU, Antonio Guterres, réclame l'arrêt des attaques à la frontière entre"
+  },
+  {
+   "start": 413.5,
+   "text": "le pays et l'Ethiopie, après notamment une attaque vendredive à la ville de Galabat,"
+  },
+  {
+   "start": 419.4,
+   "text": "tout à l'est du Soudan."
+  },
+  {
+   "start": 420.7,
+   "text": "Le gouvernement soudanais accuse régulièrement l'Ethiopie d'abriter et de soutenir"
+  },
+  {
+   "start": 425.9,
+   "text": "des troupes des FSR, les forces de soutien rapide, le groupe paramilitaire en guerre,"
+  },
+  {
+   "start": 431.3,
+   "text": "contre l'armée officielle. Refoulé à la frontière, l'ancienne première ministre"
+  },
+  {
+   "start": 436.6,
+   "text": "du Bangladesh, Shekha Sina, reste en Inde. Elle n'a pas pu revenir dans son pays tout"
+  },
+  {
+   "start": 441.7,
+   "text": "à l'heure. D'après son récit, le portail est resté fermé au poste frontière. Des"
+  },
+  {
+   "start": 446.8,
+   "text": "camions et des conteneurs ont été installés pour l'empêcher de passer. Une révolte"
+  },
+  {
+   "start": 452.0,
+   "text": "étudiante l'avait chassé du pouvoir et du pays il y a deux ans et demi. Des manifestations"
+  },
+  {
+   "start": 457.5,
+   "text": "violemment réprimé, il y avait eu au moins 1400 personnes tuées, et depuis, un tribunal"
+  },
+  {
+   "start": 463.4,
+   "text": "spécial du Bangladesh a condamné à mort chez Kassina par Kontumas, c'est-à-dire"
+  },
+  {
+   "start": 468.4,
+   "text": "à distance, sans qu'elle soit là."
+  },
+  {
+   "start": 470.3,
+   "text": "Rouges vifs, corail, tomates, bordeaux, vous l'avez sûrement constaté sur les cartes"
+  },
+  {
+   "start": 476.3,
+   "text": "météo."
+  },
+  {
+   "start": 477.3,
+   "text": "Il y a de plus en plus de rouges et des rouges différents, les spécialistes essayent"
+  },
+  {
+   "start": 481.6,
+   "text": "de s'adapter alors qu'on n'arrête pas d'enregistrer des records de chaleur"
+  },
+  {
+   "start": 485.6,
+   "text": "partout sur la planète. C'est le résultat du changement climatique auquel il faut ajouter"
+  },
+  {
+   "start": 490.6,
+   "text": "cette année l'influence du phénomène météo El Nino. Sauf que les scientifiques ont un"
+  },
+  {
+   "start": 496.6,
+   "text": "problème. Jeanne Richard, les rouges ne vont bientôt plus suffire."
+  },
+  {
+   "start": 500.6,
+   "text": "Sur les cartes météo, quand on voit du rouge, on sait qu'il va faire chaud. Et plus"
+  },
+  {
+   "start": 505.0,
+   "text": "ce rouge est foncé, plus les températures sont élevées. Problème, toute la palette"
+  },
+  {
+   "start": 509.3,
+   "text": "des rouges est déjà déployée. Les 12 dernières années ont en effet été les plus chaudes"
+  },
+  {
+   "start": 513.5,
+   "text": "jamais enregistrées, selon l'Organisation mondiale de la météorologie, et 2026 est"
+  },
+  {
+   "start": 518.8,
+   "text": "en bonne position pour être dans le trio de tête après un été caniculaire dans l'hémisphère"
+  },
+  {
+   "start": 523.5,
+   "text": "nord et des mois d'octobre et de novembre qui ont aussi battu des records. Nous sommes"
+  },
+  {
+   "start": 528.3,
+   "text": "entrés dans une nouvelle ère d'extrême climatique, alerté récemment le secrétaire"
+  },
+  {
+   "start": 532.4,
+   "text": "général de l'ONU, Antonio Guterres. Pour en témoigner, les scientifiques du"
+  },
+  {
+   "start": 536.8,
+   "text": "programme Copernicus ont donc revu leurs nuanciers qu'ils ne jugaient plus à"
+  },
+  {
+   "start": 540.6,
+   "text": "la hauteur, désormais sur les cartes, est apparu un mauve grisâtre, quittant vers le"
+  },
+  {
+   "start": 545.6,
+   "text": "blanc à mesure que le mercure grimpe. Un violet boueux, selon le média américain spécialisé"
+  },
+  {
+   "start": 551.0,
+   "text": "Griste, un rouge lait pour l'agence de presse AP, qui recouvre déjà ces derniers mois"
+  },
+  {
+   "start": 556.3,
+   "text": "de large pan de l'hémisphère nord et de l'équateur, pas très joli à voir en"
+  },
+  {
+   "start": 560.4,
+   "text": "effet à l'image des conséquences du réchauffement planétaire."
+  },
+  {
+   "start": 563.7,
+   "text": "Jeanne Richard, du Service Environnement, pour terminer ce journal en français facile."
+  },
+  {
+   "start": 569.7,
+   "text": "J'en rappelle l'information principale, ces frappes américaines sur Cuba il y a quelques"
+  },
+  {
+   "start": 575.8,
+   "text": "heures."
+  },
+  {
+   "start": 576.8,
+   "text": "Donald Trump a sûr que l'île développait des armes dangereuses."
+  },
+  {
+   "start": 580.2,
+   "text": "Le gouvernement cubain dénonce de son côté une agression totalement injustifiée."
+  },
+  {
+   "start": 585.1,
+   "text": "Si vous souhaitez encore travailler votre français, je vous renvoie vers notre site"
+  },
+  {
+   "start": 589.2,
+   "text": "dédiés françaisfaciles.rfi.fr avec le script du journal et des exercices pour vous entraîner."
+  }
+ ]
+}

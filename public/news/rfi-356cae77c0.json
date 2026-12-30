@@ -1,0 +1,456 @@
+{
+ "id": "rfi-356cae77c0",
+ "summary": "Le Journal en français facile du mardi 29 décembre 2026, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 8.3,
+   "text": "Nous sommes le mardi 29 décembre, il est 17h00 à Paris, midi à la Havane."
+  },
+  {
+   "start": 22.0,
+   "text": "Le Conseil de sécurité des Nations unies se réunit en urgence après les frappes américaines sur Cuba."
+  },
+  {
+   "start": 29.6,
+   "text": "Sur place, la répression politique devient plus forte."
+  },
+  {
+   "start": 33.2,
+   "text": "Des opposants au régime communiste ont été arrêtés."
+  },
+  {
+   "start": 36.8,
+   "text": "On écoutera le témoignage d'un cubain soulagé de voir les États-Unis intervenir, mais il"
+  },
+  {
+   "start": 43.0,
+   "text": "a peur pour la suite."
+  },
+  {
+   "start": 44.7,
+   "text": "Quand l'intelligence artificielle remplit les poches de la Corée du Nord, les pirates"
+  },
+  {
+   "start": 50.0,
+   "text": "nord-coréens utilisent en effet ces nouveaux logiciels pour améliorer leur vol de crypto-monnaies."
+  },
+  {
+   "start": 56.3,
+   "text": "Cette année, ils ont dérobé l'équivalent de 7 milliards de dollars."
+  },
+  {
+   "start": 61.6,
+   "text": "Et puis, au Kenya, un artiste a réalisé une performance hors du commun, il a peint"
+  },
+  {
+   "start": 68.4,
+   "text": "des toiles pendant plus de 250 heures consécutives, avec juste de très courtes pauses pour souffler."
+  },
+  {
+   "start": 76.3,
+   "text": "La réunion a été organisée en urgence, le Conseil de sécurité des Nations Unies"
+  },
+  {
+   "start": 85.5,
+   "text": "est réuni en ce moment après le bombardement américain contre le port de la Havana à"
+  },
+  {
+   "start": 91.5,
+   "text": "à Cuba dans la nuit de dimanche à lundi. A cette réunion, la Chine appelle les États-Unis"
+  },
+  {
+   "start": 98.1,
+   "text": "à cesser immédiatement les opérations militaires contre Cuba. Et sur l'île, la situation"
+  },
+  {
+   "start": 106.0,
+   "text": "se tend. Plusieurs voies critiques du pouvoir cubain ont été arrêtées depuis hier matin"
+  },
+  {
+   "start": 113.0,
+   "text": "dont une figure de l'opposition, Manuel Cuesta, ses opposants, ils étaient déjà"
+  },
+  {
+   "start": 118.1,
+   "text": "en difficulté avant l'attaque, car à Cuba il n'y a qu'un seul parti autorisé, le"
+  },
+  {
+   "start": 124.1,
+   "text": "Parti communiste cubain, une partie de la population soutient le pouvoir en particulier"
+  },
+  {
+   "start": 129.6,
+   "text": "en ce moment, mais que pensent de la situation ceux qui sont contre le régime, Justine Fontaine"
+  },
+  {
+   "start": 136.4,
+   "text": "a pu téléphoner à l'un d'entre eux dans la capitale cubaine."
+  },
+  {
+   "start": 139.8,
+   "text": "Au bout du fil, ce cubain tient d'abord à préciser qu'en principe il est contre"
+  },
+  {
+   "start": 143.5,
+   "text": "l'idée d'une intervention militaire étrangère."
+  },
+  {
+   "start": 145.7,
+   "text": "Aucun État ne devrait s'ingérer dans les affaires d'autres pays, mais tout de suite"
+  },
+  {
+   "start": 150.8,
+   "text": "après, il compare le peuple cubain à une personne retenue par un ravisseur armé, autrement"
+  },
+  {
+   "start": 155.8,
+   "text": "dit par le régime communiste au pouvoir sur l'île depuis la révolution de 1959."
+  },
+  {
+   "start": 160.6,
+   "text": "Si quelqu'un a été séquestré, pourquoi les autres devraient attendre qu'il se libère"
+  },
+  {
+   "start": 165.6,
+   "text": "seul ? Une manière de justifier l'intervention militaire, cet habitant souhaite donc impérativement"
+  },
+  {
+   "start": 172.0,
+   "text": "restés anonymes, et il poursuit pour beaucoup de gens voir que le bourreau a été frappé,"
+  },
+  {
+   "start": 178.1,
+   "text": "c'est un soulagement. Puis d'un coup il baisse la voie, il a la fenêtre ouverte, alors"
+  },
+  {
+   "start": 184.1,
+   "text": "il s'inquiète qu'on puisse l'entendre depuis l'extérieur. Si vous publiez ça avec mon"
+  },
+  {
+   "start": 188.9,
+   "text": "nom, je risque la prison. Il s'attend à une plus forte répression politique dans"
+  },
+  {
+   "start": 193.7,
+   "text": "les prochains jours, d'après des organisations cubaines de défense des droits humains,"
+  },
+  {
+   "start": 198.1,
+   "text": "voies critiques du régime ont été arrêtées. L'opposition est donc étouffée et beaucoup"
+  },
+  {
+   "start": 203.8,
+   "text": "de questions n'ont pas encore de réponse à Cuba, notamment concernant le bilan humain,"
+  },
+  {
+   "start": 209.4,
+   "text": "le nombre de victimes tuées ou blessées. Dans ce brouillard de guerre, de nombreuses images"
+  },
+  {
+   "start": 215.5,
+   "text": "mensongères sont devenues virales sur les réseaux sociaux Grégory Genévrier. Oui,"
+  },
+  {
+   "start": 221.1,
+   "text": "c'est le cas de ce clip, assez impressionnant, vu plus de 5 millions de fois, on y voit des"
+  },
+  {
+   "start": 226.0,
+   "text": "des missiles balistiques frappées plusieurs cibles au sol en pleine nuit."
+  },
+  {
+   "start": 230.1,
+   "text": "La légende parle d'explosions survenues ces dernières heures à Cuba."
+  },
+  {
+   "start": 237.2,
+   "text": "Sauf qu'en réalité, cette vidéo n'a rien à voir avec la situation sur l'île des"
+  },
+  {
+   "start": 241.7,
+   "text": "Caraïbes."
+  },
+  {
+   "start": 242.7,
+   "text": "Ces images nous les avons retrouvées en ligne dès le mois d'octobre 2024."
+  },
+  {
+   "start": 246.9,
+   "text": "Elle documente les frappes iraniennes qui avaient ciblé Israël et sa base aérienne"
+  },
+  {
+   "start": 251.1,
+   "text": "de Nevatim."
+  },
+  {
+   "start": 252.1,
+   "text": "Au vidéo des tournées, s'ajoute aussi les contenus générés par intelligence"
+  },
+  {
+   "start": 256.1,
+   "text": "artificielle."
+  },
+  {
+   "start": 257.1,
+   "text": "Exemple avec ce clip de 10 secondes censé montrer des milliers de cubains dans les rues"
+  },
+  {
+   "start": 261.9,
+   "text": "célébrants l'opération américaine."
+  },
+  {
+   "start": 263.9,
+   "text": "En y regardant de plus près, on note rapidement plusieurs incohérences, comme un slogan"
+  },
+  {
+   "start": 271.1,
+   "text": "sur une pancarte qui change comme par magie."
+  },
+  {
+   "start": 274.1,
+   "text": "Vu des millions de fois, ces infocs s'atturent les réseaux sociaux et compliquent le suivi"
+  },
+  {
+   "start": 279.1,
+   "text": "de la situation sur place."
+  },
+  {
+   "start": 280.8,
+   "text": "Difficile donc de connaître avec précision la situation sur place, le chef du gouvernement"
+  },
+  {
+   "start": 287.7,
+   "text": "britannique Andy Burnham estime ne pas avoir suffisamment d'éléments justifiants ces"
+  },
+  {
+   "start": 294.3,
+   "text": "frappes américaines à Cuba. Et dans ce cas, son pays allié traditionnel de Washington"
+  },
+  {
+   "start": 301.3,
+   "text": "ne peut pas soutenir, je cite cet attaque. Autre réaction aujourd'hui, celle de Vladimir"
+  },
+  {
+   "start": 307.6,
+   "text": "Poutine, le président russe, a téléphoné au président cubain pour lui dire sa ferme"
+  },
+  {
+   "start": 313.9,
+   "text": "solidarité. Vladimir Poutine, dont le pays est toujours en guerre contre l'Ukraine. Une"
+  },
+  {
+   "start": 320.1,
+   "text": "nouvelle trêve, un arrêt des combats de 48 heures, doit commencer bientôt pour le"
+  },
+  {
+   "start": 325.3,
+   "text": "nouvel an. Mais d'ici là, les bombardements sont toujours aussi intenses. Les autorités"
+  },
+  {
+   "start": 331.4,
+   "text": "ukrainiennes ont compté 4 morts et 9 blessés ce mardi après des frappes russes contre"
+  },
+  {
+   "start": 337.2,
+   "text": "la ville de Zaporidia. Et Volodymyr Zelensky, le président ukrainien, alerte. Il s'attend"
+  },
+  {
+   "start": 343.8,
+   "text": "à une attaque massive juste avant le début de la trêve, ça avait été le cas juste"
+  },
+  {
+   "start": 349.8,
+   "text": "avant la pause de Noël."
+  },
+  {
+   "start": 351.5,
+   "text": "Vous vous écrivez toujours Radio France, International, il est maintenant 16h06 en temps universel."
+  },
+  {
+   "start": 361.0,
+   "text": "7 milliards de dollars, c'est ce que des hackers nord-coréens ont réussi à voler"
+  },
+  {
+   "start": 367.3,
+   "text": "en crypto-monnaie cette année, selon le rapport annuel des renseignements sud-coréens."
+  },
+  {
+   "start": 372.6,
+   "text": "un chiffre qui monte chaque année. Nicolas Roca, cette année, la Corée du Nord a réussi"
+  },
+  {
+   "start": 378.9,
+   "text": "le casse du siècle."
+  },
+  {
+   "start": 380.4,
+   "text": "Des portefeuilles de crypto-monnaie vidaient en une vingtaine de minutes. En tout, la"
+  },
+  {
+   "start": 385.3,
+   "text": "plateforme d'échange de devises numériques binarnes s'a vu s'envoler l'équivalent"
+  },
+  {
+   "start": 390.0,
+   "text": "de 6,3 milliards de dollars lors d'une attaque menée en octobre. Ce coût attribué par"
+  },
+  {
+   "start": 396.6,
+   "text": "le FBI au haqueur du régime nord-coréen a remis sur le devant de la scène les"
+  },
+  {
+   "start": 400.7,
+   "text": "capacités de piratage hors normes de Pyongyang."
+  },
+  {
+   "start": 403.8,
+   "text": "Depuis 2007, différents groupes souvent rassemblés sous le nom de Lazarus au père pour la famille"
+  },
+  {
+   "start": 409.4,
+   "text": "de Kim Jong-un, la mission « ramener des devises dont manque cruellement un pays dont"
+  },
+  {
+   "start": 414.4,
+   "text": "l'économie est largement handicapée par les sanctions de l'ONU ». Et malgré l'isolement"
+  },
+  {
+   "start": 419.8,
+   "text": "quasi-total du pays, les méthodes des hackers ne cessent de s'améliorer notamment"
+  },
+  {
+   "start": 423.9,
+   "text": "grâce au moyen de l'intelligence artificielle américaine d'après une enquête du"
+  },
+  {
+   "start": 429.8,
+   "text": "Wall Street Journal, les hackers utilisent chat GPT, Gemini ou encore Anthropique pour"
+  },
+  {
+   "start": 435.4,
+   "text": "générer de fausses images du visage d'une personne qui se trouve parmi la liste de"
+  },
+  {
+   "start": 440.8,
+   "text": "contacts d'une cible afin de puiser ensuite dans son ordinateur et de récupérer ses"
+  },
+  {
+   "start": 446.2,
+   "text": "données comme son portefeuille virtuelle."
+  },
+  {
+   "start": 448.5,
+   "text": "Nicolas Roca s'est confirmé en Espagne, le roi Philippe VI vient de charger le chef"
+  },
+  {
+   "start": 454.7,
+   "text": "de la droite de former le prochain gouvernement. C'était attendu un mois après la victoire"
+  },
+  {
+   "start": 460.5,
+   "text": "aux législatives d'Alberto Núñez Ferro et de son parti, le parti populaire. Mais pour"
+  },
+  {
+   "start": 465.9,
+   "text": "avoir une vraie majorité, il va devoir s'appuyer sur Vox, le parti espagnol d'extrême"
+  },
+  {
+   "start": 471.8,
+   "text": "droite."
+  },
+  {
+   "start": 472.8,
+   "text": "On termine ce journal en français facile avec un marathon bien surprenant. Ce n'est"
+  },
+  {
+   "start": 478.5,
+   "text": "pas de la course à pied, mais de la peinture. Un artiste quénient de 30 ans, Alfred Moitica,"
+  },
+  {
+   "start": 484.3,
+   "text": "à peint pendant, accrochez-vous, plus de 250 heures d'affilée, c'est un record ! Notre"
+  },
+  {
+   "start": 491.6,
+   "text": "correspondante Anné Roby, Alban Thiroir, est allé à sa rencontrière quelques heures"
+  },
+  {
+   "start": 496.1,
+   "text": "avant la fin de sa performance."
+  },
+  {
+   "start": 497.8,
+   "text": "Dans la salle où ils travaillent, des proches ont venu encourager Alfred Moitik pour ses"
+  },
+  {
+   "start": 502.1,
+   "text": "dernières heures de peinture pour manger et se dégourdir et faire ses besoins, ils"
+  },
+  {
+   "start": 506.8,
+   "text": "gagnent le droit à 5 minutes de pause par heure de travail qu'il peut choisir d'accumuler"
+  },
+  {
+   "start": 511.4,
+   "text": "pour des poses plus longues de 25 minutes par exemple qui l'utilisent pour dormir de"
+  },
+  {
+   "start": 515.7,
+   "text": "temps en temps, mais après plus de 10 jours à peindre, la fatigue se fait ressentir."
+  },
+  {
+   "start": 520.3,
+   "text": "J'ai mal aux genoux, aux jambes, mes pieds sont gonflés, mais c'est aussi très éprouvant"
+  },
+  {
+   "start": 526.4,
+   "text": "mentalement, à cause du manque de sommeil."
+  },
+  {
+   "start": 528.5,
+   "text": "Je n'ai pas le temps de me poser et de me détendre."
+  },
+  {
+   "start": 531.3,
+   "text": "Ça a été très difficile mentalement, mais en même temps, j'ai le sentiment que cette"
+  },
+  {
+   "start": 535.7,
+   "text": "expérience m'a permis de repousser mes limites mentales et de renforcer ma résilience."
+  },
+  {
+   "start": 540.5,
+   "text": "Sa motivation pour ce défi fait rayonner le Kenya, dit-il, autour de lui les peintures s'accumulent, représentant aussi bien des animaux que des scènes de vie ou des portraits."
+  },
+  {
+   "start": 551.5,
+   "text": "Le thème de mes peintures est le Kenya à travers mes yeux. J'épaigne tout ce qui est associé à la culture Kenyan, la faune sauvage, la population, les différentes cultures et ethniques qui composent le pays."
+  },
+  {
+   "start": 563.5,
+   "text": "le pays. Au-delà de ce que les gens ont l'habitude de voir, à savoir les maçailles et les animaux,"
+  },
+  {
+   "start": 568.3,
+   "text": "je pense qu'il est temps pour nous, artistes, de proposer un autre récit qui dépasse ses"
+  },
+  {
+   "start": 573.4,
+   "text": "représentations habituelles. Alfred Motica souhaite ensuite exposer ses peintures à travers le Kenya"
+  },
+  {
+   "start": 579.7,
+   "text": "Wire. Albin Tirand-Nérobi est réfinie. C'est la fin de ce journal en français facile,"
+  },
+  {
+   "start": 585.5,
+   "text": "vous pouvez le retrouver sur le site dédié françaisfacile.rfi.fr. Maintenant il est"
+  },
+  {
+   "start": 592.0,
+   "text": "16h10 quasiment entre universel, 17h10 ici à Paris."
+  }
+ ]
+}
