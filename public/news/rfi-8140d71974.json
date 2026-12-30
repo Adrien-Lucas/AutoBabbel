@@ -1,0 +1,540 @@
+{
+ "id": "rfi-8140d71974",
+ "summary": "Ukraine: les frappes russes provoquent des coupures de courant / République du Congo: deux opposants libérés / Venezuela: des habitants à la rue six mois après le séisme.... Le Journal en français facile du mercredi 30 décembre 2026, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 8.2,
+   "text": "Bienvenue sur RFI. Si vous nous rejoignez, nous sommes le mercredi 30 décembre."
+  },
+  {
+   "start": 14.6,
+   "text": "Il est 17h à Paris, une heure de plus à Kiev."
+  },
+  {
+   "start": 17.9,
+   "text": "Le journal, en France et facile, Dianne Berger."
+  },
+  {
+   "start": 24.3,
+   "text": "Un nouveau, cesser le feu de 48h va bientôt entrer en vigueur entre la Russie et l'Ukraine pour le nouvel an."
+  },
+  {
+   "start": 32.5,
+   "text": "La prochaine nuit s'annonce donc bien plus calme que la dernière."
+  },
+  {
+   "start": 36.8,
+   "text": "Moscou a multiplié les frappes avec des conséquences lourdes sur le réseau électrique ukrainien."
+  },
+  {
+   "start": 43.4,
+   "text": "Nous irons également dans ce journal à Brasaville après la libération de deux opposants congolais"
+  },
+  {
+   "start": 50.8,
+   "text": "un soulagement pour leurs proches et la société civile."
+  },
+  {
+   "start": 54.3,
+   "text": "Et au Venezuela, six mois après le séisme, des centaines d'habitants vivent toujours"
+  },
+  {
+   "start": 60.7,
+   "text": "à la rue, reportage à suivre dans quelques minutes."
+  },
+  {
+   "start": 64.3,
+   "text": "Le Cesser Le Feu va entrer en vigueur dans 5 heures en Ukraine, une pause des combats"
+  },
+  {
+   "start": 73.6,
+   "text": "et des bombardements d'une durée de 48 heures à l'occasion du nouvel an, mais d'ici"
+  },
+  {
+   "start": 79.8,
+   "text": "là, la guerre continue."
+  },
+  {
+   "start": 81.9,
+   "text": "La Russie a lancé la nuit dernière 55 missiles et 350 drones, selon les chiffres"
+  },
+  {
+   "start": 88.2,
+   "text": "donnés par Volodymyr Zelensky, le président ukrainien, des frappes qui ont touché"
+  },
+  {
+   "start": 93.2,
+   "text": "notamment les installations énergétiques de l'Ukraine, celles qui produisent notamment"
+  },
+  {
+   "start": 99.1,
+   "text": "l'électricité. Résultat, partout dans le pays, des coupures, de courant. C'est un"
+  },
+  {
+   "start": 105.4,
+   "text": "reportage de notre correspondante Emmanuel Chaz."
+  },
+  {
+   "start": 108.4,
+   "text": "À Carquipe, les conséquences des dernières frappes rues se font sentir à travers la"
+  },
+  {
+   "start": 115.8,
+   "text": "ville. Les générateurs brombissent ces témoignes du manque d'électricité. Ces"
+  },
+  {
+   "start": 120.1,
+   "text": "pénuries touchent à la fois les foyers, les commerces et les transports. Quira"
+  },
+  {
+   "start": 124.2,
+   "text": "une étudiante explique sa situation je n'ai ni l'électricité ni haut chez moi"
+  },
+  {
+   "start": 129.9,
+   "text": "Dieu merci j'ai du chauffage le métro fonctionne à nouveau on peut"
+  },
+  {
+   "start": 134.4,
+   "text": "l'utiliser mais seulement toutes les 20 minutes et les trains restent longtemps"
+  },
+  {
+   "start": 138.7,
+   "text": "dans chaque station à cause du manque de ligne à haute tension"
+  },
+  {
+   "start": 143.1,
+   "text": "Tetiana une commerçante sort du métro dont les trains recommandent à circuler"
+  },
+  {
+   "start": 148.1,
+   "text": "« Ce matin, je n'avais pas d'électricité jusqu'à 8 heures, mais elle a été rétablie."
+  },
+  {
+   "start": 155.2,
+   "text": "La situation se stabilise."
+  },
+  {
+   "start": 156.7,
+   "text": "Le métro, les transports en commun fonctionnent."
+  },
+  {
+   "start": 159.6,
+   "text": "Bon, les intervalles entre les trains sont un peu plus longs."
+  },
+  {
+   "start": 162.8,
+   "text": "Mais ça va s'arranger, ne vous inquiétez pas."
+  },
+  {
+   "start": 165.2,
+   "text": "»"
+  },
+  {
+   "start": 166.2,
+   "text": "Dans ce contexte difficile pour l'écart qui vient, de croire que quelque chose de"
+  },
+  {
+   "start": 171.2,
+   "text": "positif suivra la nouvelle et courte trêve qui devrait débuter ce soir, la population"
+  },
+  {
+   "start": 175.9,
+   "text": "ne se fait pas d'illusion."
+  },
+  {
+   "start": 177.1,
+   "text": "de la Russie continuera à tenter de mettre l'Ukraine à genoux pour Volodymyr Zelensky."
+  },
+  {
+   "start": 182.0,
+   "text": "Cette nouvelle vague d'attaque démontre que Vladimir Poutine ne compte donner aucun moment"
+  },
+  {
+   "start": 186.7,
+   "text": "de répit aux Ukrainiens et révèle la volonté du Président Russe de continuer les combats"
+  },
+  {
+   "start": 191.7,
+   "text": "aussi longtemps que possible."
+  },
+  {
+   "start": 193.2,
+   "text": "Emmanuel Chazk, archive RFI."
+  },
+  {
+   "start": 195.9,
+   "text": "Concernant cette guerre qui dure depuis bientôt 5 ans en Ukraine, des échanges"
+  },
+  {
+   "start": 201.3,
+   "text": "de prisonniers de guerre ont commencé entre Kiev et Moscou aujourd'hui."
+  },
+  {
+   "start": 205.1,
+   "text": "350 ukrainiens rapatriés chez eux contre 350 militaires russes."
+  },
+  {
+   "start": 211.0,
+   "text": "Un deuxième échange doit avoir lieu demain, juste avant le nouvel an, et un troisième est"
+  },
+  {
+   "start": 216.1,
+   "text": "annoncé autour du 7 janvier."
+  },
+  {
+   "start": 218.8,
+   "text": "Côté diplomatique maintenant, Donald Trump et Vladimir Poutine se sont téléphonés."
+  },
+  {
+   "start": 223.8,
+   "text": "Le locataire de la Maison-Blanche dit avoir fortement l'impression que le président"
+  },
+  {
+   "start": 229.1,
+   "text": "Russe veut la paix. D'après le Kremlin, un nouveau cycle de pourparlés et de négociations"
+  },
+  {
+   "start": 236.2,
+   "text": "est envisagé en janvier à Abu Dhabi. Donald Trump qui assure aussi que des discussions"
+  },
+  {
+   "start": 242.2,
+   "text": "extrêmement bonnes ont eu lieu avec Cuba deux jours après le bombardement par l'armée"
+  },
+  {
+   "start": 247.7,
+   "text": "américaine du port de la Havana. Le président cubain Miguel Dias Canel répond lui que"
+  },
+  {
+   "start": 254.0,
+   "text": "son pays ne se rendra pas, il ne s'agenouira pas face à ce qu'il appelle l'Empire, c'est-à-dire"
+  },
+  {
+   "start": 260.4,
+   "text": "les États-Unis. Dans une interview donnée à la radio cubaine, il promet aussi que les"
+  },
+  {
+   "start": 265.2,
+   "text": "drones cubains détruits par l'armée américaine n'ont jamais représenté une menace pour"
+  },
+  {
+   "start": 270.9,
+   "text": "les États-Unis à aucun moment. Vous écoutez toujours RFI, Radio France,"
+  },
+  {
+   "start": 279.0,
+   "text": "Il est maintenant 17h04, bientôt 17h05 à Brasaville."
+  },
+  {
+   "start": 284.2,
+   "text": "Le soulagement et l'espoir de la société civile en République du Congo après la libération"
+  },
+  {
+   "start": 290.1,
+   "text": "surprise hier de deux opposants, le général Jean-Marie Michel Mococo et l'ancien ministre"
+  },
+  {
+   "start": 297.9,
+   "text": "André Okombi-Salissa, tous les deux candidats à l'élection présidentielle de 2016."
+  },
+  {
+   "start": 304.1,
+   "text": "Ils étaient derrière les barreaux depuis dix ans pour atteindre à la sûreté de l'État."
+  },
+  {
+   "start": 309.4,
+   "text": "Le chef de l'État, Denis Sasunguesso, leur a accordé une grâce présidentielle,"
+  },
+  {
+   "start": 315.5,
+   "text": "une très belle nouvelle pour Joe Washington Ebina, président de la Fondation Ebina et"
+  },
+  {
+   "start": 320.6,
+   "text": "membre des Organisations des droits humains à Brasaville."
+  },
+  {
+   "start": 323.8,
+   "text": "C'est avec profonde émotion évidemment, il y a beaucoup d'humilité que nous avons"
+  },
+  {
+   "start": 328.5,
+   "text": "appris."
+  },
+  {
+   "start": 329.5,
+   "text": "C'est un grand soulagement."
+  },
+  {
+   "start": 330.5,
+   "text": "La libération du général Jean-Marie Michaine-Coco et du ministère Comissarissa."
+  },
+  {
+   "start": 333.7,
+   "text": "Pour nous, c'est une grande nouvelle, mais ça a eu beaucoup d'humilité parce que 10 années, très difficile."
+  },
+  {
+   "start": 338.3,
+   "text": "Nous pensons également nous voulons rendre hommage à tous ceux qui ont participé, de près ou de loin,"
+  },
+  {
+   "start": 342.9,
+   "text": "à leur libération, par bien les médias, par ceux qui ont pris le courage de dénoncer parfois cette situation qui était difficile pour les familles."
+  },
+  {
+   "start": 351.0,
+   "text": "Je crois que c'était fondamentement important pour la paix au Congo, le climat politique était devenu très tendu."
+  },
+  {
+   "start": 355.7,
+   "text": "Nous considérons que c'est une porte ouverte à un dialogue national, à un apaisement social, politique, surtout."
+  },
+  {
+   "start": 362.9,
+   "text": "je me rappelle un petit peu les grandes libérations à travers l'Afrique,"
+  },
+  {
+   "start": 366.1,
+   "text": "parce que certains leaders avaient été libérés de prison,"
+  },
+  {
+   "start": 368.1,
+   "text": "ça avait permis à ce qu'il y ait un dialogue politique,"
+  },
+  {
+   "start": 370.6,
+   "text": "il y ait un apaisement et qu'il y ait l'évolution des institutions."
+  },
+  {
+   "start": 373.1,
+   "text": "Donc pour nous c'est un grand soulagement"
+  },
+  {
+   "start": 375.1,
+   "text": "et nous sommes heureux de ce qui s'est passé."
+  },
+  {
+   "start": 377.7,
+   "text": "Joe Washington et Bina de la société civile de la République du Congo,"
+  },
+  {
+   "start": 382.3,
+   "text": "soulagé après cette grâce présidentielle,"
+  },
+  {
+   "start": 385.6,
+   "text": "et la libération de ces deux figures de l'opposition,"
+  },
+  {
+   "start": 388.8,
+   "text": "ils répondaient à Amélie Tulé."
+  },
+  {
+   "start": 391.2,
+   "text": "A Yaoundé maintenant, la commission des droits de l'homme du Cameroon demande que l'enquête"
+  },
+  {
+   "start": 396.1,
+   "text": "sur la bousculade mortelle de samedi dernier soit élargie, que les enquêteurs se penchent"
+  },
+  {
+   "start": 401.8,
+   "text": "sur le rôle éventuel des autorités, pas juste celui des organisateurs du spectacle."
+  },
+  {
+   "start": 407.6,
+   "text": "Pour rappel, un mouvement de foule avait fait 21 morts et 31 blessés devant le stade"
+  },
+  {
+   "start": 413.9,
+   "text": "militaire de Yaoundé juste avant un concert du rappeur Tiacola."
+  },
+  {
+   "start": 418.4,
+   "text": "C'était il y a six mois maintenant, le Venezuela ravagé par un double tremblement de terre"
+  },
+  {
+   "start": 424.5,
+   "text": "particulièrement violent, magnitude 7,2 pour le 1er, puis 39 secondes plus tard, 7,5 pour"
+  },
+  {
+   "start": 431.9,
+   "text": "le 2e."
+  },
+  {
+   "start": 432.9,
+   "text": "Dans le nord du pays, des centaines de personnes vivent toujours sous détente la présidente"
+  },
+  {
+   "start": 437.7,
+   "text": "par intérim, d'Alssy-Rodriguez, assurent malgré tout qu'elles seront relogées"
+  },
+  {
+   "start": 441.4,
+   "text": "d'ici le 31 décembre, c'est-à-dire demain la promesse paraît intenable."
+  },
+  {
+   "start": 447.1,
+   "text": "Marine de la Moissonière ne t'envoyait spécial au Venezuela et retournait voir Rosa Acosta,"
+  },
+  {
+   "start": 452.7,
+   "text": "une femme QRFI avait rencontré juste après le séisme, en juin dernier, pour elle, rien n'a changé."
+  },
+  {
+   "start": 459.1,
+   "text": "Rosa Acosta vit toujours sous une tente au pied de son immeuble, comme la plupart des"
+  },
+  {
+   "start": 465.3,
+   "text": "600 familles qui occupaient cette résidence de logements sociaux. Cette femme de 52 ans,"
+  },
+  {
+   "start": 470.2,
+   "text": "sans emploi, a récupéré quelques affaires dans son appartement détruit, un réfrigérateur,"
+  },
+  {
+   "start": 475.2,
+   "text": "une gasinière, une table banquale."
+  },
+  {
+   "start": 479.2,
+   "text": "C'est ici que je cuisine et que je me lave."
+  },
+  {
+   "start": 481.2,
+   "text": "Je me lave avec un saut et j'en ai un autre pour faire mes besoins."
+  },
+  {
+   "start": 484.2,
+   "text": "Il faut économiser l'eau parce qu'on ne reçoit plus beaucoup d'aide,"
+  },
+  {
+   "start": 486.2,
+   "text": "ni pour l'eau, ni pour la nourriture."
+  },
+  {
+   "start": 488.2,
+   "text": "La poussière mérite la peau, il fait chaud, vivre ici, c'est un cauchemar."
+  },
+  {
+   "start": 494.2,
+   "text": "Et pourtant Rosa accoste à n'a pas hâte que les ouvriers terminent son appartement."
+  },
+  {
+   "start": 499.2,
+   "text": "Retourner vivre dans mon appartement, ça va être un nouveau traumatisme."
+  },
+  {
+   "start": 502.2,
+   "text": "J'étais dans mon salon quand c'est arrivé et j'ai cru que tout allait s'effondrer."
+  },
+  {
+   "start": 506.2,
+   "text": "C'était horrible."
+  },
+  {
+   "start": 507.2,
+   "text": "Je suis suivie par un psychologue et je prends des médicaments pour dormir."
+  },
+  {
+   "start": 510.2,
+   "text": "Dès que je ferme les yeux, j'ai l'impression que mon lit bouge."
+  },
+  {
+   "start": 514.2,
+   "text": "Osa Acosta accepte de nous accompagner jusqu'à chez elle."
+  },
+  {
+   "start": 517.2,
+   "text": "Il va bien falloir que ça passe, dit-elle."
+  },
+  {
+   "start": 519.2,
+   "text": "Mais une fois à l'intérieur, elle se fiche."
+  },
+  {
+   "start": 521.2,
+   "text": "C'est bien ?"
+  },
+  {
+   "start": 523.2,
+   "text": "Mon Dieu, c'est dur."
+  },
+  {
+   "start": 526.2,
+   "text": "Son seul espoir désormais vendre son appartement dès qu'il sera terminé"
+  },
+  {
+   "start": 529.2,
+   "text": "à terminer et à l'essence d'aller ailleurs au Venezuela, là où il n'y a pas de tremblement"
+  },
+  {
+   "start": 533.3,
+   "text": "de terre."
+  },
+  {
+   "start": 534.3,
+   "text": "Marine de la Moissonière, la Guaïra, RFI."
+  },
+  {
+   "start": 537.1,
+   "text": "Enfin, on vous en parle régulièrement sur RFI, les cyberattacks se multiplient en Europe."
+  },
+  {
+   "start": 546.2,
+   "text": "En France, notamment, un pirate s'en est pris la nuit dernière au site internet de"
+  },
+  {
+   "start": 550.8,
+   "text": "l'Assemblée nationale."
+  },
+  {
+   "start": 552.3,
+   "text": "Il est toujours bloqué à cette heure-ci et il y a quelques jours, c'était le service"
+  },
+  {
+   "start": 556.6,
+   "text": "pour payer en ligne ces amendes, il vient seulement de rouvrir."
+  },
+  {
+   "start": 560.6,
+   "text": "Face à cette vague sans précédent de cyberattaque, le premier ministre Sébastien Lecornu promet"
+  },
+  {
+   "start": 568.0,
+   "text": "d'accélérer, d'aller plus vite pour sécuriser les systèmes informatiques de l'État."
+  },
+  {
+   "start": 573.4,
+   "text": "C'est la fin de ce journal."
+  },
+  {
+   "start": 575.3,
+   "text": "En français facile, vous pourrez le retrouver sur le site dédié françaisfacile.rfi.fr"
+  },
+  {
+   "start": 580.7,
+   "text": "et puis sur ce site, vous retrouverez également toute une série d'exercices tour du monde"
+  },
+  {
+   "start": 586.0,
+   "text": "de l'actualité 2026, l'occasion de travailler votre grammaire, le vocabulaire, l'orthographe"
+  },
+  {
+   "start": 591.5,
+   "text": "à partir des grands événements de l'année 2026 qui viennent de… qui est en train de"
+  },
+  {
+   "start": 595.8,
+   "text": "se terminer."
+  },
+  {
+   "start": 596.8,
+   "text": "Nous restons encore deux jours."
+  }
+ ]
+}
