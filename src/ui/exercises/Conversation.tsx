@@ -2,7 +2,7 @@ import { langs } from '../../lang/langs';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { learnerTurns, type Line } from '../../domain/conversation';
 import type { ConversationExercise } from '../../domain/types';
-import { SwedishKeys } from './SwedishKeys';
+import { LetterKeys } from './LetterKeys';
 import type { ExerciseProps } from './types';
 
 interface Props extends ExerciseProps<ConversationExercise> {
@@ -116,7 +116,7 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
             onInput={(e) => setText(e.currentTarget.value)}
           />
           <div class="chat-actions">
-            <SwedishKeys target={field} value={text} onChange={setText} />
+            <LetterKeys target={field} value={text} onChange={setText} />
             <span class="small muted" data-testid="turns-left">
               {exercise.turns - written} {exercise.turns - written > 1 ? 'répliques restantes' : 'réplique restante'}
             </span>

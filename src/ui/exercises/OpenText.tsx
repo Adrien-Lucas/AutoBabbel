@@ -2,7 +2,7 @@ import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { countWords } from '../../domain/grading';
 import type { ConversationExercise, OpenExercise } from '../../domain/types';
-import { SwedishKeys } from './SwedishKeys';
+import { LetterKeys } from './LetterKeys';
 import type { ExerciseProps } from './types';
 
 /** Translation, error correction and free writing: one text field, graded by the AI. */
@@ -65,7 +65,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
       />
 
       <div class="under-field">
-        {writesSwedish && !locked ? <SwedishKeys target={field} value={text} onChange={update} /> : <span />}
+        {writesSwedish && !locked ? <LetterKeys target={field} value={text} onChange={update} /> : <span />}
         {exercise.type === 'free_writing' && (
           <span class={`counter ${words >= minWords ? 'ok' : ''}`} data-testid="word-count">
             {words} / {minWords} mots

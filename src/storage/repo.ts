@@ -57,13 +57,17 @@ export function coherent(settings: Settings): Settings {
  */
 export class Repo {
   private lang: Lang = DEFAULT_LANGS.target;
-  private migration: Promise<void> | undefined;
+  private boot: Promise<void> | undefined;
 
   constructor(private readonly store: Store) {}
 
-  /** The store, once its data is at the current version. */
+  /** The store, once its data is at the current version and the language learned is known. */
   private async ready(): Promise<Store> {
-    await (this.migration ??= migrateStore(this.store));
+    await (this.boot ??= (async () => {
+      await migrateStore(this.store);
+      // The space of the language being learned is open before anything is read from it.
+      this.open(coherent({ ...DEFAULT_SETTINGS, ...(await this.store.get<Partial<Settings>>(SETTINGS)) }));
+    })());
     return this.store;
   }
   /** The key of a document of the language being learned. */

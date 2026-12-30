@@ -99,7 +99,7 @@ describe('buildGradeInput', () => {
   });
   it('describes a correction', () => {
     expect(buildGradeInput(correction, text('error_correction', 'x'), 'A1')).toMatchObject({
-      task: 'Corriger la faute dans la phrase suédoise',
+      task: 'Corriger la faute dans la phrase en suédois',
       source: 'Jag heter från Frankrike.',
       reference: 'Jag kommer från Frankrike.',
     });

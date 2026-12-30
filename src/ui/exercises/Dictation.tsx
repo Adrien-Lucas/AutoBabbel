@@ -1,7 +1,7 @@
 import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import type { DictationExercise } from '../../domain/types';
-import { SwedishKeys } from './SwedishKeys';
+import { LetterKeys } from './LetterKeys';
 import type { ExerciseProps } from './types';
 
 /** Write down what the recording says. */
@@ -35,7 +35,7 @@ export function DictationView({ exercise, result, onDraft }: ExerciseProps<Dicta
         onInput={(e) => update(e.currentTarget.value)}
       />
       <div class="under-field">
-        {!locked ? <SwedishKeys target={field} value={text} onChange={update} /> : <span />}
+        {!locked ? <LetterKeys target={field} value={text} onChange={update} /> : <span />}
       </div>
     </>
   );

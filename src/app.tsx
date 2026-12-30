@@ -1,3 +1,7 @@
+import { loadTexts } from './i18n';
+import type { Lang } from './lang/langs';
+import type { LanguageOverview } from './storage/repo';
+import { LanguagePicker } from './ui/LanguagePicker';
 import { APP_VERSION, SITE_URL, autostartDone, missing, type NativeBridge } from './logic/platform';
 import { withGenerationLock } from './logic/lock';
 import type { Update } from './logic/update';
@@ -97,6 +101,8 @@ export function App({ deps }: { deps: Deps }) {
   const [testError, setTestError] = useState<string | undefined>();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
+  const [overview, setOverview] = useState<LanguageOverview[]>([]);
+  const [picking, setPicking] = useState(false);
   const [SettingsScreen, setSettingsScreen] = useState<SettingsScreenType | null>(null);
   const [ProgressPage, setProgressPage] = useState<Awaited<ReturnType<typeof loadProgressPage>> | null>(null);
   const [RecapScreen, setRecapScreen] = useState<Awaited<ReturnType<typeof loadRecapScreen>> | null>(null);
@@ -145,8 +151,11 @@ export function App({ deps }: { deps: Deps }) {
 
   const load = useCallback(async () => {
     const today = dayKey(deps.now());
-    const [s, sum, rec, all, prof, t, rw] = await Promise.all([
-      deps.repo.loadSettings(),
+    // The settings say which languages are in use: they are read, and the app's texts fetched, before anything else.
+    const s = await deps.repo.loadSettings();
+    await loadTexts(s.appLang).catch(() => undefined);
+    document.documentElement.lang = s.appLang;
+    const [sum, rec, all, prof, t, rw] = await Promise.all([
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
       deps.repo.listLessons(),
@@ -156,6 +165,7 @@ export function App({ deps }: { deps: Deps }) {
     ]);
     setRewards(rw);
     setCards(await deps.repo.loadCards());
+    setOverview(await deps.repo.overview());
     // A reminder that is on needs a live subscription on this device.
     if (s.reminder.enabled && remindersSupported()) {
       const push = await deps.repo.loadPush();
@@ -313,6 +323,7 @@ export function App({ deps }: { deps: Deps }) {
   };
 
   const openTest = async () => {
+    if (noDemo) return openKeyHelp();
     setTestError(undefined);
     setScreen({ name: 'test-loading' });
     try {
@@ -381,8 +392,21 @@ export function App({ deps }: { deps: Deps }) {
 
   const changeSettings = (next: Settings) => {
     setSettings(next);
-    void deps.repo.saveSettings(next);
+    // A new language for the app changes its texts, and may change the language learned: everything is read again.
+    const reload = next.appLang !== settings.appLang;
+    void deps.repo.saveSettings(next).then(() => (reload ? load() : undefined));
   };
+  /** Opens the space of another language: its own lessons, level, words and streak. */
+  const switchLearning = async (lang: Lang) => {
+    setPicking(false);
+    if (generating || lang === settings.learning) return;
+    await deps.repo.saveSettings({ ...settings, learning: lang });
+    setError(undefined);
+    setScreen({ name: 'home' });
+    await load();
+  };
+  /** Example lessons exist only for Swedish explained in French. */
+  const noDemo = !settings.apiKey && !(settings.learning === 'sv' && settings.appLang === 'fr');
 
   const prepared: PreparedControls = {
     available: deps.remote !== undefined && deps.remote({ ...settings, githubToken: settings.githubToken || 'x' }) !== undefined,
@@ -488,6 +512,17 @@ export function App({ deps }: { deps: Deps }) {
 
   return (
     <div class="shell">
+      {picking && (
+        <LanguagePicker
+          current={settings.learning}
+          overview={overview}
+          today={day}
+          schedule={settings}
+          canSwitch={!generating}
+          onPick={(lang) => void switchLearning(lang)}
+          onClose={() => setPicking(false)}
+        />
+      )}
       {keyHelp && KeySetup && <KeySetup settings={settings} onSave={changeSettings} onClose={() => setKeyHelp(false)} />}
       {bridge && setupOpen && Setup && <Setup bridge={bridge} onClose={() => setSetupOpen(false)} />}
       {screen.name === 'home' && (
@@ -499,12 +534,15 @@ export function App({ deps }: { deps: Deps }) {
           record={record}
           summary={summary}
           demo={!settings.apiKey}
+          noDemo={noDemo}
+          learning={settings.learning}
+          onPickLanguage={() => setPicking(true)}
           generating={generating}
           phase={phase}
           written={written}
           onDrop={drop}
           error={error}
-          onGenerate={() => generate()}
+          onGenerate={() => (noDemo ? openKeyHelp() : void generate())}
           onOpen={() => setScreen({ name: 'lesson' })}
           onRecap={() => record && setScreen({ name: 'recap', record, from: 'home' })}
           test={test ? 'resume' : profile.tests.length === 0 && !profile.promptDismissed ? 'invite' : retest ? 'retest' : undefined}

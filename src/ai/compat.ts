@@ -8,7 +8,7 @@ import type { LessonContext } from '../domain/summary';
 import type { WordInput } from '../domain/word';
 import { extractJson, plainJsonInstruction } from './claude';
 import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
-import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
+import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { rewardPrompt } from './reward-prompt';
 import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
@@ -122,7 +122,7 @@ export class CompatProvider implements AiProvider {
       answer = await this.http('POST', `${this.service.base}/chat/completions`, this.headers, {
         model,
         messages: [
-          { role: 'system', content: TUTOR_SYSTEM },
+          { role: 'system', content: tutorSystem() },
           { role: 'user', content: `${prompt}\n\n${plainJsonInstruction(schema)}` },
         ],
         response_format: { type: 'json_object' },

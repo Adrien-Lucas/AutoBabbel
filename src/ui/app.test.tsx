@@ -1,6 +1,8 @@
+import { DEFAULT_LANGS, setLangs } from '../lang/langs';
 import { DemoProvider } from '../ai/demo';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SETTINGS } from '../domain/types';
 import type { AiProvider } from '../ai/provider';
 import { App } from '../app';
 import { RAW_LESSON } from '../domain/fixtures';
@@ -387,5 +389,60 @@ describe('settings', () => {
     expect(await button('Générer la leçon')).toBeTruthy();
     expect(await repo.listLessons()).toEqual([]);
     expect((await repo.loadSummary()).lessonsCompleted).toBe(0);
+  });
+});
+
+describe('several languages', () => {
+  afterEach(() => setLangs(DEFAULT_LANGS));
+
+  it('keeps each language’s lessons and level apart, and shows where each one stands', async () => {
+    const { repo } = setup();
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, apiKey: 'sk-ant-x', level: 'B1' });
+    await repo.saveSummary({ ...(await repo.loadSummary()), lessonsCompleted: 4, streak: { count: 3, lastDay: '2026-01-04', best: 3 } });
+    cleanup();
+    render(<App deps={{ repo, provider: () => new DemoProvider(), now: () => new Date(2026, 0, 5, 9) }} />);
+
+    // The bubble in the corner says which language is being learned.
+    await click('Langue apprise : suédois. Changer');
+    const picker = within(await screen.findByRole('dialog', { name: 'Langue apprise' }));
+    expect(picker.getByTestId('lang-progress-sv').textContent).toBe('Niveau B1 · 4 leçons · 0 mots');
+    expect(picker.getByTestId('lang-streak-sv').textContent).toBe('3');
+    expect(picker.getByTestId('lang-progress-en').textContent).toBe('Pas encore commencé');
+    // French is the app's own language: it is not on offer.
+    expect(picker.queryByRole('button', { name: /Français/ })).toBeNull();
+
+    fireEvent.click(picker.getByRole('button', { name: /Anglais/ }));
+    expect(await button('Langue apprise : anglais. Changer')).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Langue apprise' })).toBeNull();
+    await waitFor(async () => expect(await repo.loadSettings()).toMatchObject({ learning: 'en', level: 'A1', apiKey: 'sk-ant-x' }));
+    expect(screen.getByTestId('streak-count').textContent).toContain('0');
+
+    // Back to Swedish: everything is as it was left.
+    await click('Langue apprise : anglais. Changer');
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Langue apprise' })).getByRole('button', { name: /Suédois/ }));
+    expect(await button('Langue apprise : suédois. Changer')).toBeTruthy();
+    await waitFor(async () => expect(await repo.loadSettings()).toMatchObject({ learning: 'sv', level: 'B1' }));
+    await waitFor(() => expect(screen.getByTestId('streak-count').textContent).toContain('3'));
+  });
+
+  it('has example lessons only for Swedish explained in French', async () => {
+    const { repo, provider } = setup();
+    await click('Langue apprise : suédois. Changer');
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Langue apprise' })).getByRole('button', { name: /Anglais/ }));
+    expect(await screen.findByText('Il en faut une pour écrire tes leçons dans cette langue.')).toBeTruthy();
+    await click('Générer la leçon');
+    // No lesson is written: the guide to plug in an AI opens instead.
+    expect(provider.generateLesson).not.toHaveBeenCalled();
+    expect(await repo.listLessons()).toEqual([]);
+  });
+
+  it('changes the app’s language in the settings, and with it the languages on offer', async () => {
+    const { repo } = setup();
+    await click('Réglages');
+    fireEvent.click(await button('Svenska'));
+    // Swedish cannot be learned in Swedish: the language learned gives way.
+    await waitFor(async () => expect(await repo.loadSettings()).toMatchObject({ appLang: 'sv', learning: 'en' }));
+    await waitFor(() => expect(document.documentElement.lang).toBe('sv'));
+    expect((await repo.overview()).map((o) => o.lang)).toEqual(['en', 'fr']);
   });
 });

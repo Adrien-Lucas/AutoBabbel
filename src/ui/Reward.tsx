@@ -1,6 +1,6 @@
 import { langs } from '../lang/langs';
 import { formatDay } from '../domain/day';
-import { moreUrl, SITE_LABEL } from '../domain/more';
+import { moreUrl, siteLabel } from '../domain/more';
 import { KIND_LABEL, type Reward } from '../domain/reward';
 import type { Revealed } from '../logic/words';
 import { Markdown } from './Markdown';
@@ -42,7 +42,7 @@ export function RewardCard({ reward, dated = false }: { reward: Reward; dated?: 
                     <a href={moreUrl(m)} target="_blank" rel="noopener noreferrer">
                       {m.label}
                     </a>
-                    <span class="muted small"> · {SITE_LABEL[m.site]}</span>
+                    <span class="muted small"> · {siteLabel(m.site)}</span>
                   </li>
                 ))}
               </ul>

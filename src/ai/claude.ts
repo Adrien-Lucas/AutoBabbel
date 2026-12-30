@@ -11,7 +11,7 @@ import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
 import type { ReflectionInput } from '../domain/reflection';
-import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, TUTOR_SYSTEM } from './prompts';
+import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
@@ -100,7 +100,7 @@ export class ClaudeProvider implements AiProvider {
       // If the model declines, the API reruns the request on its default fallback model.
       // The small model has no such fallback.
       ...(light ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
-      system: TUTOR_SYSTEM,
+      system: tutorSystem(),
     };
     const check = (stop: string | null) => {
       if (stop === 'refusal') throw new AiError('L’IA a refusé de répondre à cette demande.');

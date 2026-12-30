@@ -2,7 +2,7 @@ import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { BLANK } from '../../domain/describe';
 import type { FillBlankExercise } from '../../domain/types';
-import { SwedishKeys } from './SwedishKeys';
+import { LetterKeys } from './LetterKeys';
 import type { ExerciseProps } from './types';
 
 export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseProps<FillBlankExercise>) {
@@ -69,7 +69,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
               if (e.key === 'Enter' && text.trim()) onSubmit({ type: 'fill_blank', text });
             }}
           />
-          {!locked && <SwedishKeys target={input} value={text} onChange={update} />}
+          {!locked && <LetterKeys target={input} value={text} onChange={update} />}
         </>
       )}
     </>

@@ -9,6 +9,8 @@ import { formatDay } from '../domain/day';
 import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
+import { LanguageBubble } from './LanguagePicker';
+import type { Lang } from '../lang/langs';
 import type { Reward } from '../domain/reward';
 import type { RetestSuggestion } from '../domain/retest';
 import type { CalendarDay } from '../domain/streak';
@@ -21,6 +23,11 @@ interface Props {
   update?: { name: string; url: string };
   /** Inside the Android app: downloads and installs the update. */
   onInstall?: (url: string, onProgress: (step: UpdateStep) => void) => Promise<void>;
+  /** The language being learned, and the way to choose another. */
+  learning: Lang;
+  onPickLanguage: () => void;
+  /** No AI is plugged in and this pair of languages has no example lessons. */
+  noDemo?: boolean;
   day: string;
   record?: LessonRecord;
   summary: LearnerSummary;
@@ -90,6 +97,7 @@ export function Home(props: Props) {
           <h1>AutoBabbel</h1>
           <p class="muted small">{formatDay(day)}</p>
         </div>
+        <LanguageBubble lang={props.learning} onOpen={props.onPickLanguage} />
       </header>
 
       {update && <UpdateNotice update={update} install={props.onInstall} />}
@@ -98,7 +106,7 @@ export function Home(props: Props) {
         <section class="card row warn" aria-label="Mode démo">
           <div>
             <b>Aucune IA n’est branchée</b>
-            <span class="muted small">Mode démo : trois leçons d’exemple.</span>
+            <span class="muted small">{props.noDemo ? 'Il en faut une pour écrire tes leçons dans cette langue.' : 'Mode démo : trois leçons d’exemple.'}</span>
           </div>
           <button type="button" class="btn small" onClick={props.onKeyHelp}>
             Brancher une IA

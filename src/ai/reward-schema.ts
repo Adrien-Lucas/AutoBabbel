@@ -25,7 +25,7 @@ export const MILESTONE_SCHEMA = {
         type: 'object',
         properties: {
           label: { type: 'string' },
-          site: { type: 'string', enum: ['youtube', 'wikipedia', 'svtplay', 'radio', 'web'] },
+          site: { type: 'string' },
           query: { type: 'string' },
         },
         required: ['label', 'site', 'query'],

@@ -1,26 +1,20 @@
-import type { MoreLink, MoreSite } from './reward';
+import { langs } from '../lang/langs';
+import { PACKS, target } from '../lang/packs';
+import type { MoreLink } from './reward';
 
-export const SITE_LABEL: Record<MoreSite, string> = {
-  youtube: 'YouTube',
-  wikipedia: 'Wikipédia en suédois',
-  svtplay: 'SVT Play',
-  radio: 'Sveriges Radio',
-  web: 'Recherche web',
-};
+/** The name of the site a link searches, for the language being learned. */
+export function siteLabel(site: string): string {
+  if (site === 'youtube') return 'YouTube';
+  if (site === 'wikipedia') return `Wikipédia en ${target().name}`;
+  const own = Object.values(PACKS).flatMap((p) => p.sites).find((s) => s.id === site);
+  return own ? own.label : 'Recherche web';
+}
 
 /** The address of a search on the site: the AI names what to look for, never an address it could get wrong. */
 export function moreUrl(link: MoreLink): string {
   const q = encodeURIComponent(link.query);
-  switch (link.site) {
-    case 'youtube':
-      return `https://www.youtube.com/results?search_query=${q}`;
-    case 'wikipedia':
-      return `https://sv.wikipedia.org/w/index.php?search=${q}`;
-    case 'svtplay':
-      return `https://www.svtplay.se/sok?q=${q}`;
-    case 'radio':
-      return `https://sverigesradio.se/sok?query=${q}`;
-    default:
-      return `https://duckduckgo.com/?q=${q}`;
-  }
+  if (link.site === 'youtube') return `https://www.youtube.com/results?search_query=${q}`;
+  if (link.site === 'wikipedia') return `https://${langs().target}.wikipedia.org/w/index.php?search=${q}`;
+  const own = Object.values(PACKS).flatMap((p) => p.sites).find((s) => s.id === link.site);
+  return own ? `${own.search}${q}` : `https://duckduckgo.com/?q=${q}`;
 }

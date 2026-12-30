@@ -1,3 +1,5 @@
+import { learned, OWN_NAME } from '../i18n';
+import { LANGS } from '../lang/langs';
 import { SESSION_SIZES } from '../domain/review';
 import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain/types';
 import type { SyncStatus } from '../logic/sync';
@@ -357,6 +359,20 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       <h1 class="screen-title">Réglages</h1>
 
       <fieldset class="field">
+        <legend>Langue de l’application</legend>
+        <div class="segmented" role="group" aria-label="Langue de l’application">
+          {LANGS.map((lang) => (
+            <button key={lang} type="button" aria-pressed={settings.appLang === lang} onClick={() => set({ appLang: lang })}>
+              {OWN_NAME[lang]}
+            </button>
+          ))}
+        </div>
+        <span class="hint">
+          Les écrans et les explications du professeur sont dans cette langue. La langue apprise se choisit sur l’écran d’accueil ; ce ne peut pas être la même.
+        </span>
+      </fieldset>
+
+      <fieldset class="field">
         <legend>Service IA</legend>
         <div class="segmented" role="group" aria-label="Service IA">
           {AI_SERVICES.map((choice) => (
@@ -388,7 +404,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
       </label>
 
       <label class="field">
-        <span>Mon niveau</span>
+        <span>Mon niveau en {learned()}</span>
         <select value={settings.level} onChange={(e) => set({ level: e.currentTarget.value as Cefr })}>
           {CEFR_LEVELS.map((level) => (
             <option key={level} value={level}>{level}</option>

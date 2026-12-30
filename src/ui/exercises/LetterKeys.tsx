@@ -1,6 +1,6 @@
+import { target as target_ } from '../../lang/packs';
 import type { RefObject } from 'preact';
 
-const LETTERS = ['å', 'ä', 'ö'];
 
 interface Props {
   target: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
@@ -8,11 +8,14 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-/** Keys for the letters a French keyboard lacks. They insert at the cursor. */
-export function SwedishKeys({ target, value, onChange }: Props) {
+/** Keys for the letters of the language learned that a foreign keyboard lacks. They insert at the cursor. */
+export function LetterKeys({ target, value, onChange }: Props) {
+  const letters = target_().letters;
+  // Kept even when empty: the row is one side of a two-column footer.
+  if (letters.length === 0) return <span />;
   return (
-    <div class="keys" aria-label="Lettres suédoises">
-      {LETTERS.map((letter) => (
+    <div class="keys" aria-label="Lettres spéciales">
+      {letters.map((letter) => (
         <button
           key={letter}
           type="button"

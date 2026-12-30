@@ -1,3 +1,4 @@
+import { target } from '../lang/packs';
 import type { Cefr } from './types';
 
 export const REWARD_KINDS = ['fact', 'history', 'idiom', 'culture', 'proverb', 'word'] as const;
@@ -33,8 +34,11 @@ export interface Reward {
   createdAt: string;
 }
 
-export const MORE_SITES = ['youtube', 'wikipedia', 'svtplay', 'radio', 'web'] as const;
-export type MoreSite = (typeof MORE_SITES)[number];
+/** Sites every language has; each language adds its own (see its pack). */
+export const COMMON_SITES = ['youtube', 'wikipedia', 'web'];
+/** A site of the language learned, a common one, or `web`. */
+export type MoreSite = string;
+export const moreSites = (): string[] => [...COMMON_SITES, ...target().sites.map((s) => s.id)];
 
 export interface MoreLink {
   label: string;
@@ -83,7 +87,7 @@ export function parseReward(raw: unknown, input: RewardInput, meta: { day: strin
       .filter((m): m is Record<string, unknown> => typeof m === 'object' && m !== null)
       .map((m) => ({
         label: typeof m.label === 'string' ? m.label.trim() : '',
-        site: (MORE_SITES as readonly string[]).includes(String(m.site)) ? (m.site as MoreSite) : ('web' as MoreSite),
+        site: moreSites().includes(String(m.site)) ? String(m.site) : 'web',
         query: typeof m.query === 'string' ? m.query.trim() : '',
       }))
       .filter((m) => m.label && m.query && !/^https?:/i.test(m.query))

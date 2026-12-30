@@ -1,3 +1,4 @@
+import { target as pack } from '../lang/packs';
 import { normalize } from './grading';
 import type { Card } from './review';
 import type { WordPair } from './types';
@@ -48,7 +49,7 @@ export const trimContext = (text: string, max = 300): string => text.replace(/\s
 export function knownWord(word: string, cards: readonly Card[], vocabulary: readonly WordPair[]): Explanation | undefined {
   const key = normalize(word);
   // "en bok" and "att läsa" are stored with their article or particle.
-  const same = (target: string) => normalize(target) === key || normalize(target.replace(/^(en|ett|att)\s+/i, '')) === key;
+  const same = (target: string) => normalize(target) === key || normalize(target.replace(pack().particle, '')) === key;
   const hit = [...vocabulary, ...cards].find((p) => same(p.target));
   return hit ? { target: hit.target, native: hit.native } : undefined;
 }

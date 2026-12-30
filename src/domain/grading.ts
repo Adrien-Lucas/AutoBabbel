@@ -1,3 +1,4 @@
+import { native, target } from '../lang/packs';
 import { learnerText, transcript } from './conversation';
 import { transcriptText } from './news';
 import { isOpen, type Answer, type Evaluation, type GradedExercise, type Verdict } from './types';
@@ -150,7 +151,7 @@ function gradeInput(exercise: GradedExercise, answer: Answer, level: string): Gr
       return {
         level,
         type: exercise.type,
-        task: exercise.direction === 'to-target' ? 'Traduire en suédois' : 'Traduire en français',
+        task: `Traduire en ${exercise.direction === 'to-target' ? target().name : native().name}`,
         source: exercise.source,
         reference: exercise.reference,
         answer: text,
@@ -159,7 +160,7 @@ function gradeInput(exercise: GradedExercise, answer: Answer, level: string): Gr
       return {
         level,
         type: exercise.type,
-        task: 'Corriger la faute dans la phrase suédoise',
+        task: `Corriger la faute dans la phrase en ${target().name}`,
         source: exercise.sentence,
         reference: exercise.reference,
         answer: text,
