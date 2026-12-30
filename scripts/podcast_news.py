@@ -28,6 +28,7 @@ OUT = Path(__file__).resolve().parent.parent / "public" / "news"
 MAX_AGE_DAYS = 8
 LISTED = 5
 MAX_PER_RUN = 2
+MIN_SECONDS, MAX_SECONDS = 120, 1200
 MODEL_NAME = "Systran/faster-whisper-small"
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
@@ -82,16 +83,24 @@ def bulletins(xml, prefix, now):
             published = parsedate_to_datetime(item.findtext("pubDate") or "").timestamp()
         except (TypeError, ValueError):
             continue
+        title = plain(item.findtext("title"))
+        seconds = seconds_of(item.findtext(f"{ITUNES}duration"))
+        # The headline is often only in the title.
+        if title and title.lower() not in summary.lower():
+            summary = f"{title}. {summary}"
         if not audio.startswith("https://") or not guid or len(summary) < 30:
+            continue
+        # Only the daily bulletin: specials, quizzes and interviews run much longer.
+        if seconds and not MIN_SECONDS <= seconds <= MAX_SECONDS:
             continue
         if published > now or now - published > MAX_AGE_DAYS * 86400:
             continue
         link = (item.findtext("link") or "").strip()
         out.append({
             "id": f"{prefix}-{hashlib.sha1(guid.encode('utf8')).hexdigest()[:10]}",
-            "title": plain(item.findtext("title")),
+            "title": title,
             "date": time.strftime("%Y-%m-%d", time.gmtime(published)),
-            "seconds": seconds_of(item.findtext(f"{ITUNES}duration")),
+            "seconds": seconds,
             "audio": audio,
             "summary": summary[:1200],
             "link": link if link.startswith("https://") else "",
