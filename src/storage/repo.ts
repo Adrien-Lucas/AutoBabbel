@@ -113,6 +113,11 @@ export class Repo {
     const prefs = await store.get<{ level?: Cefr }>(this.own(PREFS));
     return { ...shared, level: CEFR_LEVELS.includes(prefs?.level as Cefr) ? (prefs!.level as Cefr) : DEFAULT_SETTINGS.level };
   }
+  /** True on a device where nothing was ever saved: the app has not been set up yet. */
+  async isNew(): Promise<boolean> {
+    const store = await this.ready();
+    return (await store.get(SETTINGS)) === undefined;
+  }
   /**
    * Saves the settings. The level goes to the language that was open, so after
    * a change of language the settings must be read again.

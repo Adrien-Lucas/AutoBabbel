@@ -59,6 +59,8 @@ if (host) {
 } else {
   const deps: Deps = {
     repo: new Repo(new IdbStore()),
+    // Automated tests skip the first-launch questions with this mark.
+    onboarding: localStorage.getItem('autobabbel:skip-onboarding') === null,
     provider,
     now: () => new Date(),
     clips: fetchClips,

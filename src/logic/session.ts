@@ -26,6 +26,8 @@ import type { Repo } from '../storage/repo';
 
 export interface Deps {
   repo: Repo;
+  /** True in the real app: a device with no data is asked a few questions first. */
+  onboarding?: boolean;
   /** Picks the AI for the current settings. */
   provider: (settings: Settings) => AiProvider;
   now: () => Date;

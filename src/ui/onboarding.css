@@ -1,0 +1,18 @@
+.onb { gap: 14px; padding-bottom: 28px; min-height: 100dvh; }
+.onb h1 { font-size: 26px; font-weight: 800; margin: 6px 0 0; }
+.onb h2 { font-size: 17px; font-weight: 800; margin: 10px 0 0; }
+.onb-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
+.onb-top .link { justify-self: start; padding-left: 0; }
+.onb-dots { display: flex; gap: 6px; }
+.onb-dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.onb-dots i.on { background: var(--blue); }
+.onb-logo { width: 72px; height: 72px; border-radius: 18px; }
+.onb-list { display: flex; flex-direction: column; gap: 8px; }
+.onb-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 17px; text-align: left; }
+.onb-row b { flex: 1; }
+.onb-row[aria-pressed='true'] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+.onb-row .flag { font-size: 28px; }
+.onb-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.onb-days button { min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font: inherit; font-weight: 700; font-size: 13px; color: var(--ink); padding: 0; }
+.onb-days button[aria-pressed='true'] { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+.onb-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 16px; }

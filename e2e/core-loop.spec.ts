@@ -377,3 +377,31 @@ test('data can be exported to a file and restored after a wipe', async ({ page }
   await page.getByRole('button', { name: 'Historique' }).click();
   await expect(page.locator('.history-item')).toContainText(FIRST);
 });
+
+test.describe('first launch', () => {
+  // A device where nothing was ever saved, and without the mark that keeps the other tests on the home screen.
+  test.use({ storageState: { cookies: [], origins: [] }, locale: 'en-GB' });
+
+  test('asks a few questions, then opens the app set up as answered', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Welcome to AutoBabbel' })).toBeVisible();
+    await page.getByRole('button', { name: /Français/ }).click();
+    await expect(page.getByRole('heading', { name: 'Bienvenue dans AutoBabbel' })).toBeVisible();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByRole('button', { name: /Suédois/ }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByRole('button', { name: /Longue/ }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByRole('button', { name: 'dim.' }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByRole('button', { name: 'Commencer au niveau A1' }).click();
+    await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
+
+    // The questions do not come back.
+    await reload(page);
+    await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
+    await expect(page.getByTestId('onboarding')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Réglages' }).click();
+    await expect(page.getByRole('button', { name: 'Longue' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});

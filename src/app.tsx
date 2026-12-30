@@ -104,6 +104,9 @@ export function App({ deps }: { deps: Deps }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [overview, setOverview] = useState<LanguageOverview[]>([]);
   const [picking, setPicking] = useState(false);
+  /** First launch: the questions that set the app up. */
+  const [welcome, setWelcome] = useState(false);
+  const [Onboarding, setOnboarding] = useState<typeof import('./ui/Onboarding').Onboarding | null>(null);
   const [LanguagePicker, setLanguagePicker] = useState<typeof import('./ui/LanguageSheet').LanguagePicker | null>(null);
   const openPicker = () => {
     setPicking(true);
@@ -157,6 +160,10 @@ export function App({ deps }: { deps: Deps }) {
 
   const load = useCallback(async () => {
     const today = dayKey(deps.now());
+    if (deps.onboarding && (await deps.repo.isNew())) {
+      void import('./ui/Onboarding').then((m) => setOnboarding(() => m.Onboarding));
+      setWelcome(true);
+    }
     // The settings say which languages are in use: they are read, and the app's texts fetched, before anything else.
     const s = await deps.repo.loadSettings();
     await loadTexts(s.appLang).catch(() => undefined);
@@ -355,6 +362,14 @@ export function App({ deps }: { deps: Deps }) {
     }
   };
 
+  // The placement test chosen at the end of the first-launch questions starts once their answers are in place.
+  const [testWanted, setTestWanted] = useState(false);
+  useEffect(() => {
+    if (!testWanted || welcome || !ready) return;
+    setTestWanted(false);
+    void openTest();
+  }, [testWanted, welcome, ready]);
+
   const saveTest = (next: LessonRecord) => {
     if (!test) return;
     const updated = { ...test, record: next };
@@ -485,7 +500,30 @@ export function App({ deps }: { deps: Deps }) {
     setScreen({ name: 'home' });
   };
 
-  if (!ready) return <div class="shell" aria-busy="true" />;
+  if (!ready || (welcome && !Onboarding)) return <div class="shell" aria-busy="true" />;
+  if (welcome && Onboarding) {
+    /** Saves the answers. The language comes first: the level belongs to the language learned. */
+    const setUp = async (answers: Settings) => {
+      await deps.repo.saveSettings({ ...answers, level: DEFAULT_SETTINGS.level });
+      await deps.repo.loadSettings();
+      await deps.repo.saveSettings(answers);
+      await load();
+      setWelcome(false);
+    };
+    return (
+      <Onboarding
+        canRemind={Boolean(bridge)}
+        onDone={async ({ settings: answers, test: wanted }) => {
+          await setUp(answers);
+          if (wanted) setTestWanted(true);
+        }}
+        onRestore={async (backup) => {
+          await restore(backup);
+          setWelcome(false);
+        }}
+      />
+    );
+  }
 
   const TABS = tabs();
   const showTabs = TABS.some((tab) => tab.name === screen.name);
@@ -546,7 +584,7 @@ export function App({ deps }: { deps: Deps }) {
         />
       )}
       {keyHelp && KeySetup && <KeySetup settings={settings} onSave={changeSettings} onClose={() => setKeyHelp(false)} />}
-      {bridge && setupOpen && Setup && <Setup bridge={bridge} onClose={() => setSetupOpen(false)} />}
+      {bridge && setupOpen && Setup && !welcome && <Setup bridge={bridge} onClose={() => setSetupOpen(false)} />}
       {screen.name === 'home' && (
         <Home
           onKeyHelp={openKeyHelp}
