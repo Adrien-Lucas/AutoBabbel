@@ -11,6 +11,9 @@ export interface Clip {
   seconds: number;
   /** How hard the sentence itself is, judged on its text. Absent in an index made before sentences were rated. */
   level?: Cefr;
+  /** For a recording from Tatoeba: who made it, and under which licence. */
+  by?: string;
+  licence?: string;
 }
 
 /**
@@ -20,7 +23,12 @@ export interface Clip {
 export const audioCredit = (): string =>
   langs().target === 'sv'
     ? t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.')
-    : t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.');
+    : t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et Tatoeba (tatoeba.org) : {auteurs}.', { auteurs: TATOEBA[langs().target] ?? '' });
+
+/** The people who recorded the Tatoeba sentences used, with the licence each chose. */
+const TATOEBA: Partial<Record<string, string>> = {
+  fr: 'vlecomte (CC BY-SA 4.0), Adrien_FR, Aiji, Phoenix, sacredceltic (CC BY-NC 4.0)',
+};
 
 /**
  * Where the recordings are fetched from. A web page takes them next to itself;

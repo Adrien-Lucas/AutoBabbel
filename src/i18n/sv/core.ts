@@ -11,7 +11,8 @@ export default {
     'Nyheter: NPR News Now, som spelas upp från npr.org, med automatisk transkribering av modellen Whisper; Simple English News Daily, som spelas upp från send7.org.',
   'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.':
     'Inspelningar: korpusen FLEURS (Google), licens CC BY 4.0, och korpusen NST (Språkbanken), allmän egendom.',
-  'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.': 'Inspelningar: korpusen FLEURS (Google), licens CC BY 4.0.',
+  'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et Tatoeba (tatoeba.org) : {auteurs}.':
+    'Inspelningar: korpusen FLEURS (Google), licens CC BY 4.0, och Tatoeba (tatoeba.org): {auteurs}.',
   '{question} (à l’écoute du journal {programme} du {date}, résumé : « {resume} »)': '{question} (lyssning på {programme} från {date}, sammanfattning: ”{resume}”)',
   '{question} (à l’écoute de : « {texte} »)': '{question} (lyssning på: ”{texte}”)',
   'Dictée : {consigne}': 'Diktamen: {consigne}',

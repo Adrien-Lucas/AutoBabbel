@@ -11,7 +11,8 @@ export default {
     'Bulletins: NPR News Now, streamed from npr.org, with automatic transcription by the Whisper model; Simple English News Daily, streamed from send7.org.',
   'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.':
     'Recordings: FLEURS corpus (Google), CC BY 4.0 licence, and NST corpus (Språkbanken), public domain.',
-  'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0.': 'Recordings: FLEURS corpus (Google), CC BY 4.0 licence.',
+  'Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et Tatoeba (tatoeba.org) : {auteurs}.':
+    'Recordings: FLEURS corpus (Google), CC BY 4.0 licence, and Tatoeba (tatoeba.org): {auteurs}.',
   '{question} (à l’écoute du journal {programme} du {date}, résumé : « {resume} »)': '{question} (listening to the {programme} bulletin of {date}, summary: “{resume}”)',
   '{question} (à l’écoute de : « {texte} »)': '{question} (listening to: “{texte}”)',
   'Dictée : {consigne}': 'Dictation: {consigne}',
