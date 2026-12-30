@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { formatDay } from '../domain/day';
 import { moreUrl, SITE_LABEL } from '../domain/more';
 import { KIND_LABEL, type Reward } from '../domain/reward';
@@ -15,21 +16,21 @@ export function RewardCard({ reward, dated = false }: { reward: Reward; dated?: 
         {KIND_LABEL[reward.kind]}
       </span>
       <h3>{reward.title}</h3>
-      <p lang="sv">{reward.sv}</p>
+      <p lang={langs().target}>{reward.target}</p>
       <details>
         <summary>Voir la traduction</summary>
-        <p>{reward.fr}</p>
+        <p>{reward.native}</p>
       </details>
       {reward.article && (
         <details class="dossier">
           <summary>Lire le dossier</summary>
-          <div lang="sv">
+          <div lang={langs().target}>
             <Markdown text={reward.article} />
           </div>
-          {reward.articleFr && (
+          {reward.articleNative && (
             <details>
               <summary>Ai-je bien compris ? Le résumé en français</summary>
-              <p>{reward.articleFr}</p>
+              <p>{reward.articleNative}</p>
             </details>
           )}
           {reward.more && reward.more.length > 0 && (

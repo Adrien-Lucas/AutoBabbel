@@ -8,10 +8,10 @@ Offre-lui un vrai dossier à lire, sur un sujet réellement passionnant de la Su
 
 Champs :
 - title : le titre du dossier, en suédois ou en français.
-- sv : une accroche de 2 à 3 phrases en suédois, qui donne envie de lire la suite.
-- fr : la traduction française de l'accroche, qui salue aussi le palier atteint.
+- target : une accroche de 2 à 3 phrases en suédois, qui donne envie de lire la suite.
+- native : la traduction française de l'accroche, qui salue aussi le palier atteint.
 - article : le dossier lui-même, en suédois, au niveau ${input.level} mais ambitieux : c'est une lecture longue, qui fait progresser. En Markdown : 4 à 6 parties avec un titre "### " chacune, de vrais paragraphes, entre 400 et 700 mots en tout. Termine par une partie "### Ord att minnas" : une liste de 8 à 12 mots ou expressions du texte avec leur traduction française.
-- articleFr : en français, 4 à 6 phrases qui résument ce que raconte le dossier, pour que l'élève vérifie qu'il a compris.
+- articleNative : en français, 4 à 6 phrases qui résument ce que raconte le dossier, pour que l'élève vérifie qu'il a compris.
 - more : 3 à 5 pistes pour aller plus loin EN SUÉDOIS (vidéo, émission, article). Tu ne donnes jamais d'adresse web : pour chaque piste, label (en français, ce que l'élève y trouvera), site ("youtube", "wikipedia" pour Wikipédia en suédois, "svtplay", "radio" pour Sveriges Radio, ou "web") et query : les mots à chercher sur ce site, en suédois, assez précis pour tomber sur le bon contenu (un nom propre, le titre d'une émission ou d'une œuvre connue). L'application en fait un lien de recherche.
 
 Règles :
@@ -40,8 +40,8 @@ ${size}
 
 Règles :
 - N'utilise que des faits bien établis. Aucune date, aucun chiffre, aucune citation dont tu n'es pas certain : dans le doute, choisis un autre sujet.
-- sv : le texte en suédois, au niveau ${input.level}, pour qu'il serve aussi de lecture.
-- fr : sa traduction française fidèle.
+- target : le texte en suédois, au niveau ${input.level}, pour qu'il serve aussi de lecture.
+- native : sa traduction française fidèle.
 - title : un titre court, en suédois ou en français.
 - kind : fact, history, idiom, culture, proverb ou word.
 - Ne reprends aucun de ces sujets déjà offerts : ${input.previous.length > 0 ? input.previous.map((t) => `« ${t} »`).join(', ') : 'aucun pour l’instant'}.`;

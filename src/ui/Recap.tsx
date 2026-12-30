@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { reviewLabel, type ReviewOffer } from './reviewOffer';
 import { useState } from 'preact/hooks';
 import type { Revealed } from '../logic/words';
@@ -81,7 +82,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
               <article class="mistake" key={m.exerciseId}>
                 <p class="q">{m.question}</p>
                 {m.given && <p class={`given ${m.verdict === 'accent' || m.verdict === 'partial' ? 'near' : ''}`}>{m.given}</p>}
-                <p class="expected" lang="sv">{m.expected}</p>
+                <p class="expected" lang={langs().target}>{m.expected}</p>
                 {m.explanation && <p class="why">{m.explanation}</p>}
               </article>
             ))}
@@ -127,7 +128,7 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
                   <span>
                     {describeQuestion(ex)}
                     <br />
-                    <b lang="sv">{skipped ? 'Passé (audio inaudible)' : pending ? 'Non corrigé' : answer}</b>
+                    <b lang={langs().target}>{skipped ? 'Passé (audio inaudible)' : pending ? 'Non corrigé' : answer}</b>
                   </span>
                 </li>
               );

@@ -12,8 +12,8 @@ export interface WordInput {
 
 export interface Explanation {
   /** Dictionary form, the one that goes into the vocabulary deck. */
-  sv: string;
-  fr: string;
+  target: string;
+  native: string;
   /** A short remark on the form met in the text, if useful. */
   note?: string;
 }
@@ -48,16 +48,16 @@ export const trimContext = (text: string, max = 300): string => text.replace(/\s
 export function knownWord(word: string, cards: readonly Card[], vocabulary: readonly WordPair[]): Explanation | undefined {
   const key = normalize(word);
   // "en bok" and "att läsa" are stored with their article or particle.
-  const same = (sv: string) => normalize(sv) === key || normalize(sv.replace(/^(en|ett|att)\s+/i, '')) === key;
-  const hit = [...vocabulary, ...cards].find((p) => same(p.sv));
-  return hit ? { sv: hit.sv, fr: hit.fr } : undefined;
+  const same = (target: string) => normalize(target) === key || normalize(target.replace(/^(en|ett|att)\s+/i, '')) === key;
+  const hit = [...vocabulary, ...cards].find((p) => same(p.target));
+  return hit ? { target: hit.target, native: hit.native } : undefined;
 }
 
-/** Reads the AI's answer. An empty `sv` means the word is not Swedish. */
+/** Reads the AI's answer. An empty `target` means the word is not Swedish. */
 export function parseExplanation(raw: unknown): Explanation {
   if (typeof raw !== 'object' || raw === null) throw new WordError('not an object');
-  const { sv, fr, note } = raw as Record<string, unknown>;
-  if (typeof sv !== 'string' || typeof fr !== 'string') throw new WordError('missing fields');
-  if (sv.trim() && !fr.trim()) throw new WordError('no translation');
-  return { sv: sv.trim().slice(0, 80), fr: fr.trim().slice(0, 160), ...(typeof note === 'string' && note.trim() ? { note: note.trim().slice(0, 200) } : {}) };
+  const { target, native, note } = raw as Record<string, unknown>;
+  if (typeof target !== 'string' || typeof native !== 'string') throw new WordError('missing fields');
+  if (target.trim() && !native.trim()) throw new WordError('no translation');
+  return { target: target.trim().slice(0, 80), native: native.trim().slice(0, 160), ...(typeof note === 'string' && note.trim() ? { note: note.trim().slice(0, 200) } : {}) };
 }

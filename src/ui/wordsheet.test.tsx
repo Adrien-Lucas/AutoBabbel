@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AiError } from '../ai/provider';
@@ -8,7 +9,7 @@ const picked = { word: 'gick', context: 'Jag gick hem.' };
 
 describe('word sheet', () => {
   it('shows nothing of the meaning before the learner confirms', async () => {
-    const onReveal = vi.fn().mockResolvedValue({ sv: 'att gå', fr: 'aller', note: 'prétérit de att gå', added: true });
+    const onReveal = vi.fn().mockResolvedValue({ target: 'att gå', native: 'aller', note: 'prétérit de att gå', added: true });
     render(<WordSheet picked={picked} onReveal={onReveal} onClose={vi.fn()} />);
     expect(screen.getByText('gick')).toBeTruthy();
     expect(screen.getByText('Voir sa traduction ? Le mot sera ajouté à tes révisions.')).toBeTruthy();
@@ -31,7 +32,7 @@ describe('word sheet', () => {
   });
 
   it('says why when the meaning cannot be obtained, and lets retry', async () => {
-    const onReveal = vi.fn().mockRejectedValueOnce(new AiError('Sans clé API, seuls les mots du vocabulaire de la leçon peuvent être révélés.')).mockResolvedValue({ sv: '', fr: '', added: false });
+    const onReveal = vi.fn().mockRejectedValueOnce(new AiError('Sans clé API, seuls les mots du vocabulaire de la leçon peuvent être révélés.')).mockResolvedValue({ target: '', native: '', added: false });
     render(<WordSheet picked={picked} onReveal={onReveal} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Révéler' }));
     expect(await screen.findByText(/Sans clé API/)).toBeTruthy();
@@ -42,8 +43,8 @@ describe('word sheet', () => {
   it('never picks a word from a button, a field or outside Swedish text', () => {
     const { container } = render(
       <div>
-        <p lang="sv" id="t">Hej då</p>
-        <button lang="sv">Tack</button>
+        <p lang={langs().target} id="t">Hej då</p>
+        <button lang={langs().target}>Tack</button>
         <p id="fr">Bonjour</p>
       </div>,
     );

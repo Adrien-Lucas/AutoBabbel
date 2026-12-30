@@ -150,7 +150,7 @@ function gradeInput(exercise: GradedExercise, answer: Answer, level: string): Gr
       return {
         level,
         type: exercise.type,
-        task: exercise.direction === 'fr-sv' ? 'Traduire en suédois' : 'Traduire en français',
+        task: exercise.direction === 'to-target' ? 'Traduire en suédois' : 'Traduire en français',
         source: exercise.source,
         reference: exercise.reference,
         answer: text,

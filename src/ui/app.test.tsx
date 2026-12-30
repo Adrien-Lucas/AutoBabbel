@@ -56,9 +56,9 @@ async function playLesson({ accentSlip = false } = {}) {
   for (const word of ['Jag', 'heter', 'Anna']) fireEvent.click(bank.getByRole('button', { name: word }));
   await click('Vérifier');
   await click('Continuer');
-  for (const [sv, fr] of [['ja', 'oui'], ['nej', 'non'], ['hej', 'salut']]) {
-    fireEvent.click(await button(sv!));
-    fireEvent.click(await button(fr!));
+  for (const [target, native] of [['ja', 'oui'], ['nej', 'non'], ['hej', 'salut']]) {
+    fireEvent.click(await button(target!));
+    fireEvent.click(await button(native!));
   }
   await click('Terminer la leçon');
   await screen.findByTestId('recap-summary');
@@ -281,8 +281,10 @@ describe('several lessons a day', () => {
     });
     await click('Générer la leçon');
     expect(await screen.findByText(/relit ton parcours/)).toBeTruthy();
+    await waitFor(() => expect(plan).toBeTypeOf('function'));
     plan({ assessment: 'Bien.', theme: 'x' });
     expect(await screen.findByText('Le professeur écrit les exercices.')).toBeTruthy();
+    await waitFor(() => expect(write).toBeTypeOf('function'));
     write(structuredClone(RAW_LESSON));
     await button('Commencer');
   });
@@ -351,7 +353,7 @@ describe('settings', () => {
     fireEvent.input(screen.getByLabelText(/Centres d’intérêt/), { target: { value: 'ski' } });
     fireEvent.input(screen.getByLabelText(/Clé API/), { target: { value: ' sk-ant-x ' } });
     await waitFor(async () =>
-      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, reviewSize: 15, sound: true, githubToken: '', provider: 'claude', keys: {} }),
+      expect(await repo.loadSettings()).toEqual({ apiKey: 'sk-ant-x', level: 'B1', lessonLength: 'short', interests: 'ski', breakDays: [], breaks: [], reminder: { enabled: false, hour: 19 }, novelty: 5, reviewSize: 15, sound: true, githubToken: '', appLang: 'fr', learning: 'sv', provider: 'claude', keys: {} }),
     );
     await click('Leçon');
     expect(screen.queryByText(/Aucune IA n’est branchée/)).toBeNull();

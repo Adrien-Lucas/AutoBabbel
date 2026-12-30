@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { normalize } from './grading';
 import type { WordPair } from './types';
 
@@ -14,8 +15,8 @@ export const TOP_LEVEL: Level = 4;
 export const KNOWN_LEVEL: Level = 3;
 
 export interface Card {
-  sv: string;
-  fr: string;
+  target: string;
+  native: string;
   /** How well the word is known. Zero until its first review. */
   level: Level;
   /** Day (`YYYY-MM-DD`) of the last review. Absent for a word never reviewed. */
@@ -39,23 +40,23 @@ export function addDays(day: string, days: number): string {
 
 const daysBetween = (from: string, to: string): number => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 
-const key = (sv: string) => normalize(sv);
+const key = (target: string) => normalize(target);
 
 /** Adds words not yet in the deck, as new words. */
 export function addWords(cards: readonly Card[], pairs: readonly WordPair[], source: Card['source']): Card[] {
-  const seen = new Set(cards.map((c) => key(c.sv)));
+  const seen = new Set(cards.map((c) => key(c.target)));
   const out = [...cards];
   for (const pair of pairs) {
-    const sv = pair.sv.trim();
-    const fr = pair.fr.trim();
-    if (!sv || !fr || seen.has(key(sv))) continue;
-    seen.add(key(sv));
-    out.push({ sv, fr, level: 0, lapses: 0, source });
+    const target = pair.target.trim();
+    const native = pair.native.trim();
+    if (!target || !native || seen.has(key(target))) continue;
+    seen.add(key(target));
+    out.push({ target, native, level: 0, lapses: 0, source });
   }
   return out;
 }
 
-export const findCard = (cards: readonly Card[], sv: string): Card | undefined => cards.find((c) => key(c.sv) === key(sv));
+export const findCard = (cards: readonly Card[], target: string): Card | undefined => cards.find((c) => key(c.target) === key(target));
 
 /**
  * The card after an answer. Not known: back to learning. Hesitated: the level
@@ -72,10 +73,10 @@ export function rate(card: Card, rating: Rating, today: string): Card {
 export const markKnown = (card: Card, today: string): Card => ({ ...card, level: TOP_LEVEL, last: today });
 
 export function replaceCard(cards: readonly Card[], card: Card): Card[] {
-  return cards.map((c) => (key(c.sv) === key(card.sv) ? card : c));
+  return cards.map((c) => (key(c.target) === key(card.target) ? card : c));
 }
 
-export const removeCard = (cards: readonly Card[], sv: string): Card[] => cards.filter((c) => key(c.sv) !== key(sv));
+export const removeCard = (cards: readonly Card[], target: string): Card[] => cards.filter((c) => key(c.target) !== key(target));
 
 /**
  * How long a word of each level can rest before a review is worth it, in days.
@@ -138,7 +139,7 @@ export function buildSession(cards: readonly Card[], today: string, size = SESSI
 
 /** Sorted for reading: by level, then the longest unseen first. */
 export function sortCards(cards: readonly Card[]): Card[] {
-  return [...cards].sort((a, b) => a.level - b.level || (a.last ?? '').localeCompare(b.last ?? '') || a.sv.localeCompare(b.sv, 'sv'));
+  return [...cards].sort((a, b) => a.level - b.level || (a.last ?? '').localeCompare(b.last ?? '') || a.target.localeCompare(b.target, langs().target));
 }
 
 export const levelCounts = (cards: readonly Card[]): number[] => LEVEL_NAMES.map((_, level) => cards.filter((c) => c.level === level).length);
@@ -149,7 +150,7 @@ export const hardWords = (cards: readonly Card[], limit = 20): string[] =>
     .filter((c) => c.lapses >= 2)
     .sort((a, b) => b.lapses - a.lapses)
     .slice(0, limit)
-    .map((c) => c.sv);
+    .map((c) => c.target);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** The waits of the earlier scheme, by box: used once, to read a deck stored before levels. */
@@ -162,9 +163,9 @@ export function parseCards(raw: unknown): Card[] {
   const out: Card[] = [];
   for (const c of list) {
     if (typeof c !== 'object' || c === null) continue;
-    const { sv, fr, level, last, box, due, lapses, source } = c as Record<string, unknown>;
-    if (typeof sv !== 'string' || typeof fr !== 'string') continue;
-    const card: Card = { sv, fr, level: 0, lapses: typeof lapses === 'number' ? Math.max(0, Math.floor(lapses)) : 0, source: source === 'tap' ? 'tap' : 'lesson' };
+    const { target, native, level, last, box, due, lapses, source } = c as Record<string, unknown>;
+    if (typeof target !== 'string' || typeof native !== 'string') continue;
+    const card: Card = { target, native, level: 0, lapses: typeof lapses === 'number' ? Math.max(0, Math.floor(lapses)) : 0, source: source === 'tap' ? 'tap' : 'lesson' };
     if (typeof level === 'number') {
       card.level = Math.max(0, Math.min(TOP_LEVEL, Math.floor(level))) as Level;
       if (typeof last === 'string' && DAY.test(last)) card.last = last;

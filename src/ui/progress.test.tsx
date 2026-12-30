@@ -9,7 +9,7 @@ import { ProgressScreen } from './Progress';
 
 afterEach(cleanup);
 
-const card = (sv: string, level: Card['level']): Card => ({ sv, fr: `fr-${sv}`, level, ...(level > 0 ? { last: '2026-12-01' } : {}), lapses: 0, source: 'lesson' });
+const card = (target: string, level: Card['level']): Card => ({ target, native: `fr-${target}`, level, ...(level > 0 ? { last: '2026-12-01' } : {}), lapses: 0, source: 'lesson' });
 const CARDS = [card('hej', 0), card('tack', 1), card('en bok', 3), card('ett hus', 4)];
 
 function lesson(day: string, answers = RIGHT, extra: Partial<LessonRecord> = {}): LessonRecord {
@@ -79,7 +79,7 @@ describe('home reminders', () => {
   it('picks the same word all day and another the next', () => {
     const today = wordOfTheDay(CARDS, '2026-12-22');
     expect(wordOfTheDay([...CARDS].reverse(), '2026-12-22')).toEqual(today);
-    const week = new Set(['22', '23', '24', '25', '26', '27', '28'].map((d) => wordOfTheDay(CARDS, `2026-12-${d}`)!.sv));
+    const week = new Set(['22', '23', '24', '25', '26', '27', '28'].map((d) => wordOfTheDay(CARDS, `2026-12-${d}`)!.target));
     expect(week.size).toBeGreaterThan(1);
     expect(wordOfTheDay([], '2026-12-22')).toBeUndefined();
   });

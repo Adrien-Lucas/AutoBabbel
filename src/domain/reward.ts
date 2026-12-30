@@ -21,13 +21,13 @@ export interface Reward {
   kind: RewardKind;
   title: string;
   /** Swedish text at the learner's level. */
-  sv: string;
+  target: string;
   /** French translation. */
-  fr: string;
+  native: string;
   /** Milestone days: a long piece to read, in Swedish, as Markdown. */
   article?: string;
   /** What the article says, in French, in a few sentences. */
-  articleFr?: string;
+  articleNative?: string;
   /** Milestone days: where to go further, in Swedish. Each one is a search, so the link always works. */
   more?: MoreLink[];
   createdAt: string;
@@ -68,17 +68,17 @@ export function parseReward(raw: unknown, input: RewardInput, meta: { day: strin
   const r = raw as Record<string, unknown>;
   const text = (key: string) => (typeof r[key] === 'string' ? (r[key] as string).trim() : '');
   const title = text('title');
-  const sv = text('sv');
-  const fr = text('fr');
-  if (!title || !sv || !fr) throw new RewardFormatError('missing text');
+  const target = text('target');
+  const native = text('native');
+  if (!title || !target || !native) throw new RewardFormatError('missing text');
   if (input.previous.some((p) => norm(p) === norm(title))) throw new RewardFormatError('already unlocked');
   const kind = (REWARD_KINDS as readonly string[]).includes(text('kind')) ? (text('kind') as RewardKind) : 'fact';
-  const reward: Reward = { ...meta, streak: input.streak, milestone: input.milestone, kind, title, sv, fr };
+  const reward: Reward = { ...meta, streak: input.streak, milestone: input.milestone, kind, title, target, native };
   if (input.milestone) {
     const article = text('article');
     if (article.length < 400) throw new RewardFormatError('milestone without its article');
     reward.article = article;
-    if (text('articleFr')) reward.articleFr = text('articleFr');
+    if (text('articleNative')) reward.articleNative = text('articleNative');
     const more = (Array.isArray(r.more) ? r.more : [])
       .filter((m): m is Record<string, unknown> => typeof m === 'object' && m !== null)
       .map((m) => ({

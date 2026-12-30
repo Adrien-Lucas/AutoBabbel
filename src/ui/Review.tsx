@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { useState } from 'preact/hooks';
 import { LEVEL_NAMES, TOP_LEVEL, type Card, type Rating } from '../domain/review';
 import { Icon } from './Icon';
@@ -64,14 +65,14 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
 
   // A word already well on its way is asked the hard way round: from French to Swedish.
   const toSwedish = card.level >= 2;
-  const front = toSwedish ? card.fr : card.sv;
-  const back = toSwedish ? card.sv : card.fr;
-  const again = card.sv in first;
+  const front = toSwedish ? card.native : card.target;
+  const back = toSwedish ? card.target : card.native;
+  const again = card.target in first;
 
   const answer = (rating: Rating) => {
     if (!again) {
       onRate(card, rating);
-      setFirst({ ...first, [card.sv]: rating });
+      setFirst({ ...first, [card.target]: rating });
     }
     if (sound) playSound(rating === 'no' ? 'wrong' : queue.length === 1 ? 'done' : rating === 'yes' ? 'correct' : 'almost');
     if (rating === 'no') {
@@ -96,14 +97,14 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
           {Math.min(finished + 1, total)} / {total}
         </span>
       </header>
-      <main class="player-body review" key={`${card.sv}-${queue.length}-${finished}`}>
+      <main class="player-body review" key={`${card.target}-${queue.length}-${finished}`}>
         {again ? <span class="level-dots">À retravailler</span> : <LevelDots level={card.level} />}
         <p class="muted">{toSwedish ? 'Comment dit-on en suédois ?' : 'Que veut dire ce mot ?'}</p>
-        <p class="review-word" lang={toSwedish ? 'fr' : 'sv'}>
+        <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
           {front}
         </p>
         {shown && (
-          <p class="review-answer pop" lang={toSwedish ? 'sv' : 'fr'} data-testid="review-answer">
+          <p class="review-answer pop" lang={toSwedish ? langs().target : langs().native} data-testid="review-answer">
             {back}
           </p>
         )}

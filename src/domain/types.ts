@@ -1,5 +1,6 @@
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
+import type { Lang } from '../lang/langs';
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type Cefr = (typeof CEFR_LEVELS)[number];
 
@@ -8,8 +9,8 @@ export type LessonLength = 'short' | 'normal' | 'long';
 export const EXERCISE_COUNT: Record<LessonLength, number> = { short: 6, normal: 10, long: 14 };
 
 export interface WordPair {
-  sv: string;
-  fr: string;
+  target: string;
+  native: string;
 }
 
 /** A recording attached to an exercise. The transcript stays hidden until the exercise is answered. */
@@ -111,8 +112,8 @@ export interface DictationExercise extends ExerciseBase {
 /** Translate a sentence, free text. Graded by the AI. */
 export interface TranslationExercise extends ExerciseBase {
   type: 'translation';
-  /** `fr-sv`: the learner writes Swedish. `sv-fr`: the learner writes French. */
-  direction: 'fr-sv' | 'sv-fr';
+  /** `to-target`: the learner writes Swedish. `to-native`: the learner writes French. */
+  direction: 'to-target' | 'to-native';
   source: string;
   /** A model answer. Other correct translations are accepted by the AI. */
   reference: string;
@@ -265,6 +266,7 @@ export interface LessonRecord {
 export interface Settings {
   /** Empty: the app runs in demo mode with built-in lessons. */
   apiKey: string;
+  /** Level in the language being learned: each language has its own. */
   level: Cefr;
   lessonLength: LessonLength;
   interests: string;
@@ -282,6 +284,10 @@ export interface Settings {
   sound: boolean;
   /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
   githubToken: string;
+  /** The language of the app itself, in which the tutor explains. */
+  appLang: Lang;
+  /** The language being learned. Never the app's own. */
+  learning: Lang;
   /** The AI service the key above belongs to. */
   provider: AiService;
   /** Keys entered for the other services, so that switching back does not lose them. Never part of a backup. */
@@ -319,6 +325,8 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewSize: 15,
   sound: true,
   githubToken: '',
+  appLang: 'fr',
+  learning: 'sv',
   provider: 'claude',
   keys: {},
 };

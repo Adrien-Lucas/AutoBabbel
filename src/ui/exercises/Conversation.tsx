@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { learnerTurns, type Line } from '../../domain/conversation';
 import type { ConversationExercise } from '../../domain/types';
@@ -74,7 +75,7 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
         {shown.map((line, i) => (
           <div class={`bubble ${line.who}`} key={i}>
             {line.who === 'tutor' && <span class="bubble-who">{exercise.partner}</span>}
-            <p lang="sv">{line.text}</p>
+            <p lang={langs().target}>{line.text}</p>
           </div>
         ))}
         {waiting && (
@@ -103,7 +104,7 @@ export function ConversationView({ exercise, result, busy, onSubmit, onConverse 
           <textarea
             ref={field}
             class="text-input area"
-            lang="sv"
+            lang={langs().target}
             rows={2}
             placeholder="Ta réplique, en suédois"
             aria-label="Ta réplique"

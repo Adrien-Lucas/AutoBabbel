@@ -1,14 +1,14 @@
 const BASE = {
   kind: { type: 'string', enum: ['fact', 'history', 'idiom', 'culture', 'proverb', 'word'] },
   title: { type: 'string' },
-  sv: { type: 'string' },
-  fr: { type: 'string' },
+  target: { type: 'string' },
+  native: { type: 'string' },
 } as const;
 
 export const REWARD_SCHEMA = {
   type: 'object',
   properties: BASE,
-  required: ['kind', 'title', 'sv', 'fr'],
+  required: ['kind', 'title', 'target', 'native'],
   additionalProperties: false,
 } as const;
 
@@ -18,7 +18,7 @@ export const MILESTONE_SCHEMA = {
   properties: {
     ...BASE,
     article: { type: 'string' },
-    articleFr: { type: 'string' },
+    articleNative: { type: 'string' },
     more: {
       type: 'array',
       items: {
@@ -33,6 +33,6 @@ export const MILESTONE_SCHEMA = {
       },
     },
   },
-  required: ['kind', 'title', 'sv', 'fr', 'article', 'articleFr', 'more'],
+  required: ['kind', 'title', 'target', 'native', 'article', 'articleNative', 'more'],
   additionalProperties: false,
 } as const;

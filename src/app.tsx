@@ -543,7 +543,7 @@ export function App({ deps }: { deps: Deps }) {
           sound={settings.sound}
           onRate={(card, rating) => {
             setCards((current) => {
-              const next = replaceCard(current, rate(findCard(current, card.sv) ?? card, rating, day));
+              const next = replaceCard(current, rate(findCard(current, card.target) ?? card, rating, day));
               void deps.repo.saveCards(next);
               return next;
             });
@@ -658,8 +658,8 @@ export function App({ deps }: { deps: Deps }) {
           weakPoints={summary.weakPoints}
           level={settings.level}
           onTest={() => void openTest()}
-          onKnown={(card) => changeCards((current) => replaceCard(current, markKnown(findCard(current, card.sv) ?? card, day)))}
-          onRemoveWord={(card) => changeCards((current) => removeCard(current, card.sv))}
+          onKnown={(card) => changeCards((current) => replaceCard(current, markKnown(findCard(current, card.target) ?? card, day)))}
+          onRemoveWord={(card) => changeCards((current) => removeCard(current, card.target))}
           onPractise={
             settings.apiKey.trim() && !generating && record?.status !== 'in_progress'
               ? (focus) => {

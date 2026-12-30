@@ -73,7 +73,7 @@ C'est le mot qui ouvre la proposition qui choisit le moule :
 
 1. Repère le mot d'ouverture.
 2. Choisis le moule.`,
-  examples: [{ sv: 'Jag vet att han inte kommer.', fr: 'Je sais qu’il ne vient pas.' }],
+  examples: [{ target: 'Jag vet att han inte kommer.', native: 'Je sais qu’il ne vient pas.' }],
 };
 
 export function Gallery() {
@@ -170,13 +170,13 @@ export function Gallery() {
       <section data-case="review">
         <h4>review</h4>
         <div style={{ height: '420px', display: 'flex' }}>
-          <Review cards={[{ sv: 'en kanelbulle', fr: 'une brioche à la cannelle', level: 2, last: '2026-01-02', lapses: 0, source: 'lesson' }]} onRate={noop} onExit={noop} />
+          <Review cards={[{ target: 'en kanelbulle', native: 'une brioche à la cannelle', level: 2, last: '2026-01-02', lapses: 0, source: 'lesson' }]} onRate={noop} onExit={noop} />
         </div>
       </section>
       <section data-case="word sheet">
         <h4>word sheet</h4>
         <div style={{ position: 'relative', height: '260px', transform: 'translateZ(0)' }}>
-          <WordSheet picked={{ word: 'gick', context: 'Jag gick hem.' }} onReveal={async () => ({ sv: 'att gå', fr: 'aller, marcher', note: 'prétérit de att gå', added: true })} onClose={noop} />
+          <WordSheet picked={{ word: 'gick', context: 'Jag gick hem.' }} onReveal={async () => ({ target: 'att gå', native: 'aller, marcher', note: 'prétérit de att gå', added: true })} onClose={noop} />
         </div>
       </section>
       <Case title="news" exercise={onNews} />

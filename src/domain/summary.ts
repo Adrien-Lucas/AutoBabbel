@@ -30,10 +30,10 @@ function mergeStrings(known: string[], added: string[], max: number): string[] {
 }
 
 function mergeVocabulary(known: WordPair[], added: WordPair[]): WordPair[] {
-  const seen = new Set(known.map((p) => normalize(p.sv)));
+  const seen = new Set(known.map((p) => normalize(p.target)));
   const out = [...known];
   for (const pair of added) {
-    const key = normalize(pair.sv);
+    const key = normalize(pair.target);
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(pair);
@@ -151,7 +151,7 @@ export function buildLessonContext(
     interests: settings.interests.trim(),
     lessonsCompleted: summary.lessonsCompleted,
     coveredTopics: summary.topics.slice(-30),
-    knownVocabulary: summary.vocabulary.slice(-150).map((p) => p.sv),
+    knownVocabulary: summary.vocabulary.slice(-150).map((p) => p.target),
     weakPoints: summary.weakPoints.slice(0, 8).map((w) => w.label),
     recentRecaps: summary.recentRecaps.slice(-3),
   };

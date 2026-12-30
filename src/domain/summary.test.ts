@@ -15,7 +15,7 @@ describe('updateSummary', () => {
     const summary = complete(EMPTY_SUMMARY, '2026-01-05');
     expect(summary.lessonsCompleted).toBe(1);
     expect(summary.topics).toEqual(['salutations', 'articles']);
-    expect(summary.vocabulary.map((p) => p.sv)).toEqual(['hej', 'tack']);
+    expect(summary.vocabulary.map((p) => p.target)).toEqual(['hej', 'tack']);
     expect(summary.recentRecaps).toEqual([
       { day: '2026-01-05', title: 'Leçon test', score: '4/4', summary: 'Sans faute : 4 sur 4. Bravo !' },
     ]);
@@ -81,7 +81,7 @@ describe('buildLessonContext', () => {
     const big: LearnerSummary = {
       lessonsCompleted: 500,
       topics: Array.from({ length: 60 }, (_, i) => `topic ${i}`),
-      vocabulary: Array.from({ length: 400 }, (_, i) => ({ sv: `ord${i}`, fr: `mot${i}` })),
+      vocabulary: Array.from({ length: 400 }, (_, i) => ({ target: `ord${i}`, native: `mot${i}` })),
       weakPoints: Array.from({ length: 30 }, (_, i) => ({ label: `w${i}`, count: 30 - i, lastSeen: '2026-01-01' })),
       recentRecaps: Array.from({ length: 5 }, (_, i) => ({ day: `d${i}`, title: 't', score: '1/1', summary: 's' })),
     };

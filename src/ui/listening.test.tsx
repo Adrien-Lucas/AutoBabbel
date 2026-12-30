@@ -22,8 +22,8 @@ const RAW = {
   exercises: [
     { type: 'multiple_choice', prompt: 'De quoi parle-t-on ?', options: ['Un appartement', 'Un train'], answer: 0, explanation: 'lägenhet = appartement.', clip: '213' },
     { type: 'dictation', prompt: 'Écris ce que tu entends', clip: '213', translation: 'Personne n’était dans l’appartement.', explanation: 'Le ä est long.' },
-    { type: 'translation', prompt: 'Traduis ce que tu entends', direction: 'sv-fr', source: 'Han dog i Osaka på tisdagen.', reference: 'Il est mort à Osaka mardi.', explanation: 'x', clip: '308' },
-    { type: 'translation', prompt: 'Traduis', direction: 'sv-fr', source: 'Hej då!', reference: 'Au revoir !', explanation: 'x', clip: '' },
+    { type: 'translation', prompt: 'Traduis ce que tu entends', direction: 'to-native', source: 'Han dog i Osaka på tisdagen.', reference: 'Il est mort à Osaka mardi.', explanation: 'x', clip: '308' },
+    { type: 'translation', prompt: 'Traduis', direction: 'to-native', source: 'Hej då!', reference: 'Au revoir !', explanation: 'x', clip: '' },
   ],
 };
 const lesson = parseLesson(structuredClone(RAW), { day: '2026-01-05', level: 'A1' }, CLIP_MAP).lesson;

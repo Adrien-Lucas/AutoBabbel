@@ -87,7 +87,7 @@ describe('parseStage', () => {
     const raw = {
       questions: [
         { level: 'A1', skill: 'grammar', exercise: { type: 'note', prompt: 'p', title: 't', body: 'b', examples: [] } },
-        { level: 'A1', skill: 'vocabulary', exercise: { type: 'matching', prompt: 'p', pairs: [{ sv: 'a', fr: 'b' }, { sv: 'c', fr: 'd' }, { sv: 'e', fr: 'f' }] } },
+        { level: 'A1', skill: 'vocabulary', exercise: { type: 'matching', prompt: 'p', pairs: [{ target: 'a', native: 'b' }, { target: 'c', native: 'd' }, { target: 'e', native: 'f' }] } },
         { level: 'A1', skill: 'grammar', exercise: { type: 'multiple_choice', prompt: 'p', options: ['a'], answer: 0 } },
         'nonsense',
         { level: 'A1', skill: 'grammar', exercise: mc('ok1') },

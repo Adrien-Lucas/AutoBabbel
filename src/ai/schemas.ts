@@ -2,8 +2,8 @@
 
 const pair = {
   type: 'object',
-  properties: { sv: { type: 'string' }, fr: { type: 'string' } },
-  required: ['sv', 'fr'],
+  properties: { target: { type: 'string' }, native: { type: 'string' } },
+  required: ['target', 'native'],
   additionalProperties: false,
 } as const;
 
@@ -77,7 +77,7 @@ const exercise = {
       properties: {
         type: { type: 'string', enum: ['translation'] },
         prompt: { type: 'string' },
-        direction: { type: 'string', enum: ['fr-sv', 'sv-fr'] },
+        direction: { type: 'string', enum: ['to-target', 'to-native'] },
         source: { type: 'string' },
         reference: { type: 'string' },
         explanation: { type: 'string' },

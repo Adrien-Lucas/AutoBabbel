@@ -7,7 +7,7 @@ export function wordOfTheDay(cards: readonly Card[], day: string): Card | undefi
   if (cards.length === 0) return undefined;
   let h = 0;
   for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return [...cards].sort((a, b) => a.sv.localeCompare(b.sv))[h % cards.length];
+  return [...cards].sort((a, b) => a.target.localeCompare(b.target))[h % cards.length];
 }
 
 export interface LastLesson {

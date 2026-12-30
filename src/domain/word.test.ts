@@ -22,16 +22,16 @@ describe('touched word', () => {
   });
 
   it('is found without the AI when the lesson or the deck has it', () => {
-    const vocabulary = [{ sv: 'en bok', fr: 'un livre' }, { sv: 'att läsa', fr: 'lire' }];
-    expect(knownWord('Bok', [], vocabulary)).toEqual({ sv: 'en bok', fr: 'un livre' });
-    expect(knownWord('läsa', [], vocabulary)).toEqual({ sv: 'att läsa', fr: 'lire' });
+    const vocabulary = [{ target: 'en bok', native: 'un livre' }, { target: 'att läsa', native: 'lire' }];
+    expect(knownWord('Bok', [], vocabulary)).toEqual({ target: 'en bok', native: 'un livre' });
+    expect(knownWord('läsa', [], vocabulary)).toEqual({ target: 'att läsa', native: 'lire' });
     expect(knownWord('läser', [], vocabulary)).toBeUndefined();
   });
 
   it('reads the explanation and refuses a Swedish word without translation', () => {
-    expect(parseExplanation({ sv: ' att gå ', fr: 'aller', note: 'prétérit' })).toEqual({ sv: 'att gå', fr: 'aller', note: 'prétérit' });
-    expect(parseExplanation({ sv: '', fr: '', note: '' })).toEqual({ sv: '', fr: '' });
-    expect(() => parseExplanation({ sv: 'hej', fr: '' })).toThrow();
+    expect(parseExplanation({ target: ' att gå ', native: 'aller', note: 'prétérit' })).toEqual({ target: 'att gå', native: 'aller', note: 'prétérit' });
+    expect(parseExplanation({ target: '', native: '', note: '' })).toEqual({ target: '', native: '' });
+    expect(() => parseExplanation({ target: 'hej', native: '' })).toThrow();
     expect(() => parseExplanation(null)).toThrow();
     expect(wordPrompt({ word: 'gick', context: 'Jag gick hem.', level: 'A2' })).toContain('forme de dictionnaire');
   });
@@ -47,12 +47,12 @@ describe('revealing a word', () => {
   }
 
   it('asks the AI, then puts the dictionary form in the deck, due today', async () => {
-    const explain = vi.fn().mockResolvedValue({ sv: 'att gå', fr: 'aller, marcher', note: 'prétérit de att gå' });
+    const explain = vi.fn().mockResolvedValue({ target: 'att gå', native: 'aller, marcher', note: 'prétérit de att gå' });
     const { repo, deps } = setup(explain);
     const revealed = await revealWord(deps, makeLesson(), 'gick', 'Jag gick hem.');
     expect(explain).toHaveBeenCalledWith({ word: 'gick', context: 'Jag gick hem.', level: 'A1' });
-    expect(revealed).toEqual({ sv: 'att gå', fr: 'aller, marcher', note: 'prétérit de att gå', added: true });
-    expect(await repo.loadCards()).toEqual([{ sv: 'att gå', fr: 'aller, marcher', level: 0, lapses: 0, source: 'tap' }]);
+    expect(revealed).toEqual({ target: 'att gå', native: 'aller, marcher', note: 'prétérit de att gå', added: true });
+    expect(await repo.loadCards()).toEqual([{ target: 'att gå', native: 'aller, marcher', level: 0, lapses: 0, source: 'tap' }]);
 
     const again = await revealWord(deps, makeLesson(), 'gick', 'Jag gick hem.');
     expect(again.added).toBe(false);
@@ -60,13 +60,13 @@ describe('revealing a word', () => {
   });
 
   it('costs no AI call for a word of the lesson, and adds nothing for a word that is not Swedish', async () => {
-    const explain = vi.fn().mockResolvedValue({ sv: '', fr: '', note: '' });
+    const explain = vi.fn().mockResolvedValue({ target: '', native: '', note: '' });
     const { repo, deps } = setup(explain);
     const known = await revealWord(deps, makeLesson(), 'Tack', 'Tack!');
-    expect(known).toEqual({ sv: 'tack', fr: 'merci', added: true });
+    expect(known).toEqual({ target: 'tack', native: 'merci', added: true });
     expect(explain).not.toHaveBeenCalled();
     const french = await revealWord(deps, makeLesson(), 'bonjour', 'bonjour');
     expect(french.added).toBe(false);
-    expect((await repo.loadCards()).map((c) => c.sv)).toEqual(['tack']);
+    expect((await repo.loadCards()).map((c) => c.target)).toEqual(['tack']);
   });
 });

@@ -47,7 +47,7 @@ export async function seedStreak(page: Page, count = 1) {
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const tx = open.result.transaction('kv', 'readwrite');
-          tx.objectStore('kv').put({ streak: { count, lastDay, best: count } }, 'summary');
+          tx.objectStore('kv').put({ streak: { count, lastDay, best: count } }, 'sv/summary');
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         };
@@ -111,15 +111,15 @@ export async function answer(page: Page, lessonTitle: string, strategy: Strategy
   if (type === 'note') return;
 
   if (type === 'matching') {
-    const left = main.locator('[data-side="sv"]');
+    const left = main.locator('[data-side="target"]');
     const count = await left.count();
     if (strategy === 'wrong') {
       // One wrong pairing first: the first Swedish word with a French word that is not its match.
-      const sv = (await left.nth(0).textContent())!;
-      const right = main.locator('[data-side="fr"]');
+      const target = (await left.nth(0).textContent())!;
+      const right = main.locator('[data-side="native"]');
       for (let i = 0; i < count; i++) {
-        const fr = (await right.nth(i).textContent())!;
-        if (PAIRS[sv] !== fr) {
+        const native = (await right.nth(i).textContent())!;
+        if (PAIRS[target] !== native) {
           await left.nth(0).click();
           await right.nth(i).click();
           break;
@@ -127,9 +127,9 @@ export async function answer(page: Page, lessonTitle: string, strategy: Strategy
       }
     }
     for (let i = 0; i < count; i++) {
-      const sv = (await left.nth(i).textContent())!;
+      const target = (await left.nth(i).textContent())!;
       await left.nth(i).click();
-      await main.locator('[data-side="fr"]', { hasText: new RegExp(`^${PAIRS[sv]}$`) }).click();
+      await main.locator('[data-side="native"]', { hasText: new RegExp(`^${PAIRS[target]}$`) }).click();
     }
     return;
   }

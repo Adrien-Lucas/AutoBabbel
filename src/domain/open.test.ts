@@ -28,7 +28,7 @@ describe('countWords', () => {
 describe('validation of open exercises', () => {
   it('accepts the three open types', () => {
     expect(lesson.exercises.map((e) => e.type)).toEqual(['translation', 'error_correction', 'free_writing']);
-    expect(translation).toMatchObject({ direction: 'fr-sv', reference: 'Tack, hej då!' });
+    expect(translation).toMatchObject({ direction: 'to-target', reference: 'Tack, hej då!' });
     expect(writing).toMatchObject({ minWords: 4, guidance: ['Jag heter'] });
   });
 
@@ -37,9 +37,9 @@ describe('validation of open exercises', () => {
   const fw = { type: 'free_writing', prompt: 'P', instructions: 'Écris.' };
 
   it('defaults the translation direction to French → Swedish', () => {
-    expect(parseExercise(tr)).toMatchObject({ direction: 'fr-sv' });
-    expect(parseExercise({ ...tr, direction: 'sv-fr' })).toMatchObject({ direction: 'sv-fr' });
-    expect(parseExercise({ ...tr, direction: 'en-sv' })).toMatchObject({ direction: 'fr-sv' });
+    expect(parseExercise(tr)).toMatchObject({ direction: 'to-target' });
+    expect(parseExercise({ ...tr, direction: 'to-native' })).toMatchObject({ direction: 'to-native' });
+    expect(parseExercise({ ...tr, direction: 'en-sv' })).toMatchObject({ direction: 'to-target' });
   });
 
   it.each([

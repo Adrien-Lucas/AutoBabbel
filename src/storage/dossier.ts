@@ -12,12 +12,12 @@ const RECENT_LESSONS = 8;
 export async function buildDossier(store: Store, now: Date): Promise<Backup> {
   const backup = await exportBackup(store, now);
   const lessons = Object.keys(backup.data)
-    .filter((k) => k.startsWith('lesson:'))
+    .filter((k) => k.includes('/lesson:'))
     .sort();
   const dropped = new Set(lessons.slice(0, Math.max(0, lessons.length - RECENT_LESSONS)));
   const data: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(backup.data)) {
-    if (!dropped.has(key) && !key.startsWith('reward:')) data[key] = value;
+    if (!dropped.has(key) && !key.includes('/reward:')) data[key] = value;
   }
   return { ...backup, data };
 }

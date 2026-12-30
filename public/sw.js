@@ -91,7 +91,9 @@ async function reminderSkipped(now) {
   if (!settings.reminder?.enabled) return 'off';
   if ((settings.breakDays ?? []).includes(now.getDay())) return 'break';
   if ((settings.breaks ?? []).some((b) => b.from <= today && today <= b.to)) return 'break';
-  const lessons = await readStore((s) => s.getAll(IDBKeyRange.bound(`lesson:${today}`, `lesson:${today}\uffff`)));
+  // Lessons live in the space of the language being learned.
+  const space = typeof settings.learning === 'string' ? `${settings.learning}/` : 'sv/';
+  const lessons = await readStore((s) => s.getAll(IDBKeyRange.bound(`${space}lesson:${today}`, `${space}lesson:${today}\uffff`)));
   return lessons.some((l) => l.status === 'completed') ? 'done' : undefined;
 }
 
@@ -114,7 +116,9 @@ function logPush(entry) {
 }
 
 async function reminderText(now) {
-  const summary = (await readStore((s) => s.get('summary'))) ?? {};
+  const settings = (await readStore((s) => s.get('settings'))) ?? {};
+  const space = typeof settings.learning === 'string' ? `${settings.learning}/` : 'sv/';
+  const summary = (await readStore((s) => s.get(`${space}summary`))) ?? {};
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   const streak = summary.streak;
   // Only the plain case is announced: a lesson yesterday, none yet today.

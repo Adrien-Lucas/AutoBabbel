@@ -44,7 +44,7 @@ export function describeExpected(ex: GradedExercise): string {
     case 'dictation':
       return ex.audio.text;
     case 'matching':
-      return ex.pairs.map((p) => `${p.sv} = ${p.fr}`).join(', ');
+      return ex.pairs.map((p) => `${p.target} = ${p.native}`).join(', ');
     case 'translation':
     case 'error_correction':
       return ex.reference;
@@ -64,7 +64,7 @@ export function describeCorrection(ex: GradedExercise, answer: Answer): string {
   return involved
     .map((i) => ex.pairs[i])
     .filter((p) => p !== undefined)
-    .map((p) => `${p.sv} = ${p.fr}`)
+    .map((p) => `${p.target} = ${p.native}`)
     .join(', ');
 }
 
@@ -80,7 +80,7 @@ export function describeGiven(ex: GradedExercise, answer: Answer): string {
   }
   if (ex.type === 'matching' && answer.type === 'matching') {
     const attempts = answer.mistakes.map(
-      ([s, f]) => `${ex.pairs[s]?.sv ?? '?'} ≠ ${ex.pairs[f]?.fr ?? '?'}`,
+      ([s, f]) => `${ex.pairs[s]?.target ?? '?'} ≠ ${ex.pairs[f]?.native ?? '?'}`,
     );
     return [...new Set(attempts)].join(', ');
   }

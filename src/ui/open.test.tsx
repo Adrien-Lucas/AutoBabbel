@@ -37,7 +37,7 @@ describe('translation', () => {
     view(translation);
     expect(screen.getByRole('button', { name: 'Insérer å' })).toBeTruthy();
     cleanup();
-    view({ ...translation, direction: 'sv-fr' } as Exercise);
+    view({ ...translation, direction: 'to-native' } as Exercise);
     expect(screen.queryByRole('button', { name: 'Insérer å' })).toBeNull();
     expect(field().lang).toBe('fr');
   });

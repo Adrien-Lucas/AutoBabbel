@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import type { CalendarDay } from '../domain/streak';
 import { StreakCard, type StreakView } from './Streak';
 import { useState } from 'preact/hooks';
@@ -172,7 +173,7 @@ export function ProgressScreen({ stats, notebook, latest, level, onPractise, onF
                     <p class="small muted">Vu pour la dernière fois le {formatDay(entry.lastSeen)}.</p>
                     {entry.examples.map((e, i) => (
                       <p key={i} class="nb-mistake">
-                        <s lang="sv">{e.given}</s> → <b lang="sv">{e.expected}</b>
+                        <s lang={langs().target}>{e.given}</s> → <b lang={langs().target}>{e.expected}</b>
                       </p>
                     ))}
                     <div class="notebook-actions">
@@ -268,18 +269,18 @@ function Words({ cards, onKnown, onRemove, onClose }: { cards: readonly Card[]; 
       ) : (
         <ul class="words" data-testid="words">
           {shown.map((c) => (
-            <li key={c.sv} class="word-row">
-              <button type="button" class="word-head" aria-expanded={open === c.sv} onClick={() => setOpen(open === c.sv ? undefined : c.sv)}>
+            <li key={c.target} class="word-row">
+              <button type="button" class="word-head" aria-expanded={open === c.target} onClick={() => setOpen(open === c.target ? undefined : c.target)}>
                 <span>
-                  <b lang="sv">{c.sv}</b>
-                  <span class="muted">{c.fr}</span>
+                  <b lang={langs().target}>{c.target}</b>
+                  <span class="muted">{c.native}</span>
                 </span>
                 <span class="word-state">
                   <LevelDots level={c.level} />
                   <span class="muted small">{c.last ? `revu le ${formatDay(c.last)}` : 'jamais révisé'}</span>
                 </span>
               </button>
-              {open === c.sv && (
+              {open === c.target && (
                 <div class="word-actions">
                   {onKnown && c.level < 4 && (
                     <button type="button" class="btn small ghost" onClick={() => onKnown(c)}>

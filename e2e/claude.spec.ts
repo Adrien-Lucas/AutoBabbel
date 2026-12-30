@@ -15,7 +15,7 @@ const LESSON = {
   theme: 'La météo',
   objectives: ['Parler du temps qu’il fait'],
   topics: ['météo'],
-  vocabulary: [{ sv: 'sol', fr: 'soleil' }],
+  vocabulary: [{ target: 'sol', native: 'soleil' }],
   exercises: [
     { type: 'note', prompt: 'À retenir', title: 'Le temps', body: 'Det är soligt = il fait beau.', examples: [] },
     { type: 'multiple_choice', prompt: 'Que veut dire « sol » ?', options: ['soleil', 'pluie'], answer: 0, explanation: 'sol = soleil.' },
@@ -83,7 +83,7 @@ const PLAN = {
 
 const isPlan = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Avant d');
 const isReward = (call: Call) => String(call.body.messages?.[0]?.content).startsWith('Récompense du jour');
-const REWARD = { kind: 'history', title: 'Gustav Vasa', sv: 'Gustav Vasa blev kung år 1523.', fr: 'Gustave Vasa est devenu roi en 1523.' };
+const REWARD = { kind: 'history', title: 'Gustav Vasa', target: 'Gustav Vasa blev kung år 1523.', native: 'Gustave Vasa est devenu roi en 1523.' };
 /** Reward requests seen by the mocked API. */
 const rewardCalls: Call[] = [];
 
@@ -431,7 +431,7 @@ const OPEN_LESSON = {
   ...LESSON,
   title: 'Leçon à réponses libres',
   exercises: [
-    { type: 'translation', prompt: 'Traduis en suédois', direction: 'fr-sv', source: 'Il fait beau.', reference: 'Det är soligt.', explanation: 'Det är… = il fait…' },
+    { type: 'translation', prompt: 'Traduis en suédois', direction: 'to-target', source: 'Il fait beau.', reference: 'Det är soligt.', explanation: 'Det är… = il fait…' },
     { type: 'free_writing', prompt: 'À toi d’écrire', instructions: 'Décris le temps qu’il fait.', guidance: ['Det är'], minWords: 3 },
   ],
 };

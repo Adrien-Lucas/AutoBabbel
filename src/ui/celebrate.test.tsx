@@ -9,7 +9,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const reward = { day: '2027-01-04', kind: 'fact', title: 'Fika', sv: 'Fika är en paus.', fr: 'Le fika est une pause.', streak: 3, milestone: false, createdAt: '' } as unknown as Reward;
+const reward = { day: '2027-01-04', kind: 'fact', title: 'Fika', target: 'Fika är en paus.', native: 'Le fika est une pause.', streak: 3, milestone: false, createdAt: '' } as unknown as Reward;
 
 describe('streak celebration', () => {
   it('counts up from yesterday’s streak to today’s, then leads to the recap', () => {
@@ -74,7 +74,7 @@ describe('reward unboxing', () => {
   });
 
   it('opens quickly, and shows a milestone as a dossier with search links', async () => {
-    const milestone = { ...reward, milestone: true, streak: 7, article: '### Ett skepp\n\nVasa sjönk 1628.', articleFr: 'Le Vasa a coulé.', more: [{ label: 'Le musée Vasa', site: 'youtube', query: 'Vasamuseet' }] } as Reward;
+    const milestone = { ...reward, milestone: true, streak: 7, article: '### Ett skepp\n\nVasa sjönk 1628.', articleNative: 'Le Vasa a coulé.', more: [{ label: 'Le musée Vasa', site: 'youtube', query: 'Vasamuseet' }] } as Reward;
     const started = Date.now();
     render(<Unbox streak={7} load={async () => milestone} sound={false} onDone={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));

@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import type { ComponentChildren } from 'preact';
 import { useBack } from '../logic/back';
 import { useState } from 'preact/hooks';
@@ -38,7 +39,7 @@ function wordUnder(root: Element, x: number, y: number): { word: string; node: T
  */
 export function pickWord(target: EventTarget | null, x: number, y: number): Picked | undefined {
   if (!(target instanceof Element) || target.closest(INTERACTIVE)) return undefined;
-  const zone = target.closest('[lang="sv"], .md');
+  const zone = target.closest(`[lang="${langs().target}"], .md`);
   if (!zone) return undefined;
   const hit = wordUnder(target, x, y);
   if (!hit || hit.word.length < 2) return undefined;
@@ -73,15 +74,15 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
   return (
     <div class="sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet" role="dialog" aria-label={`Le mot ${picked.word}`}>
-        <p class="sheet-word" lang="sv">
-          {shown?.sv || picked.word}
+        <p class="sheet-word" lang={langs().target}>
+          {shown?.target || picked.word}
         </p>
         {shown ? (
           <>
-            {shown.sv ? (
+            {shown.target ? (
               <>
                 <p class="sheet-meaning" data-testid="word-meaning">
-                  {shown.fr}
+                  {shown.native}
                 </p>
                 {shown.note && <p class="small">{shown.note}</p>}
                 <p class="small muted">{shown.added ? 'Ajouté à tes révisions.' : 'Déjà dans tes révisions.'}</p>

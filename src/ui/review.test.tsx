@@ -5,7 +5,7 @@ import { Confetti } from './Confetti';
 import { Review } from './Review';
 
 afterEach(cleanup);
-const card = (sv: string, fr: string, level: Card['level'] = 0): Card => ({ sv, fr, level, ...(level > 0 ? { last: '2026-12-20' } : {}), lapses: 0, source: 'lesson' });
+const card = (target: string, native: string, level: Card['level'] = 0): Card => ({ target, native, level, ...(level > 0 ? { last: '2026-12-20' } : {}), lapses: 0, source: 'lesson' });
 const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('vocabulary review', () => {
@@ -41,7 +41,7 @@ describe('vocabulary review', () => {
     expect(screen.getByText('À retravailler')).toBeTruthy();
     tap('Voir la réponse');
     tap('Je savais');
-    expect(onRate.mock.calls.map(([c, rating]) => [c.sv, rating])).toEqual([['hej', 'no'], ['tack', 'unsure'], ['ja', 'yes']]);
+    expect(onRate.mock.calls.map(([c, rating]) => [c.target, rating])).toEqual([['hej', 'no'], ['tack', 'unsure'], ['ja', 'yes']]);
     expect(screen.getByTestId('review-result').textContent).toBe('3 mots revus : 1 su, 1 hésité, 1 à retravailler.');
     tap('Terminer');
     expect(onExit).toHaveBeenCalled();

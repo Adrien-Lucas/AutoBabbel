@@ -1,3 +1,4 @@
+import { langs } from '../lang/langs';
 import { clock } from '../domain/news';
 import { inline, Markdown } from './Markdown';
 import { describeExpected, describeGiven } from '../domain/describe';
@@ -42,7 +43,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       )}
       {exercise.news && shown && (
         <p>
-          Résumé de Sveriges Radio : <span class="answer" lang="sv">{exercise.news.summary}</span>
+          Résumé de Sveriges Radio : <span class="answer" lang={langs().target}>{exercise.news.summary}</span>
         </p>
       )}
       {exercise.news?.transcript && shown && (
@@ -50,7 +51,7 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
           <summary>Transcription automatique</summary>
           <p class="small">Écrite par une machine : les noms et les chiffres peuvent être faux.</p>
           {exercise.news.transcript.map((s) => (
-            <p key={s.start} lang="sv">
+            <p key={s.start} lang={langs().target}>
               <span class="transcript-time">{clock(s.start)}</span> {s.text}
             </p>
           ))}
@@ -58,14 +59,14 @@ export function Feedback({ exercise, result }: { exercise: GradedExercise; resul
       )}
       {exercise.audio && shown && (
         <p>
-          Tu as entendu : <span class="answer" lang="sv">{exercise.audio.text}</span>
+          Tu as entendu : <span class="answer" lang={langs().target}>{exercise.audio.text}</span>
           {exercise.type === 'dictation' && exercise.translation && <span class="muted"> — {exercise.translation}</span>}
         </p>
       )}
       {exercise.type !== 'matching' && exercise.type !== 'dictation' && shown && changed && (verdict !== 'correct' || isOpen(exercise)) && (
         <p>
           {exercise.type === 'free_writing' || exercise.type === 'conversation' ? 'Version corrigée : ' : 'Bonne réponse : '}
-          <span class="answer" lang="sv">{correction}</span>
+          <span class="answer" lang={langs().target}>{correction}</span>
         </p>
       )}
 

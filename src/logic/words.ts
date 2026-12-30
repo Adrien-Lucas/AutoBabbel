@@ -21,8 +21,8 @@ export async function revealWord(deps: Deps, lesson: Pick<Lesson, 'vocabulary' |
     const input = { word, context, level: lesson.level };
     found = await generateValidated(() => provider.explainWord(input), parseExplanation);
   }
-  if (!found.sv) return { ...found, added: false };
-  if (findCard(cards, found.sv)) return { ...found, added: false };
+  if (!found.target) return { ...found, added: false };
+  if (findCard(cards, found.target)) return { ...found, added: false };
   await deps.repo.saveCards(addWords(cards, [found], 'tap'));
   return { ...found, added: true };
 }

@@ -151,8 +151,8 @@ export class DemoProvider implements AiProvider {
     // A milestone comes with a long read: here, the built-in texts put together.
     return {
       ...pick,
-      article: DEMO_REWARDS.slice(0, 5).map((r) => `### ${r.title}\n\n${r.sv}`).join('\n\n'),
-      articleFr: DEMO_REWARDS.slice(0, 5).map((r) => r.fr).join(' '),
+      article: DEMO_REWARDS.slice(0, 5).map((r) => `### ${r.title}\n\n${r.target}`).join('\n\n'),
+      articleNative: DEMO_REWARDS.slice(0, 5).map((r) => r.native).join(' '),
       more: [{ label: 'Des vidéos sur le fika', site: 'youtube', query: 'svensk fika' }],
     };
   }

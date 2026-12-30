@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import { useState } from 'preact/hooks';
 import type { MultipleChoiceExercise } from '../../domain/types';
 import type { ExerciseProps } from './types';
@@ -10,7 +11,7 @@ export function MultipleChoiceView({ exercise, result, onDraft }: ExerciseProps<
   return (
     <>
       <h2 class="prompt">{exercise.prompt}</h2>
-      {exercise.question && <div class="question" lang="sv">{exercise.question}</div>}
+      {exercise.question && <div class="question" lang={langs().target}>{exercise.question}</div>}
       <div class="choices" role="radiogroup" aria-label={exercise.prompt}>
         {exercise.options.map((option, i) => {
           const state = !locked ? '' : i === exercise.answer ? 'right' : i === choice ? 'bad' : '';

@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { countWords } from '../../domain/grading';
 import type { ConversationExercise, OpenExercise } from '../../domain/types';
@@ -13,7 +14,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
   const field = useRef<HTMLTextAreaElement>(null);
   const locked = result !== undefined || busy === true;
 
-  const writesSwedish = exercise.type !== 'translation' || exercise.direction === 'fr-sv';
+  const writesSwedish = exercise.type !== 'translation' || exercise.direction === 'to-target';
   const minWords = exercise.type === 'free_writing' ? exercise.minWords : 1;
   const words = countWords(text);
 
@@ -28,11 +29,11 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
       <h2 class="prompt">{exercise.prompt}</h2>
 
       {/* Translating by ear: the sentence is only heard until the answer is in. */}
-      {exercise.type === 'translation' && !(exercise.audio && exercise.direction === 'sv-fr' && !result) && (
-        <p class="source" lang={exercise.direction === 'fr-sv' ? 'fr' : 'sv'}>{exercise.source}</p>
+      {exercise.type === 'translation' && !(exercise.audio && exercise.direction === 'to-native' && !result) && (
+        <p class="source" lang={exercise.direction === 'to-target' ? 'native' : 'target'}>{exercise.source}</p>
       )}
       {exercise.type === 'error_correction' && (
-        <p class="source faulty" lang="sv">{exercise.sentence}</p>
+        <p class="source faulty" lang={langs().target}>{exercise.sentence}</p>
       )}
       {exercise.type === 'free_writing' && (
         <>
@@ -41,7 +42,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
             <div class="guidance">
               <span class="muted small">À utiliser :</span>
               {exercise.guidance.map((g) => (
-                <span class="tag blue" lang="sv" key={g}>{g}</span>
+                <span class="tag blue" lang={langs().target} key={g}>{g}</span>
               ))}
             </div>
           )}
@@ -51,7 +52,7 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
       <textarea
         ref={field}
         class={`text-input area ${exercise.type === 'free_writing' ? 'tall' : ''}`}
-        lang={writesSwedish ? 'sv' : 'fr'}
+        lang={writesSwedish ? langs().target : langs().native}
         aria-label="Ta réponse"
         placeholder={writesSwedish ? 'Écris en suédois' : 'Écris en français'}
         autocomplete="off"

@@ -38,16 +38,16 @@ describe('the learner file sent away', () => {
       const day = `2026-12-${String(d).padStart(2, '0')}`;
       await repo.saveLesson({ ...newRecord({ ...makeLesson(), id: `${day}-1`, day }), status: 'completed' });
     }
-    await store.set('reward:2026-12-01', { day: '2026-12-01' });
+    await store.set('sv/reward:2026-12-01', { day: '2026-12-01' });
     const dossier = await buildDossier(store, NOW);
     const text = JSON.stringify(dossier);
     expect(text).not.toContain('sk-secret');
     expect(text).not.toContain('github_pat_secret');
     const keys = Object.keys(dossier.data);
-    expect(keys.filter((k) => k.startsWith('lesson:'))).toHaveLength(8);
-    expect(keys).toContain('lesson:2026-12-12-1');
-    expect(keys).not.toContain('lesson:2026-12-04-1');
-    expect(keys.some((k) => k.startsWith('reward:'))).toBe(false);
+    expect(keys.filter((k) => k.includes('/lesson:'))).toHaveLength(8);
+    expect(keys).toContain('sv/lesson:2026-12-12-1');
+    expect(keys).not.toContain('sv/lesson:2026-12-04-1');
+    expect(keys.some((k) => k.includes('/reward:'))).toBe(false);
     // A full backup leaves the token out too.
     expect(JSON.stringify(await exportBackup(store, NOW))).not.toContain('github_pat_secret');
   });
@@ -208,7 +208,7 @@ describe('the backup kept on GitHub', () => {
     now = new Date(NOW.getTime() + 24 * 3600 * 1000);
     expect(await sendBackup(deps)).toBe(false);
     const backup = await fetchBackup(deps);
-    expect(Object.keys(backup.data).filter((k) => k.startsWith('lesson:'))).toHaveLength(13);
+    expect(Object.keys(backup.data).filter((k) => k.includes('/lesson:'))).toHaveLength(13);
     void store;
   });
 });

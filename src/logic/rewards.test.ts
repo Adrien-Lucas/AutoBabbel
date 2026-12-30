@@ -175,17 +175,17 @@ describe('daily reward', () => {
 
 describe('reward format', () => {
   it('accepts a well-formed reward', () => {
-    expect(parseReward({ kind: 'idiom', title: ' Lagom ', sv: 'Lagom är bäst.', fr: 'Juste assez.' }, INPUT, META)).toEqual({
-      day: '2026-01-05', createdAt: 'now', streak: 3, milestone: false, kind: 'idiom', title: 'Lagom', sv: 'Lagom är bäst.', fr: 'Juste assez.',
+    expect(parseReward({ kind: 'idiom', title: ' Lagom ', target: 'Lagom är bäst.', native: 'Juste assez.' }, INPUT, META)).toEqual({
+      day: '2026-01-05', createdAt: 'now', streak: 3, milestone: false, kind: 'idiom', title: 'Lagom', target: 'Lagom är bäst.', native: 'Juste assez.',
     });
   });
   it('falls back to a plain fact for an unknown kind', () => {
-    expect(parseReward({ kind: 'joke', title: 'T', sv: 's', fr: 'f' }, INPUT, META).kind).toBe('fact');
+    expect(parseReward({ kind: 'joke', title: 'T', target: 's', native: 'f' }, INPUT, META).kind).toBe('fact');
   });
   it('rejects empty text and a title already unlocked', () => {
     expect(() => parseReward(null, INPUT, META)).toThrow(RewardFormatError);
-    expect(() => parseReward({ kind: 'fact', title: 'T', sv: '', fr: 'f' }, INPUT, META)).toThrow(RewardFormatError);
-    expect(() => parseReward({ kind: 'fact', title: ' fika', sv: 's', fr: 'f' }, INPUT, META)).toThrow(/already/);
+    expect(() => parseReward({ kind: 'fact', title: 'T', target: '', native: 'f' }, INPUT, META)).toThrow(RewardFormatError);
+    expect(() => parseReward({ kind: 'fact', title: ' fika', target: 's', native: 'f' }, INPUT, META)).toThrow(/already/);
   });
 });
 
@@ -208,7 +208,7 @@ describe('reward prompt', () => {
 
   it('keeps a milestone only with its article, and its links only as searches', () => {
     const input = { ...INPUT, streak: 7, milestone: true };
-    const raw = { kind: 'history', title: 'Vasa', sv: 'Kort.', fr: 'Court.', article: 'x'.repeat(500), articleFr: 'Résumé.', more: [
+    const raw = { kind: 'history', title: 'Vasa', target: 'Kort.', native: 'Court.', article: 'x'.repeat(500), articleNative: 'Résumé.', more: [
       { label: 'Le musée', site: 'youtube', query: 'Vasamuseet' },
       { label: 'Adresse inventée', site: 'web', query: 'https://example.com/vasa' },
       { label: 'Site inconnu', site: 'tiktok', query: 'regalskeppet Vasa' },
@@ -228,7 +228,7 @@ describe('reward prompt', () => {
 describe('demo rewards', () => {
   it('have unique titles and both languages', () => {
     expect(new Set(DEMO_REWARDS.map((r) => r.title)).size).toBe(DEMO_REWARDS.length);
-    for (const r of DEMO_REWARDS) expect(r.sv.length > 20 && r.fr.length > 20).toBe(true);
+    for (const r of DEMO_REWARDS) expect(r.target.length > 20 && r.native.length > 20).toBe(true);
   });
   it('still gives something new once all were unlocked', async () => {
     const previous = DEMO_REWARDS.map((r) => r.title);

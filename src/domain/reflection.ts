@@ -117,7 +117,7 @@ export function buildReflectionInput(
     daysSinceLastLesson: last ? daysBetween(last.lesson.day, today) : null,
     lessonsAlreadyDoneToday: completed.filter((l) => l.lesson.day === today).length,
     coveredTopics: summary.topics.slice(-40),
-    knownVocabulary: summary.vocabulary.slice(-200).map((p) => p.sv),
+    knownVocabulary: summary.vocabulary.slice(-200).map((p) => p.target),
     weakPoints: summary.weakPoints.slice(0, 12),
     audioClips,
     news: newsOffers(news),

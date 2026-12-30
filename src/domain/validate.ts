@@ -22,8 +22,8 @@ function pairs(v: unknown): WordPair[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter(isObj)
-    .map((p) => ({ sv: str(p.sv), fr: str(p.fr) }))
-    .filter((p) => p.sv !== '' && p.fr !== '');
+    .map((p) => ({ target: str(p.target), native: str(p.native) }))
+    .filter((p) => p.target !== '' && p.native !== '');
 }
 
 function unique(items: string[]): boolean {
@@ -130,7 +130,7 @@ function parseSilent(raw: Obj): Draft | null {
     case 'matching': {
       const list = pairs(raw.pairs);
       if (!prompt || list.length < 2 || list.length > 6) return null;
-      if (!unique(list.map((p) => p.sv)) || !unique(list.map((p) => p.fr))) return null;
+      if (!unique(list.map((p) => p.target)) || !unique(list.map((p) => p.native))) return null;
       return { type: 'matching', prompt, explanation, pairs: list };
     }
     case 'translation': {
@@ -141,7 +141,7 @@ function parseSilent(raw: Obj): Draft | null {
         type: 'translation',
         prompt,
         explanation,
-        direction: raw.direction === 'sv-fr' ? 'sv-fr' : 'fr-sv',
+        direction: raw.direction === 'to-native' ? 'to-native' : 'to-target',
         source,
         reference,
       };

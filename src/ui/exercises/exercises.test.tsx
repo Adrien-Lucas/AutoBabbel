@@ -180,12 +180,12 @@ describe('matching', () => {
 
   it('submits without mistakes when every pair is matched first time', () => {
     const { onSubmit } = setup(exercise);
-    for (const { sv, fr } of exercise.pairs) {
+    for (const { target, native } of exercise.pairs) {
       expect(onSubmit).not.toHaveBeenCalled();
-      fireEvent.click(cell(sv));
-      fireEvent.click(cell(fr));
-      expect(cell(sv).className).toContain('matched');
-      expect(cell(fr).disabled).toBe(true);
+      fireEvent.click(cell(target));
+      fireEvent.click(cell(native));
+      expect(cell(target).className).toContain('matched');
+      expect(cell(native).disabled).toBe(true);
     }
     expect(onSubmit).toHaveBeenCalledWith({ type: 'matching', mistakes: [] });
   });
@@ -204,9 +204,9 @@ describe('matching', () => {
     expect(cell('ja').className).toContain('shake');
     expect(cell('non').className).toContain('shake');
     expect(cell('ja').className).not.toContain('matched');
-    for (const { sv, fr } of exercise.pairs) {
-      fireEvent.click(cell(sv));
-      fireEvent.click(cell(fr));
+    for (const { target, native } of exercise.pairs) {
+      fireEvent.click(cell(target));
+      fireEvent.click(cell(native));
     }
     expect(onSubmit).toHaveBeenCalledWith({ type: 'matching', mistakes: [[0, 1]] });
   });

@@ -96,7 +96,7 @@ describe('exercises on a bulletin', () => {
     expect(input.newsSummary).toContain('influensavaccin');
     expect(input.heard).toBeUndefined();
     expect(gradePrompt(input)).toContain('ne sanctionne pas un détail que tu ne peux pas vérifier');
-    const byEar = { ...parseExercise({ type: 'translation', prompt: 'Traduis', direction: 'sv-fr', source: 'Ingen var i lägenheten.', reference: 'Personne.', clip: '213' }, CLIP_MAP, map)!, id: 'e2' } as GradedExercise;
+    const byEar = { ...parseExercise({ type: 'translation', prompt: 'Traduis', direction: 'to-native', source: 'Ingen var i lägenheten.', reference: 'Personne.', clip: '213' }, CLIP_MAP, map)!, id: 'e2' } as GradedExercise;
     expect(buildGradeInput(byEar, { type: 'translation', text: 'x' }, 'B1').heard).toBe('Ingen var i lägenheten.');
   });
 });

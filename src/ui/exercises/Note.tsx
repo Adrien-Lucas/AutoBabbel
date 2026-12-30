@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import type { NoteExercise } from '../../domain/types';
 import { Markdown } from '../Markdown';
 
@@ -10,9 +11,9 @@ export function NoteView({ exercise }: { exercise: NoteExercise }) {
       {exercise.examples.length > 0 && (
         <ul class="examples">
           {exercise.examples.map((e) => (
-            <li key={e.sv}>
-              <b lang="sv">{e.sv}</b>
-              <span>{e.fr}</span>
+            <li key={e.target}>
+              <b lang={langs().target}>{e.target}</b>
+              <span>{e.native}</span>
             </li>
           ))}
         </ul>

@@ -6,7 +6,7 @@ import { MemoryStore } from '../storage/store';
 import { EMPTY_SUMMARY } from './types';
 
 const TODAY = '2026-12-22';
-const card = (sv: string, extra: Partial<Card> = {}): Card => ({ sv, fr: `fr-${sv}`, level: 0, lapses: 0, source: 'lesson', ...extra });
+const card = (target: string, extra: Partial<Card> = {}): Card => ({ target, native: `fr-${target}`, level: 0, lapses: 0, source: 'lesson', ...extra });
 const ago = (days: number) => {
   const d = new Date(`${TODAY}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - days);
@@ -15,8 +15,8 @@ const ago = (days: number) => {
 
 describe('the deck', () => {
   it('takes new words in once, as new words', () => {
-    const cards = addWords([card('hej')], [{ sv: 'Hej', fr: 'salut' }, { sv: 'tack', fr: 'merci' }, { sv: ' ', fr: 'x' }], 'tap');
-    expect(cards).toEqual([card('hej'), { sv: 'tack', fr: 'merci', level: 0, lapses: 0, source: 'tap' }]);
+    const cards = addWords([card('hej')], [{ target: 'Hej', native: 'salut' }, { target: 'tack', native: 'merci' }, { target: ' ', native: 'x' }], 'tap');
+    expect(cards).toEqual([card('hej'), { target: 'tack', native: 'merci', level: 0, lapses: 0, source: 'tap' }]);
   });
 
   it('moves a word by how well it was known', () => {
@@ -33,12 +33,12 @@ describe('the deck', () => {
 
   it('lets a word be marked as known, or removed', () => {
     expect(markKnown(card('a'), TODAY)).toMatchObject({ level: 4, last: TODAY });
-    expect(removeCard([card('a'), card('Hej')], 'hej').map((c) => c.sv)).toEqual(['a']);
+    expect(removeCard([card('a'), card('Hej')], 'hej').map((c) => c.target)).toEqual(['a']);
   });
 
   it('lists words by level, the longest unseen first, and counts them by level', () => {
     const cards = [card('c', { level: 2, last: ago(1) }), card('b', { level: 2, last: ago(5) }), card('z'), card('a', { level: 4, last: ago(2) })];
-    expect(sortCards(cards).map((c) => c.sv)).toEqual(['z', 'b', 'c', 'a']);
+    expect(sortCards(cards).map((c) => c.target)).toEqual(['z', 'b', 'c', 'a']);
     expect(levelCounts(cards)).toEqual([1, 0, 2, 0, 1]);
   });
 
@@ -66,35 +66,35 @@ describe('a review session', () => {
     expect(session.fresh).toBe(5);
     expect(session.waiting).toBe(15);
     // The longest unseen first, and a new word after every two others.
-    expect(session.cards.slice(0, 6).map((c) => c.sv)).toEqual(['g19', 'g18', 'n0', 'g17', 'g16', 'n1']);
+    expect(session.cards.slice(0, 6).map((c) => c.target)).toEqual(['g19', 'g18', 'n0', 'g17', 'g16', 'n1']);
   });
 
   it('puts the words the learner asked to see first among the new ones', () => {
     const session = buildSession([card('a'), card('b', { source: 'tap' })], TODAY, 10);
-    expect(session.cards.map((c) => c.sv)).toEqual(['b', 'a']);
+    expect(session.cards.map((c) => c.target)).toEqual(['b', 'a']);
   });
 
   it('fills up with new words when few are in progress, and leaves today’s words alone', () => {
     const cards = [card('done', { level: 1, last: TODAY }), card('old', { level: 2, last: ago(6) }), ...Array.from({ length: 30 }, (_, i) => card(`n${i}`))];
     const session = buildSession(cards, TODAY, 10);
     expect(session.cards).toHaveLength(10);
-    expect(session.cards.map((c) => c.sv)).not.toContain('done');
-    expect(session.cards[0]!.sv).toBe('old');
+    expect(session.cards.map((c) => c.target)).not.toContain('done');
+    expect(session.cards[0]!.target).toBe('old');
     expect(session.fresh).toBe(9);
     expect(session.doneToday).toBe(1);
   });
 
   it('takes recently seen words only when nothing else is left, never the acquired ones', () => {
     const cards = [card('calm', { level: 3, last: ago(1) }), card('top', { level: 4, last: ago(1) }), card('needy', { level: 2, last: ago(4) })];
-    expect(buildSession(cards, TODAY, 10).cards.map((c) => c.sv)).toEqual(['needy', 'calm']);
-    expect(buildSession([card('top', { level: 4, last: ago(40) })], TODAY, 10).cards.map((c) => c.sv)).toEqual(['top']);
+    expect(buildSession(cards, TODAY, 10).cards.map((c) => c.target)).toEqual(['needy', 'calm']);
+    expect(buildSession([card('top', { level: 4, last: ago(40) })], TODAY, 10).cards.map((c) => c.target)).toEqual(['top']);
     expect(buildSession([], TODAY, 10)).toEqual({ cards: [], fresh: 0, waiting: 0, doneToday: 0 });
   });
 });
 
 describe('stored decks', () => {
   it('ignores stored cards it cannot use', () => {
-    expect(parseCards({ cards: [card('ok', { level: 99 as never, last: ago(1) }), { sv: 'x' }, null, card('nolast', { level: 2 })] })).toEqual([
+    expect(parseCards({ cards: [card('ok', { level: 99 as never, last: ago(1) }), { target: 'x' }, null, card('nolast', { level: 2 })] })).toEqual([
       card('ok', { level: 4, last: ago(1) }),
       card('nolast'),
     ]);
@@ -102,7 +102,7 @@ describe('stored decks', () => {
   });
 
   it('converts a deck stored before levels', () => {
-    const old = (sv: string, box: number, due: string, lapses = 0) => ({ sv, fr: `fr-${sv}`, box, due, lapses, source: 'lesson' });
+    const old = (target: string, box: number, due: string, lapses = 0) => ({ target, native: `fr-${target}`, box, due, lapses, source: 'lesson' });
     expect(parseCards({ cards: [old('never', 0, TODAY), old('lapsed', 0, '2026-12-23', 2), old('once', 1, '2026-12-23'), old('far', 5, '2027-01-20')] })).toEqual([
       card('never'),
       card('lapsed', { level: 1, last: TODAY, lapses: 2 }),
@@ -114,15 +114,15 @@ describe('stored decks', () => {
   it('starts from the words of past lessons and is kept in the backup', async () => {
     const store = new MemoryStore();
     const repo = new Repo(store);
-    await repo.saveSummary({ ...EMPTY_SUMMARY, vocabulary: [{ sv: 'hej', fr: 'salut' }] });
+    await repo.saveSummary({ ...EMPTY_SUMMARY, vocabulary: [{ target: 'hej', native: 'salut' }] });
     const cards = await repo.loadCards();
-    expect(cards).toEqual([{ sv: 'hej', fr: 'salut', level: 0, lapses: 0, source: 'lesson' }]);
+    expect(cards).toEqual([{ target: 'hej', native: 'salut', level: 0, lapses: 0, source: 'lesson' }]);
     await repo.saveCards([rate(cards[0]!, 'yes', TODAY)]);
 
     const backup = parseBackup(JSON.stringify(await exportBackup(store, new Date())));
     const other = new MemoryStore();
     await importBackup(other, backup);
-    expect((await new Repo(other).loadCards())[0]).toMatchObject({ sv: 'hej', level: 2, last: TODAY });
+    expect((await new Repo(other).loadCards())[0]).toMatchObject({ target: 'hej', level: 2, last: TODAY });
 
     await repo.resetProgress();
     expect(await repo.loadCards()).toEqual([]);

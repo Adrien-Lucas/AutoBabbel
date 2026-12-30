@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import type { DictationExercise } from '../../domain/types';
 import { SwedishKeys } from './SwedishKeys';
@@ -22,7 +23,7 @@ export function DictationView({ exercise, result, onDraft }: ExerciseProps<Dicta
       <textarea
         ref={field}
         class="text-input area"
-        lang="sv"
+        lang={langs().target}
         aria-label="Ta réponse"
         placeholder="Écris ce que tu entends"
         autocomplete="off"

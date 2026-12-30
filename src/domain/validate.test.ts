@@ -78,7 +78,7 @@ describe('parseExercise', () => {
   const mc = { type: 'multiple_choice', prompt: 'Q', options: ['a', 'b'], answer: 1 };
   const fb = { type: 'fill_blank', prompt: 'Q', sentence: 'Jag ___ Anna.', answers: ['heter'] };
   const wo = { type: 'word_order', prompt: 'Q', source: 'Bonjour', words: ['God', 'dag'] };
-  const ma = { type: 'matching', prompt: 'Q', pairs: [{ sv: 'ja', fr: 'oui' }, { sv: 'nej', fr: 'non' }] };
+  const ma = { type: 'matching', prompt: 'Q', pairs: [{ target: 'ja', native: 'oui' }, { target: 'nej', native: 'non' }] };
 
   it('accepts minimal valid exercises', () => {
     expect(parseExercise(mc)).toMatchObject({ type: 'multiple_choice', answer: 1 });
@@ -125,10 +125,10 @@ describe('parseExercise', () => {
   });
 
   it.each([
-    ['a single pair', { ...ma, pairs: [{ sv: 'ja', fr: 'oui' }] }],
-    ['duplicate Swedish side', { ...ma, pairs: [{ sv: 'ja', fr: 'oui' }, { sv: 'Ja', fr: 'si' }] }],
-    ['duplicate French side', { ...ma, pairs: [{ sv: 'ja', fr: 'oui' }, { sv: 'jo', fr: 'oui' }] }],
-    ['more than six pairs', { ...ma, pairs: Array.from({ length: 7 }, (_, i) => ({ sv: `s${i}`, fr: `f${i}` })) }],
+    ['a single pair', { ...ma, pairs: [{ target: 'ja', native: 'oui' }] }],
+    ['duplicate Swedish side', { ...ma, pairs: [{ target: 'ja', native: 'oui' }, { target: 'Ja', native: 'si' }] }],
+    ['duplicate French side', { ...ma, pairs: [{ target: 'ja', native: 'oui' }, { target: 'jo', native: 'oui' }] }],
+    ['more than six pairs', { ...ma, pairs: Array.from({ length: 7 }, (_, i) => ({ target: `s${i}`, native: `f${i}` })) }],
   ])('matching: rejects %s', (_l, value) => {
     expect(parseExercise(value)).toBeNull();
   });

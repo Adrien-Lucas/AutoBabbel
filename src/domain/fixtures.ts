@@ -11,11 +11,11 @@ export const RAW_LESSON = {
   objectives: ['Objectif'],
   topics: ['salutations', 'articles'],
   vocabulary: [
-    { sv: 'hej', fr: 'salut' },
-    { sv: 'tack', fr: 'merci' },
+    { target: 'hej', native: 'salut' },
+    { target: 'tack', native: 'merci' },
   ],
   exercises: [
-    { type: 'note', prompt: 'À retenir', title: 'Note', body: 'Texte.', examples: [{ sv: 'Hej!', fr: 'Salut !' }] },
+    { type: 'note', prompt: 'À retenir', title: 'Note', body: 'Texte.', examples: [{ target: 'Hej!', native: 'Salut !' }] },
     {
       type: 'multiple_choice',
       prompt: 'Comment dit-on « merci » ?',
@@ -44,9 +44,9 @@ export const RAW_LESSON = {
       type: 'matching',
       prompt: 'Associe',
       pairs: [
-        { sv: 'ja', fr: 'oui' },
-        { sv: 'nej', fr: 'non' },
-        { sv: 'hej', fr: 'salut' },
+        { target: 'ja', native: 'oui' },
+        { target: 'nej', native: 'non' },
+        { target: 'hej', native: 'salut' },
       ],
     },
   ],
@@ -63,7 +63,7 @@ export const RAW_OPEN_LESSON = {
     {
       type: 'translation',
       prompt: 'Traduis en suédois',
-      direction: 'fr-sv',
+      direction: 'to-target',
       source: 'Merci, au revoir !',
       reference: 'Tack, hej då!',
       explanation: 'tack = merci.',

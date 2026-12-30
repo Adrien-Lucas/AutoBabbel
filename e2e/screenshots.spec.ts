@@ -159,7 +159,7 @@ test('teacher note on a lesson written by the AI', async ({ page }) => {
     theme: 'Commander au café',
     objectives: ['Commander une boisson', 'Revoir en / ett'],
     topics: ['café'],
-    vocabulary: [{ sv: 'kaffe', fr: 'café' }],
+    vocabulary: [{ target: 'kaffe', native: 'café' }],
     exercises: [
       { type: 'note', prompt: 'À retenir', title: 'Jag vill ha…', body: 'Jag vill ha en kaffe = je voudrais un café.', examples: [] },
       { type: 'multiple_choice', prompt: 'Que veut dire « kaffe » ?', options: ['café', 'thé'], answer: 0, explanation: 'kaffe = café.' },

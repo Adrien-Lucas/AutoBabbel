@@ -1,3 +1,4 @@
+import { langs } from '../../lang/langs';
 import { useRef, useState } from 'preact/hooks';
 import { BLANK } from '../../domain/describe';
 import type { FillBlankExercise } from '../../domain/types';
@@ -22,7 +23,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
   return (
     <>
       <h2 class="prompt">{exercise.prompt}</h2>
-      <p class="sentence" lang="sv">
+      <p class="sentence" lang={langs().target}>
         {before}
         <span class={`blank ${state}`} data-testid="blank">{text.trim() || '\u00a0'}</span>
         {after}
@@ -37,7 +38,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
               type="button"
               role="radio"
               class="tile"
-              lang="sv"
+              lang={langs().target}
               aria-checked={text === option}
               aria-pressed={text === option}
               disabled={locked}
@@ -53,7 +54,7 @@ export function FillBlankView({ exercise, result, onDraft, onSubmit }: ExerciseP
             ref={input}
             class="text-input"
             type="text"
-            lang="sv"
+            lang={langs().target}
             aria-label="Ta réponse"
             placeholder="Écris en suédois"
             autocomplete="off"
