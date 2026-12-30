@@ -51,3 +51,14 @@ const LOCALES: Record<Lang, string> = { fr: 'fr-FR', en: 'en-GB', sv: 'sv-SE' };
 
 /** The locale dates and numbers are written in. */
 export const locale = (): string => LOCALES[langs().native];
+
+/**
+ * A language name after « de » in French (« de suédois », « d’anglais »); the plain name in the other
+ * app languages. For texts like t('Ta leçon {deLangue}', { deLangue: ofLearned() }).
+ */
+export function ofLang(lang: Lang): string {
+  const name = langName(lang);
+  if (langs().native !== 'fr') return name;
+  return /^[aeiouyh]/i.test(name) ? `d’${name}` : `de ${name}`;
+}
+export const ofLearned = (): string => ofLang(langs().target);
