@@ -98,6 +98,32 @@ public class AppSetupPlugin extends Plugin {
         else call.reject("No autostart screen on this phone");
     }
 
+    private static final String[] ICONS = {"All", "Sv", "En", "Fr"};
+
+    /** Shows the app in the launcher under one of its logos: "all", "sv", "en" or "fr". */
+    @PluginMethod
+    public void icon(PluginCall call) {
+        String wanted = call.getString("name", "all");
+        Context context = getContext();
+        android.content.pm.PackageManager packages = context.getPackageManager();
+        boolean known = false;
+        for (String icon : ICONS) known = known || icon.equalsIgnoreCase(wanted);
+        if (!known) wanted = "all";
+        // The wanted entry is enabled before the others are disabled, so the app is never without one.
+        for (int pass = 0; pass < 2; pass++) {
+            for (String icon : ICONS) {
+                boolean on = icon.equalsIgnoreCase(wanted);
+                if (on != (pass == 0)) continue;
+                ComponentName alias = new ComponentName(context, MainActivity.class.getName().replace("MainActivity", "Icon" + icon));
+                int state = on ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                if (packages.getComponentEnabledSetting(alias) != state) {
+                    packages.setComponentEnabledSetting(alias, state, android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            }
+        }
+        call.resolve();
+    }
+
     /** Replaces the moments at which the lesson is prepared and the reminder shown. */
     @PluginMethod
     public void plan(PluginCall call) {

@@ -12,6 +12,7 @@ interface AppSetup {
   openAutostart(): Promise<void>;
   plan(options: { times: number[]; texts: Record<string, string> }): Promise<void>;
   prepareNow(): Promise<void>;
+  icon(options: { name: string }): Promise<void>;
   update(options: { url: string }): Promise<void>;
   addListener(event: 'update', listener: (step: UpdateStep) => void): Promise<{ remove(): Promise<void> }>;
 }
@@ -73,6 +74,7 @@ export const bridge: NativeBridge = {
     });
   },
   prepareNow: () => AppSetup.prepareNow(),
+  icon: (name) => AppSetup.icon({ name }),
   async test() {
     await channel();
     await LocalNotifications.schedule({

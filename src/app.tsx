@@ -1,3 +1,4 @@
+import { applyTheme, launcherLogo } from './lang/theme';
 import { loadTexts, t } from './i18n';
 import type { Lang } from './lang/langs';
 import type { LanguageOverview } from './storage/repo';
@@ -160,6 +161,7 @@ export function App({ deps }: { deps: Deps }) {
     const s = await deps.repo.loadSettings();
     await loadTexts(s.appLang).catch(() => undefined);
     document.documentElement.lang = s.appLang;
+    applyTheme(s.learning);
     const [sum, rec, all, prof, placement, rw] = await Promise.all([
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
@@ -192,6 +194,20 @@ export function App({ deps }: { deps: Deps }) {
     if (!bridge || !ready) return;
     void import('./domain/schedule').then((m) => bridge.schedule(m.reminderDates(settings, deps.now(), doneToday))).catch(() => undefined);
   }, [bridge, ready, day, doneToday, settings.reminder.enabled, settings.reminder.hour, settings.breakDays.join(), JSON.stringify(settings.breaks)]);
+
+  // The app's icon on the phone follows the languages learned. It changes while the app is out of sight:
+  // some phones close an app whose icon changes.
+  const logo = launcherLogo(settings.learning, overview.filter((o) => o.started).map((o) => o.lang));
+  useEffect(() => {
+    if (!bridge || !ready) return;
+    const hidden = () => {
+      if (document.visibilityState !== 'hidden' || localStorage.getItem('autobabbel:logo') === logo) return;
+      localStorage.setItem('autobabbel:logo', logo);
+      void bridge.icon(logo).catch(() => localStorage.removeItem('autobabbel:logo'));
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => document.removeEventListener('visibilitychange', hidden);
+  }, [bridge, ready, logo]);
 
   // A lesson the phone wrote while the app was closed or behind shows as soon as the app is back in front.
   const [update, setUpdate] = useState<Update | undefined>();

@@ -694,6 +694,10 @@ test('the app in English teaches French: its own lessons, recordings, news and i
   await expect(picker.getByRole('button', { name: /English/ })).toHaveCount(0);
   await picker.getByRole('button', { name: /French/ }).click();
   await expect(page.getByRole('heading', { name: 'Ready for your French lesson?' })).toBeVisible();
+  // The app wears the colours and the logo of the language learned.
+  await expect(page.locator('html')).toHaveAttribute('data-learning', 'fr');
+  await expect(page.locator('.brand img')).toHaveAttribute('src', './icons/fr.png');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--blue').trim())).toBe('#4338ca');
 
   await page.getByRole('button', { name: 'Generate the lesson' }).click();
   await expect(page.getByRole('heading', { name: 'Leçon venue de Claude' })).toBeVisible();

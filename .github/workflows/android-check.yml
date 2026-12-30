@@ -1,0 +1,41 @@
+name: Check the Android build
+
+# Compiles the Android app without publishing it: no new version reaches the phones.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Build the web app for Android
+        run: |
+          # Where the web version is published: the app reads the daily news transcripts there.
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          export VITE_SITE_URL="https://$owner.github.io/${GITHUB_REPOSITORY#*/}/"
+          export VITE_APP_VERSION="1"
+          npm run build
+          # Recordings are fetched from the site when a lesson needs them: the app stays small whatever the number of languages.
+          rm -rf dist/audio
+          npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        env:
+          APP_VERSION_CODE: 1
+          APP_VERSION_NAME: 0.1
+        run: ./gradlew --no-daemon assembleDebug

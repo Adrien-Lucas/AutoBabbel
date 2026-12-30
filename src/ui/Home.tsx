@@ -11,6 +11,7 @@ import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
 import { LanguageBubble } from './LanguagePicker';
+import { logoUrl } from '../lang/theme';
 import type { Lang } from '../lang/langs';
 import type { Reward } from '../domain/reward';
 import type { RetestSuggestion } from '../domain/retest';
@@ -93,7 +94,7 @@ export function Home(props: Props) {
   return (
     <div class="screen">
       <header class="brand">
-        <img src="./icon.svg" alt="" />
+        <img src={logoUrl(props.learning)} alt="" />
         <div>
           <h1>AutoBabbel</h1>
           <p class="muted small">{formatDay(day)}</p>

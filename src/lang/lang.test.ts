@@ -94,3 +94,14 @@ describe('listening passages named in another language', () => {
     expect(passagesIn('Lyssna från 0:10 till 0:30.', 300).map((p) => [p.from, p.to])).toEqual([[10, 30]]);
   });
 });
+
+describe('the logo on the phone', () => {
+  it('is the language’s own until a second language is started', async () => {
+    const { launcherLogo } = await import('./theme');
+    expect(launcherLogo('sv', [])).toBe('sv');
+    expect(launcherLogo('sv', ['sv'])).toBe('sv');
+    expect(launcherLogo('en', ['en'])).toBe('en');
+    expect(launcherLogo('sv', ['sv', 'en'])).toBe('all');
+    expect(launcherLogo('fr', ['sv'])).toBe('all');
+  });
+});

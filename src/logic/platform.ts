@@ -28,6 +28,8 @@ export interface NativeBridge {
   schedule(dates: Date[]): Promise<void>;
   /** Prepares the lesson now, as the phone does at the reminder hour, to try it. */
   prepareNow(): Promise<void>;
+  /** Shows the app in the launcher under the logo of a language, or of several (`all`). */
+  icon(name: string): Promise<void>;
   /** Shows a reminder a few seconds from now. */
   test(): Promise<void>;
   /** One web request made by the phone itself, which the browser's cross-site rules do not hold back. */

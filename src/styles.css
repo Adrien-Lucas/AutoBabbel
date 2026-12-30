@@ -24,6 +24,26 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* The app takes the colours of the language being learned (set by applyTheme). Swedish is the default above. */
+:root[data-learning='en'] {
+  --blue: #1f2f7a;
+  --blue-dark: #141f57;
+  --blue-soft: #e6e9f6;
+  --blue-light: #3247a6;
+  --yellow: #ff7b72;
+  --yellow-dark: #d9534b;
+  --bg: #f4f5fa;
+}
+:root[data-learning='fr'] {
+  --blue: #4338ca;
+  --blue-dark: #3127a0;
+  --blue-soft: #ebe9fb;
+  --blue-light: #5d52e0;
+  --yellow: #ff8ea0;
+  --yellow-dark: #dc5f75;
+  --bg: #f6f5fc;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { overscroll-behavior-y: none; }
@@ -97,7 +117,7 @@ h1, h2, h3 { text-wrap: balance; }
   flex-direction: column;
   gap: 12px;
 }
-.card.hero { border-color: transparent; background: linear-gradient(160deg, var(--blue), #2b7be8); color: #fff; box-shadow: 0 6px 0 var(--blue-dark); }
+.card.hero { border-color: transparent; background: linear-gradient(160deg, var(--blue), var(--blue-light, #2b7be8)); color: #fff; box-shadow: 0 6px 0 var(--blue-dark); }
 .card.hero .muted { color: #d5e4fb; }
 .card.hero .btn { background: var(--yellow); color: #3b2c00; box-shadow: 0 4px 0 var(--yellow-dark); }
 .card.hero .btn:active:not(:disabled) { box-shadow: 0 1px 0 var(--yellow-dark); }

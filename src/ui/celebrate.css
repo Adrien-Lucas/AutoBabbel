@@ -1,4 +1,4 @@
-.celebrate { position: fixed; inset: 0; z-index: 45; background: linear-gradient(170deg, #12357a, #1d63d6 55%, #2b7be8); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; animation: fade 0.25s ease-out; overflow-y: auto; }
+.celebrate { position: fixed; inset: 0; z-index: 45; background: linear-gradient(170deg, var(--blue-dark), var(--blue) 60%, var(--blue)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; animation: fade 0.25s ease-out; overflow-y: auto; }
 .celebrate .btn { background: var(--yellow); color: #3b2c00; box-shadow: 0 4px 0 var(--yellow-dark); max-width: 420px; }
 .celebrate .btn.ghost { background: transparent; color: #fff; box-shadow: none; border-color: rgba(255, 255, 255, 0.5); }
 .celebrate .btn.green { background: var(--green); color: #fff; box-shadow: 0 4px 0 #1c7a37; }
