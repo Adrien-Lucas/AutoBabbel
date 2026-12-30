@@ -1,3 +1,4 @@
+import './settings.css';
 import { learned, OWN_NAME, t } from '../i18n';
 import { LANGS } from '../lang/langs';
 import { SESSION_SIZES } from '../domain/review';
@@ -5,6 +6,8 @@ import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain
 import type { SyncStatus } from '../logic/sync';
 import { newsCredit } from '../domain/news';
 import { audioCredit } from '../domain/credits';
+import { playsOpus } from '../logic/ios';
+import { shareFile } from '../logic/ios-share';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useEffect, useState } from 'preact/hooks';
@@ -304,7 +307,12 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
     try {
       const backup = await onExport();
       if (onShare) await onShare(`autobabbel-${today}.json`, JSON.stringify(backup));
-      else download(`autobabbel-${today}.json`, JSON.stringify(backup));
+      else {
+        // On an iPhone the file goes through the share sheet: an app on the Home Screen cannot download.
+        const shared = await shareFile(`autobabbel-${today}.json`, JSON.stringify(backup), 'application/json');
+        if (shared === 'cancelled') return;
+        if (!shared) download(`autobabbel-${today}.json`, JSON.stringify(backup));
+      }
       rememberBackup(today);
       setLastBackup(today);
       const { lessons, rewards } = backupContents(backup);
@@ -701,6 +709,7 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         </>
       )}
 
+      {!playsOpus() && <p class="banner">{t('Cet iPhone ne lit pas les phrases enregistrées : il faut iOS 18.4 ou plus récent. En attendant, les leçons n’en contiennent pas ; les journaux fonctionnent.')}</p>}
       <p class="muted small">
         {audioCredit()} {newsCredit()}
       </p>

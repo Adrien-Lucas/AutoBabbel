@@ -1,3 +1,4 @@
+import { playsOpus } from './logic/ios';
 import { SITE_URL, backgroundHost, isNative, nativeBridge } from './logic/platform';
 import { githubRemote, repoFromLocation } from './logic/remote';
 import { fetchNews, fetchTranscript } from './domain/news';
@@ -42,7 +43,8 @@ if (host) {
     repo: new Repo(new IdbStore()),
     provider,
     now: () => new Date(),
-    clips: fetchClips,
+    // An iPhone too old to read the recordings gets lessons without them.
+    clips: playsOpus() ? fetchClips : async () => [],
     warm: warmClips,
     news: () => fetchNews(isNative() || host ? SITE_URL : ''),
     transcript: (id) => fetchTranscript(id, SITE_URL),
@@ -63,7 +65,8 @@ if (host) {
     onboarding: localStorage.getItem('autobabbel:skip-onboarding') === null,
     provider,
     now: () => new Date(),
-    clips: fetchClips,
+    // An iPhone too old to read the recordings gets lessons without them.
+    clips: playsOpus() ? fetchClips : async () => [],
     warm: warmClips,
     news: () => fetchNews(isNative() || host ? SITE_URL : ''),
     // Transcripts are published daily on the site: the copies packed in the Android app would be stale.

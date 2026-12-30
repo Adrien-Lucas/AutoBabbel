@@ -8,6 +8,8 @@ export function applyTheme(learning: Lang): void {
   document.documentElement.dataset.learning = learning;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[learning]);
   document.querySelector('link[rel="icon"]')?.setAttribute('href', logoUrl(learning));
+  // The picture an iPhone takes when the app is added to its Home Screen.
+  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', logoUrl(learning));
 }
 
 /** The logo in a language's colours; `all` is the one for several languages. */

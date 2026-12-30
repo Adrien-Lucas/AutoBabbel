@@ -10,6 +10,8 @@ import { formatDay } from '../domain/day';
 import { progress, score } from '../domain/progress';
 import type { LearnerSummary, LessonRecord } from '../domain/types';
 import { Icon } from './Icon';
+import { shouldInstall } from '../logic/ios';
+import type { IosInstall } from './IosInstall';
 import { LanguageBubble } from './LanguagePicker';
 import { logoUrl } from '../lang/theme';
 import type { Lang } from '../lang/langs';
@@ -89,6 +91,11 @@ function GenerationProgress({ phase, demo, written }: { phase?: 'reflecting' | '
 export function Home(props: Props) {
   const { update, day, record, demo, generating, error, onGenerate, onOpen, onRecap, test, onTest, onDismissTest } = props;
   const [dropping, setDropping] = useState(false);
+  // On an iPhone, in a browser tab: the guide to put the app on the Home Screen, fetched only there.
+  const [Install, setInstall] = useState<typeof IosInstall | undefined>();
+  useEffect(() => {
+    if (shouldInstall()) void import('./IosInstall').then((m) => setInstall(() => m.IosInstall));
+  }, []);
   useBack(dropping, () => setDropping(false));
   const another = record?.status === 'completed';
   return (
@@ -115,6 +122,8 @@ export function Home(props: Props) {
           </button>
         </section>
       )}
+
+      {Install && <Install />}
 
       {error && (
         <p class="banner error" role="alert">

@@ -1,0 +1,9 @@
+/* Gallery (development aid) */
+.gallery { max-width: 480px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 28px; }
+.gallery > section { display: flex; flex-direction: column; gap: 14px; border: 2px dashed var(--line); border-radius: 20px; padding: 14px; background: var(--bg); }
+.gallery > section > h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.gallery .player-foot { margin: 0 -14px -14px; border-radius: 0 0 18px 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

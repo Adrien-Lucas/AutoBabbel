@@ -228,4 +228,18 @@ export default {
   'Le crédit de ton compte IA est épuisé. Recharge-le sur le site du service.': 'Your AI account is out of credit. Top it up on the service’s website.',
   'Trop de requêtes, ou crédit épuisé : {detail}': 'Too many requests, or out of credit: {detail}',
   'Trop de requêtes, ou crédit épuisé. Réessaie dans une minute.': 'Too many requests, or out of credit. Try again in a minute.',
+  'Installe d’abord l’app sur ton iPhone':
+    'First install the app on your iPhone',
+  'Dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut).':
+    'In Safari, tap the Share button (the square with an arrow pointing up).',
+  'Choisis « Sur l’écran d’accueil », puis « Ajouter ».':
+    'Choose “Add to Home Screen”, then “Add”.',
+  'Ouvre AutoBabbel depuis sa nouvelle icône.':
+    'Open AutoBabbel from its new icon.',
+  'Ce que tu fais ici, dans le navigateur, n’est pas repris par l’app installée, et Safari l’efface après une semaine sans visite.':
+    'What you do here, in the browser, is not carried over to the installed app, and Safari erases it after a week without a visit.',
+  'Continuer dans le navigateur':
+    'Continue in the browser',
+  'Cet iPhone ne lit pas les phrases enregistrées : il faut iOS 18.4 ou plus récent. En attendant, les leçons n’en contiennent pas ; les journaux fonctionnent.':
+    'This iPhone cannot play the recorded sentences: iOS 18.4 or later is needed. Until then, lessons have none; news bulletins work.',
 } satisfies Record<string, string>;

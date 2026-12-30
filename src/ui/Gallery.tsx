@@ -1,3 +1,4 @@
+import './gallery.css';
 import { ProgressScreen } from './Progress';
 import type { Line } from '../domain/conversation';
 import { Review } from './Review';

@@ -405,3 +405,20 @@ test.describe('first launch', () => {
     await expect(page.getByRole('button', { name: 'Longue' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('on an iPhone, in a Safari tab', () => {
+  test.use({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
+  });
+
+  test('the home screen says how to install the app, until put off', async ({ page }) => {
+    await page.goto('/');
+    const guide = page.locator('.ios-install');
+    await expect(guide).toContainText('Sur l’écran d’accueil');
+    await guide.getByRole('button', { name: 'Continuer dans le navigateur' }).click();
+    await expect(guide).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
+    await expect(guide).toHaveCount(0);
+  });
+});

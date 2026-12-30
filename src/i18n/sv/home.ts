@@ -228,4 +228,18 @@ export default {
   'Le crédit de ton compte IA est épuisé. Recharge-le sur le site du service.': 'Krediten på ditt AI-konto är slut. Fyll på den på tjänstens webbplats.',
   'Trop de requêtes, ou crédit épuisé : {detail}': 'För många förfrågningar, eller slut på kredit: {detail}',
   'Trop de requêtes, ou crédit épuisé. Réessaie dans une minute.': 'För många förfrågningar, eller slut på kredit. Försök igen om en minut.',
+  'Installe d’abord l’app sur ton iPhone':
+    'Installera först appen på din iPhone',
+  'Dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut).':
+    'Tryck på Dela-knappen i Safari (fyrkanten med en pil uppåt).',
+  'Choisis « Sur l’écran d’accueil », puis « Ajouter ».':
+    'Välj ”Lägg till på hemskärmen” och sedan ”Lägg till”.',
+  'Ouvre AutoBabbel depuis sa nouvelle icône.':
+    'Öppna AutoBabbel från den nya ikonen.',
+  'Ce que tu fais ici, dans le navigateur, n’est pas repris par l’app installée, et Safari l’efface après une semaine sans visite.':
+    'Det du gör här i webbläsaren följer inte med till den installerade appen, och Safari raderar det efter en vecka utan besök.',
+  'Continuer dans le navigateur':
+    'Fortsätt i webbläsaren',
+  'Cet iPhone ne lit pas les phrases enregistrées : il faut iOS 18.4 ou plus récent. En attendant, les leçons n’en contiennent pas ; les journaux fonctionnent.':
+    'Den här iPhonen kan inte spela upp de inspelade meningarna: iOS 18.4 eller senare krävs. Tills dess innehåller lektionerna inga; nyhetssändningarna fungerar.',
 } satisfies Record<string, string>;

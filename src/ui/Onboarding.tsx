@@ -1,3 +1,4 @@
+import { IosInstall } from './IosInstall';
 import { useState } from 'preact/hooks';
 import { CEFR_LEVELS, DEFAULT_SETTINGS, EXERCISE_COUNT, type Cefr, type LessonLength, type Settings } from '../domain/types';
 import { langName, loadTexts, locale, OWN_NAME, t } from '../i18n';
@@ -98,6 +99,7 @@ export function Onboarding({ canRemind, onDone, onRestore }: Props) {
     <OnboardingShell step={step} onBack={step > 0 ? () => setStep(step - 1) : undefined}>
       {name === 'language' && (
         <>
+          <IosInstall />
           <img class="onb-logo" src={logoUrl('all')} alt="" />
           <h1>{t('Bienvenue dans AutoBabbel')}</h1>
           <p class="muted">{t('Quelques questions pour préparer tes leçons. Tout se change ensuite dans les réglages.')}</p>

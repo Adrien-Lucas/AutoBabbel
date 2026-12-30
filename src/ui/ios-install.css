@@ -1,0 +1,4 @@
+.ios-install { display: flex; flex-direction: column; gap: 8px; }
+.ios-install ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.ios-install p { margin: 0; }
+.ios-install .btn { align-self: flex-start; }
