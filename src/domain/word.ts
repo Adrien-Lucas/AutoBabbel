@@ -50,7 +50,8 @@ export function knownWord(word: string, cards: readonly Card[], vocabulary: read
   const key = normalize(word);
   // "en bok" and "att läsa" are stored with their article or particle.
   const same = (target: string) => normalize(target) === key || normalize(target.replace(pack().particle, '')) === key;
-  const hit = [...vocabulary, ...cards].find((p) => same(p.target));
+  // A word of the learner's own language is known when it is the whole translation of a word.
+  const hit = [...vocabulary, ...cards].find((p) => same(p.target)) ?? [...vocabulary, ...cards].find((p) => normalize(p.native) === key);
   return hit ? { target: hit.target, native: hit.native } : undefined;
 }
 

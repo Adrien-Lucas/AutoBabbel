@@ -191,4 +191,8 @@ export default {
   'Audio inaudible ?': 'Hörs inte ljudet?',
   'Journaux : Klartext, Sveriges Radio, écoutés depuis sverigesradio.se. Transcription automatique par le modèle KB-Whisper de KBLab.':
     'Nyheter: Klartext, Sveriges Radio, uppspelade från sverigesradio.se. Automatisk transkribering med KBLab:s modell KB-Whisper.',
+  "Ce n’est pas un mot à apprendre : rien n’a été ajouté.":
+    "Det här är inget ord att lära sig: inget har lagts till.",
+  "Transcription automatique du passage : les noms et les chiffres peuvent être faux.":
+    "Automatisk transkribering av avsnittet: namn och siffror kan vara fel.",
 } satisfies Record<string, string>;

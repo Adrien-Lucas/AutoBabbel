@@ -1,4 +1,4 @@
-import { learned, t } from '../i18n';
+import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import type { ComponentChildren } from 'preact';
 import { useBack } from '../logic/back';
@@ -35,17 +35,20 @@ function wordUnder(root: Element, x: number, y: number): { word: string; node: T
 }
 
 /**
- * The Swedish word under a tap, with the passage around it. Only text meant to
- * be read counts: never a button, a field or an answer option.
+ * The word under a tap, with the passage around it: a word of the language
+ * learned, to see what it means, or a word of an instruction or an explanation,
+ * to see how it is said. Only text meant to be read counts: never a button, a
+ * field or an answer option.
  */
 export function pickWord(target: EventTarget | null, x: number, y: number): Picked | undefined {
   if (!(target instanceof Element) || target.closest(INTERACTIVE)) return undefined;
-  const zone = target.closest(`[lang="${langs().target}"], .md`);
+  // Text in the language learned, and what the teacher wrote in the learner's own: instructions and explanations.
+  const zone = target.closest(`[lang="${langs().target}"], .md, .prompt, .explain`);
   if (!zone) return undefined;
   const hit = wordUnder(target, x, y);
   if (!hit || hit.word.length < 2) return undefined;
   const { word } = hit;
-  const block = hit.node.parentElement?.closest('p, li, td, th, blockquote, h3, h4') ?? zone;
+  const block = hit.node.parentElement?.closest('p, li, td, th, blockquote, h2, h3, h4') ?? zone;
   return { word, context: (block.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) };
 }
 
@@ -89,7 +92,7 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
                 <p class="small muted">{shown.added ? t('Ajouté à tes révisions.') : t('Déjà dans tes révisions.')}</p>
               </>
             ) : (
-              <p class="small">{t('Ce n’est pas un mot {langue} : rien n’a été ajouté.', { langue: learned() })}</p>
+              <p class="small">{t('Ce n’est pas un mot à apprendre : rien n’a été ajouté.')}</p>
             )}
             <button type="button" class="btn" onClick={onClose}>
               {t('Continuer')}

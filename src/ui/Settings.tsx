@@ -4,7 +4,7 @@ import { SESSION_SIZES } from '../domain/review';
 import { AI_SERVICES, serviceOf, switchService, type AiService } from '../domain/types';
 import type { SyncStatus } from '../logic/sync';
 import { newsCredit } from '../domain/news';
-import { audioCredit } from '../domain/listening';
+import { audioCredit } from '../domain/credits';
 import { formatDay } from '../domain/day';
 import type { Profile } from '../domain/placement';
 import { useEffect, useState } from 'preact/hooks';

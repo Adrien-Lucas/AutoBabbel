@@ -5,7 +5,7 @@ import type { ConversationExercise } from '../domain/types';
 import type { Revealed } from '../logic/words';
 import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { playSound, soundFor, unlockSound } from './sounds';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { gradeLocally, PENDING, SKIPPED } from '../domain/grading';
 import {
   advance,
@@ -61,6 +61,12 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
   const [draftFor, setDraftFor] = useState<{ id: string; answer: Answer | null } | null>(null);
   /** The answer the AI could not grade, kept so it can be retried or deferred. */
   const [failedFor, setFailedFor] = useState<{ id: string; answer: Answer } | null>(null);
+
+  // A new exercise is read from its top: the recording to play is the first thing on a listening screen.
+  const body = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [exercise?.id]);
 
   if (!exercise) return null;
   const id = exercise.id;
@@ -123,7 +129,7 @@ export function Player({ record, onRecord: save, onGrade, onFinish, onExit, fini
         </div>
       </header>
 
-      <main class="player-body" data-exercise={exercise.id} data-type={exercise.type}>
+      <main class="player-body" ref={body} data-exercise={exercise.id} data-type={exercise.type}>
         <ExerciseView
           key={exercise.id}
           exercise={exercise}

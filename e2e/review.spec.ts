@@ -61,3 +61,40 @@ test('touch a word, confirm to see it, then review it from the home screen', asy
   await page.getByRole('button', { name: 'Réviser' }).click();
   await expect(page.getByLabel('Niveau : En apprentissage')).toBeVisible();
 });
+
+test('a French word of an instruction can be revealed in Swedish, and a new exercise starts at its top', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Générer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+
+  // The first screen is scrolled down before going on.
+  await page.locator('.player-body').evaluate((body) => {
+    body.insertAdjacentHTML('beforeend', '<div id="filler" style="height:1500px;flex:none"></div>');
+    body.scrollTop = 600;
+  });
+  expect(await page.locator('.player-body').evaluate((body) => body.scrollTop)).toBeGreaterThan(300);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const prompt = page.locator('h2.prompt');
+  await expect(prompt).toHaveText('Comment dit-on « merci » ?');
+  expect(await page.locator('.player-body').evaluate((body) => body.scrollTop)).toBe(0);
+
+  await page.locator('#filler').evaluate((filler) => filler.remove());
+  // A real tap on « merci », found where the browser drew it.
+  const at = await prompt.evaluate((h2) => {
+    const node = h2.firstChild as Text;
+    const range = document.createRange();
+    const start = node.data.indexOf('merci');
+    range.setStart(node, start);
+    range.setEnd(node, start + 5);
+    const r = range.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.mouse.click(at.x, at.y);
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toContainText('merci');
+  await expect(sheet).not.toContainText('tack');
+  await sheet.getByRole('button', { name: 'Révéler' }).click();
+  await expect(sheet.locator('.sheet-word')).toHaveText('tack');
+  await expect(page.getByTestId('word-meaning')).toHaveText('merci');
+  await expect(sheet).toContainText('Ajouté à tes révisions.');
+});

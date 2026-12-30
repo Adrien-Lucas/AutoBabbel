@@ -1,4 +1,3 @@
-import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import { CEFR_LEVELS, type AudioClip, type Cefr, type Lesson } from './types';
 
@@ -15,20 +14,6 @@ export interface Clip {
   by?: string;
   licence?: string;
 }
-
-/**
- * Where the recordings come from: FLEURS (Google, CC BY 4.0) for every language, and for Swedish also
- * NST (Nordic Language Technology, published by Språkbanken, CC0).
- */
-export const audioCredit = (): string =>
-  langs().target === 'sv'
-    ? t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et corpus NST (Språkbanken), domaine public.')
-    : t('Enregistrements : corpus FLEURS (Google), licence CC BY 4.0, et Tatoeba (tatoeba.org) : {auteurs}.', { auteurs: TATOEBA[langs().target] ?? '' });
-
-/** The people who recorded the Tatoeba sentences used, with the licence each chose. */
-const TATOEBA: Partial<Record<string, string>> = {
-  fr: 'vlecomte (CC BY-SA 4.0), Adrien_FR, Aiji, Phoenix, sacredceltic (CC BY-NC 4.0)',
-};
 
 /**
  * Where the recordings are fetched from. A web page takes them next to itself;
