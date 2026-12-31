@@ -29,6 +29,13 @@ Règles de fond :
 - Tu t'adresses directement à l'élève${n.code === 'fr' ? ' en le tutoyant' : ''}, et tu restes bref, concret et encourageant.${elsewhere}`;
 }
 
+/** How a lesson asks for pictures. */
+const PICTURES = () => `Images : l'application sait montrer une photo ou un pictogramme, pour que l'élève associe un mot à ce qu'il désigne plutôt qu'à sa traduction. Elle la cherche à partir d'un champ image : {wiki, picto}. wiki est le titre exact de l'article de Wikipédia en anglais sur la chose, dans le sens précis dont il s'agit (« Railway track », « Medical prescription », « Dog walking ») ; picto est un ou deux mots anglais simples pour chercher un pictogramme (« cough », « walk the dog »). Donne les deux quand tu le peux. N'en mets que pour ce qui se montre : objet, lieu, animal, aliment, vêtement, partie du corps, métier, action concrète. Pour un mot abstrait ou grammatical, ou quand tu ne veux pas d'image, laisse les deux chaînes vides (et pictures en liste vide). L'image peut manquer : l'exercice doit rester faisable sans elle. Tu peux mettre image à quatre endroits :
+- sur une paire {target, native} de vocabulary, d'examples ou de pairs. Dans une "note", les examples qui ont une image s'affichent en planche illustrée : c'est la bonne façon de présenter un champ de vocabulaire concret.
+- sur un exercice, quel que soit son type (sauf "note") : l'image s'affiche au-dessus de la consigne, sans légende. Sers-t'en pour faire nommer ou décrire ce qu'on voit (« Qu'est-ce que c'est ? » en "fill_blank" ou "multiple_choice", « Décris ce que tu vois » en "free_writing"), ou pour planter le décor d'une question ou d'une conversation. La consigne doit se comprendre même sans l'image.
+- dans un "multiple_choice", le champ pictures : une image par option, dans le même ordre. Les options s'affichent alors comme des images (« Quelle image correspond à « en axel » ? ») et leur texte, toujours obligatoire, n'apparaît qu'une fois la réponse donnée, ou à la place des images si l'une manque : mets-y donc la traduction en ${N()} de chaque image, pas le mot demandé. Choisis des images du même champ, pour que la question ne se devine pas.
+Pour un mot concret nouveau, préfère ces formes à la traduction : l'élève doit relier le mot à la chose.`;
+
 const EXERCISE_FORMATS = () => `Types d'exercices disponibles (champ "type") :
 
 - "note" : un écran sans réponse à donner, à lire sur un téléphone. Il sert à ce que tu veux : expliquer une règle, présenter du vocabulaire, donner un court texte ou un dialogue en ${T()} à lire, un point de culture, une astuce de mémorisation, un rappel après une série d'erreurs. Champs : prompt (l'intitulé court de l'écran), title, body (le texte, aussi long que nécessaire et pas plus, mis en forme en Markdown : voir plus bas), examples (liste de {target, native}, peut être vide).
@@ -117,7 +124,9 @@ Les seules contraintes :
 - Les formats disponibles sont ceux décrits ci-dessous, tels quels : l'application ne sait rien afficher d'autre.
 - Renseigne topics (les notions réellement travaillées, en ${N()}) et vocabulary (les mots nouveaux de la leçon, s'il y en a).
 
-${EXERCISE_FORMATS()}${context.audioClips?.length ? `
+${EXERCISE_FORMATS()}
+
+${PICTURES()}${context.audioClips?.length ? `
 
 ${LISTENING()}` : ''}${context.news?.length ? `\n\n${NEWS()}` : ''}`;
 }

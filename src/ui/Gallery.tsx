@@ -51,6 +51,30 @@ function Case({ title, exercise, answer, evaluation, retry }: CaseProps) {
   );
 }
 
+const PICTURE_CHOICE: Exercise = {
+  id: 'pc',
+  type: 'multiple_choice',
+  prompt: 'Quelle image correspond à « en axel » ?',
+  options: ['une épaule', 'une gorge', 'une toux', 'de la fièvre'],
+  pictures: [{ wiki: 'Shoulder', picto: 'shoulder' }, { picto: 'throat' }, { picto: 'cough' }, { wiki: 'Fever', picto: 'fever' }],
+  answer: 0,
+  explanation: '« en axel » : une épaule.',
+};
+const PICTURE_PROMPT: Exercise = { id: 'pp', type: 'fill_blank', prompt: 'Qu’est-ce que c’est ?', sentence: 'Det är en ___.', answers: ['cykelbana'], translation: 'C’est une piste cyclable.', image: { wiki: 'Bike lane', picto: 'bike lane' } };
+const PICTURE_NOTE: Exercise = {
+  id: 'pn',
+  type: 'note',
+  prompt: 'Vocabulaire',
+  title: 'Chez le médecin',
+  body: 'Quatre mots pour dire ce qui ne va pas.',
+  examples: [
+    { target: 'en hosta', native: 'une toux', image: { picto: 'cough' } },
+    { target: 'feber', native: 'de la fièvre', image: { wiki: 'Fever', picto: 'fever' } },
+    { target: 'en tablett', native: 'un comprimé', image: { picto: 'pill' } },
+    { target: 'ett recept', native: 'une ordonnance', image: { wiki: 'Medical prescription', picto: 'prescription' } },
+    { target: 'Jag har ont i halsen.', native: 'J’ai mal à la gorge.' },
+  ],
+};
 const TRANSFORM: Exercise = { id: 'tf', type: 'transform', prompt: 'Transforme la phrase', sentence: 'Jag äter frukost klockan sju.', instruction: 'Mets la phrase au passé (prétérit).', reference: 'Jag åt frukost klockan sju.', explanation: 'äta est irrégulier : äter, åt, ätit.' };
 const CLOZE: Exercise = {
   id: 'cz',
@@ -203,6 +227,16 @@ export function Gallery() {
         <h4>word sheet</h4>
         <div style={{ position: 'relative', height: '260px', transform: 'translateZ(0)' }}>
           <WordSheet picked={{ word: 'gick', context: 'Jag gick hem.' }} onReveal={async () => ({ target: 'att gå', native: 'aller, marcher', note: 'prétérit de att gå', added: true })} onClose={noop} />
+        </div>
+      </section>
+      <Case title="picture choice" exercise={PICTURE_CHOICE} />
+      <Case title="picture choice, answered" exercise={PICTURE_CHOICE} answer={{ type: 'multiple_choice', choice: 1 }} />
+      <Case title="picture above a question" exercise={PICTURE_PROMPT} />
+      <Case title="note with pictured words" exercise={PICTURE_NOTE} />
+      <section data-case="review from a picture">
+        <h4>review from a picture</h4>
+        <div style={{ height: '460px', display: 'flex' }}>
+          <Review cards={[{ target: 'en hosta', native: 'une toux', level: 3, last: '2026-01-02', lapses: 0, source: 'lesson', image: { picto: 'cough' } }]} onRate={noop} onExit={noop} />
         </div>
       </section>
       <Case title="news" exercise={onNews} />

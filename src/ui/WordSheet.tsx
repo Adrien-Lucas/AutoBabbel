@@ -4,6 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useBack } from '../logic/back';
 import { useState } from 'preact/hooks';
 import type { Revealed } from '../logic/words';
+import { Picture } from './Picture';
 
 export interface Picked {
   word: string;
@@ -85,6 +86,7 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
           <>
             {shown.target ? (
               <>
+                <Picture word={shown.target} hint={shown.image} />
                 <p class="sheet-meaning" data-testid="word-meaning">
                   {shown.native}
                 </p>

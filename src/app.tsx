@@ -1,4 +1,5 @@
 import { applyTheme, launcherLogo } from './lang/theme';
+import { pictures } from './ui/Picture';
 import { loadTexts, t } from './i18n';
 import type { Lang } from './lang/langs';
 import type { LanguageOverview } from './storage/repo';
@@ -179,6 +180,7 @@ export function App({ deps }: { deps: Deps }) {
     await loadTexts(s.appLang).catch(() => undefined);
     document.documentElement.lang = s.appLang;
     applyTheme(s.learning);
+    pictures.on = s.images !== false;
     const [sum, rec, all, prof, placement, rw] = await Promise.all([
       deps.repo.loadSummary(),
       deps.repo.loadLesson(today),
@@ -441,6 +443,7 @@ export function App({ deps }: { deps: Deps }) {
 
   const changeSettings = (next: Settings) => {
     setSettings(next);
+    pictures.on = next.images !== false;
     // A level set by hand replaces the tutor's judgement: it gives the sub-levels anew at the next checkpoint.
     if (next.level !== settings.level && next.learning === settings.learning && summary.levels) {
       const cleared = { ...summary };

@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import { normalize } from './grading';
-import type { WordPair } from './types';
+import type { ImageHint, WordPair } from './types';
 
 /**
  * Vocabulary reviews. Each word has a level of knowledge and the day it was
@@ -46,6 +46,8 @@ export interface Card {
   source: 'lesson' | 'tap';
   /** A noun's plural, when the lesson gave one. */
   plural?: string;
+  /** What to find its picture with, when the tutor gave it. */
+  image?: ImageHint;
 }
 
 export type Rating = 'no' | 'unsure' | 'yes';
@@ -70,9 +72,15 @@ export function addWords(cards: readonly Card[], pairs: readonly WordPair[], sou
   for (const pair of pairs) {
     const target = pair.target.trim();
     const native = pair.native.trim();
-    if (!target || !native || seen.has(key(target))) continue;
+    if (!target || !native) continue;
+    if (seen.has(key(target))) {
+      // A word already known gains what it takes to find its picture.
+      const at = pair.image ? out.findIndex((c) => key(c.target) === key(target) && !c.image) : -1;
+      if (at >= 0) out[at] = { ...out[at]!, image: pair.image };
+      continue;
+    }
     seen.add(key(target));
-    out.push({ target, native, level: 0, lapses: 0, source, ...(pair.plural ? { plural: pair.plural } : {}) });
+    out.push({ target, native, level: 0, lapses: 0, source, ...(pair.plural ? { plural: pair.plural } : {}), ...(pair.image ? { image: pair.image } : {}) });
   }
   return out;
 }

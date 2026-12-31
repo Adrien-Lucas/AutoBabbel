@@ -1,7 +1,8 @@
 import { t } from '../i18n';
 import { langs } from '../lang/langs';
 import { reviewLabel, type ReviewOffer } from './reviewOffer';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { loadPlayers } from './exercises/ExerciseView';
 import type { Revealed } from '../logic/words';
 import { pickWord, WordSheet, type Picked } from './WordSheet';
 import { Confetti } from './Confetti';
@@ -31,6 +32,10 @@ interface Props {
 
 export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, onReveal, onGift, review }: Props) {
   const [picked, setPicked] = useState<Picked | null>(null);
+  // The board of the lesson's words comes with the lesson player's code.
+  const [extra, setExtra] = useState<Awaited<ReturnType<typeof loadPlayers>> | undefined>(undefined);
+  useEffect(() => void loadPlayers().then(setExtra, () => undefined), []);
+  const Board = extra?.WordBoard;
   const { recap, lesson } = record;
   const { correct, total } = score(record);
   if (!recap) return null;
@@ -109,6 +114,13 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
                 <span class="tag" key={w}>{w}</span>
               ))}
             </div>
+          </>
+        )}
+
+        {Board && lesson.vocabulary.length > 0 && (
+          <>
+            <h2 class="section-title">{t('Les mots de la leçon')}</h2>
+            <Board pairs={lesson.vocabulary} blind />
           </>
         )}
 

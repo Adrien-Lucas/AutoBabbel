@@ -1,7 +1,8 @@
 import { target as pack } from '../lang/packs';
 import { normalize } from './grading';
 import type { Card } from './review';
-import type { WordPair } from './types';
+import type { ImageHint, WordPair } from './types';
+import { imageHint } from './image';
 
 /** What the AI is asked when the learner wants a word explained. */
 export interface WordInput {
@@ -17,6 +18,8 @@ export interface Explanation {
   native: string;
   /** A short remark on the form met in the text, if useful. */
   note?: string;
+  /** What to find a picture of the word with. */
+  image?: ImageHint;
 }
 
 export class WordError extends Error {
@@ -52,14 +55,15 @@ export function knownWord(word: string, cards: readonly Card[], vocabulary: read
   const same = (target: string) => normalize(target) === key || normalize(target.replace(pack().particle, '')) === key;
   // A word of the learner's own language is known when it is the whole translation of a word.
   const hit = [...vocabulary, ...cards].find((p) => same(p.target)) ?? [...vocabulary, ...cards].find((p) => normalize(p.native) === key);
-  return hit ? { target: hit.target, native: hit.native } : undefined;
+  return hit ? { target: hit.target, native: hit.native, ...(hit.image ? { image: hit.image } : {}) } : undefined;
 }
 
 /** Reads the AI's answer. An empty `target` means the word is not Swedish. */
 export function parseExplanation(raw: unknown): Explanation {
   if (typeof raw !== 'object' || raw === null) throw new WordError('not an object');
-  const { target, native, note } = raw as Record<string, unknown>;
+  const { target, native, note, wiki, picto } = raw as Record<string, unknown>;
+  const image = imageHint({ wiki, picto });
   if (typeof target !== 'string' || typeof native !== 'string') throw new WordError('missing fields');
   if (target.trim() && !native.trim()) throw new WordError('no translation');
-  return { target: target.trim().slice(0, 80), native: native.trim().slice(0, 160), ...(typeof note === 'string' && note.trim() ? { note: note.trim().slice(0, 200) } : {}) };
+  return { target: target.trim().slice(0, 80), native: native.trim().slice(0, 160), ...(typeof note === 'string' && note.trim() ? { note: note.trim().slice(0, 200) } : {}), ...(image ? { image } : {}) };
 }

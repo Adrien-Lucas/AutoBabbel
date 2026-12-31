@@ -1,7 +1,8 @@
 import { MAX_TURNS, MIN_TURNS } from './conversation';
 import { BLANK } from './describe';
 import { normalize } from './grading';
-import type { AudioClip, NewsBroadcast, Cefr, Exercise, Lesson, WordPair } from './types';
+import { imageHint } from './image';
+import type { AudioClip, NewsBroadcast, Cefr, Exercise, ImageHint, Lesson, WordPair } from './types';
 
 /** The AI answer cannot be used as a lesson at all. */
 export class LessonFormatError extends Error {
@@ -18,11 +19,16 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(str).filter((s) => s !== '') : [];
 
+const withImage = (v: unknown) => {
+  const image = imageHint(v);
+  return image ? { image } : {};
+};
+
 function pairs(v: unknown, plurals = false): WordPair[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter(isObj)
-    .map((p) => ({ target: str(p.target), native: str(p.native), ...(plurals && str(p.plural) ? { plural: str(p.plural) } : {}) }))
+    .map((p) => ({ target: str(p.target), native: str(p.native), ...(plurals && str(p.plural) ? { plural: str(p.plural) } : {}), ...withImage(p.image) }))
     .filter((p) => p.target !== '' && p.native !== '');
 }
 
@@ -69,7 +75,7 @@ export function parseExercise(
   if (!draft || draft.type === 'note') return draft;
   const tagged = tags(raw.skills);
   const repair = /^[a-z0-9]{1,12}$/.test(str(raw.repair)) ? str(raw.repair) : '';
-  const withTags = { ...draft, ...(tagged.length > 0 ? { skills: tagged } : {}), ...(repair ? { repair } : {}) };
+  const withTags = { ...draft, ...(tagged.length > 0 ? { skills: tagged } : {}), ...(repair ? { repair } : {}), ...withImage(raw.image) };
   return audio ? { ...withTags, audio } : news ? { ...withTags, news } : withTags;
 }
 
@@ -90,12 +96,16 @@ function parseSilent(raw: Obj): Draft | null {
       if (!prompt || options.length < 2 || options.length > 6 || !unique(options)) return null;
       if (typeof answer !== 'number' || !Number.isInteger(answer)) return null;
       if (answer < 0 || answer >= options.length) return null;
+      // Pictures stand for the options one for one, or not at all.
+      const shown = Array.isArray(raw.pictures) ? raw.pictures.map(imageHint) : [];
+      const pictures = shown.length === options.length && shown.every((p) => p !== undefined) ? (shown as ImageHint[]) : undefined;
       return {
         type: 'multiple_choice',
         prompt,
         explanation,
         question: str(raw.question) || undefined,
         options,
+        ...(pictures ? { pictures } : {}),
         answer,
       };
     }

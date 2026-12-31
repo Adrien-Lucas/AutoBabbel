@@ -1,5 +1,13 @@
 /** JSON Schemas constraining the model output. The app still validates the result itself. */
 
+/** What a picture is looked up with: two empty strings where there is nothing to show. */
+const image = {
+  type: 'object',
+  properties: { wiki: { type: 'string' }, picto: { type: 'string' } },
+  required: ['wiki', 'picto'],
+  additionalProperties: false,
+} as const;
+
 const pair = {
   type: 'object',
   properties: { target: { type: 'string' }, native: { type: 'string' } },
@@ -151,10 +159,32 @@ const lessonOnly = [
   },
 ] as const;
 
+/** A pair with what its picture is found with: in lessons only. */
+const picturedPair = { ...pair, properties: { ...pair.properties, image }, required: [...pair.required, 'image'] };
+
+type Variant = { properties: Record<string, unknown>; required: readonly string[] };
+
+/** Where a lesson asks for pictures: above an exercise, on a note's examples, on pairs to match, as the options of a choice. */
+function pictured<V extends Variant>(variant: V, above: boolean) {
+  const p = variant.properties;
+  const options = 'options' in p && 'answer' in p;
+  return {
+    ...variant,
+    properties: {
+      ...p,
+      ...('examples' in p ? { examples: { type: 'array', items: picturedPair } } : {}),
+      ...('pairs' in p ? { pairs: { type: 'array', items: picturedPair } } : {}),
+      ...(options ? { pictures: { type: 'array', items: image } } : {}),
+      ...(above ? { image } : {}),
+    },
+    required: [...variant.required, ...(options ? ['pictures'] : []), ...(above ? ['image'] : [])],
+  };
+}
+
 const lessonExercise = {
   anyOf: [
-    ...exercise.anyOf.map((variant) => (variant.properties.type.enum[0] === 'note' ? variant : withClip(variant))),
-    ...lessonOnly.map((variant) => withClip(variant)),
+    ...exercise.anyOf.map((variant) => (variant.properties.type.enum[0] === 'note' ? pictured(variant, false) : pictured(withClip(variant), true))),
+    ...lessonOnly.map((variant) => pictured(withClip(variant), true)),
     {
       type: 'object',
       properties: {
@@ -180,8 +210,9 @@ const lessonExercise = {
         turns: { type: 'integer' },
         news: { type: 'string' },
         skills: skillIds,
+        image,
       },
-      required: ['type', 'prompt', 'scenario', 'partner', 'goals', 'opening', 'turns', 'news', 'skills'],
+      required: ['type', 'prompt', 'scenario', 'partner', 'goals', 'opening', 'turns', 'news', 'skills', 'image'],
       additionalProperties: false,
     },
   ],
@@ -196,7 +227,7 @@ export const LESSON_SCHEMA = {
     topics: { type: 'array', items: { type: 'string' } },
     vocabulary: {
       type: 'array',
-      items: { type: 'object', properties: { target: { type: 'string' }, native: { type: 'string' }, plural: { type: 'string' } }, required: ['target', 'native', 'plural'], additionalProperties: false },
+      items: { type: 'object', properties: { target: { type: 'string' }, native: { type: 'string' }, plural: { type: 'string' }, image }, required: ['target', 'native', 'plural', 'image'], additionalProperties: false },
     },
     exercises: { type: 'array', items: lessonExercise },
   },

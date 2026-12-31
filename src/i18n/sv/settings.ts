@@ -177,4 +177,6 @@ export default {
   'Rappel de la leçon': 'Lektionspåminnelse',
   'Une notification par jour, à l’heure choisie.': 'En notis om dagen, vid den valda tiden.',
   'Enregistrer la sauvegarde': 'Spara säkerhetskopian',
+  'Images : une photo ou un pictogramme pour les mots qui se montrent': 'Bilder: ett foto eller ett piktogram för ord som går att visa',
+  'Les images viennent de Wikimedia et d’ARASAAC : le mot cherché leur est envoyé, rien d’autre.': 'Bilderna kommer från Wikimedia och ARASAAC: ordet som söks skickas dit, inget annat.',
 } satisfies Record<string, string>;

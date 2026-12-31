@@ -248,4 +248,6 @@ export default {
   "↗ légère hausse": "↗ stiger något",
   "→ stable": "→ stabil",
   "↘ en baisse": "↘ sjunker",
+  'Image {n}': 'Bild {n}',
+  'Les mots de la leçon': 'Lektionens ord',
 } satisfies Record<string, string>;

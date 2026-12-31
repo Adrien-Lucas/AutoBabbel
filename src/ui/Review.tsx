@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { levelName, TOP_LEVEL, type Card, type Rating } from '../domain/review';
 import { Icon } from './Icon';
 import { playSound, unlockSound } from './sounds';
+import { Shown, usePicture } from './Picture';
 import './review.css';
 
 interface Props {
@@ -42,7 +43,10 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   const [finished, setFinished] = useState(0);
   /** The article picked for the noun on screen, before its answer is shown. */
   const [article, setArticle] = useState<number | null>(null);
+  /** The translation of a word asked from its picture alone, once the learner asked to see it. */
+  const [hinted, setHinted] = useState(false);
   const card = queue[0];
+  const picture = usePicture(card?.target, card?.image, card !== undefined);
   const total = cards.length;
 
   if (!card) {
@@ -83,6 +87,9 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   const noun = toSwedish ? genderOf(card.target, langs().target) : undefined;
   const articles = noun ? genderChoices(langs().target) : [];
   const missed = noun !== undefined && article !== null && article !== noun.gender;
+  // A word well known is asked from its picture alone, without the learner's own language in between.
+  const fromPicture = toSwedish && card.level >= 3 && !shown && !hinted;
+  const wordless = fromPicture && picture !== null;
 
   const answer = (rating: Rating) => {
     if (!again) {
@@ -98,6 +105,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
     }
     setShown(false);
     setArticle(null);
+    setHinted(false);
   };
 
   return (
@@ -116,9 +124,18 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
       <main class="player-body review" key={`${card.target}-${queue.length}-${finished}`}>
         {again ? <span class="level-dots">{t('À retravailler')}</span> : <LevelDots level={card.level} />}
         <p class="muted">{toSwedish ? t('Comment dit-on en {langue} ?', { langue: learned() }) : t('Que veut dire ce mot ?')}</p>
-        <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
-          {toSwedish ? front : <Target text={front} />}
-        </p>
+        {picture && (toSwedish || shown) && <Shown picture={picture} class="review-pic" />}
+        {wordless ? (
+          picture && (
+            <button type="button" class="link review-hint" onClick={() => setHinted(true)}>
+              {t('Voir la traduction')}
+            </button>
+          )
+        ) : (
+          <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
+            {toSwedish ? front : <Target text={front} />}
+          </p>
+        )}
         {shown && (
           <p class="review-answer pop" lang={toSwedish ? langs().target : langs().native} data-testid="review-answer">
             {toSwedish ? <Target text={back} /> : back}

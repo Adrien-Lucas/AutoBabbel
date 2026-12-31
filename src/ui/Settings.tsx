@@ -545,6 +545,12 @@ export function SettingsScreen({ settings, onChange, onReset, diagnostic, profil
         <span>{t('Sons : une note à chaque correction et à la fin de la leçon')}</span>
       </label>
 
+      <label class="check">
+        <input type="checkbox" checked={settings.images !== false} onChange={(e) => set({ images: e.currentTarget.checked })} />
+        <span>{t('Images : une photo ou un pictogramme pour les mots qui se montrent')}</span>
+      </label>
+      <span class="hint">{t('Les images viennent de Wikimedia et d’ARASAAC : le mot cherché leur est envoyé, rien d’autre.')}</span>
+
       <ReminderSection settings={settings} onChange={onChange} reminder={reminder} />
 
       {prepared && (

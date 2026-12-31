@@ -9,6 +9,7 @@ import { FillBlankView } from './FillBlank';
 import { MatchingView } from './Matching';
 import { MultipleChoiceView } from './MultipleChoice';
 import { NoteView } from './Note';
+import { Picture } from '../Picture';
 import { OpenTextView } from './OpenText';
 import type { ExerciseProps } from './types';
 import { WordOrderView } from './WordOrder';
@@ -43,6 +44,7 @@ export function ExerciseView(props: ViewProps) {
       {audio && ready && <ready.AudioPlayer clip={audio} onSkip={skip} />}
       {news && ready && <ready.NewsPlayer news={news} instructions={instructionsOf(props.exercise)} onSkip={skip} />}
       {props.exercise.type !== 'note' && props.exercise.repair && <span class="tag repair">{t('Reprise d’une erreur passée')}</span>}
+      {props.exercise.type !== 'note' && props.exercise.image && <Picture hint={props.exercise.image} class="exercise-pic" />}
       <Silent {...props} extra={ready} />
     </>
   );
@@ -52,8 +54,9 @@ function Silent(props: ViewProps & { extra?: Players }) {
   const { exercise, onConverse, onSkip: _onSkip, extra, ...rest } = props;
   switch (exercise.type) {
     case 'note':
-      return <NoteView exercise={exercise} />;
+      return <NoteView exercise={exercise} Board={extra?.WordBoard} />;
     case 'multiple_choice':
+      if (exercise.pictures) return extra ? <extra.PictureChoiceView exercise={exercise} {...rest} /> : null;
       return <MultipleChoiceView exercise={exercise} {...rest} />;
     case 'fill_blank':
       return <FillBlankView exercise={exercise} {...rest} />;

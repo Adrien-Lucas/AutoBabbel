@@ -2,6 +2,10 @@
 // without a connection. Only same-origin GET requests are handled; calls to
 // the AI always go to the network.
 const CACHE = 'autobabbel-v1';
+// Pictures of words, kept so that reviews show them without a connection.
+const PICTURES = 'autobabbel-pictures';
+const PICTURE_HOSTS = /(^|\.)wikimedia\.org$|^static\.arasaac\.org$/;
+const PICTURES_KEPT = 600;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,7 +25,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      for (const key of await caches.keys()) if (key !== CACHE && key !== PICTURES) await caches.delete(key);
       await self.clients.claim();
     })(),
   );
@@ -29,6 +33,28 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method === 'GET' && request.destination === 'image' && PICTURE_HOSTS.test(new URL(request.url).hostname)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(PICTURES);
+        const cached = await cache.match(request.url);
+        if (cached) return cached;
+        try {
+          // Asked for in a way that lets the answer be kept; a host that refuses it is fetched the plain way, unkept.
+          const response = await fetch(request.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+          if (response.ok) {
+            await cache.put(request.url, response.clone());
+            const keys = await cache.keys();
+            for (const old of keys.slice(0, Math.max(0, keys.length - PICTURES_KEPT))) await cache.delete(old);
+          }
+          return response;
+        } catch {
+          return fetch(request);
+        }
+      })(),
+    );
+    return;
+  }
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

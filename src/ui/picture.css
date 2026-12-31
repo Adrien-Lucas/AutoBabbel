@@ -1,0 +1,10 @@
+.pic { margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; }
+.pic img { display: block; width: 100%; max-width: 260px; max-height: 190px; object-fit: contain; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.pic.wikimedia img { object-fit: cover; }
+.pic figcaption { font-size: 10.5px; line-height: 1.25; color: var(--muted); text-align: center; max-width: 260px; overflow-wrap: anywhere; }
+.pic.small img { max-width: 120px; max-height: 96px; border-radius: 12px; }
+
+.review-pic { margin-bottom: 8px; }
+.review-hint { margin-top: 4px; }
+.sheet .pic { margin: 6px auto 2px; }
+.exercise-pic { margin-bottom: 12px; }

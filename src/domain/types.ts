@@ -15,9 +15,21 @@ export const EXERCISE_COUNT: Record<LessonLength, number> = { short: 6, normal: 
 /** The time a lesson of each length should take, in minutes: what the tutor is given as a budget. */
 export const LESSON_MINUTES: Record<LessonLength, number> = { short: 8, normal: 15, long: 25 };
 
+/**
+ * What the tutor gives to find a picture of a word: the title of the English
+ * Wikipedia article about the thing, in the sense meant, and a keyword or two
+ * in English for a pictogram. Either can be missing.
+ */
+export interface ImageHint {
+  wiki?: string;
+  picto?: string;
+}
+
 export interface WordPair {
   target: string;
   native: string;
+  /** Present when the word can be shown: see `logic/images`. */
+  image?: ImageHint;
   /** A noun's plural, when it is worth learning with the word. */
   plural?: string;
 }
@@ -63,6 +75,8 @@ interface ExerciseBase {
   id: string;
   /** Instruction shown above the exercise, in French. */
   prompt: string;
+  /** A picture shown above the instruction, without a caption: something to name, to describe, or the setting. */
+  image?: ImageHint;
   /** Rule or reminder shown with the correction, in French. */
   explanation?: string;
   /** The rules of the language this exercise was written to work on, by id (see `lang/skills`). */
@@ -84,6 +98,8 @@ export interface MultipleChoiceExercise extends ExerciseBase {
   /** Optional sentence or word the question is about. */
   question?: string;
   options: string[];
+  /** One picture per option: the options are then shown as pictures, their text only once answered. */
+  pictures?: ImageHint[];
   /** Index of the correct option. */
   answer: number;
 }
@@ -366,6 +382,8 @@ export interface Settings {
   reviewSize: number;
   /** A short sound when an answer is corrected and when a lesson ends. */
   sound: boolean;
+  /** Pictures of words, looked up on Wikimedia and ARASAAC. Absent means on. */
+  images?: boolean;
   /** GitHub token for the lesson prepared ahead. Like the API key, it never leaves this device except to reach GitHub. */
   githubToken: string;
   /** The language of the app itself, in which the tutor explains. */

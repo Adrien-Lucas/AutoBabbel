@@ -177,4 +177,6 @@ export default {
   'Rappel de la leçon': 'Lesson reminder',
   'Une notification par jour, à l’heure choisie.': 'One notification a day, at the time you chose.',
   'Enregistrer la sauvegarde': 'Save the backup',
+  'Images : une photo ou un pictogramme pour les mots qui se montrent': 'Pictures: a photo or a pictogram for words that can be shown',
+  'Les images viennent de Wikimedia et d’ARASAAC : le mot cherché leur est envoyé, rien d’autre.': 'Pictures come from Wikimedia and ARASAAC: the word looked up is sent to them, nothing else.',
 } satisfies Record<string, string>;

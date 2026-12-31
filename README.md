@@ -69,6 +69,12 @@ The same web app is wrapped with Capacitor into an APK (`android/`, `capacitor.c
 - **Updates:** the build uploads `autobabbel.apk` and `version.json` to the release, and the Pages deploy copies both to `android/` on the site. The app compares its build number with `android/version.json` (`src/logic/update.ts`).
 - **Signing:** every build is signed with the debug key in `android/app/signing/`, whose password is the standard `android`. It is not a secret: it only keeps the signature the same from one build to the next, which Android requires to install an update over the app.
 
+## Pictures of words
+
+The app shows a photo or a pictogram for words that can be shown, so that a word is tied to the thing and not to its translation: in the sheet of a touched word, in reviews (a well-known word is asked from its picture alone), as the options of a choice, above an instruction, on a note's vocabulary board and on the recap's board of the lesson's words.
+
+`src/logic/images.ts` looks a word up in this order: the article bearing its name in the Wikipedia of the language learned (through Wikidata; a name with several meanings gives nothing rather than a wrong picture), then the English Wikipedia article the tutor named for it, then an ARASAAC pictogram by the tutor's keyword. What is found is remembered on the device; the service worker keeps the image files. Only the word looked up is sent. Tests and automated browsers never call the real services. Photos are credited to their author and licence; pictograms are by Sergio Palao for ARASAAC (CC BY-NC-SA, non-commercial use). Pictures can be turned off in the settings.
+
 ## AI services
 
 The learner brings their own key, entered in Réglages or through the "Brancher une IA" guide on the home screen: Claude (`src/ai/claude.ts`), or ChatGPT or DeepSeek through one OpenAI-compatible client (`src/ai/compat.ts`). Each service uses a main model for lessons and corrections and a small one for the recap, a touched word and conversation replies. For ChatGPT and DeepSeek the model is picked at run time from the service's own list, in the order of preference written in `compat.ts`.
