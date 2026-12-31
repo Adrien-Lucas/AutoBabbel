@@ -41,7 +41,7 @@ test('the app shell stays small', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Générer la leçon' })).toBeVisible();
   const total = sizes.reduce((a, b) => a + b, 0);
   // Uncompressed JS + CSS needed to start. The AI SDK is loaded only on demand.
-  expect(total).toBeLessThan(160_000);
+  expect(total).toBeLessThan(165_000);
 });
 
 for (const width of [320, 412]) {
@@ -65,3 +65,26 @@ for (const width of [320, 412]) {
     }
   });
 }
+
+test('keeps the code of every screen, so one never opened still opens once its file is gone from the site', async ({ page, context }) => {
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  // A few seconds after the start, the rest of this version's code is fetched and kept.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const held = (await (await caches.open('autobabbel-v1')).keys()).map((r) => r.url);
+          const files: string[] = await (await fetch('./assets.json')).json();
+          return files.every((file) => held.includes(new URL(file, location.href).href));
+        }),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+  // Offline stands for a new version online: this version's files cannot be fetched any more.
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Progrès' }).click();
+  await expect(page.getByRole('heading', { name: 'Progrès' })).toBeVisible();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByRole('slider')).toBeVisible();
+});

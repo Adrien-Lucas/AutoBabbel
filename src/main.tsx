@@ -27,7 +27,21 @@ function showError(detail: unknown) {
 }
 // Unseen, an error has nobody to read it: the phone is told the lesson is not ready.
 window.addEventListener('error', (event) => (backgroundHost() ? backgroundHost()!.done('waiting') : showError(event.error ?? event.message)));
-window.addEventListener('unhandledrejection', (event) => showError(event.reason));
+/**
+ * A screen's code could not be loaded: most often a new version was put online and this one's files are gone.
+ * The app starts again on the new version, once; what was being done is saved as it goes.
+ */
+function restart(): boolean {
+  const key = 'autobabbel:reloaded';
+  if (!navigator.onLine || isNative() || Date.now() - Number(sessionStorage[key] ?? 0) < 60_000) return false;
+  sessionStorage[key] = Date.now();
+  location.reload();
+  return true;
+}
+window.addEventListener('vite:preloadError', (event) => void (restart() && event.preventDefault()));
+window.addEventListener('unhandledrejection', (event) => {
+  if (!(/module script|dynamically imported/i.test(String(event.reason)) && restart())) showError(event.reason);
+});
 
 /** Inside the Android app, ChatGPT and DeepSeek are reached by the phone itself. */
 const provider: Deps['provider'] = (settings) =>
@@ -90,5 +104,7 @@ if (host) {
 if (import.meta.env.PROD && !isNative() && !host && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('./sw.js');
+    // Once the app has started, the rest of this version's code is fetched and kept, quietly.
+    setTimeout(() => void import('./logic/offline').then((m) => m.keepVersion(import.meta.url)).catch(() => undefined), 4000);
   });
 }
