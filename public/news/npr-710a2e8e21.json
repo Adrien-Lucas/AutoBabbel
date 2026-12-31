@@ -1,0 +1,256 @@
+{
+ "id": "npr-710a2e8e21",
+ "summary": "12am ET, December 31 | The latest headlines from NPR. The latest headlines from NPR at the top of this hour. The stories you hear are written, reported and fact-checked by NPR journalists. Learn more about the standards of our journalism at npr.org/ethics . Support public media with NPR+ and enjoy perks for over 25 podcasts like this one. This show’s perks include sponsor-free listening. Learn more at plus.npr.org . See pcm.adswizz.com for information about our collection and use of personal data for sponsorship and to manage your podcast sponsorship preferences. NPR Privacy Policy",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 305,
+ "segments": [
+  {
+   "start": 0.0,
+   "text": "This is NPR News Now, the latest headlines every hour."
+  },
+  {
+   "start": 7.0,
+   "text": "Live from NPR News, I'm Giles Snyder."
+  },
+  {
+   "start": 11.0,
+   "text": "President Trump has formally notified Congress of Monday's attack on Cuba."
+  },
+  {
+   "start": 16.0,
+   "text": "The Associated Press says it obtained a letter in which Trump calls the attack on a naval shipyard"
+  },
+  {
+   "start": 21.0,
+   "text": "and a van unlimited measured and planned."
+  },
+  {
+   "start": 24.0,
+   "text": "Western European leaders have largely voiced opposition to the U.S. strike on Cuba,"
+  },
+  {
+   "start": 29.0,
+   "text": "about purported evidence of a Cuban threat."
+  },
+  {
+   "start": 32.0,
+   "text": "NPR's Eleanor Beardsley reports that several European nations farther east have given tacit"
+  },
+  {
+   "start": 37.2,
+   "text": "support for the U.S. attack."
+  },
+  {
+   "start": 38.9,
+   "text": "The support has come from former communist countries with first-hand experience of Soviet"
+  },
+  {
+   "start": 43.7,
+   "text": "and Russian aggression, starting with Ukraine."
+  },
+  {
+   "start": 46.6,
+   "text": "Ukraine's foreign ministry said the country remained in solidarity with the Cuban people"
+  },
+  {
+   "start": 51.7,
+   "text": "and noted that Cuba's leader Miguel Díaz Canel had wished Russian President Vladimir"
+  },
+  {
+   "start": 56.7,
+   "text": "Putin's success in his war against Ukraine."
+  },
+  {
+   "start": 60.3,
+   "text": "Polish Prime Minister Donald Tusk told Poland's Council of Ministers, no one's sensible,"
+  },
+  {
+   "start": 65.6,
+   "text": "and certainly no one in Poland will defend the communist regime of Cuba."
+  },
+  {
+   "start": 69.7,
+   "text": "We know how much poverty, suffering, and injustice communist rule brings, he said."
+  },
+  {
+   "start": 74.5,
+   "text": "And the foreign minister of Lithuania said his nation takes U.S. security concerns"
+  },
+  {
+   "start": 78.8,
+   "text": "very seriously."
+  },
+  {
+   "start": 80.3,
+   "text": "Eleanor Beardsley in Pyrrhus, Paris."
+  },
+  {
+   "start": 82.3,
+   "text": "That big winter storm hitting California has even ski resorts taking precautions."
+  },
+  {
+   "start": 88.0,
+   "text": "Many resorts in the region closed Wednesday to do some work to reduce the storm's impact."
+  },
+  {
+   "start": 92.7,
+   "text": "Tara Schrodinger is the vice president and general manager at North Star California Resort"
+  },
+  {
+   "start": 98.0,
+   "text": "and Truckee."
+  },
+  {
+   "start": 99.0,
+   "text": "We've got crews out there working to sort of protect infrastructure."
+  },
+  {
+   "start": 103.1,
+   "text": "They're digging out lifts, grooming runs."
+  },
+  {
+   "start": 107.3,
+   "text": "We've got patrol out there doing mitigation work."
+  },
+  {
+   "start": 110.6,
+   "text": "National Weather Service warning of blizzard conditions and the threat of avalanches in"
+  },
+  {
+   "start": 114.7,
+   "text": "mountain areas. Forecasters say soaking rains and powerful winds will stick around for a few"
+  },
+  {
+   "start": 119.9,
+   "text": "more days. Global stock markets are easing on the final trading day of the year. Tokyo and"
+  },
+  {
+   "start": 126.3,
+   "text": "some of the other markets in Asia are closed for the New Year's Eve holiday. On Wall Street"
+  },
+  {
+   "start": 130.6,
+   "text": "Wednesday, all three major indexes fell around 1% each and minutes from a meeting of Fed"
+  },
+  {
+   "start": 136.7,
+   "text": "policy makers from December show members had widespread concerns about inflation."
+  },
+  {
+   "start": 143.2,
+   "text": "Here's NPR's Rafael Nam reporting."
+  },
+  {
+   "start": 146.1,
+   "text": "Stock markets are crawling across the finish line as the year comes to an end."
+  },
+  {
+   "start": 150.3,
+   "text": "The minutes from the Fed's meeting earlier this month showed policymakers were concerned"
+  },
+  {
+   "start": 155.0,
+   "text": "about how stubborn inflation is proving to be."
+  },
+  {
+   "start": 158.3,
+   "text": "That set off expectations that the central bank could raise interest rates in January"
+  },
+  {
+   "start": 162.9,
+   "text": "and once again in March."
+  },
+  {
+   "start": 165.0,
+   "text": "raising them twice already this year. For now, though, all three major stock indexes are holding"
+  },
+  {
+   "start": 170.6,
+   "text": "to their gains for 2026. But it has been an exhausting year, with AI shares going through a"
+  },
+  {
+   "start": 177.3,
+   "text": "volatile ride and the war with Iran continuing. Rafalna, NPR News."
+  },
+  {
+   "start": 183.2,
+   "text": "You're listening to NPR News. A second two-day holiday ceasefire between Russia and Ukraine"
+  },
+  {
+   "start": 192.3,
+   "text": "is now in effect. The truth took effect early Thursday after the two sides exchanged hundreds"
+  },
+  {
+   "start": 197.6,
+   "text": "of prisoners. The Russian Defense Ministry says the exchange of 350 prisoners from each side"
+  },
+  {
+   "start": 203.9,
+   "text": "occurred on Wednesday. A further prisoner swap is expected Thursday. A panel made up of New"
+  },
+  {
+   "start": 209.2,
+   "text": "Mexico lawmakers has released its final report on alleged crimes by Jeffrey Epstein at his Zorro"
+  },
+  {
+   "start": 215.0,
+   "text": "ranch. The New Mexico Survivors Truth Commission made the report public Wednesday at Fault"
+  },
+  {
+   "start": 220.7,
+   "text": "societal failures for not investigating abuse at the ranch, the State Department of Justice"
+  },
+  {
+   "start": 225.6,
+   "text": "is conducting a separate criminal investigation."
+  },
+  {
+   "start": 229.4,
+   "text": "Political music was everywhere in 2026."
+  },
+  {
+   "start": 231.8,
+   "text": "NPR's Isabella Gomez-Marsarmiento reports on the artists who tackled a number of issues"
+  },
+  {
+   "start": 236.8,
+   "text": "through lyrics, benefit concerts, and public declarations."
+  },
+  {
+   "start": 240.8,
+   "text": "Almost as soon as 2026 started, so did the protest songs."
+  },
+  {
+   "start": 244.9,
+   "text": "U2, Carlos Santana, and Bruce Springsteen are just a few of the artists who release songs"
+  },
+  {
+   "start": 250.5,
+   "text": "condemning ICE raids this year."
+  },
+  {
+   "start": 260.4,
+   "text": "Musicians also used concerts as a form of political engagement."
+  },
+  {
+   "start": 264.4,
+   "text": "Olivia Rodrigo's inaugural Daisy Chain Fields Festival raised $20 million for organizations"
+  },
+  {
+   "start": 270.2,
+   "text": "supporting women and girls."
+  },
+  {
+   "start": 274.0,
+   "text": "Macklemore Turnstile in Fontaine, DC were among the artists who used their platforms"
+  },
+  {
+   "start": 278.9,
+   "text": "to raise funds and awareness for Palestinians in Gaza."
+  },
+  {
+   "start": 282.6,
+   "text": "Isabella Gomez-Tramiento, NPR News."
+  }
+ ]
+}
