@@ -141,7 +141,7 @@ describe('the last reminder received', () => {
 describe('what the progress page shows of the tutor', () => {
   const memory = { learner: ['Vit à Lyon, apprend pour un déménagement à Göteborg.'], teaching: ['Retient mieux avec des tableaux.'], threads: [] };
 
-  it('lists what the tutor remembers, each line removable, and the marks of the checkpoints', async () => {
+  it('lists what the tutor remembers, each line removable, and the levels with their trends', async () => {
     const onForgetMemory = vi.fn();
     render(
       <ProgressPage
@@ -150,7 +150,18 @@ describe('what the progress page shows of the tutor', () => {
         tests={[]}
         weakPoints={[{ label: 'Genre des noms : en ou ett', count: 2, lastSeen: '2026-12-01' }]}
         skillBook={{ gender: { ok: [0, 0, 0], ko: [0, 2, 0], run: 0, last: '2026-12-01', lastKo: '2026-12-01' } }}
-        checkpoints={[{ day: '2026-11-01', comprehension: 80, accuracy: 55, writing: 40 }, { day: '2026-12-01', comprehension: 85, accuracy: 70 }]}
+        levels={{ reading: 'B2', listening: 'B1', rules: 'B1', writing: 'A2' }}
+        assessments={[
+          {
+            day: '2026-12-01',
+            before: { reading: 'B1', listening: 'B1', rules: 'B1', writing: 'A2' },
+            levels: { reading: 'B2', listening: 'B1', rules: 'B1', writing: 'A2' },
+            globalBefore: 'B1',
+            global: 'B1',
+            trends: { reading: 'strong_up', listening: 'flat', rules: 'up', writing: 'down' },
+            comment: 'Ta lecture a franchi un cap.',
+          },
+        ]}
         memory={memory}
         onForgetMemory={onForgetMemory}
         level="B1"
@@ -163,10 +174,13 @@ describe('what the progress page shows of the tutor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retirer : Retient mieux avec des tableaux.' }));
     expect(onForgetMemory).toHaveBeenCalledWith('teaching', 0);
 
-    // The latest mark of each skill; writing was not played in the last checkpoint.
-    expect(screen.getByTestId('mark-comprehension').textContent).toContain('85');
-    expect(screen.getByTestId('mark-accuracy').textContent).toContain('70');
-    expect(screen.getByTestId('mark-writing').textContent).toContain('40');
+    // Each sub-level with where it is heading, the tutor's word, and the levels gained so far.
+    expect(screen.getByTestId('sub-reading').textContent).toContain('B2');
+    expect(screen.getByTestId('sub-rules').textContent).toContain('légère hausse');
+    expect(screen.getByTestId('sub-writing').textContent).toContain('en baisse');
+    const levels = screen.getByRole('region', { name: 'Tes niveaux' });
+    expect(levels.textContent).toContain('Ta lecture a franchi un cap.');
+    expect(levels.textContent).toContain('Compréhension écrite : B1 → B2');
     // The notebook says how far the rule is, once the rules of the language are loaded.
     expect(await screen.findByText('fragile')).toBeTruthy();
   });

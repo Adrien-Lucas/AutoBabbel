@@ -63,6 +63,10 @@ export class DemoProvider implements AiProvider {
     return { reply: stock[input.lines.filter((l) => l.who === 'learner').length % stock.length] };
   }
 
+  async assessLevels(): Promise<unknown> {
+    throw new Error('no assessment in demo mode');
+  }
+
   async explainWord(): Promise<unknown> {
     throw new AiError('Sans clé API, seuls les mots du vocabulaire de la leçon peuvent être révélés.');
   }

@@ -1,3 +1,4 @@
+import type { AssessmentInput } from '../domain/assess';
 import { t } from '../i18n';
 import { MODEL_IDS } from '../domain/types';
 import type { ConverseInput } from '../domain/conversation';
@@ -12,9 +13,9 @@ import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { RecapInput } from '../domain/recap';
 import type { LessonContext } from '../domain/summary';
 import type { ReflectionInput } from '../domain/reflection';
-import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
+import { assessPrompt, evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
-import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
+import { ASSESSMENT_SCHEMA, EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 
 /** Writes the recap, explains a touched word and plays the partner in a conversation. */
 export const LIGHT_MODEL = 'claude-haiku-5-5';
@@ -69,6 +70,10 @@ export class ClaudeProvider implements AiProvider {
   generateReward(input: RewardInput): Promise<unknown> {
     // A milestone is a long article: more care, and no strict format, which long free text does not need.
     return input.milestone ? this.ask(rewardPrompt(input), MILESTONE_SCHEMA, 'medium', undefined, false) : this.ask(rewardPrompt(input), REWARD_SCHEMA, 'low');
+  }
+
+  assessLevels(input: AssessmentInput): Promise<unknown> {
+    return this.ask(assessPrompt(input), ASSESSMENT_SCHEMA, 'medium');
   }
 
   explainWord(input: WordInput): Promise<unknown> {

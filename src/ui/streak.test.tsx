@@ -21,6 +21,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
     evaluateTest: (i) => demo.evaluateTest(i),
     generateReward: (i) => demo.generateReward(i),
     explainWord: () => Promise.reject(new Error('none')),
+    assessLevels: vi.fn(() => Promise.reject(new Error('none'))),
     converse: () => Promise.reject(new Error('none')),
     ...overrides,
   };

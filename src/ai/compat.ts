@@ -1,3 +1,4 @@
+import type { AssessmentInput } from '../domain/assess';
 import { t } from '../i18n';
 import type { ConverseInput } from '../domain/conversation';
 import type { GradeInput } from '../domain/grading';
@@ -9,11 +10,11 @@ import type { LessonContext } from '../domain/summary';
 import type { WordInput } from '../domain/word';
 import { extractJson, plainJsonInstruction } from './claude';
 import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
-import { evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
+import { assessPrompt, evaluationPrompt, gradePrompt, lessonPrompt, recapPrompt, reflectionPrompt, testStagePrompt, tutorSystem } from './prompts';
 import { AiError, logAiError, type AiProvider, type WriterPlan } from './provider';
 import { rewardPrompt } from './reward-prompt';
 import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
-import { EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
+import { ASSESSMENT_SCHEMA, EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
 import { WORD_SCHEMA, wordPrompt } from './word-prompt';
 
 /** A service that speaks the « chat completions » protocol: OpenAI and DeepSeek. */
@@ -94,6 +95,10 @@ export class CompatProvider implements AiProvider {
   generateReward(input: RewardInput): Promise<unknown> {
     return this.ask(rewardPrompt(input), input.milestone ? MILESTONE_SCHEMA : REWARD_SCHEMA);
   }
+  assessLevels(input: AssessmentInput): Promise<unknown> {
+    return this.ask(assessPrompt(input), ASSESSMENT_SCHEMA);
+  }
+
   explainWord(input: WordInput): Promise<unknown> {
     return this.ask(wordPrompt(input), WORD_SCHEMA, true);
   }

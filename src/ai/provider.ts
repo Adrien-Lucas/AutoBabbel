@@ -1,5 +1,6 @@
 import type { ConverseInput } from '../domain/conversation';
 import type { GradeInput } from '../domain/grading';
+import type { AssessmentInput } from '../domain/assess';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import type { planForWriter, ReflectionInput } from '../domain/reflection';
 import type { RecapInput } from '../domain/recap';
@@ -31,6 +32,8 @@ export interface AiProvider {
   generateReward(input: RewardInput): Promise<unknown>;
   /** Explains a word the learner touched in a lesson. */
   explainWord(input: WordInput): Promise<unknown>;
+  /** Judges the learner's sub-levels at the end of a checkpoint lesson. */
+  assessLevels(input: AssessmentInput): Promise<unknown>;
   /** Says the tutor's next line in a conversation exercise. */
   converse(input: ConverseInput): Promise<unknown>;
 }

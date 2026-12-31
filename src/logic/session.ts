@@ -52,6 +52,7 @@ function lazy(name: AiProvider['name'], load: () => Promise<AiProvider>): AiProv
     generateTestStage: async (input) => (await real()).generateTestStage(input),
     evaluateTest: async (input) => (await real()).evaluateTest(input),
     generateReward: async (input) => (await real()).generateReward(input),
+    assessLevels: async (input) => (await real()).assessLevels(input),
     explainWord: async (input) => (await real()).explainWord(input),
     converse: async (input) => (await real()).converse(input),
   };

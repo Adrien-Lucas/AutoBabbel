@@ -39,6 +39,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
     generateTestStage: (input) => demo.generateTestStage(input),
     generateReward: (input) => demo.generateReward(input),
     explainWord: () => Promise.reject(new Error('none')),
+    assessLevels: vi.fn(() => Promise.reject(new Error('none'))),
     converse: () => Promise.reject(new Error('none')),
     evaluateTest: (input) => demo.evaluateTest(input),
     ...overrides,
@@ -635,8 +636,8 @@ describe('what the app adds to a lesson by itself', () => {
 });
 
 describe('the checkpoint, every seventh lesson', () => {
-  it('is written to a fixed plan, carries nothing added, and leaves its marks', async () => {
-    const { deps, repo, provider } = setup();
+  it('is written to a fixed plan, carries nothing added, and ends on the tutor\'s verdict', async () => {
+    const { deps, repo, provider, clock } = setup();
     await repo.saveSummary({ ...(await repo.loadSummary()), lessonsCompleted: 6 });
     await repo.saveCards(['en bok', 'ett hus', 'ett råd', 'en katt'].map((target) => ({ target, native: 'x', level: 1 as const, lapses: 0, source: 'lesson' as const })));
     const record = await generateToday(deps);
@@ -647,11 +648,52 @@ describe('the checkpoint, every seventh lesson', () => {
     expect(record.lesson.form).toBe('bilan');
     expect(record.lesson.exercises.some((e) => e.type === 'gender')).toBe(false);
 
-    await finish(deps, record);
-    const summary = await repo.loadSummary();
-    expect(summary.checkpoints).toEqual([{ day: '2026-01-05', comprehension: 100, accuracy: 100 }]);
-    // The lesson after it is an ordinary one again.
-    expect(vi.mocked(provider.planLesson).mock.calls).toHaveLength(1);
+    // The learner has no sub-levels yet: the tutor gives them, each within a step of the level set by hand.
+    vi.mocked(provider.assessLevels).mockResolvedValueOnce({
+      reasoning: '…',
+      levels: { reading: 'B1', listening: 'A1', rules: 'A1', writing: 'C2' },
+      trends: { reading: 'up', listening: 'flat', rules: 'flat', writing: 'flat' },
+      comment: 'Tu comprends mieux que tu n’écris.',
+    });
+    const level = (await repo.loadSettings()).level;
+    expect(level).toBe('A1');
+    const done = await finish(deps, record);
+    const asked = vi.mocked(provider.assessLevels).mock.calls[0]![0];
+    expect(asked.levels).toBeUndefined();
+    expect(asked.checkpoint.length).toBeGreaterThan(0);
+    let summary = await repo.loadSummary();
+    expect(summary.levels).toEqual({ reading: 'A2', listening: 'A1', rules: 'A1', writing: 'A2' });
+    expect(done.assessment?.before).toBeUndefined();
+    expect(done.assessment?.comment).toContain('Tu comprends mieux');
+    // Two parts at A2 and two at A1: the overall level stays at the lower one.
+    expect((await repo.loadSettings()).level).toBe('A1');
+
+    // Seven lessons later the tutor moves one sub-level up, and the overall level follows.
+    await repo.saveSummary({ ...summary, lessonsCompleted: 13 });
+    clock.date = new Date(2026, 0, 6, 9);
+    const next = await generateToday(deps);
+    expect(vi.mocked(provider.planLesson).mock.calls.at(-1)![0].levels).toEqual(summary.levels);
+    expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].skillLevels).toEqual(summary.levels);
+    vi.mocked(provider.assessLevels).mockResolvedValueOnce({
+      levels: { reading: 'A2', listening: 'A2', rules: 'A1', writing: 'A2' },
+      trends: { reading: 'strong_up', listening: 'flat', rules: 'up', writing: 'down' },
+      comment: 'Ton oreille a suivi.',
+    });
+    const second = await finish(deps, next);
+    expect(vi.mocked(provider.assessLevels).mock.calls[1]![0].levels).toEqual(summary.levels);
+    expect(vi.mocked(provider.assessLevels).mock.calls[1]![0].previous).toHaveLength(1);
+    summary = await repo.loadSummary();
+    expect(summary.levels?.listening).toBe('A2');
+    expect(summary.assessments).toHaveLength(2);
+    expect(second.assessment).toMatchObject({ globalBefore: 'A1', global: 'A2', trends: { reading: 'strong_up', listening: 'strong_up', rules: 'up', writing: 'down' } });
+    expect((await repo.loadSettings()).level).toBe('A2');
+
+    // A tutor that cannot be reached leaves everything as it is.
+    await repo.saveSummary({ ...summary, lessonsCompleted: 20 });
+    clock.date = new Date(2026, 0, 7, 9);
+    const third = await finish(deps, await generateToday(deps));
+    expect(third.assessment).toBeUndefined();
+    expect((await repo.loadSummary()).levels).toEqual(summary.levels);
   });
 });
 

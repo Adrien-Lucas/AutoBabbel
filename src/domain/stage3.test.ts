@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import SV from '../lang/skills/sv';
-import { CHECKPOINT, checkpointDue, checkpointPlan, checkpointResult } from './checkpoint';
+import { CHECKPOINT, checkpointDue, checkpointPlan } from './checkpoint';
 import { finishedRecord, RIGHT } from './fixtures';
 import { lessonEvidence, note } from './skills';
 import { buildNotebook, focusOf } from './stats';
@@ -26,21 +26,6 @@ describe('the checkpoint lesson', () => {
     expect(plan.guidance).toContain('LEÇON BILAN');
     expect(plan.guidance).toContain('au moins 60 mots');
     expect(checkpointPlan('A1').guidance).toContain('au moins 25 mots');
-  });
-
-  it('gives three marks out of 100: understanding, rules, writing', () => {
-    const record = lesson([
-      ['multiple_choice', 'correct'],
-      ['multiple_choice', 'wrong'],
-      ['dictation', 'partial'],
-      ['fill_blank', 'correct'],
-      ['transform', 'partial'],
-      ['cloze', 'skipped'],
-      ['free_writing', 'partial', { scores: { message: 4, grammar: 2, vocabulary: 3 } }],
-    ]);
-    expect(checkpointResult(record)).toEqual({ day: '2026-01-05', comprehension: 50, accuracy: 75, writing: 60 });
-    // A part that was not played has no mark.
-    expect(checkpointResult(lesson([['fill_blank', 'wrong']]))).toEqual({ day: '2026-01-05', accuracy: 0 });
   });
 });
 

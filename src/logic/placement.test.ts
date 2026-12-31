@@ -20,6 +20,7 @@ function setup(overrides: Partial<AiProvider> = {}) {
     generateTestStage: vi.fn((input) => demo.generateTestStage(input)),
     generateReward: vi.fn().mockRejectedValue(new Error('none')),
     explainWord: () => Promise.reject(new Error('none')),
+    assessLevels: vi.fn(() => Promise.reject(new Error('none'))),
     converse: () => Promise.reject(new Error('none')),
     evaluateTest: vi.fn().mockResolvedValue({
       level: 'B2',
@@ -160,7 +161,7 @@ describe('continueTest', () => {
     const { generateToday } = await import('./session');
     await expect(generateToday(deps)).rejects.toThrow('stop');
     expect(provider.generateLesson).toHaveBeenCalledWith(
-      expect.objectContaining({ level: 'B2', skillLevels: { grammar: 'B2', vocabulary: 'C1', reading: 'B2', writing: 'B1' } }),
+      expect.objectContaining({ level: 'B2', skillLevels: { reading: 'B2', listening: 'B2', rules: 'B2', writing: 'B1' } }),
     );
   });
 });

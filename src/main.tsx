@@ -55,6 +55,9 @@ if (host) {
       (result) => host.done(result),
       () => host.done('waiting'),
     );
+} else if (location.hash.startsWith('#verdict')) {
+  // A preview of the screen that ends a checkpoint lesson: #verdict=steady, up, big, first or down.
+  void import('./ui/VerdictPreview').then(({ preview }) => preview(root, location.hash.split('=')[1] ?? 'big'));
 } else if (location.hash === '#gallery') {
   // Development aid: every exercise in every state on one page.
   void import('./ui/Gallery').then(({ Gallery }) => render(<Gallery />, root));

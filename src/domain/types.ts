@@ -1,4 +1,4 @@
-import type { Checkpoint } from './checkpoint';
+import type { Assessment, SubLevels } from './levels';
 import type { Repair } from './repairs';
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
@@ -343,6 +343,8 @@ export interface LessonRecord {
   /** Time actively spent on the lesson screen, pauses left out. */
   activeMs?: number;
   recap?: Recap;
+  /** A checkpoint lesson: what the tutor then said of the learner's levels. */
+  assessment?: Assessment;
 }
 
 export interface Settings {
@@ -434,8 +436,10 @@ export interface LearnerSummary {
   skills?: SkillBook;
   /** Mistakes waiting to be brought back (see `repairs`). */
   repairs?: Repair[];
-  /** The marks of each checkpoint lesson, oldest first. */
-  checkpoints?: Checkpoint[];
+  /** The learner's level in four parts, once the tutor or a test has given them (see `levels`). */
+  levels?: SubLevels;
+  /** The tutor's verdict at each checkpoint lesson, oldest first. */
+  assessments?: Assessment[];
   /** Recordings already played in finished lessons, oldest first. */
   heardClips?: string[];
   /** Recordings the learner found inaudible: never offered again. */

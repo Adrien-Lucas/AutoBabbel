@@ -99,6 +99,13 @@ export async function continueTest(deps: Deps, test: PlacementTest): Promise<Tes
     result = localEstimate(items, date);
   }
 
+  // A test rates four skills: they become the learner's sub-levels, and the overall level follows from them.
+  const { fromTest, globalOf } = await import('../domain/levels');
+  const levels = fromTest(result);
+  if (levels) {
+    result = { ...result, level: globalOf(levels) };
+    await deps.repo.saveSummary({ ...(await deps.repo.loadSummary()), levels });
+  }
   const profile = await deps.repo.loadProfile();
   await deps.repo.saveProfile({ ...profile, tests: [...profile.tests, result].slice(-20) });
   await deps.repo.saveSettings({ ...(await deps.repo.loadSettings()), level: result.level });

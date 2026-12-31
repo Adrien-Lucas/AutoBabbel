@@ -102,6 +102,7 @@ function app(gradeAnswer: AiProvider['gradeAnswer']) {
     generateTestStage: (input) => new DemoProvider().generateTestStage(input),
     generateReward: (input) => new DemoProvider().generateReward(input),
     explainWord: () => Promise.reject(new Error('none')),
+    assessLevels: vi.fn(() => Promise.reject(new Error('none'))),
     converse: () => Promise.reject(new Error('none')),
     evaluateTest: (input) => new DemoProvider().evaluateTest(input),
     gradeAnswer,

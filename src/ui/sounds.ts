@@ -21,10 +21,10 @@ const NOTE: Record<string, number> = {
   G3: 196.0, A3: 220.0, C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
   C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568.0,
 };
-const n = (name: string): number => NOTE[name]!;
+export const n = (name: string): number => NOTE[name]!;
 
 /** A struck note with a quieter octave above it, for a bell or a mallet. */
-const struck = (at: number, note: string, seconds: number, gain: number, overtone = 2): Tone[] => [
+export const struck = (at: number, note: string, seconds: number, gain: number, overtone = 2): Tone[] => [
   { at, hz: n(note), seconds, wave: 'sine', gain },
   { at, hz: n(note) * overtone, seconds: seconds * 0.5, wave: 'sine', gain: gain * 0.3 },
 ];
@@ -63,11 +63,15 @@ export function unlockSound(): void {
 
 /** Plays one sound. Never throws: a sound is a bonus. */
 export function playSound(event: SoundEvent): void {
+  playTones(SOUNDS[event]);
+}
+
+export function playTones(tones: readonly Tone[]): void {
   try {
     const ctx = audio();
     if (!ctx) return;
     const start = ctx.currentTime + 0.02;
-    for (const tone of SOUNDS[event]) {
+    for (const tone of tones) {
       const osc = ctx.createOscillator();
       const amp = ctx.createGain();
       const t0 = start + tone.at;

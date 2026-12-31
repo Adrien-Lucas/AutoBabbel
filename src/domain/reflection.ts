@@ -1,4 +1,5 @@
-import { checkpointDue, type Checkpoint } from './checkpoint';
+import { checkpointDue } from './checkpoint';
+import type { Assessment, SubLevels } from './levels';
 import { newsOffers, type NewsOffer } from './summary';
 import { describeGiven, describeQuestion } from './describe';
 import { gradedExercises, score } from './progress';
@@ -68,8 +69,9 @@ export interface ReflectionInput {
   recentForms: string[];
   /** The lesson to plan is a checkpoint, whose form is fixed. */
   checkpointDue?: boolean;
-  /** Marks out of 100 of the latest checkpoint lessons. */
-  checkpoints?: Checkpoint[];
+  /** The learner's level in four parts, and the tutor's latest verdicts on them. */
+  levels?: SubLevels;
+  assessments?: Pick<Assessment, 'day' | 'levels' | 'trends' | 'comment'>[];
   forbiddenForm?: string;
   /** Recordings available for listening exercises in the next lesson. */
   audioClips: AudioClip[];
@@ -175,7 +177,7 @@ export function buildReflectionInput(
   return {
     today,
     level: settings.level,
-    ...(skills ? { skillLevels: skills } : {}),
+    ...(skills && !summary.levels ? { skillLevels: skills } : {}),
     interests: settings.interests.trim(),
     novelty: clampNovelty(settings.novelty),
     minutes: LESSON_MINUTES[settings.lessonLength],
@@ -195,7 +197,8 @@ export function buildReflectionInput(
     journal: completed.slice(0, -RECENT_LESSONS).slice(-JOURNAL_LINES).map(journalLine),
     recentForms: forms.slice(-5),
     ...(checkpointDue(summary.lessonsCompleted) ? { checkpointDue: true } : {}),
-    ...(summary.checkpoints?.length ? { checkpoints: summary.checkpoints.slice(-3) } : {}),
+    ...(summary.levels ? { levels: summary.levels } : {}),
+    ...(summary.assessments?.length ? { assessments: summary.assessments.slice(-2).map(({ day, levels, trends, comment }) => ({ day, levels, trends, comment })) } : {}),
     ...(forbidden ? { forbiddenForm: forbidden } : {}),
     audioClips,
     news: newsOffers(news),

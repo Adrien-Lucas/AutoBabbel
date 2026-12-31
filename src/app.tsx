@@ -61,7 +61,7 @@ type Screen =
   | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'progress' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
   | { name: 'test-result'; result: PlacementResult }
   /** `intro`: the streak celebration still covers the recap. `gift`: today's reward is still to open. */
-  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number; intro?: boolean; gift?: boolean }
+  | { name: 'recap'; record: LessonRecord; from: 'lesson' | 'home' | 'history'; streak?: number; intro?: boolean; gift?: boolean; verdict?: boolean }
   | { name: 'unbox'; streak: number };
 
 /** The bottom navigation. A function: its labels are in the app's language, known only once the app has started. */
@@ -331,13 +331,15 @@ export function App({ deps }: { deps: Deps }) {
     setSummary(sum);
     setLessons(all);
     setCards(await deps.repo.loadCards());
+    // A checkpoint may have moved the level.
+    if (done.assessment) setSettings(await deps.repo.loadSettings());
     void sendDossier(deps).then(() => sendBackup(deps));
     const today = dayKey(deps.now());
     const state = streakState(sum, all, settings);
     const streak = state.lastDay === today ? currentStreak(state, today, settings) : 0;
     // The reward is opened by hand after the recap; a second lesson the same day has none left.
     const gift = currentStreak(state, today, settings) >= REWARD_FROM_STREAK && !(await deps.repo.loadReward(today));
-    setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift });
+    setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift, verdict: done.assessment !== undefined });
   };
 
   /** From the home screen: the reward of the day still wrapped, as a present to open. */
@@ -432,6 +434,13 @@ export function App({ deps }: { deps: Deps }) {
 
   const changeSettings = (next: Settings) => {
     setSettings(next);
+    // A level set by hand replaces the tutor's judgement: it gives the sub-levels anew at the next checkpoint.
+    if (next.level !== settings.level && next.learning === settings.learning && summary.levels) {
+      const cleared = { ...summary };
+      delete cleared.levels;
+      setSummary(cleared);
+      void deps.repo.saveSummary(cleared);
+    }
     // A new language for the app changes its texts, and may change the language learned: everything is read again.
     const reload = next.appLang !== settings.appLang;
     void deps.repo.saveSettings(next).then(() => (reload ? load() : undefined));
@@ -555,6 +564,7 @@ export function App({ deps }: { deps: Deps }) {
         return;
       case 'recap':
         if (screen.intro) return setScreen({ ...screen, intro: false });
+        if (screen.verdict) return setScreen({ ...screen, verdict: false });
         return setScreen({ name: screen.from === 'history' ? 'history' : 'home' });
       case 'unbox':
         void deps.repo.listRewards().then(setRewards);
@@ -708,7 +718,7 @@ export function App({ deps }: { deps: Deps }) {
         <RecapScreen
           record={screen.record}
           streak={screen.streak}
-          celebrate={screen.from === 'lesson' && !screen.intro}
+          celebrate={screen.from === 'lesson' && !screen.intro && !screen.verdict}
           onGift={screen.gift ? () => setScreen({ name: 'unbox', streak: screen.streak ?? 0 }) : undefined}
           onReveal={(word, context) => reveal(screen.record.lesson, word, context)}
           review={screen.from === 'lesson' ? reviewOffer() : undefined}
@@ -719,6 +729,11 @@ export function App({ deps }: { deps: Deps }) {
 
       {screen.name === 'recap' && screen.intro && Celebrate && (
         <Celebrate.StreakIntro streak={screen.streak ?? 0} onContinue={() => setScreen({ ...screen, intro: false })} />
+      )}
+
+      {/* After a checkpoint, and after the streak: the tutor's verdict on the levels, with its drum roll. */}
+      {screen.name === 'recap' && !screen.intro && screen.verdict && screen.record.assessment && Celebrate && (
+        <Celebrate.Verdict assessment={screen.record.assessment} sound={settings.sound} onContinue={() => setScreen({ ...screen, verdict: false })} />
       )}
 
       {screen.name === 'unbox' &&
@@ -759,7 +774,8 @@ export function App({ deps }: { deps: Deps }) {
           tests={profile.tests}
           weakPoints={summary.weakPoints}
           skillBook={summary.skills}
-          checkpoints={summary.checkpoints}
+          levels={summary.levels}
+          assessments={summary.assessments}
           memory={summary.memory}
           onForgetMemory={(part, index) => {
             if (!summary.memory) return;

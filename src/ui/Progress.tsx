@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import type { Checkpoint } from '../domain/checkpoint';
+import { changes, SUBS, type Assessment, type SubLevels } from '../domain/levels';
+import { subName, trendName } from './levelNames';
 import type { Memory } from '../domain/memory';
 import { loadSkills, type SkillBook, type SkillStatus } from '../domain/skills';
 import type { Skill } from '../lang/skills/types';
@@ -340,7 +341,8 @@ interface PageProps extends Pick<Props, 'level' | 'onPractise' | 'onForget' | 'o
   tests: readonly PlacementResult[];
   weakPoints: readonly WeakPoint[];
   skillBook?: SkillBook;
-  checkpoints?: readonly Checkpoint[];
+  levels?: SubLevels;
+  assessments?: readonly Assessment[];
   memory?: Memory;
   /** Removes one line of what the tutor remembers. */
   onForgetMemory?: (part: keyof Memory, index: number) => void;
@@ -362,43 +364,35 @@ function statusName(status: SkillStatus): string {
   }
 }
 
-const MARKS = ['comprehension', 'accuracy', 'writing'] as const;
-const markName = (mark: (typeof MARKS)[number]): string => (mark === 'comprehension' ? t('Compréhension') : mark === 'accuracy' ? t('Règles') : t('Expression'));
-
-/** The marks of the checkpoint lessons, as one line per skill. */
-function Checkpoints({ list }: { list: readonly Checkpoint[] }) {
-  const shown = list.slice(-8);
-  const x = (i: number) => (shown.length === 1 ? 150 : 10 + (i * 280) / (shown.length - 1));
-  const y = (value: number) => 90 - value * 0.8;
+/** The level in its four parts, where each is heading, and what the tutor last said of them. */
+function Levels({ level, levels, assessments }: { level: string; levels: SubLevels; assessments: readonly Assessment[] }) {
+  const last = assessments[assessments.length - 1];
+  const moves = assessments.flatMap((a) => changes(a).map((c) => ({ ...c, day: a.day }))).slice(-6).reverse();
   return (
-    <section class="card" aria-label={t('Bilans')}>
-      <h2>{t('Bilans')}</h2>
-      <p class="small muted">{t('Toutes les 7 leçons, une leçon bilan au même format mesure où tu en es. Notes sur 100.')}</p>
-      <svg class="marks" viewBox="0 0 300 100" role="img" aria-label={t('Évolution des notes des bilans')}>
-        <line x1="10" y1="90" x2="290" y2="90" class="axis" />
-        <line x1="10" y1="10" x2="290" y2="10" class="axis" />
-        {MARKS.map((mark) => {
-          const points = shown.flatMap((c, i) => (c[mark] === undefined ? [] : [[x(i), y(c[mark]!)] as const]));
-          return (
-            <g key={mark} class={`mark-${mark}`}>
-              <polyline points={points.map((p) => p.join(',')).join(' ')} />
-              {points.map(([px, py]) => (
-                <circle key={px} cx={px} cy={py} r="3.5" />
-              ))}
-            </g>
-          );
-        })}
-      </svg>
-      <ul class="mark-legend">
-        {MARKS.map((mark) => {
-          const last = [...shown].reverse().find((c) => c[mark] !== undefined)?.[mark];
-          return (
-            <li key={mark} class={`mark-${mark}`} data-testid={`mark-${mark}`}>
-              <i /> {markName(mark)} <b>{last ?? '–'}</b>
-            </li>
-          );
-        })}
+    <section class="card" aria-label={t('Tes niveaux')}>
+      <h2>{t('Tes niveaux')}</h2>
+      <ul class="rows plain sublevels">
+        {SUBS.map((sub) => (
+          <li key={sub} data-testid={`sub-${sub}`}>
+            <span class="row-label">{subName(sub)}</span>
+            {last && <span class={`trend ${last.trends[sub]}`}>{trendName(last.trends[sub])}</span>}
+            <b>{levels[sub]}</b>
+          </li>
+        ))}
       </ul>
+      <p class="small muted">
+        {t('Niveau global : {niveau}. Seul ton professeur fait évoluer ces niveaux, à la fin d’une leçon bilan (toutes les 7 leçons), un cran à la fois.', { niveau: level })}
+      </p>
+      {last?.comment && <p class="verdict-said">{last.comment}</p>}
+      {moves.length > 0 && (
+        <ul class="level-moves">
+          {moves.map((m) => (
+            <li key={`${m.day}${m.sub}`}>
+              {formatDay(m.day)} · {subName(m.sub)} : {m.from} → <b class={m.up ? 'up' : 'down'}>{m.to}</b>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -438,7 +432,7 @@ function MemoryCard({ memory, onForget }: { memory: Memory; onForget?: (part: ke
 }
 
 /** The screen computed from the stored data. Loaded on demand, with its calculations. */
-export function ProgressPage({ lessons, cards, tests, weakPoints, skillBook, checkpoints = [], memory, onForgetMemory, ...rest }: PageProps) {
+export function ProgressPage({ lessons, cards, tests, weakPoints, skillBook, levels, assessments = [], memory, onForgetMemory, ...rest }: PageProps) {
   const [list, setList] = useState<readonly Skill[]>([]);
   useEffect(() => {
     void loadSkills(langs().target).then(setList).catch(() => undefined);
@@ -446,8 +440,8 @@ export function ProgressPage({ lessons, cards, tests, weakPoints, skillBook, che
   const rules = skillBook ? { book: skillBook, list, appLang: langs().native } : undefined;
   const remembered = memory && memory.learner.length + memory.teaching.length + memory.threads.length > 0;
   return (
-    <ProgressScreen cards={cards} stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons, rules)} latest={tests[tests.length - 1]} {...rest}>
-      {checkpoints.length > 0 && <Checkpoints list={checkpoints} />}
+    <ProgressScreen cards={cards} stats={buildStats(lessons, cards, tests)} notebook={buildNotebook(weakPoints, lessons, rules)} latest={levels ? undefined : tests[tests.length - 1]} {...rest}>
+      {levels && <Levels level={rest.level} levels={levels} assessments={assessments} />}
       {remembered && <MemoryCard memory={memory} onForget={onForgetMemory} />}
     </ProgressScreen>
   );

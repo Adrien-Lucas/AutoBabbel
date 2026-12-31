@@ -11,6 +11,8 @@ import type { Revealed } from '../logic/words';
 import { Touchable } from './WordSheet';
 import './celebrate.css';
 
+export { Verdict } from './Verdict';
+
 /** Opens the end of a lesson on the streak: the flame lights up and the count goes up by one. */
 export function StreakIntro({ streak, onContinue }: { streak: number; onContinue: () => void }) {
   const [shown, setShown] = useState(Math.max(0, streak - 1));

@@ -313,3 +313,18 @@ export const PLAN_SCHEMA = {
   required: ['assessment', 'theme', 'form', 'objectives', 'newPoints', 'review', 'skills', 'listen', 'difficulty', 'guidance', 'memory'],
   additionalProperties: false,
 } as const;
+
+const subLevels = { type: 'object', properties: { reading: cefr, listening: cefr, rules: cefr, writing: cefr }, required: ['reading', 'listening', 'rules', 'writing'], additionalProperties: false } as const;
+const trend = { type: 'string', enum: ['strong_up', 'up', 'flat', 'down'] } as const;
+
+export const ASSESSMENT_SCHEMA = {
+  type: 'object',
+  properties: {
+    reasoning: { type: 'string' },
+    levels: subLevels,
+    trends: { type: 'object', properties: { reading: trend, listening: trend, rules: trend, writing: trend }, required: ['reading', 'listening', 'rules', 'writing'], additionalProperties: false },
+    comment: { type: 'string' },
+  },
+  required: ['reasoning', 'levels', 'trends', 'comment'],
+  additionalProperties: false,
+} as const;

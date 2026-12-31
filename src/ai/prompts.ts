@@ -1,3 +1,4 @@
+import type { AssessmentInput } from '../domain/assess';
 import type { GradeInput } from '../domain/grading';
 import type { EvaluationInput, StageInput } from '../domain/placement';
 import { FORMS, type ReflectionInput } from '../domain/reflection';
@@ -107,6 +108,7 @@ Chaque écran doit avoir une raison d'être pour cet élève : ne mets pas un ex
 Les seules contraintes :
 - Niveau de l'élève : ${context.level}. C'est un repère, pas un plafond ni un plancher pour chaque exercice.
 - Durée : environ ${context.minutes} minutes de travail pour cet élève. C'est un budget de temps, pas un nombre d'écrans : une conversation ou un texte libre en prend plusieurs, un QCM quelques secondes. Trois écrans denses valent mieux que dix qui remplissent.
+- Si le profil contient skillLevels avec reading, listening, rules et writing, ce sont les sous-niveaux de l'élève, et chaque partie de la leçon se règle sur le sien plutôt que sur level : les textes à lire et leurs questions sur reading, les enregistrements et journaux sur listening, les exercices guidés sur rules, la longueur et l'exigence de ce qu'il doit écrire sur writing.
 - Dosage du neuf : une seule notion de grammaire nouvelle au plus, et pas plus de 8 mots nouveaux dans vocabulary. Donne chaque nom avec ce qu'il faut pour l'employer (${target().dictionary}), et pour un nom dont le pluriel ne se devine pas, ce pluriel dans le champ plural (chaîne vide sinon).
 - Un mot nouveau se rencontre d'abord en contexte (dans un texte, un dialogue, une phrase d'exemple). Ne le fais pas « associer à sa traduction » juste après l'avoir donné dans un tableau : cela ne prouve rien. Fais-le plutôt employer, ou laisse l'application le faire réviser les jours suivants.
 - Réemploi : si le profil contient reuseWords, ce sont des mots déjà vus que l'application veut faire revenir. Glisse-en le plus possible dans tes phrases, tes textes et tes consignes de production, sans les réexpliquer.
@@ -226,7 +228,7 @@ Ce que contient le dossier :
 - skills : son carnet de compétences, tenu par l'application à partir de toutes ses réponses. Pour chaque règle déjà travaillée : status ("fragile" = ratée récemment, "recognised" = reconnue dans des QCM, "guided" = produite avec aide, "free" = produite seul, "acquired" = produite seul plusieurs fois de suite sans faute), next (la marche à lui faire gravir maintenant : "recognise", "guided" ou "free"), ok et ko (réussites et échecs), last. unmetSkills : les règles jamais travaillées. Ce carnet fait foi sur ce qui est acquis ou non, plus que ton impression.
 - vocabulary : known (nombre de mots rencontrés), recent (les derniers), reuse (mots dus pour une révision, que l'application veut voir revenir dans la leçon), hard (ceux qu'il oublie le plus).
 - L'application ajoute d'elle-même, en tête de leçon, un tour rapide sur le genre des noms déjà rencontrés et la reprise telle quelle des phrases ratées deux jours plus tôt : ne les prévois pas, et compte deux ou trois minutes pour eux. Dans recentLessons, reusedWords dit combien des mots de vocabulary.reuse ta leçon a réellement réemployés (« 3/8 ») : si c'est peu, insiste dans guidance.
-- checkpoints : ses notes sur 100 aux derniers bilans (comprehension, accuracy : emploi des règles en exercice guidé, writing : texte libre). Elles disent où porter l'effort : une compréhension très au-dessus de l'écrit demande plus de production. Si checkpointDue est vrai, la prochaine leçon est un bilan dont l'application impose la forme : choisis-en seulement le thème et les règles à vérifier (skills), et mets la mémoire à jour.
+- levels : son niveau en quatre sous-niveaux du CECRL, que toi seul fais évoluer à la fin d'un bilan : reading (ce qu'il comprend à l'écrit), listening (à l'oral), rules (les règles en exercice guidé), writing (ce qu'il produit seul). Chaque partie de la leçon se règle sur le sien : textes et questions de compréhension sur reading, enregistrements sur listening, exercices sur rules, production demandée sur writing. Un écart entre eux dit où porter l'effort : une compréhension au-dessus de l'écrit demande plus de production. assessments : tes derniers verdicts, avec la tendance de chaque sous-niveau et ce que tu as dit à l'élève. Si checkpointDue est vrai, la prochaine leçon est un bilan dont l'application impose la forme : choisis-en seulement le thème et les règles à vérifier (skills), et mets la mémoire à jour.
 - journal : toutes ses leçons plus anciennes, une ligne chacune (date, titre, forme, score, contenu). recentLessons : les dernières en détail (shape : la suite de leurs écrans ; chaque erreur avec ce qu'il a répondu ; chaque texte qu'il a écrit, avec scores sur 5 quand il y en a, et ta correction).
 - recentForms et forbiddenForm : les formes de ses dernières leçons.
 - son niveau, son dernier test de niveau, le temps écoulé depuis la dernière leçon.
@@ -260,4 +262,33 @@ Réponds avec :
 - difficulty : "easier", "same" ou "harder" par rapport aux dernières leçons.
 - guidance : le déroulé que tu as conçu pour cette leçon et pourquoi : par quoi elle commence, comment elle progresse, sur quoi elle se termine, quels écrans, les pièges à tendre, les erreurs précises de l'élève à lui faire corriger, les mots de vocabulary.reuse à faire revenir, la marche visée pour chaque règle, ce qu'il faut éviter. Sois assez précis pour que la leçon soit écrite telle que tu l'imagines.
 - memory : ta mémoire mise à jour, en ${N()}, pour toi seul. Réécris les trois listes entièrement, une idée par ligne : garde ce qui reste vrai, corrige ce qui a changé, retire ce qui est périmé ou que le carnet de compétences dit déjà. learner (30 lignes au plus) : ajoute ce que ses derniers textes t'ont appris sur lui. teaching (20 au plus) : constats durables, hypothèses à vérifier, ce que tu prévois pour les prochaines leçons. threads (12 au plus) : ce qu'il vaut la peine de reprendre avec lui. N'y recopie ni scores, ni listes d'enregistrements, ni ce qui figure déjà dans le journal : l'application s'en charge.`;
+}
+
+export function assessPrompt(input: AssessmentInput): string {
+  const first = input.levels === undefined;
+  return `L'élève vient de terminer une leçon bilan. Juge où il en est ${of(target())}.
+
+Son dossier (JSON) :
+${JSON.stringify(input, null, 2)}
+
+Son niveau se décompose en quatre sous-niveaux du CECRL (A1 à C2) :
+- reading : ce qu'il comprend à l'écrit ;
+- listening : ce qu'il comprend à l'oral ;
+- rules : sa maîtrise des règles et du vocabulaire quand l'exercice le guide ;
+- writing : ce qu'il produit seul à l'écrit.
+Le niveau global affiché à l'élève se déduit de ces quatre-là.
+
+Ce que tu as sous les yeux : checkpoint, ses réponses au bilan une par une (part dit quel sous-niveau chaque réponse éclaire ; scores sont tes notes sur 5 de son texte) ; lessonsSince, ses leçons depuis le bilan précédent ; skills, l'état de chaque règle ; previous, tes verdicts précédents ; memory, ce que tu sais de lui.
+
+${
+  first
+    ? `Il n'a pas encore de sous-niveaux : donne-les-lui. Pars de son niveau global (${input.globalLevel}), que tu ne connais que par déclaration, et ne t'en écarte, d'un cran au plus, que là où le bilan le montre nettement.`
+    : `Ses sous-niveaux actuels sont dans levels. Changer un sous-niveau est un événement majeur, annoncé à l'élève en grande pompe : ne le fais que si tu es absolument certain qu'il a réellement progressé (ou réellement régressé), sur la foi de tout son dossier et pas d'un seul bon ou mauvais bilan. Un niveau se gagne quand l'élève réussit de façon répétée et sans aide ce que ce niveau demande ; un bilan réussi au niveau actuel confirme ce niveau, il ne prouve pas le suivant. Dans le doute, ne change rien : la tendance sert à dire qu'il s'en approche. Un sous-niveau ne bouge que d'un cran à la fois, et il est normal qu'aucun ne bouge pendant plusieurs bilans. Une partie que le bilan n'a pas mise à l'épreuve (pas d'écoute, par exemple) garde son niveau.`
+}
+
+Réponds avec :
+- reasoning : ton raisonnement, sous-niveau par sous-niveau, en quelques phrases. L'élève ne le lit pas.
+- levels : les quatre sous-niveaux${first ? '' : ', identiques à ceux d\'aujourd\'hui sauf certitude'}.
+- trends : pour chaque sous-niveau, sa tendance depuis le bilan précédent : "strong_up" (forte hausse, le niveau suivant est proche), "up" (légère hausse), "flat" (stagne), "down" (en baisse). Pour un sous-niveau que tu changes, mets "flat".
+- comment : ce que tu dis à l'élève, en ${N()}, en le tutoyant, en 2 à 4 phrases : ce qui a progressé, ce qui retient encore un niveau, et sur quoi porteront les prochaines leçons. Sincère, précis, sans flatterie${first ? '' : ' ; si un niveau change, dis ce qui t\'en a convaincu'}.`;
 }

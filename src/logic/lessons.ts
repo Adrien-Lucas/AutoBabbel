@@ -2,7 +2,7 @@ import { focusPlan, type Focus } from '../domain/focus';
 import { learnerTurns, parseReply, type Line } from '../domain/conversation';
 import type { ConversationExercise } from '../domain/types';
 import { addWords } from '../domain/review';
-import { applyLesson, brokenSkills, loadSkills, seedSkills, skillFor, skillLabel } from '../domain/skills';
+import { skillRows, applyLesson, brokenSkills, loadSkills, seedSkills, skillFor, skillLabel } from '../domain/skills';
 import { memoryOf } from '../domain/memory';
 import type { Skill } from '../lang/skills/types';
 import type { LearnerSummary } from '../domain/types';
@@ -23,7 +23,9 @@ import { parseLesson } from '../domain/validate';
 import { genderOf, genderRound, missedWords } from '../domain/gender';
 import { normalize } from '../domain/grading';
 import { afterLesson, asExercise, dueRepairs, parseRepairs, repairBrief } from '../domain/repairs';
-import { CHECKPOINT, checkpointDue, checkpointPlan, checkpointResult, parseCheckpoints } from '../domain/checkpoint';
+import { CHECKPOINT, checkpointDue, checkpointPlan } from '../domain/checkpoint';
+import { buildAssessmentInput } from '../domain/assess';
+import { fromTest, parseAssessment, parseLevels, type Assessment } from '../domain/levels';
 import type { Cefr } from '../domain/types';
 import type { Deps } from './session';
 
@@ -138,7 +140,9 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const cards = await deps.repo.loadCards();
   const index = (await deps.clips?.().catch(() => [])) ?? [];
   // Recordings follow what the learner understands, which the placement test rates apart from what they write.
-  const ear = (latestResult(profile)?.skills?.reading as Cefr | undefined) ?? settings.level;
+  const test = latestResult(profile);
+  const levels = parseLevels(summary.levels) ?? (test ? fromTest(test) : undefined);
+  const ear: Cefr = levels?.listening ?? settings.level;
   const candidates = pickClips(index, ear, summary.heardClips ?? [], undefined, undefined, summary.badClips ?? []);
   // The built-in demo lessons are fixed: no need to ask for today's news.
   const news =
@@ -186,7 +190,7 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   const due = real && !checkpoint ? dueRepairs(parseRepairs(summary.repairs), day) : [];
   const rewritten = due.filter((r) => r.step > 0);
   const reuse = reuseWords(cards, day);
-  const context = buildLessonContext(settings, summary, latestResult(profile)?.skills, offered, news, {
+  const context = buildLessonContext(settings, summary, levels, offered, news, {
     reuseWords: reuse,
     skills: book.lines,
     ...(rewritten.length > 0 ? { repairs: rewritten.map(repairBrief) } : {}),
@@ -247,7 +251,9 @@ export async function gradeOpenAnswer(
 ): Promise<Evaluation> {
   const settings = await deps.repo.loadSettings();
   const provider = deps.provider(settings);
-  const input = buildGradeInput(exercise, answer, lesson.level, provider.name === 'demo' ? [] : (await rules(settings)).lines);
+  // What the learner writes is judged at the level of their writing, which may differ from the lesson's.
+  const writing = provider.name === 'demo' ? undefined : parseLevels((await deps.repo.loadSummary()).levels)?.writing;
+  const input = buildGradeInput(exercise, answer, writing ?? lesson.level, provider.name === 'demo' ? [] : (await rules(settings)).lines);
   return generateValidated(() => provider.gradeAnswer(input), parseGrade);
 }
 
@@ -318,6 +324,24 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
     recap.weakPoints = broken.map((id) => skillLabel(book.list.find((s) => s.id === id)!, settings.appLang));
     delete recap.merges;
   }
+  // A checkpoint ends on the tutor's verdict on the learner's levels. Without it the levels stay as they are.
+  let assessment: Assessment | undefined;
+  if (completed.lesson.form === CHECKPOINT && book.list.length > 0) {
+    try {
+      const current = parseLevels(summary.levels);
+      const rows = skillRows(applyLesson(summary.skills ?? {}, completed, book.known), book.list, settings.appLang).met;
+      const test = latestResult(await deps.repo.loadProfile());
+      const asked = buildAssessmentInput(completed, settings.level, current, summary.assessments ?? [], await deps.repo.listLessons(), rows, memoryOf(summary), test);
+      assessment = await generateValidated(
+        () => deps.provider(settings).assessLevels(asked),
+        (raw) => parseAssessment(raw, completed.lesson.day, settings.level, current),
+      );
+      completed.assessment = assessment;
+      if (assessment.global !== settings.level) await deps.repo.saveSettings({ ...settings, level: assessment.global });
+    } catch {
+      // The tutor could not be reached: no verdict this time.
+    }
+  }
   // Read before this lesson is saved as completed, so today is not counted twice.
   const before = summary.streak ?? streakFromHistory(
     (await deps.repo.listLessons()).filter((l) => l.status === 'completed').map((l) => l.lesson.day),
@@ -327,7 +351,7 @@ export async function completeLesson(deps: Deps, record: LessonRecord): Promise<
   await deps.repo.saveSummary({
     ...updateSummary(summary, completed, recap),
     streak,
-    ...(completed.lesson.form === CHECKPOINT ? { checkpoints: [...parseCheckpoints(summary.checkpoints), checkpointResult(completed)].slice(-30) } : {}),
+    ...(assessment ? { levels: assessment.levels, assessments: [...(summary.assessments ?? []), assessment].slice(-12) } : {}),
     ...(book.list.length > 0 ? { skills: applyLesson(summary.skills ?? {}, completed, book.known), repairs: afterLesson(parseRepairs(summary.repairs), completed, dayKey(deps.now())) } : {}),
   });
   await deps.repo.saveLesson(completed);
