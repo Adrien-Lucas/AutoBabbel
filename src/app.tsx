@@ -162,6 +162,9 @@ export function App({ deps }: { deps: Deps }) {
     });
   }, [deps]);
 
+  /** The settings being saved, one change after the other, and how many changes were made on this screen. */
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const settingsEdits = useRef(0);
   const load = useCallback(async () => {
     const today = dayKey(deps.now());
     if (deps.onboarding && (await deps.repo.isNew())) {
@@ -169,6 +172,9 @@ export function App({ deps }: { deps: Deps }) {
       setWelcome(true);
     }
     // The settings say which languages are in use: they are read, and the app's texts fetched, before anything else.
+    // A change still being saved is waited for, so that what is read is never older than what the screen shows.
+    await saving.current;
+    const edits = settingsEdits.current;
     const s = await deps.repo.loadSettings();
     await loadTexts(s.appLang).catch(() => undefined);
     document.documentElement.lang = s.appLang;
@@ -192,7 +198,8 @@ export function App({ deps }: { deps: Deps }) {
     setProfile(prof);
     setTest(placement);
     setDay(today);
-    setSettings(s);
+    // A setting changed while this was reading is newer than what was read: it stays.
+    if (settingsEdits.current === edits) setSettings(s);
     setSummary(sum);
     setRecord(rec);
     setLessons(all);
@@ -443,12 +450,17 @@ export function App({ deps }: { deps: Deps }) {
     }
     // A new language for the app changes its texts, and may change the language learned: everything is read again.
     const reload = next.appLang !== settings.appLang;
-    void deps.repo.saveSettings(next).then(() => (reload ? load() : undefined));
+    settingsEdits.current++;
+    // Saved in the order they were made: a slider sends many changes in a row.
+    const saved = saving.current.then(() => deps.repo.saveSettings(next)).catch(() => undefined);
+    saving.current = saved;
+    void saved.then(() => (reload ? load() : undefined));
   };
   /** Opens the space of another language: its own lessons, level, words and streak. */
   const switchLearning = async (lang: Lang) => {
     setPicking(false);
     if (generating || lang === settings.learning) return;
+    await saving.current;
     await deps.repo.saveSettings({ ...settings, learning: lang });
     setError(undefined);
     setScreen({ name: 'home' });

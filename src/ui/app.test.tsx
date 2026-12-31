@@ -446,3 +446,40 @@ describe('several languages', () => {
     expect((await repo.overview()).map((o) => o.lang)).toEqual(['en', 'fr']);
   });
 });
+
+describe('a setting changed while the app reads its data again', () => {
+  it('is kept, on screen and on the device', async () => {
+    const { repo, clock } = setup();
+    await button('Générer la leçon');
+    await repo.saveSettings({ ...(await repo.loadSettings()), novelty: 8 });
+
+    // The app comes back to the front on a new day and reads everything again; the reading is slow.
+    let release = () => {};
+    const slow = new Promise<void>((resolve) => (release = resolve));
+    const listLessons = repo.listLessons.bind(repo);
+    vi.spyOn(repo, 'listLessons').mockImplementation(async () => {
+      await slow;
+      return listLessons();
+    });
+    clock.date = new Date(2026, 0, 6, 9);
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    // Meanwhile the learner moves the slider and switches the sounds off.
+    await click('Réglages');
+    const slider = await screen.findByRole('slider');
+    for (const value of ['7', '6']) fireEvent.input(slider, { target: { value } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Sons/ }));
+    await waitFor(async () => expect((await repo.loadSettings()).novelty).toBe(6));
+
+    release();
+    await waitFor(() => expect(vi.mocked(repo.listLessons).mock.results.length).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await click('Réglages');
+    expect(((await screen.findByRole('slider')) as HTMLInputElement).value).toBe('6');
+    expect((screen.getByRole('checkbox', { name: /Sons/ }) as HTMLInputElement).checked).toBe(false);
+    // The next change does not bring the old values back.
+    fireEvent.input(screen.getByRole('slider'), { target: { value: '5' } });
+    await waitFor(async () => expect(await repo.loadSettings()).toMatchObject({ novelty: 5, sound: false }));
+  });
+});
+
