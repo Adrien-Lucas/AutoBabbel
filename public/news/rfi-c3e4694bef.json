@@ -1,0 +1,540 @@
+{
+ "id": "rfi-c3e4694bef",
+ "summary": "France: les derniers vœux d'Emmanuel Macron / Cuba: un opposant libéré, mais la répression continue / Yémen: les Houthis resserrent l'étau autour de Taëz.... Le Journal en français facile du jeudi 31 décembre 2026, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 8.4,
+   "text": "Nous sommes le jeudi 31 décembre, vous écoutez bien RFI, il est 16h entre universel, 17h à Paris."
+  },
+  {
+   "start": 17.9,
+   "text": "Le journal en France est facile."
+  },
+  {
+   "start": 20.3,
+   "text": "Diane Berger"
+  },
+  {
+   "start": 22.1,
+   "text": "Une partie de la planète est déjà en 2027, en France, le changement d'année, c'est"
+  },
+  {
+   "start": 27.1,
+   "text": "dans quelques heures, avec avant quelques rituels, le champagne, les cotyons et les"
+  },
+  {
+   "start": 32.4,
+   "text": "vœux du président de la République, les derniers des manuels macrons avant son départ"
+  },
+  {
+   "start": 37.6,
+   "text": "de l'Elysée, mais le chef d'État n'a pas l'air de vouloir s'éloigner trop longtemps"
+  },
+  {
+   "start": 42.0,
+   "text": "du pouvoir. On va voir ça. Une figure de l'opposition cubaine libérée, mais la"
+  },
+  {
+   "start": 47.6,
+   "text": "répression continue sur l'île. 4 jours après les frappes américaines contre le port de"
+  },
+  {
+   "start": 53.0,
+   "text": "la Havane, une histoire vienne cubaine va nous décrire ce qu'elle a vu. Et puis"
+  },
+  {
+   "start": 58.7,
+   "text": "au Yémen, les outils se rapprochent de la ville de Taëz, une ville encore sous"
+  },
+  {
+   "start": 63.4,
+   "text": "le contrôle du gouvernement officiel, mais les habitants sur place sont encerclés et il manque"
+  },
+  {
+   "start": 69.3,
+   "text": "de tout."
+  },
+  {
+   "start": 70.3,
+   "text": "Le discours aura-t-il des airs d'adieu ? C'est une tradition en France, le 31 décembre,"
+  },
+  {
+   "start": 79.3,
+   "text": "le président de la République adresse à 20h ses vœux aux Français, ce seront les derniers"
+  },
+  {
+   "start": 85.3,
+   "text": "d'Emmanuel Macron, il va quitter l'Elysée au mois de mai après la prochaine élection"
+  },
+  {
+   "start": 89.7,
+   "text": "présidentielle, leur donc de faire le bilan pour le chef de l'État qui pourrait"
+  },
+  {
+   "start": 95.1,
+   "text": "Et bien, ne pas vouloir dire adieu, mais plutôt à bientôt Valérie Gasse."
+  },
+  {
+   "start": 99.2,
+   "text": "Au moment de partir de l'Elysée, la question d'y revenir est visiblement dans la tête"
+  },
+  {
+   "start": 103.5,
+   "text": "d'Emmanuel Macron qui laisse planer l'hypothèse d'un retour en 2032 que certains dans son"
+  },
+  {
+   "start": 108.5,
+   "text": "camp ont toujours vu comme une évidence."
+  },
+  {
+   "start": 110.3,
+   "text": "Je n'exclure rien, a-t-il répondu une fois récemment, il est trop tôt pour savoir"
+  },
+  {
+   "start": 114.7,
+   "text": "une autre fois."
+  },
+  {
+   "start": 115.7,
+   "text": "A seulement 49 ans, après 10 ans de pouvoir jupiterrien, comment tourner la page,"
+  },
+  {
+   "start": 120.5,
+   "text": "le moment est singulier et reconnait un proche."
+  },
+  {
+   "start": 122.8,
+   "text": "Fin 2021, avant d'être candidat à sa réélection, il avait dit aux Français « quel que soit"
+  },
+  {
+   "start": 127.8,
+   "text": "ma place, je continuerai à vous servir ». Ce soir, Emmanuel Macron donnera-t-il un"
+  },
+  {
+   "start": 132.4,
+   "text": "indice sur le rôle qu'il entend jouer après l'Elysée ? Dans son entourage, on laisse"
+  },
+  {
+   "start": 136.7,
+   "text": "planer le suspense sur ce point."
+  },
+  {
+   "start": 138.5,
+   "text": "L'avenir dont il parlera à Couchure, c'est celui du pays en évoquant les années"
+  },
+  {
+   "start": 142.4,
+   "text": "voire les décennies à venir, une focale longue qui lui permettra aussi de revenir"
+  },
+  {
+   "start": 147.4,
+   "text": "sur ce qu'il a fait depuis dix ans, son bilan objet de critique virulente."
+  },
+  {
+   "start": 151.5,
+   "text": "Sur la présidentielle qui risque de balayer son leg politique,"
+  },
+  {
+   "start": 155.3,
+   "text": "c'est en même temps devenu repoussoir."
+  },
+  {
+   "start": 157.6,
+   "text": "Emmanuel Macron devrait rester prudent, mais rappeler à ses potentiels successeurs"
+  },
+  {
+   "start": 161.8,
+   "text": "quelques boussoles existentiels selon lui, l'Ukraine, l'Europe."
+  },
+  {
+   "start": 166.1,
+   "text": "À l'heure du bilan, les voeux deviennent périlleux."
+  },
+  {
+   "start": 169.2,
+   "text": "Valéry Gass, chef du service politique de RFI. Valéry qui évoquait l'Ukraine,"
+  },
+  {
+   "start": 175.3,
+   "text": "le nouvel an, à qui avile sera normalement une nuit de répit, de repos,"
+  },
+  {
+   "start": 181.2,
+   "text": "Une trèvre de 48 heures est entrée en vigueur hier soir entre l'Ukraine et la Russie."
+  },
+  {
+   "start": 187.0,
+   "text": "Une pose à peu près respectée, mais pas parfaitement."
+  },
+  {
+   "start": 191.2,
+   "text": "Le maire de la ville ukrainienne de Kharkiv dénonce des frappes de drones russes aujourd'hui."
+  },
+  {
+   "start": 196.8,
+   "text": "Un enfant a été tué."
+  },
+  {
+   "start": 199.0,
+   "text": "De son côté, Moscou accuse les Ukrainiens de 420 violations de la trèvre."
+  },
+  {
+   "start": 206.1,
+   "text": "Un opposant cubain libéré, Manuel Cuesta, il avait été arrêté lundi"
+  },
+  {
+   "start": 211.2,
+   "text": "Quelques heures après ces frappes américaines contre le port de la Havane dans la nuit de dimanche à lundi,"
+  },
+  {
+   "start": 218.0,
+   "text": "depuis cet attaque, les autorités cubaines sont sur le qui-vive. Elles sont nerveuses."
+  },
+  {
+   "start": 223.4,
+   "text": "Alina Lopez-Hernandez est historienne cubaine, installée à Matanzas, une grande ville industrielle à une centaine de kilomètres de la capitale."
+  },
+  {
+   "start": 232.0,
+   "text": "Elle nous raconte la situation."
+  },
+  {
+   "start": 234.2,
+   "text": "C'est ce qui se passe généralement à chaque fois que les tensions entre les gouvernements"
+  },
+  {
+   "start": 242.9,
+   "text": "cubains et américains s'intensifient, la répression s'accentue."
+  },
+  {
+   "start": 246.5,
+   "text": "Je sais que plusieurs personnes ont été arrêtées, le 28 décembre, le jour des frappes américaines,"
+  },
+  {
+   "start": 252.3,
+   "text": "des policiers se trouvaient aux abords de chez moi."
+  },
+  {
+   "start": 254.4,
+   "text": "Et depuis ce moment-là, il y a quelque chose de très singulier."
+  },
+  {
+   "start": 257.8,
+   "text": "On voit des policiers équipés d'armes longues, de fusils dans les rues et sur"
+  },
+  {
+   "start": 261.6,
+   "text": "les avenues et non pas à l'intérieur d'une caserne. C'est quelque chose d'inhabituel à Cuba."
+  },
+  {
+   "start": 266.6,
+   "text": "Normalement, les policiers portent leur arme de service, c'est-à-dire un pistolet. C'est une menace évidente."
+  },
+  {
+   "start": 272.6,
+   "text": "Il ne s'agit pas d'une menace liée à une intervention d'un pays étranger,"
+  },
+  {
+   "start": 276.6,
+   "text": "mais d'une menace qui pèse sur les citoyens de votre propre pays."
+  },
+  {
+   "start": 280.6,
+   "text": "l'intervention d'un pays étrangère sans une aménage à la ciudadanie de l'Opais."
+  },
+  {
+   "start": 285.7,
+   "text": "Alina Lopez Hernandez, historienne cubaine, elle répondait à Ubaldo Bravo de la rédaction"
+  },
+  {
+   "start": 291.6,
+   "text": "en langue espagnole de RFI. On reste dans la mer des Caraïbes avec l'envoi de plus"
+  },
+  {
+   "start": 296.9,
+   "text": "de 300 militaires ivoiriens en Haïti. Ils sont arrivés tout à l'heure pour renforcer"
+  },
+  {
+   "start": 303.2,
+   "text": "la force de répression des gangs des Nations Unies."
+  },
+  {
+   "start": 306.7,
+   "text": "Vous écoutez toujours RFI, il est maintenant 16h05 en temps universel, 19h05 à Sana'a,"
+  },
+  {
+   "start": 316.2,
+   "text": "au Yémen."
+  },
+  {
+   "start": 317.2,
+   "text": "Les combats continuent entre les forces gouvernementales soutenues par l'Arabie Saoudite et en"
+  },
+  {
+   "start": 323.2,
+   "text": "face, les outils, alliés de l'Iran, au cœur du conflit ces dernières semaines, la"
+  },
+  {
+   "start": 328.6,
+   "text": "ville de Taëz."
+  },
+  {
+   "start": 330.1,
+   "text": "Elle est sous le contrôle des forces loyales au gouvernement, mais elle est encirclée"
+  },
+  {
+   "start": 334.8,
+   "text": "par le mouvement rebelle, Gillem Deltay, le groupe se resserre en plus de plus en plus son netto"
+  },
+  {
+   "start": 340.5,
+   "text": "sur la ville, c'est-à-dire qu'il augmente la pression."
+  },
+  {
+   "start": 343.0,
+   "text": "Depuis le mois d'octobre, les Houthis se rapprochent petit à petit de Taïs."
+  },
+  {
+   "start": 347.2,
+   "text": "Ils ont d'abord coupé la seule route qui est reliée la ville à Adaine et aux zones"
+  },
+  {
+   "start": 350.4,
+   "text": "encore contrôlées par le gouvernement, puis ils ont avancé jusqu'à prendre la"
+  },
+  {
+   "start": 354.0,
+   "text": "semaine dernière le Mont-à-la-Rousse, le plus haut sommet sur Plombant-la-Ville,"
+  },
+  {
+   "start": 358.4,
+   "text": "leur offrant un avantage stratégique."
+  },
+  {
+   "start": 360.3,
+   "text": "Désormais, le groupe rebelle est au Porte Ouest et est de l'agglomération."
+  },
+  {
+   "start": 364.8,
+   "text": "Cette semaine, les Houssi ont revendiqué un autre fait de guerre notable, la mort dans"
+  },
+  {
+   "start": 368.9,
+   "text": "une frappe de Hamdichoukri."
+  },
+  {
+   "start": 370.5,
+   "text": "Elle a été confirmée par le gouvernement."
+  },
+  {
+   "start": 372.8,
+   "text": "Hamdichoukri était un général de division commandant les opérations à Taïs, mais"
+  },
+  {
+   "start": 377.5,
+   "text": "aussi dans les gouverneurs à voisins et jusqu'à la stratégique région du détroit"
+  },
+  {
+   "start": 381.6,
+   "text": "de Babel-Mandeb."
+  },
+  {
+   "start": 382.6,
+   "text": "Taïs compte aujourd'hui une population estimée à un million d'habitants qui"
+  },
+  {
+   "start": 386.2,
+   "text": "qui font face à une pénurie d'eau, de nourriture, d'essence et de médicaments."
+  },
+  {
+   "start": 390.1,
+   "text": "Ce mardi, la Croix-Rouge a pu faire entrer des fournitures médicales dans la Ville-à-Siégé."
+  },
+  {
+   "start": 394.7,
+   "text": "Il n'arrive qu'un convoi par mois et selon un responsable du Gouverneurat, ces fournitures"
+  },
+  {
+   "start": 399.2,
+   "text": "livrées ne correspondent qu'à 10% des besoins des structures sanitaires."
+  },
+  {
+   "start": 403.3,
+   "text": "L'autre conflit majeur de la région, c'était évidemment celui entre l'Iran et les"
+  },
+  {
+   "start": 408.4,
+   "text": "États-Unis."
+  },
+  {
+   "start": 409.4,
+   "text": "D'après plusieurs médias américains, Donald Trump envisage une nouvelle série de frappes"
+  },
+  {
+   "start": 414.6,
+   "text": "contre l'Iran, Téhéran de son côté se dit prêt à réagir en cas de reprise des bombardements."
+  },
+  {
+   "start": 420.5,
+   "text": "Il est maintenant plus de minuit à Pékin, une partie du globe est déjà en 2027, et"
+  },
+  {
+   "start": 426.9,
+   "text": "vous êtes vous-même peut-être en ce moment en train de préparer votre table du nouvel"
+  },
+  {
+   "start": 431.6,
+   "text": "an. Alors chacun ses traditions culinaires. Au Portugal, la star des menus d'habitude,"
+  },
+  {
+   "start": 437.6,
+   "text": "c'est la morue, un poisson bon marché, pas cher, que les portugais aux revenus"
+  },
+  {
+   "start": 442.2,
+   "text": "modestes font simplement bouillir avec du chou et des pommes de terre."
+  },
+  {
+   "start": 446.1,
+   "text": "Sauf qu'aujourd'hui, c'est devenu un luxe."
+  },
+  {
+   "start": 448.8,
+   "text": "La morue est 30% plus chère que l'an dernier."
+  },
+  {
+   "start": 451.8,
+   "text": "Un coup dur à quelques heures du réveillon, c'est un reportage de Maréline Darcy."
+  },
+  {
+   "start": 456.6,
+   "text": "La découpe du poisson va bon train dans le supermarché de Grassa."
+  },
+  {
+   "start": 462.2,
+   "text": "Mais pas de morue pour Carlos."
+  },
+  {
+   "start": 464.2,
+   "text": "Elle est trop chère."
+  },
+  {
+   "start": 466.2,
+   "text": "26, presque 27 euros le kilo."
+  },
+  {
+   "start": 469.2,
+   "text": "C'était moitié moins l'an dernier."
+  },
+  {
+   "start": 471.0,
+   "text": "J'en ai mangé à Noël, car j'en avais trouvé en promotion début décembre, à 16€ le kilo, c'est une somme."
+  },
+  {
+   "start": 480.0,
+   "text": "Alvaro et Olga, qui sortent d'une boutique spécialisée du centre de Lisbonne, n'ont finalement pas acheté de morue."
+  },
+  {
+   "start": 486.0,
+   "text": "Et 30% de plus que l'an dernier au kilo laisse Alvaro perplexe."
+  },
+  {
+   "start": 493.0,
+   "text": "Il n'y a pas une seule famille qui peut se passer de la morue ici."
+  },
+  {
+   "start": 496.0,
+   "text": "Tout le monde en mange, c'est à la mode."
+  },
+  {
+   "start": 498.0,
+   "text": "Ils savent très bien qu'on va en acheter malgré l'augmentation de 30%, car c'est la tradition."
+  },
+  {
+   "start": 506.0,
+   "text": "Pour Olga, la cherté du poisson est choquante."
+  },
+  {
+   "start": 510.0,
+   "text": "C'est devenu un produit de luxe, il faut faire des économies pour pouvoir avoir des fêtes normales"
+  },
+  {
+   "start": 515.0,
+   "text": "dans la tradition d'une vie entière pour mettre de la morue sur la table, incompréhensible."
+  },
+  {
+   "start": 522.0,
+   "text": "La morue qui vient du nord de l'Europe est soumise à des quotas de pêche."
+  },
+  {
+   "start": 525.0,
+   "text": "s'ajoutent les restrictions douanières à la Russie et le prix des combustibles pour les"
+  },
+  {
+   "start": 529.8,
+   "text": "morultiers."
+  },
+  {
+   "start": 530.8,
+   "text": "Réline Darcy Lisbonne, RFI."
+  },
+  {
+   "start": 532.9,
+   "text": "Enfin, ce sera peut-être l'une des grandes menaces de 2027."
+  },
+  {
+   "start": 537.6,
+   "text": "Les cyberattacks continuent de se multiplier en Europe, on l'a pris il y a quelques minutes"
+  },
+  {
+   "start": 543.8,
+   "text": "en France."
+  },
+  {
+   "start": 544.8,
+   "text": "Le site qui gère les papiers d'identité a dû être suspendu, mis en pause après"
+  },
+  {
+   "start": 550.5,
+   "text": "un vol de données. Un peu plus tôt, c'est celui de Parcoursup, la plateforme d'accès"
+  },
+  {
+   "start": 556.0,
+   "text": "à l'enseignement supérieur qui a été piratée. D'après le ministère de l'Enseignement"
+  },
+  {
+   "start": 560.8,
+   "text": "supérieur, les données des candidats et du personnel ne sont pas concernées, elles"
+  },
+  {
+   "start": 564.5,
+   "text": "n'ont pas fuité. Par sécurité, le gouvernement a aussi mis en pause le site des impôts"
+  },
+  {
+   "start": 570.1,
+   "text": "et celui qui gère les permis de conduire. C'est la fin de ce journal en français"
+  },
+  {
+   "start": 574.4,
+   "text": "facile. Si vous voulez continuer à travailler votre français, je vous invite à vous"
+  },
+  {
+   "start": 578.6,
+   "text": "Pour rendre sur notre site dédiéfrançaisfacile.rfi.fr, vous allez y retrouver toute une série"
+  },
+  {
+   "start": 583.9,
+   "text": "d'exercices le tour du monde de l'actualité pour tous les niveaux de quoi réviser à"
+  },
+  {
+   "start": 588.9,
+   "text": "partir des grands moments de l'année 2027 et moi il me reste juste le temps de vous"
+  },
+  {
+   "start": 593.2,
+   "text": "souhaiter une très très belle année 2027."
+  }
+ ]
+}
