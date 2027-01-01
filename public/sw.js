@@ -180,7 +180,7 @@ self.addEventListener('push', (event) => {
         await self.registration.showNotification('C’est l’heure du suédois !', {
           body,
           icon: './icon-192.png',
-          badge: './icon-192.png',
+          badge: './badge-96.png',
           tag: 'lesson-reminder',
           lang: 'fr',
         });

@@ -114,6 +114,7 @@ export async function testNotification(): Promise<void> {
   await reg.showNotification(reminderTitle(), {
     body: t('Voici à quoi ressemblera ton rappel.'),
     icon: './icon-192.png',
+    badge: './badge-96.png',
     tag: 'lesson-reminder',
     lang: langs().native,
   });
