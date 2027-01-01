@@ -1,0 +1,552 @@
+{
+ "id": "rfi-06d9f42dec",
+ "summary": "Frappes américaines à Cuba: l'inquiétude des habitants / La Lituanie prend la tête du Conseil de l'Union européenne / Belgique: Bruxelles bannit les trottinettes en libre-service.... Le Journal en français facile du vendredi 1ᵉʳ janvier 2027, 17 h 00 à Paris.",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 600,
+ "segments": [
+  {
+   "start": 8.2,
+   "text": "Nous sommes le vendredi 1er janvier 2027, vous êtes sur Réfi, il est 17h à Paris, midi pile à la Havane."
+  },
+  {
+   "start": 17.2,
+   "text": "Le journal en français facile, Diane Berger."
+  },
+  {
+   "start": 25.8,
+   "text": "L'année 2027 commence sous le signe de l'inquiétude à Cuba,"
+  },
+  {
+   "start": 30.8,
+   "text": "cinq jours après les frappes américaines contre le port de la Havane."
+  },
+  {
+   "start": 34.8,
+   "text": "Une partie des habitants veut du changement sur l'île,"
+  },
+  {
+   "start": 38.8,
+   "text": "pas d'une nouvelle attaque témoignage dès le début de ce journal."
+  },
+  {
+   "start": 42.9,
+   "text": "La Lituanie prend la présidence du Conseil de l'Union européenne pour les six mois"
+  },
+  {
+   "start": 48.5,
+   "text": "qui viennent."
+  },
+  {
+   "start": 49.5,
+   "text": "Le Pays-Balt compte bien d'insister sur le soutien à l'Ukraine après quasiment"
+  },
+  {
+   "start": 55.1,
+   "text": "déjà cinq ans de guerre contre la Russie."
+  },
+  {
+   "start": 57.9,
+   "text": "Et puis les trottoirs de Bruxelles vont être moins encombrés, moins chargés."
+  },
+  {
+   "start": 63.1,
+   "text": "La capitale belge vient en effet d'interdire les trottinettes en libre-service car"
+  },
+  {
+   "start": 68.8,
+   "text": "elles ont causé trop d'accidents ces huit dernières années."
+  },
+  {
+   "start": 71.5,
+   "text": "À Cuba, les vœux du nouvel an ont un ton bien particulier cette année."
+  },
+  {
+   "start": 79.1,
+   "text": "La patrie ou la mort écrit par exemple le président du pays, Miguel Díaz Cannell."
+  },
+  {
+   "start": 84.8,
+   "text": "Son prédécesseur, c'est-à-dire celui qui occupait le poste avant lui, Raúl Castro,"
+  },
+  {
+   "start": 90.0,
+   "text": "appelle lui les Cubains à l'unité, face aux États-Unis, quatre jours, donc après"
+  },
+  {
+   "start": 95.8,
+   "text": "ses frappes américaines contre le port de la Havane. Dans les rues de la capitale, la"
+  },
+  {
+   "start": 101.4,
+   "text": "vie quotidienne semble rester la même, mais beaucoup d'habitants sont inquiets. La répression"
+  },
+  {
+   "start": 107.4,
+   "text": "monte contre ceux qui sont contre le régime castrist et la crainte d'une seconde attaque"
+  },
+  {
+   "start": 113.0,
+   "text": "est sur toutes les lèvres. C'est un reportage de Margaret Vio."
+  },
+  {
+   "start": 116.7,
+   "text": "Depuis sa maison où trône quelques décorations de Noël, Lucretia Hernandez passe un réveillon"
+  },
+  {
+   "start": 122.0,
+   "text": "En général, tous les Cubains le célèbrent ensemble."
+  },
+  {
+   "start": 127.0,
+   "text": "Nous mettons de la musique, nous sommes joyeux et heureux."
+  },
+  {
+   "start": 129.8,
+   "text": "Cette année, c'est différent."
+  },
+  {
+   "start": 131.4,
+   "text": "Cette année, nous sommes menacés, nous avons peur."
+  },
+  {
+   "start": 134.0,
+   "text": "Nous allons manger en famille, car c'est la tradition."
+  },
+  {
+   "start": 136.3,
+   "text": "Mais nous n'avons pas envie de mettre de la musique ni de faire la fête,"
+  },
+  {
+   "start": 139.7,
+   "text": "car nous avons vraiment très peur."
+  },
+  {
+   "start": 141.6,
+   "text": "Nous attendons désormais une deuxième attaque."
+  },
+  {
+   "start": 143.5,
+   "text": "Notre pays est menacé et nous sommes dans la même situation."
+  },
+  {
+   "start": 146.5,
+   "text": "Nous avons peur, nous ne dormons pas."
+  },
+  {
+   "start": 148.6,
+   "text": "L'incertitude est très grande."
+  },
+  {
+   "start": 151.6,
+   "text": "Si la situation parait normale, il règne une certaine forme de fébrilyté,"
+  },
+  {
+   "start": 155.9,
+   "text": "l'anxiété de l'eau créciale qui l'empêche de dormir depuis plusieurs jours est largement partagée."
+  },
+  {
+   "start": 161.1,
+   "text": "Oui, en apparence tout va bien, tout est ouvert."
+  },
+  {
+   "start": 164.3,
+   "text": "Les gens sont dans la rue, mais nous avons peur, nous avons peur de tout ce qui pourrait arriver."
+  },
+  {
+   "start": 172.5,
+   "text": "Nous voulons la paix avant tout, qu'il n'y ait pas de mort, qu'il y ait la paix."
+  },
+  {
+   "start": 176.9,
+   "text": "Mais il faut qu'il y ait un changement, un changement dans mon pays,"
+  },
+  {
+   "start": 179.9,
+   "text": "car nous allons mal, nous allons vraiment mal."
+  },
+  {
+   "start": 182.4,
+   "text": "Cuba est devenu une prison."
+  },
+  {
+   "start": 184.1,
+   "text": "Mais Lucretia doute qu'une intervention américaine provoque ce changement tant les plans de"
+  },
+  {
+   "start": 190.3,
+   "text": "Donald Trump demeure flou, Marc-Haret de Vio, la Havane RFI."
+  },
+  {
+   "start": 194.5,
+   "text": "Toujours concernant la situation à Cuba, un responsable militaire l'a reconnu il"
+  },
+  {
+   "start": 199.7,
+   "text": "y a quelques minutes, des drones étaient bien fabriqués sur le site bombardé par les"
+  },
+  {
+   "start": 203.9,
+   "text": "États-Unis, des drones à usage défensif, dit cette même source."
+  },
+  {
+   "start": 208.9,
+   "text": "De son côté, l'Iran dit n'avoir fourni aucune aide militaire à Cuba, c'est pourtant"
+  },
+  {
+   "start": 215.0,
+   "text": "ce qu'avancait les États-Unis cette semaine pour justifier l'attaque."
+  },
+  {
+   "start": 219.0,
+   "text": "Nouvelle an triste en Ukraine, la trêve de 48 heures se termine ce soir et elle a été"
+  },
+  {
+   "start": 226.1,
+   "text": "plus que fragile, même s'il n'y a pas eu de bombardement massif, Kiev et Moscou"
+  },
+  {
+   "start": 231.2,
+   "text": "ont chacun accusé l'autre d'avoir violé à des milliers de reprises se cesser le"
+  },
+  {
+   "start": 236.3,
+   "text": "feu, les attaques russes ont tué au moins 6 personnes côté ukrainien, selon Kiev."
+  },
+  {
+   "start": 242.2,
+   "text": "L'Ukraine au cœur des préoccupations de la Lituanie, le petit pays balte, prend pour"
+  },
+  {
+   "start": 248.4,
+   "text": "6 mois la présidence du Conseil de l'Union Européenne, l'institution qui représente"
+  },
+  {
+   "start": 253.4,
+   "text": "les gouvernements des 27 États membres, avec un focus particulier sur les questions de"
+  },
+  {
+   "start": 259.6,
+   "text": "sécurité. Alors des élections majeures sont prévues en Europe en 2027, des élections"
+  },
+  {
+   "start": 265.3,
+   "text": "qui pourrait faire venir au pouvoir dans certains pays des dirigeants opposés aux soutiens européens à Kiev."
+  },
+  {
+   "start": 272.1,
+   "text": "Les Lituaniens vont donc avoir un rôle majeur à jouer, explique Céline Bayou,"
+  },
+  {
+   "start": 276.8,
+   "text": "spécialiste de la région Baltique et chercheuse associée au Centre de Recherche Europe, Eurasie, de Linalco."
+  },
+  {
+   "start": 283.4,
+   "text": "Ils vont faire entendre leur voix, en fait, et leurs arguments de la façon la plus rationnelle et dépassionnée possible,"
+  },
+  {
+   "start": 290.9,
+   "text": "parce que vous avez une responsabilité politique aussi en tant qu'assurant la présidence du Conseil de Lueux"
+  },
+  {
+   "start": 298.2,
+   "text": "et avec un aspect très factuel."
+  },
+  {
+   "start": 300.4,
+   "text": "Et donc je pense qu'ils sont particulièrement bien placés en fait"
+  },
+  {
+   "start": 303.9,
+   "text": "pour avancer tous ces arguments et essayer de convaincre ceux qui le seraient moins"
+  },
+  {
+   "start": 308.1,
+   "text": "ou en tout cas mettre ce débat à l'ordre du jour."
+  },
+  {
+   "start": 310.6,
+   "text": "Et le fait qu'ils aient mis vraiment dans la priorité cette histoire d'une Europe sure et résiliente"
+  },
+  {
+   "start": 314.9,
+   "text": "avec toute cette question de sécurité, défense et en effet protection des infrastructures"
+  },
+  {
+   "start": 319.9,
+   "text": "en particulier énergétique mais aussi de transport parce qu'ils sont particulièrement concernés"
+  },
+  {
+   "start": 324.0,
+   "text": "par toutes ces actions hybrides de la Russie."
+  },
+  {
+   "start": 326.1,
+   "text": "Ça va permettre de mettre ces sujets à l'agenda et surtout pas les ignorer en fait."
+  },
+  {
+   "start": 330.8,
+   "text": "Et c'est pour ça que cette présidence est importante, je pense, dans les choses qui"
+  },
+  {
+   "start": 335.4,
+   "text": "vont être discutées et qui vont être… on ne pourra pas les mettre sous le tapis."
+  },
+  {
+   "start": 339.2,
+   "text": "Le rôle de la Lituanie dans les 6 mois qui viennent expliqué par la chercheuse"
+  },
+  {
+   "start": 344.2,
+   "text": "Céline Bayou, elle répondait aux questions d'Alice Froussard."
+  },
+  {
+   "start": 347.8,
+   "text": "C'est l'un des grands changements de ce 1er janvier, la finule, la force intérimère"
+  },
+  {
+   "start": 352.9,
+   "text": "des Nations Unies au Liban, commence son retrait du sud du pays, les casques bleus"
+  },
+  {
+   "start": 358.3,
+   "text": "s'en vont de manière progressive, le processus doit s'arrêter à la fin de l'année 2027."
+  },
+  {
+   "start": 364.1,
+   "text": "Plus au sud dans la région, les tirs et les bombardements d'Israéliens continuent"
+  },
+  {
+   "start": 369.4,
+   "text": "à Gaza malgré le cesser le feu et malgré le changement récent de gouvernement en"
+  },
+  {
+   "start": 374.8,
+   "text": "en Israël. 15 habitants de l'enclaves palestiniennes ont été tués ce vendredi parmi eux deux"
+  },
+  {
+   "start": 380.9,
+   "text": "enfants. L'armée israélienne dit avoir visé des terroristes sans donner plus de précision."
+  },
+  {
+   "start": 387.2,
+   "text": "Jour de recueillement à Cremmontana, cette station de ski suisse où un incendie avait"
+  },
+  {
+   "start": 392.7,
+   "text": "fait 41 morts l'an dernier dans un bar lors du nouvel an, une cérémonie a en effet"
+  },
+  {
+   "start": 398.2,
+   "text": "eu lieu ce matin avec notamment le président suisse. Il s'est adressé aux proches"
+  },
+  {
+   "start": 403.0,
+   "text": "des victimes, je le cite, « Vous avez droit à la vérité et à la justice ». L'enquête"
+  },
+  {
+   "start": 409.1,
+   "text": "est toujours en cours et d'après les premiers éléments déjà connus, le feu a été déclenché"
+  },
+  {
+   "start": 414.2,
+   "text": "par les éteins celles de Grande-Bougie qui ont enflammé la mousse qui étaient accrochées"
+  },
+  {
+   "start": 419.6,
+   "text": "au plafond du sous-sol de ce bar."
+  },
+  {
+   "start": 421.9,
+   "text": "Qui dit bonne année dit « bonne résolution ». À Bruxelles, c'est celle de la ville,"
+  },
+  {
+   "start": 427.6,
+   "text": "d'enlever des rues, les trottinettes en libre-service comme Paris, Madrid ou Prague, la capitale"
+  },
+  {
+   "start": 434.1,
+   "text": "belge a en effet décidé de bannir, de chasser ces engins électriques qu'on pouvait louer"
+  },
+  {
+   "start": 440.2,
+   "text": "pour des trajets courts."
+  },
+  {
+   "start": 442.0,
+   "text": "Question de sécurité, c'est un reportage de Jean-Jacques Héry."
+  },
+  {
+   "start": 445.8,
+   "text": "Ça dépend vraiment bien quoi."
+  },
+  {
+   "start": 449.1,
+   "text": "J'étais un jour à Bruxelles, il y avait grève de bus et ça m'a été bien utile"
+  },
+  {
+   "start": 453.0,
+   "text": "à ce moment là."
+  },
+  {
+   "start": 454.0,
+   "text": "la trottinette avait su trouver ses utilisateurs et si Mathieu regrette leur disparition,"
+  },
+  {
+   "start": 458.9,
+   "text": "il reconnaît aussi que c'était un peu le far-west."
+  },
+  {
+   "start": 461.5,
+   "text": "Il y a beaucoup aussi de personnes qui ne font pas attention aux côtes de la route."
+  },
+  {
+   "start": 464.4,
+   "text": "Vous verrez gaffe avec ce genre d'engin."
+  },
+  {
+   "start": 466.0,
+   "text": "C'est essentiellement pour des raisons de sécurité que les licences des opérateurs"
+  },
+  {
+   "start": 469.5,
+   "text": "n'ont pas été renouvelées en 8 ans des milliers d'accidents et une dizaine de"
+  },
+  {
+   "start": 474.1,
+   "text": "morts au moins."
+  },
+  {
+   "start": 475.1,
+   "text": "A l'heure aux urgences de l'hôpital Saint-Pierre, personne ne pleurera la"
+  },
+  {
+   "start": 478.3,
+   "text": "disparition des trottinettes partagées."
+  },
+  {
+   "start": 480.2,
+   "text": "ça nous fera un peu de travail en moins."
+  },
+  {
+   "start": 481.6,
+   "text": "Marie-Estritte de Vilphagne est médecin urgentiste."
+  },
+  {
+   "start": 484.0,
+   "text": "Elle ne compte plus les traumatisés graves victimes d'accidents,"
+  },
+  {
+   "start": 487.4,
+   "text": "le plus souvent sans casque sur les trottinettes partagées."
+  },
+  {
+   "start": 490.2,
+   "text": "Je pense à une personne qui tombe toute seule à vivre à l'ure,"
+  },
+  {
+   "start": 493.8,
+   "text": "et on a l'impression physiquement qu'il n'a aucun os cassé,"
+  },
+  {
+   "start": 497.0,
+   "text": "mais il répète tout le temps la même chose."
+  },
+  {
+   "start": 498.8,
+   "text": "Et il a une hémorragie cérébrelle."
+  },
+  {
+   "start": 500.4,
+   "text": "Du côté des opérateurs, on estime avoir fait des efforts pour la sécurité."
+  },
+  {
+   "start": 504.2,
+   "text": "Guillaume Bureland est le porte-parole de Bolte Belgique."
+  },
+  {
+   "start": 507.2,
+   "text": "La société vient de retirer ces 4000 engins de la région brusseloise."
+  },
+  {
+   "start": 510.8,
+   "text": "– Notamment un test pour prévenir la conduite sous effet de l'alcool,"
+  },
+  {
+   "start": 515.2,
+   "text": "une détection de la conduite à 2."
+  },
+  {
+   "start": 517.4,
+   "text": "On regrette un peu cette décision,"
+  },
+  {
+   "start": 519.9,
+   "text": "mais on continuera à proposer le meilleur service qui soit avec nos vélos."
+  },
+  {
+   "start": 524.4,
+   "text": "– Car à Paris et à Prague, après l'interdiction des trottinettes en libre-service,"
+  },
+  {
+   "start": 528.4,
+   "text": "c'est bien vers les vélos électriques partagés que les éligés se sont tournés."
+  },
+  {
+   "start": 532.2,
+   "text": "Jean-Jacques Éry, Bruxelles, RFI."
+  },
+  {
+   "start": 535.0,
+   "text": "Enfin, ce début de l'année est perturbé par la tempête érique en France et en Angleterre."
+  },
+  {
+   "start": 541.2,
+   "text": "Elle provoque des vents violents et des pluies intenses."
+  },
+  {
+   "start": 545.6,
+   "text": "En France, 400 000 foyers sont privés d'électricité à cause de cette tempête,"
+  },
+  {
+   "start": 550.8,
+   "text": "en particulier dans le nord du pays."
+  },
+  {
+   "start": 553.3,
+   "text": "Le trafic ferroviaire, la circulation des trains, est également très perturbée."
+  },
+  {
+   "start": 558.4,
+   "text": "Et deux départements du Sud-Ouest, la Géronde et l'Élande,"
+  },
+  {
+   "start": 562.2,
+   "text": "sont placés en vigilance rouge pour des risques d'inondation provoqués par les pluies très"
+  },
+  {
+   "start": 568.6,
+   "text": "importantes qui ont lieu avec cette tempête."
+  },
+  {
+   "start": 571.2,
+   "text": "C'est la fin de ce journal en français facile, le premier de l'année 2027."
+  },
+  {
+   "start": 576.8,
+   "text": "Encore une fois, bonne année, j'espère qu'elle sera belle."
+  },
+  {
+   "start": 580.3,
+   "text": "Si vous voulez continuer à travailler votre français rendez-vous sur notre site dédié"
+  },
+  {
+   "start": 584.8,
+   "text": "françaisfacile.rfi.fr et puis lundi prochain à 7h6, vous retrouverez derrière le"
+  },
+  {
+   "start": 590.7,
+   "text": "le micro, Adrienne Delgrange, de retour pour vous informer."
+  }
+ ]
+}
