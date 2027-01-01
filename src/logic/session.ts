@@ -54,6 +54,11 @@ function lazy(name: AiProvider['name'], load: () => Promise<AiProvider>): AiProv
     generateReward: async (input) => (await real()).generateReward(input),
     assessLevels: async (input) => (await real()).assessLevels(input),
     explainWord: async (input) => (await real()).explainWord(input),
+    pictureWords: async (words) => {
+      const ask = (await real()).pictureWords;
+      if (!ask) throw new AiError('no pictures');
+      return ask.call(await real(), words);
+    },
     converse: async (input) => (await real()).converse(input),
   };
 }

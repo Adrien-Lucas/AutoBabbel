@@ -15,7 +15,7 @@ import { AiError, logAiError, type AiProvider, type WriterPlan } from './provide
 import { rewardPrompt } from './reward-prompt';
 import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
 import { ASSESSMENT_SCHEMA, EVALUATION_SCHEMA, GRADE_SCHEMA, LESSON_SCHEMA, PLAN_SCHEMA, RECAP_SCHEMA, TEST_STAGE_SCHEMA } from './schemas';
-import { WORD_SCHEMA, wordPrompt } from './word-prompt';
+import { PICTURES_SCHEMA, picturesPrompt, WORD_SCHEMA, wordPrompt } from './word-prompt';
 
 /** A service that speaks the « chat completions » protocol: OpenAI and DeepSeek. */
 export interface CompatService {
@@ -101,6 +101,9 @@ export class CompatProvider implements AiProvider {
 
   explainWord(input: WordInput): Promise<unknown> {
     return this.ask(wordPrompt(input), WORD_SCHEMA, true);
+  }
+  pictureWords(words: { target: string; native: string }[]): Promise<unknown> {
+    return this.ask(picturesPrompt(words), PICTURES_SCHEMA, true);
   }
   converse(input: ConverseInput): Promise<unknown> {
     return this.ask(conversePrompt(input), REPLY_SCHEMA, true);

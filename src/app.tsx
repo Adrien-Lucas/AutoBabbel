@@ -360,6 +360,16 @@ export function App({ deps }: { deps: Deps }) {
     });
   };
 
+  // Words learned before pictures existed: the AI is asked, once and quietly, what theirs can be found with.
+  const deck = useRef(cards);
+  deck.current = cards;
+  const unpictured = cards.some((c) => c.image === undefined);
+  useEffect(() => {
+    if (!ready || !unpictured || !settings.apiKey.trim() || settings.images === false) return;
+    const timer = setTimeout(() => void import('./logic/illustrate').then((m) => m.illustrateDeck(deps, () => deck.current, changeCards)).catch(() => undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [ready, unpictured, settings.apiKey, settings.images, settings.learning]);
+
   const claim = (current: number) => {
     void import('./ui/Celebrate').then((m) => setCelebrate(m));
     setScreen({ name: 'unbox', streak: current });

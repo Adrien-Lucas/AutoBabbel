@@ -28,3 +28,31 @@ Réponds avec :
 - note : une précision brève en ${N()} quand la forme rencontrée diffère de la forme de dictionnaire (un temps, un pluriel, une forme fléchie), qu'un piège mérite d'être signalé ou, pour un mot touché en ${N()}, qu'un autre mot ${T()} conviendrait dans un autre sens ; sinon une chaîne vide.
 - wiki et picto : de quoi trouver une image du mot, seulement s'il désigne quelque chose qui se montre (objet, lieu, animal, aliment, partie du corps, action concrète). wiki : le titre exact de l'article de Wikipédia en anglais sur cette chose, dans ce sens précis (« Railway track », « Medical prescription », « Dog walking »). picto : un ou deux mots anglais simples pour chercher un pictogramme (« cough », « walk the dog »). Pour un mot abstrait ou grammatical, deux chaînes vides.`;
 }
+
+export const PICTURES_SCHEMA = {
+  type: 'object',
+  properties: {
+    words: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { target: { type: 'string' }, wiki: { type: 'string' }, picto: { type: 'string' } },
+        required: ['target', 'wiki', 'picto'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['words'],
+  additionalProperties: false,
+} as const;
+
+export function picturesPrompt(words: { target: string; native: string }[]): string {
+  return `L'application veut illustrer des mots ${T()} que l'élève a déjà appris, par une photo ou un pictogramme. Voici ces mots, chacun avec le sens dans lequel il l'a appris (JSON) :
+
+${JSON.stringify(words)}
+
+Réponds avec words : une entrée par mot, dans le même ordre, avec target recopié tel quel, et de quoi trouver son image :
+- wiki : le titre exact de l'article de Wikipédia en anglais sur la chose, dans ce sens précis (« Railway track », « Medical prescription », « Dog walking »).
+- picto : un ou deux mots anglais simples pour chercher un pictogramme (« cough », « walk the dog »).
+N'en donne que pour ce qui se montre : objet, lieu, animal, aliment, vêtement, partie du corps, métier, action concrète, émotion simple. Pour un mot abstrait ou grammatical, ou une expression qu'aucune image ne rendrait sans ambiguïté, laisse les deux chaînes vides.`;
+}

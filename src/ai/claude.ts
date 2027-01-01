@@ -4,7 +4,7 @@ import { MODEL_IDS } from '../domain/types';
 import type { ConverseInput } from '../domain/conversation';
 import { conversePrompt, REPLY_SCHEMA } from './conversation-prompt';
 import type { WordInput } from '../domain/word';
-import { WORD_SCHEMA, wordPrompt } from './word-prompt';
+import { PICTURES_SCHEMA, picturesPrompt, WORD_SCHEMA, wordPrompt } from './word-prompt';
 import type { RewardInput } from '../domain/reward';
 import { rewardPrompt } from './reward-prompt';
 import { MILESTONE_SCHEMA, REWARD_SCHEMA } from './reward-schema';
@@ -78,6 +78,10 @@ export class ClaudeProvider implements AiProvider {
 
   explainWord(input: WordInput): Promise<unknown> {
     return this.ask(wordPrompt(input), WORD_SCHEMA, 'low', undefined, true, true);
+  }
+
+  pictureWords(words: { target: string; native: string }[]): Promise<unknown> {
+    return this.ask(picturesPrompt(words), PICTURES_SCHEMA, 'low', undefined, true, true);
   }
 
   converse(input: ConverseInput): Promise<unknown> {
