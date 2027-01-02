@@ -258,6 +258,7 @@ export const GRADE_SCHEMA = {
   type: 'object',
   properties: {
     verdict: { type: 'string', enum: ['correct', 'partial', 'wrong'] },
+    quality: { type: 'integer' },
     corrected: { type: 'string' },
     comments: { type: 'array', items: { type: 'string' } },
     faults: {
@@ -276,7 +277,7 @@ export const GRADE_SCHEMA = {
       additionalProperties: false,
     },
   },
-  required: ['faults', 'scores', 'verdict', 'corrected', 'comments'],
+  required: ['faults', 'scores', 'quality', 'verdict', 'corrected', 'comments'],
   additionalProperties: false,
 } as const;
 

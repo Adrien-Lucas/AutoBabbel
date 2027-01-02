@@ -6,7 +6,7 @@ describe('buildRecapInput', () => {
   it('has no mistake for a perfect lesson', () => {
     const input = buildRecapInput(finishedRecord(RIGHT));
     expect(input.mistakes).toEqual([]);
-    expect(input.score).toEqual({ correct: 4, total: 4 });
+    expect(input.score).toMatchObject({ correct: 4, total: 4 });
     expect(input.title).toBe('Leçon test');
   });
 

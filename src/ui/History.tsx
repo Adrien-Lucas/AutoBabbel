@@ -1,5 +1,5 @@
 import { formatDay } from '../domain/day';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 import { score } from '../domain/progress';
 import { lessonId, type LessonRecord } from '../domain/types';
 
@@ -29,7 +29,7 @@ export function HistoryScreen({ lessons, onOpen }: { lessons: LessonRecord[]; on
                   <b>{record.lesson.title}</b>
                   <span class="muted small">{formatDay(record.lesson.day)}</span>
                 </span>
-                <span class="pill">{done ? `${s.correct} / ${s.total}` : t('En cours')}</span>
+                <span class="pill">{done ? `${s.points.toLocaleString(locale())} / ${s.total}` : t('En cours')}</span>
               </button>
             );
           })}

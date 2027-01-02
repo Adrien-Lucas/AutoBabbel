@@ -48,5 +48,5 @@ export function journalLine(record: LessonRecord): string {
   const { lesson } = record;
   const s = score(record);
   const what = (lesson.newPoints?.length ? lesson.newPoints : lesson.topics).slice(0, 3).join(' ; ');
-  return [lesson.day.slice(5), lesson.title, lesson.form, `${s.correct}/${s.total}`, what].filter(Boolean).join(' · ').slice(0, 260);
+  return [lesson.day.slice(5), lesson.title, lesson.form, `${s.points}/${s.total}`, what].filter(Boolean).join(' · ').slice(0, 260);
 }

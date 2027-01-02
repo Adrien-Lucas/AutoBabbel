@@ -43,6 +43,7 @@ export function ExerciseView(props: ViewProps) {
       {audio && ready && <ready.AudioPlayer clip={audio} onSkip={skip} />}
       {news && ready && <ready.NewsPlayer news={news} instructions={instructionsOf(props.exercise)} onSkip={skip} />}
       {props.exercise.type !== 'note' && props.exercise.repair && <span class="tag repair">{t('Reprise d’une erreur passée')}</span>}
+      {props.exercise.type !== 'note' && props.exercise.recall && ready && <ready.Recall recall={props.exercise.recall} />}
       {props.exercise.type !== 'note' && props.exercise.image && <Picture hint={props.exercise.image} class="exercise-pic" />}
       <Silent {...props} extra={ready} />
     </>

@@ -18,7 +18,7 @@ describe('lesson progress', () => {
     expect(record.status).toBe('in_progress');
     expect(currentExercise(record)?.id).toBe('e1');
     expect(progress(record)).toBe(0);
-    expect(score(record)).toEqual({ correct: 0, total: 4 });
+    expect(score(record)).toMatchObject({ correct: 0, total: 4 });
   });
 
   it('a note can be passed without an answer', () => {
@@ -80,8 +80,8 @@ describe('lesson progress', () => {
   });
 
   it('counts the score over graded exercises only', () => {
-    expect(score(finishedRecord(RIGHT))).toEqual({ correct: 4, total: 4 });
-    expect(score(finishedRecord(WRONG))).toEqual({ correct: 0, total: 4 });
-    expect(score(finishedRecord({ ...RIGHT, e3: WRONG.e3! }))).toEqual({ correct: 3, total: 4 });
+    expect(score(finishedRecord(RIGHT))).toMatchObject({ correct: 4, total: 4 });
+    expect(score(finishedRecord(WRONG))).toMatchObject({ correct: 0, total: 4 });
+    expect(score(finishedRecord({ ...RIGHT, e3: WRONG.e3! }))).toMatchObject({ correct: 3, total: 4 });
   });
 });

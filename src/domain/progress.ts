@@ -1,4 +1,5 @@
 import { counts } from './types';
+import { credit, rounded } from './credit';
 import { gradeLocally } from './grading';
 import type { Answer, Evaluation, Exercise, GradedExercise, Lesson, LessonRecord } from './types';
 
@@ -52,8 +53,11 @@ export function isFinished(record: LessonRecord): boolean {
 }
 
 export interface Score {
+  /** Answers with nothing wrong. */
   correct: number;
   total: number;
+  /** Every answer for the share of it that is right: three blanks out of four count 0.75. */
+  points: number;
 }
 
 export function score(record: LessonRecord): Score {
@@ -62,7 +66,7 @@ export function score(record: LessonRecord): Score {
     (e) => counts(record.results[e.id]?.evaluation.verdict),
   );
   const correct = graded.filter((e) => record.results[e.id]?.evaluation.correct).length;
-  return { correct, total: graded.length };
+  return { correct, total: graded.length, points: rounded(graded.reduce((sum, e) => sum + credit(e, record.results[e.id]), 0)) };
 }
 
 /** Share of the lesson already done, between 0 and 1. */

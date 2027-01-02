@@ -689,6 +689,7 @@ export function App({ deps }: { deps: Deps }) {
             });
           }}
           onExit={() => setScreen({ name: 'home' })}
+          onGender={(ok) => void import('./logic/genderlog').then((m) => m.noteGender(deps, ok, day)).then(setSummary, () => undefined)}
         />
       )}
 

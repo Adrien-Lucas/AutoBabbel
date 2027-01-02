@@ -16,6 +16,8 @@ interface Props {
   onRate: (card: Card, rating: Rating) => void;
   onExit: () => void;
   sound?: boolean;
+  /** Told each time the article of a noun is picked, right or wrong: the gender of nouns is a rule to track. */
+  onGender?: (ok: boolean) => void;
 }
 
 /** How well a word is known: its level as dots, with its name. */
@@ -36,7 +38,7 @@ export function LevelDots({ level }: { level: number }) {
  * A vocabulary review: one word at a time, recalled before the answer is
  * shown. A word that was not known comes back at the end of the session.
  */
-export function Review({ cards, onRate, onExit, sound }: Props) {
+export function Review({ cards, onRate, onExit, sound, onGender }: Props) {
   const [queue, setQueue] = useState(cards);
   const [shown, setShown] = useState(false);
   const [first, setFirst] = useState<Record<string, Rating>>({});
@@ -83,8 +85,8 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   const front = toSwedish ? card.native : card.target;
   const back = toSwedish ? card.target : card.native;
   const again = card.target in first;
-  // A noun asked from the learner's language: its article is picked first, before the word is shown.
-  const noun = toSwedish ? genderOf(card.target, langs().target) : undefined;
+  // A noun's article is picked first, whichever way the word is asked: its gender is learned with it.
+  const noun = genderOf(card.target, langs().target);
   const articles = noun ? genderChoices(langs().target) : [];
   const missed = noun !== undefined && article !== null && article !== noun.gender;
   // A word well known is asked from its picture alone, without the learner's own language in between.
@@ -133,7 +135,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
           )
         ) : (
           <p class="review-word" lang={toSwedish ? langs().native : langs().target}>
-            {toSwedish ? front : <Target text={front} />}
+            {toSwedish ? front : noun && article === null ? `___ ${noun.noun}` : <Target text={front} />}
           </p>
         )}
         {shown && (
@@ -144,7 +146,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
         {shown && card.plural && (
           <p class="review-plural" lang={langs().target}>{t('pluriel : {mot}', { mot: card.plural })}</p>
         )}
-        {shown && missed && (
+        {missed && (shown || !toSwedish) && (
           <p class="banner error" role="status">
             {t('L’article n’était pas le bon : ce mot reste à retravailler.')}
           </p>
@@ -163,7 +165,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
               {t('Je savais')}
             </button>
           </div>
-        ) : noun ? (
+        ) : noun && article === null ? (
           <>
             <p class="small muted">{t('D’abord son article :')}</p>
             <div class="review-rate two">
@@ -176,7 +178,9 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
                   onClick={() => {
                     if (sound) unlockSound();
                     setArticle(i);
-                    setShown(true);
+                    if (!again) onGender?.(i === noun.gender);
+                    // Asked for its meaning, the word is first shown whole, with its article.
+                    if (toSwedish) setShown(true);
                   }}
                 >
                   <span class={`g${i}`}>{choice}</span>

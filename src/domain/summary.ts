@@ -114,8 +114,10 @@ export interface LessonContext {
   reuseWords?: string[];
   /** The rules of the language, `id : name`, to tag each exercise with. */
   skills?: string[];
+  /** The most screens the tutor may write. */
+  screens?: number;
   /** Past mistakes to bring back in a new sentence. */
-  repairs?: { id: string; type: string; expected: string; skill?: string }[];
+  repairs?: { id: string; type: string; expected: string; given?: string; skill?: string }[];
   recentRecaps: LearnerSummary['recentRecaps'];
   /** Per-skill levels from the last placement test, when one was taken. */
   skillLevels?: Record<string, string>;

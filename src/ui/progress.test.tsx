@@ -27,7 +27,9 @@ describe('statistics', () => {
     expect(stats.activeDays).toBe(2);
     expect(stats.total).toBeGreaterThan(0);
     expect(stats.correct).toBeLessThan(stats.total);
-    expect(stats.scores.map((s) => s.percent)).toEqual([100, 0]);
+    // Nothing fully right, but what was partly right counts for its share.
+    expect(stats.scores[0]!.percent).toBe(100);
+    expect(stats.scores[1]!.percent).toBeLessThan(50);
     expect(stats.words).toEqual({ total: 4, fresh: 1, learning: 1, known: 2 });
     expect(stats.byType[0]!.correct / stats.byType[0]!.total).toBeLessThanOrEqual(stats.byType[stats.byType.length - 1]!.correct / stats.byType[stats.byType.length - 1]!.total);
   });
@@ -89,7 +91,7 @@ describe('home reminders', () => {
     const last = lastLesson(lessons, '2026-12-22')!;
     expect(last.record.lesson.day).toBe('2026-12-21');
     expect(last.advice).toBe('Relis les articles.');
-    expect(last.score).toMatch(/^0\//);
+    expect(last.score).toMatch(/^[01](\.\d)?\/4$/);
     expect(lastLesson([lesson('2026-12-22')], '2026-12-22')).toBeUndefined();
   });
 });

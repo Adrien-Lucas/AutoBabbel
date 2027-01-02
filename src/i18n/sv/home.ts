@@ -44,6 +44,7 @@ export default {
   'Abandonner cette leçon': 'Överge den här lektionen',
   'Leçon terminée': 'Lektionen är klar',
   '{n} bonnes réponses sur {total}.': '{n} av {total} rätt.',
+  '{n} points sur {total}.': '{n} poäng av {total}.',
   'Voir le bilan': 'Visa sammanfattningen',
   'Nouvelle leçon': 'Ny lektion',
   'Ta leçon se prépare…': 'Din lektion förbereds…',

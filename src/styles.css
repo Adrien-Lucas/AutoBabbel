@@ -542,3 +542,6 @@ details.teacher-note[open] > summary { margin-bottom: 6px; }
 .fix-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
 .touch { white-space: pre-line; }
+
+.feedback[data-grade='weak'] h3, .feedback[data-grade='wrong'] h3 { color: var(--red-dark); }
+.feedback .parts { font-weight: 700; }

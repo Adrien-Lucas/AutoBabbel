@@ -172,7 +172,7 @@ describe('progress with open exercises', () => {
     record = recordResult(advance(record), text('error_correction', 'b'), { verdict: 'correct', correct: true });
     record = recordResult(advance(record), text('free_writing', 'c'), partial);
     expect(isFinished(record)).toBe(true);
-    expect(score(record)).toEqual({ correct: 1, total: 2 });
+    expect(score(record)).toMatchObject({ correct: 1, total: 2 });
   });
 });
 
@@ -198,7 +198,7 @@ describe('recap of AI-graded answers', () => {
     record = recordResult(advance(record), text('error_correction', 'b'), PENDING);
     record = recordResult(advance(record), text('free_writing', 'Jag heter Anna.'), { verdict: 'correct', correct: true });
     const input = buildRecapInput(record);
-    expect(input.score).toEqual({ correct: 1, total: 2 });
+    expect(input.score).toMatchObject({ correct: 1, total: 2 });
     expect(input.mistakes).toEqual([
       {
         exerciseId: 'e1',

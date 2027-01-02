@@ -1,0 +1,6 @@
+.grades { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.grades li, .tag.grade { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--amber-soft); color: #6b4500; }
+.grades .perfect { background: var(--green-soft); color: var(--green-dark); }
+.grades .weak, .grades .wrong, .tag.grade.weak, .tag.grade.wrong { background: var(--red-soft); color: var(--red-dark); }
+.tag.grade { display: inline-block; margin-left: 6px; padding: 1px 8px; font-size: 11px; }
+.answers .near { color: var(--amber); }

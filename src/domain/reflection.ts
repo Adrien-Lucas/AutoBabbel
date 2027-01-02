@@ -42,6 +42,10 @@ export interface ReflectionInput {
   novelty: number;
   /** The time the lesson should take. */
   minutes: number;
+  /** The most screens of the lesson, with what the application adds. */
+  screens?: number;
+  /** Mistakes brought back twice and failed again: the rule is not understood. */
+  stuck?: { skill?: string; expected: string; given?: string; rule?: string; failedTimes: number }[];
   lessonsCompleted: number;
   /** `null` before the first lesson. */
   daysSinceLastLesson: number | null;
@@ -125,7 +129,7 @@ function describeLesson(record: LessonRecord): ReflectionInput['recentLessons'][
     ...(lesson.reused ? { reusedWords: `${lesson.reused.used}/${lesson.reused.asked}` } : {}),
     topics: lesson.topics,
     shape: lesson.exercises.map((e) => e.type),
-    score: `${s.correct}/${s.total}`,
+    score: `${s.points}/${s.total}`,
     mistakes: buildRecapInput(record).mistakes.slice(0, MAX_MISTAKES).map(({ question, given, expected, verdict, explanation }) => ({
       question,
       given,

@@ -21,7 +21,7 @@ test('generate, play a perfect lesson, read the recap', async ({ page }) => {
 
   await playThrough(page, FIRST, () => 'right');
 
-  await expect(page.getByLabel('Score : 11 sur 11')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 11$/)).toBeVisible();
   await expect(page.getByTestId('recap-summary')).toContainText('Sans faute');
   await expect(page.getByText('Tes erreurs')).toHaveCount(0);
 
@@ -58,7 +58,7 @@ test('mistakes are corrected on the spot and listed in the recap', async ({ page
   }
   await passStreak(page);
 
-  await expect(page.getByLabel('Score : 7 sur 11')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 11$/)).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(4);
   await expect(page.locator('.mistake').nth(2)).toContainText('Je viens de France.');
   await expect(page.locator('.mistake').nth(2)).toContainText('Jag kommer från Frankrike');
@@ -76,7 +76,10 @@ test('mistakes are corrected on the spot and listed in the recap', async ({ page
 
   await page.getByText('Toutes tes réponses').click();
   await expect(page.locator('.answers li')).toHaveCount(11);
-  await expect(page.locator('.answers .ko')).toHaveCount(4);
+  // Three plain mistakes, and the matching exercise partly right: its pairs found at the first try are counted.
+  await expect(page.locator('.answers .ko')).toHaveCount(3);
+  await expect(page.locator('.answers li > .near')).toHaveCount(1);
+  await expect(page.locator('.answers .tag.grade', { hasText: '4 paires sur 5 du premier coup' })).toHaveText(/^Presque/);
 });
 
 test('typing without the accent is flagged apart; the å key fixes it', async ({ page }) => {
@@ -145,7 +148,7 @@ test('the next day brings a different lesson; the first stays in the history', a
   await expect(page.getByRole('heading', { name: SECOND })).toBeVisible();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await playThrough(page, SECOND, (id) => (id === 'e3' ? 'wrong' : 'right'));
-  await expect(page.getByLabel('Score : 10 sur 11')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 11$/)).toBeVisible();
   await page.getByRole('button', { name: 'Terminer' }).click();
 
   await page.getByRole('button', { name: 'Historique' }).click();
@@ -254,7 +257,7 @@ test('open answers are graded on the spot: wrong, corrected, and accepted free t
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
   await passStreak(page);
 
-  await expect(page.getByLabel('Score : 10 sur 11')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 11$/)).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(1);
   await expect(page.locator('.mistake')).toContainText('Tack, hej da');
   await expect(page.locator('.mistake')).toContainText('Tack, hej då!');

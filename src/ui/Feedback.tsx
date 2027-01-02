@@ -9,17 +9,28 @@ import { inline, Markdown } from './Markdown';
 import { describeExpected, describeGiven, specialLetters } from '../domain/describe';
 import { normalize } from '../domain/grading';
 import { isOpen, type ExerciseResult, type GradedExercise } from '../domain/types';
+import { gradeOf, parts, type Grade, type Parts } from '../domain/credit';
 import { Icon } from './Icon';
 
-const titles = () =>
+/** The name a result goes by, from all right to all wrong. */
+export const gradeTitle = (grade: Grade): string =>
   ({
-    correct: t('Bravo !'),
-    accent: t('Presque !'),
-    partial: t('Pas mal !'),
+    perfect: t('Bravo !'),
+    near: t('Presque !'),
+    good: t('Pas mal !'),
+    half: t('À moitié juste'),
+    weak: t('À retravailler'),
     wrong: t('Pas tout à fait'),
-    pending: t('Réponse enregistrée'),
-    skipped: t('Exercice passé'),
-  }) as const;
+  })[grade];
+
+/** « 3 trous justes sur 4 » : what an answer made of several pieces got right. */
+export function partsLine({ right, total, unit }: Parts): string {
+  const values = { n: right, total };
+  if (unit === 'blanks') return t('{n} trous justes sur {total}', values);
+  if (unit === 'articles') return t('{n} articles justes sur {total}', values);
+  if (unit === 'words') return t('{n} mots sur {total} au bon endroit', values);
+  return t('{n} paires sur {total} du premier coup', values);
+}
 
 /**
  * What the transcript holds for the passages an instruction points to, or the
@@ -74,17 +85,19 @@ export function Feedback({ exercise, result, onFixed }: Props) {
   // An open answer shows the learner's own text corrected, not the model answer.
   const correction = isOpen(exercise) ? (corrected ?? describeExpected(exercise)) : describeExpected(exercise);
   const changed = correction !== '' && normalize(correction) !== normalize(given);
+  const grade = gradeOf(exercise, result);
+  const pieces = verdict === 'correct' ? undefined : parts(exercise, result);
 
   return (
-    <div class="feedback" role="status" data-verdict={verdict}>
+    <div class="feedback" role="status" data-verdict={verdict} data-grade={shown ? grade : undefined}>
       <h3>
         {shown && <Icon name={verdict === 'correct' ? 'check' : 'cross'} />}
-        {titles()[verdict]}
+        {verdict === 'pending' ? t('Réponse enregistrée') : verdict === 'skipped' ? t('Exercice passé') : gradeTitle(grade)}
       </h3>
+      {shown && pieces && <p class="parts">{partsLine(pieces)}</p>}
       {verdict === 'pending' && <p>{t('Elle sera corrigée à la fin de la leçon, si l’IA est joignable.')}</p>}
       {verdict === 'skipped' && <p>{exercise.audio ? t('Il ne compte pas dans ton score, et cet enregistrement ne te sera plus proposé.') : t('Il ne compte pas dans ton score.')}</p>}
       {verdict === 'accent' && <p>{specialLetters() ? t('Attention aux accents : {lettres} comptent.', { lettres: specialLetters() }) : t('Attention aux accents : ils comptent.')}</p>}
-      {exercise.type === 'dictation' && verdict === 'partial' && <p>{t('Presque tout y est.')}</p>}
       {exercise.type === 'word_order' && verdict === 'partial' && <p>{t('Réussi au deuxième essai.')}</p>}
 
       {exercise.type === 'matching' && verdict === 'wrong' && (

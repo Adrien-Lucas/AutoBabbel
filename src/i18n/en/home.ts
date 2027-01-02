@@ -44,6 +44,7 @@ export default {
   'Abandonner cette leçon': 'Drop this lesson',
   'Leçon terminée': 'Lesson done',
   '{n} bonnes réponses sur {total}.': '{n} of {total} correct.',
+  '{n} points sur {total}.': '{n} points out of {total}.',
   'Voir le bilan': 'See the recap',
   'Nouvelle leçon': 'New lesson',
   'Ta leçon se prépare…': 'Your lesson is on its way…',

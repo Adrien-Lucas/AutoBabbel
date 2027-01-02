@@ -4,7 +4,7 @@ import type { AiProvider } from '../ai/provider';
 import { CLIPS, finishedRecord, RAW_LESSON, RAW_OPEN_LESSON, RIGHT, WRONG } from '../domain/fixtures';
 import { buildReflectionInput, parsePlan, PlanFormatError, planForWriter } from '../domain/reflection';
 import { EMPTY_PROFILE } from '../domain/placement';
-import { DEFAULT_SETTINGS, EMPTY_SUMMARY, lessonId, type Answer, type LessonRecord } from '../domain/types';
+import { DEFAULT_SETTINGS, EMPTY_SUMMARY, lessonId, type Answer, type GradedExercise, type LessonRecord } from '../domain/types';
 import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
 import { lessonPrompt, reflectionPrompt } from '../ai/prompts';
@@ -580,7 +580,7 @@ describe('what the app adds to a lesson by itself', () => {
     return completeLesson(deps, { ...record, position: record.lesson.exercises.length - 1, results });
   }
 
-  it('brings a failed sentence back two days later as it was, then asks the tutor for a new one', async () => {
+  it('brings a failed sentence back two days later, asking the tutor for a new one each time', async () => {
     const { deps, repo, provider, clock } = setup();
     // Quiz choices stay in the order they were written.
     deps.random = () => 0.999;
@@ -595,15 +595,17 @@ describe('what the app adds to a lesson by itself', () => {
     expect(second.lesson.exercises.some((e) => e.repair)).toBe(false);
     await finish(deps, second);
 
-    // Two days later: the same exercise opens the lesson.
+    // Two days later the tutor is asked for a new sentence on the same point; without one, the old one is served,
+    // with a reminder that does not give its answer away.
     clock.date = new Date(2026, 0, 7, 9);
     const third = await generateToday(deps);
-    expect(third.lesson.exercises[0]).toMatchObject({ id: 'r1', repair: '1', type: 'fill_blank' });
-    expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].repairs).toBeUndefined();
+    expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].repairs).toEqual([expect.objectContaining({ id: '1', type: 'fill_blank', given: expect.stringContaining('faux') })]);
+    expect(third.lesson.exercises[0]).toMatchObject({ id: 'r1', repair: '1', type: 'fill_blank', recall: { day: '2026-01-05', given: expect.stringContaining('faux') } });
+    expect(third.lesson.exercises[0]!.recall!.expected).toBeUndefined();
     await play(deps, third, { ...RIGHT, r1: { type: 'fill_blank', text: (blank as { answers: string[] }).answers[0]! } });
     expect((await repo.loadSummary()).repairs).toEqual([expect.objectContaining({ id: '1', step: 1, due: '2026-01-12' })]);
 
-    // Five days later the tutor is asked for a new sentence on the same point; without one, the old one is served.
+    // Five days later it comes back again.
     clock.date = new Date(2026, 0, 12, 9);
     const fourth = await generateToday(deps);
     expect(vi.mocked(provider.generateLesson).mock.calls.at(-1)![0].repairs).toEqual([expect.objectContaining({ id: '1', type: 'fill_blank' })]);
@@ -710,5 +712,28 @@ describe('a quiz answered by the length of its options', () => {
     lesson.exercises = [quiz('a', 'une réponse nettement plus longue que les autres'), blank('c'), blank('d')];
     expect(dropGuessable(lesson)).toBe(0);
     expect(lesson.exercises).toHaveLength(3);
+  });
+});
+
+describe('what the tutor is told about length and stubborn mistakes', () => {
+  it('holds the lesson to its number of screens, the app’s own included', async () => {
+    const provider = { name: 'claude', planLesson: vi.fn().mockResolvedValue(null), generateLesson: vi.fn().mockImplementation(async () => structuredClone(RAW_LESSON)) } as unknown as AiProvider;
+    const repo = new Repo(new MemoryStore());
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, apiKey: 'k', lessonLength: 'short' });
+    await generateToday({ repo, provider: () => provider, now: () => new Date(2026, 0, 5, 9) });
+    expect(vi.mocked(provider.generateLesson).mock.calls[0]![0].screens).toBe(7);
+    expect(vi.mocked(provider.planLesson).mock.calls[0]![0].screens).toBe(7);
+  });
+
+  it('tells the tutor of a mistake made again twice, and no longer replays it', async () => {
+    const provider = { name: 'claude', planLesson: vi.fn().mockResolvedValue(null), generateLesson: vi.fn().mockImplementation(async () => structuredClone(RAW_LESSON)) } as unknown as AiProvider;
+    const repo = new Repo(new MemoryStore());
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, apiKey: 'k' });
+    const exercise = { id: 'e2', type: 'fill_blank', prompt: 'p', sentence: 'Jag ___ inte.', answers: ['äter'], skills: ['v2'] } as GradedExercise;
+    await repo.saveSummary({ ...(await repo.loadSummary()), repairs: [{ id: '1', exercise, day: '2026-01-01', step: 0, due: '2026-01-03', fails: 2, given: 'Jag inte äter.' }] });
+    const record = await generateToday({ repo, provider: () => provider, now: () => new Date(2026, 0, 5, 9) });
+    expect(vi.mocked(provider.planLesson).mock.calls[0]![0].stuck).toEqual([{ skill: 'v2', expected: 'Jag äter inte.', given: 'Jag inte äter.', failedTimes: 3 }]);
+    expect(vi.mocked(provider.generateLesson).mock.calls[0]![0].repairs).toBeUndefined();
+    expect(record.lesson.exercises.some((e) => e.repair)).toBe(false);
   });
 });

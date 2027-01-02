@@ -150,6 +150,9 @@ describe('pictures in a review', () => {
 
   it('keeps the picture for the answer when the word is asked for its meaning', async () => {
     render(<Review cards={[card(0)]} onRate={vi.fn()} onExit={vi.fn()} />);
+    // A noun: its article first, then its meaning.
+    expect(screen.getByText('___ hosta')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'en' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Voir la réponse' })).toBeTruthy());
     expect(screen.queryByTestId('picture')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Voir la réponse' }));

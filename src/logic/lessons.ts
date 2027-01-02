@@ -17,12 +17,12 @@ import { gradedExercises, isFinished, newRecord } from '../domain/progress';
 import { buildRecapInput, localRecap, parseRecap } from '../domain/recap';
 import { advance, streakFromHistory } from '../domain/streak';
 import { buildLessonContext, updateSummary } from '../domain/summary';
-import type { Answer, Evaluation, GradedExercise, Lesson, LessonRecord, Recap, Settings } from '../domain/types';
+import { LESSON_SCREENS, type Answer, type Evaluation, type GradedExercise, type Lesson, type LessonRecord, type Recap, type Settings } from '../domain/types';
 import { parseLesson } from '../domain/validate';
 
 import { genderOf, genderRound, missedWords } from '../domain/gender';
 import { normalize } from '../domain/grading';
-import { afterLesson, asExercise, dueRepairs, parseRepairs, repairBrief } from '../domain/repairs';
+import { afterLesson, asExercise, dueRepairs, isStuck, parseRepairs, recallOf, repairBrief, stuckBrief } from '../domain/repairs';
 import { CHECKPOINT, checkpointDue, checkpointPlan } from '../domain/checkpoint';
 import { buildAssessmentInput } from '../domain/assess';
 import { fromTest, parseAssessment, parseLevels, type Assessment } from '../domain/levels';
@@ -167,6 +167,10 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
     onPhase?.('reflecting');
     try {
       const input = buildReflectionInput(settings, summary, profile, await deps.repo.listLessons(), day, candidates, news, { cards, skills: book.list });
+      input.screens = LESSON_SCREENS[settings.lessonLength];
+      // Mistakes that replaying did not cure: the tutor builds the lesson around their rule.
+      const stuck = parseRepairs(summary.repairs).filter(isStuck).map(stuckBrief);
+      if (stuck.length > 0) input.stuck = stuck;
       const parse = (raw: unknown) => parsePlan(raw, input.memory);
       plan = await generateValidated(() => provider.planLesson(input), parse);
       // Two lessons in a row are not built the same way: asked once more, then taken as it comes.
@@ -188,13 +192,16 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
   // Every seventh lesson is a checkpoint, of a fixed form: nothing is added to it.
   const checkpoint = real && checkpointDue(summary.lessonsCompleted);
   const due = real && !checkpoint ? dueRepairs(parseRepairs(summary.repairs), day) : [];
-  const rewritten = due.filter((r) => r.step > 0);
+  // The quick round on genders and the repairs are part of the lesson's length, not an extra.
+  const round = real && !checkpoint ? genderRound(cards, settings.learning, deps.random ?? Math.random) : undefined;
+  const added = round ? 1 : 0;
   const reuse = reuseWords(cards, day);
   const context = buildLessonContext(settings, summary, levels, offered, news, {
     reuseWords: reuse,
     skills: book.lines,
-    ...(rewritten.length > 0 ? { repairs: rewritten.map(repairBrief) } : {}),
+    ...(due.length > 0 ? { repairs: due.map(repairBrief) } : {}),
   });
+  context.screens = Math.max(4, LESSON_SCREENS[settings.lessonLength] - added);
   const id = await deps.repo.nextLessonId(day);
   const { lesson } = await generateValidated(
     () => {
@@ -211,10 +218,19 @@ export async function generateToday(deps: Deps, onPhase?: (phase: GenerationPhas
     shuffleChoices(lesson, deps.random ?? Math.random);
   }
   if (real) {
+    // Each repair is preceded by a reminder of the rule and of what was answered then.
+    const byId = new Map(due.map((r) => [r.id, r]));
+    const written = new Set<string>();
+    for (const exercise of lesson.exercises) {
+      const repair = exercise.repair ? byId.get(exercise.repair) : undefined;
+      if (!repair || exercise.type === 'note' || written.has(repair.id)) delete exercise.repair;
+      else {
+        exercise.recall = recallOf(repair, false);
+        written.add(repair.id);
+      }
+    }
     // A repair the tutor wrote no new sentence for comes back as it was.
-    const written = new Set(lesson.exercises.map((e) => e.repair));
     const asWas = due.filter((r) => !written.has(r.id)).map(asExercise);
-    const round = checkpoint ? undefined : genderRound(cards, settings.learning, deps.random ?? Math.random);
     lesson.exercises = [...(round ? [{ ...round, id: 'g1' }] : []), ...asWas, ...lesson.exercises];
     const text = normalize(JSON.stringify(lesson.exercises));
     const words = reuse.map((w) => normalize(w.replace(/\s*\(.*$/, '')).split(' ').pop()!).filter(Boolean);

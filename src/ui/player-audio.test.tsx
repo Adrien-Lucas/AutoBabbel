@@ -120,7 +120,7 @@ describe('an exercise skipped for its recording', () => {
     fireEvent.click(screen.getByRole('button', { name: 'L’audio est inaudible, passer' }));
     const id = lesson.exercises[0]!.id;
     expect(record.results[id]).toEqual({ answer: { type: 'skipped' }, evaluation: { verdict: 'skipped', correct: false } });
-    expect(score(record)).toEqual({ correct: 0, total: 1 });
+    expect(score(record)).toMatchObject({ correct: 0, total: 1 });
 
     rerender(<Player record={record} onRecord={onRecord} onGrade={vi.fn()} onFinish={vi.fn()} onExit={vi.fn()} />);
     expect(screen.getByRole('status').textContent).toContain('Exercice passé');

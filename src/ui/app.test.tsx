@@ -199,7 +199,9 @@ describe('recap', () => {
     const { provider } = setup();
     await click('Générer la leçon');
     await playLesson({ accentSlip: true });
-    expect(screen.getByLabelText('Score : 3 sur 4')).toBeTruthy();
+    // An accent slip is nearly right: it counts 0.9, and is named for what it is.
+    expect(screen.getByLabelText('Score : 3,9 sur 4')).toBeTruthy();
+    expect(screen.getByTestId('grades').textContent).toBe('3 Bravo1 Presque');
     expect(screen.getByTestId('recap-summary').textContent).toBe('Bilan du professeur.');
     const mistake = document.querySelector('.mistake')!;
     expect(mistake.textContent).toContain('Jag kommer fran Frankrike.');

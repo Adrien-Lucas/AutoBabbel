@@ -6,6 +6,7 @@ import { counts } from './types';
 import type { Focus } from './focus';
 import { normalize } from './grading';
 import type { PlacementResult } from './placement';
+import { credit } from './credit';
 import { score } from './progress';
 import { KNOWN_LEVEL, type Card } from './review';
 import type { Exercise, LessonRecord, WeakPoint } from './types';
@@ -80,10 +81,10 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
       const stat = types.get(exercise.type) ?? { type: exercise.type, label: labels[exercise.type], correct: 0, total: 0 };
       stat.total += 1;
       total += 1;
-      if (result.evaluation.correct) {
-        stat.correct += 1;
-        correct += 1;
-      }
+      // Each answer for the share of it that is right.
+      const share = credit(exercise, result);
+      stat.correct += share;
+      correct += share;
       types.set(exercise.type, stat);
     }
   }
@@ -96,7 +97,7 @@ export function buildStats(lessons: readonly LessonRecord[], cards: readonly Car
     byType: [...types.values()].sort((a, b) => a.correct / a.total - b.correct / b.total),
     scores: done.slice(-SCORES_SHOWN).map((l) => {
       const s = score(l);
-      return { id: l.lesson.id ?? l.lesson.day, day: l.lesson.day, title: l.lesson.title, percent: s.total ? Math.round((s.correct / s.total) * 100) : 0 };
+      return { id: l.lesson.id ?? l.lesson.day, day: l.lesson.day, title: l.lesson.title, percent: s.total ? Math.round((s.points / s.total) * 100) : 0 };
     }),
     words: {
       total: cards.length,

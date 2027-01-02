@@ -1,5 +1,5 @@
 import type { Assessment, SubLevels } from './levels';
-import type { Repair } from './repairs';
+import type { Recall, Repair } from './repairs';
 import type { Line } from './conversation';
 import type { BreakRange, StreakState } from './streak';
 import type { Lang } from '../lang/langs';
@@ -14,6 +14,8 @@ export const EXERCISE_COUNT: Record<LessonLength, number> = { short: 6, normal: 
 
 /** The time a lesson of each length should take, in minutes: what the tutor is given as a budget. */
 export const LESSON_MINUTES: Record<LessonLength, number> = { short: 8, normal: 15, long: 25 };
+/** The most screens a lesson has, whatever is added to what the tutor writes. */
+export const LESSON_SCREENS: Record<LessonLength, number> = { short: 7, normal: 12, long: 18 };
 
 /**
  * What the tutor gives to find a picture of a word: the title of the English
@@ -83,6 +85,8 @@ interface ExerciseBase {
   skills?: string[];
   /** When the exercise brings back a past mistake: the id of that repair (see `repairs`). */
   repair?: string;
+  /** For a repair: what is recalled before it is answered. Set by the app, never by the tutor. */
+  recall?: Recall;
 }
 
 /** A short lesson on a grammar point or vocabulary set. Nothing to answer. */
@@ -296,6 +300,8 @@ export interface Evaluation {
   faults?: Fault[];
   /** AI grading of a text or a conversation: marks out of 5. */
   scores?: Scores;
+  /** AI grading: how much of the answer is right, out of 100. */
+  quality?: number;
 }
 
 /** One mistake in a written answer. */

@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import { langs } from '../lang/langs';
 import { reviewLabel, type ReviewOffer } from './reviewOffer';
 import { useEffect, useState } from 'preact/hooks';
@@ -10,8 +10,13 @@ import { isMilestone } from '../domain/streak';
 import { describeExpected, describeQuestion } from '../domain/describe';
 import { formatDay } from '../domain/day';
 import { gradedExercises, score } from '../domain/progress';
-import type { LessonRecord } from '../domain/types';
+import { counts, type LessonRecord } from '../domain/types';
+import { gradeOf, parts, type Grade } from '../domain/credit';
+import { gradeTitle, partsLine } from './Feedback';
+
+const GRADES: Grade[] = ['perfect', 'near', 'good', 'half', 'weak', 'wrong'];
 import { Icon } from './Icon';
+import './grades.css';
 
 interface Props {
   record: LessonRecord;
@@ -37,7 +42,14 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
   useEffect(() => void loadPlayers().then(setExtra, () => undefined), []);
   const Board = extra?.WordBoard;
   const { recap, lesson } = record;
-  const { correct, total } = score(record);
+  const { correct, total, points } = score(record);
+  const shownPoints = points.toLocaleString(locale());
+  // How many answers of each kind, from all right to all wrong.
+  const grades = new Map<Grade, number>();
+  for (const ex of gradedExercises(lesson)) {
+    const result = record.results[ex.id];
+    if (result && counts(result.evaluation.verdict)) grades.set(gradeOf(ex, result), (grades.get(gradeOf(ex, result)) ?? 0) + 1);
+  }
   if (!recap) return null;
   const pendingCount = Object.values(record.results).filter((r) => r.evaluation.verdict === 'pending').length;
 
@@ -61,13 +73,22 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
           <h1 class="screen-title">{lesson.title}</h1>
         </div>
 
-        <div class={`score ${correct === total ? 'perfect' : ''}`} aria-label={t('Score : {correct} sur {total}', { correct, total })}>
+        <div class={`score ${correct === total ? 'perfect' : ''}`} aria-label={t('Score : {correct} sur {total}', { correct: shownPoints, total })}>
           <b>
-            {correct}
+            {shownPoints}
             <small> / {total}</small>
           </b>
-          <span class="muted">{t('bonnes réponses')}</span>
+          <span class="muted">{t('points')}</span>
         </div>
+        {total > 0 && (
+          <ul class="grades" data-testid="grades">
+            {GRADES.filter((g) => grades.has(g)).map((g) => (
+              <li key={g} class={g}>
+                <b>{grades.get(g)}</b> {gradeTitle(g).replace(/\s*!$/, '')}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p data-testid="recap-summary">{recap.summary}</p>
         {pendingCount > 0 && (
@@ -130,16 +151,25 @@ export function RecapScreen({ record, onClose, closeLabel, streak, celebrate, on
             {gradedExercises(lesson).map((ex) => {
               const evaluation = record.results[ex.id]?.evaluation;
               const ok = evaluation?.correct;
+              const result = record.results[ex.id];
+              const grade = result && counts(result.evaluation.verdict) ? gradeOf(ex, result) : undefined;
+              const pieces = result && grade !== 'perfect' ? parts(ex, result) : undefined;
               const skipped = evaluation?.verdict === 'skipped';
               const pending = evaluation?.verdict === 'pending' || skipped;
               const answer = evaluation?.corrected ?? describeExpected(ex);
               return (
                 <li key={ex.id}>
-                  <span class={pending ? 'muted' : ok ? 'ok' : 'ko'}>
+                  <span class={pending ? 'muted' : ok ? 'ok' : grade === 'weak' || grade === 'wrong' ? 'ko' : 'near'}>
                     <Icon name={ok ? 'check' : 'cross'} size={20} />
                   </span>
                   <span>
                     {describeQuestion(ex)}
+                    {grade && grade !== 'perfect' && (
+                      <span class={`tag grade ${grade}`}>
+                        {gradeTitle(grade).replace(/\s*!$/, '')}
+                        {pieces && ` · ${partsLine(pieces)}`}
+                      </span>
+                    )}
                     <br />
                     <b lang={langs().target}>{skipped ? t('Passé (audio inaudible)') : pending ? t('Non corrigé') : answer}</b>
                   </span>

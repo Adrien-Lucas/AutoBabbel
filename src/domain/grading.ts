@@ -52,6 +52,14 @@ function commonWords(a: string[], b: string[]): number {
  * hyphens are ignored. `partial` when at least 70 % of the words are there in
  * order, diacritics aside.
  */
+/** How many words of a recording were written down, in order and diacritics aside. */
+export function dictationMatch(given: string, transcript: string): { common: number; total: number } {
+  const words = (t: string) => normalize(t.replace(/[-–—]/g, ' ')).split(' ').filter(Boolean).map(stripDiacritics);
+  const g = words(given);
+  const t = words(transcript);
+  return { common: commonWords(g, t), total: Math.max(g.length, t.length) };
+}
+
 export function gradeDictation(given: string, transcript: string): 'correct' | 'accent' | 'partial' | 'wrong' {
   const words = (t: string) => normalize(t.replace(/[-–—]/g, ' ')).split(' ').filter(Boolean);
   const g = words(given);
@@ -235,6 +243,7 @@ export function parseGrade(raw: unknown): Evaluation {
     : [];
   const found = parseFaults((raw as Record<string, unknown>).faults);
   const marks = parseScores((raw as Record<string, unknown>).scores);
+  const quality = (raw as Record<string, unknown>).quality;
   return {
     verdict,
     correct: verdict === 'correct',
@@ -243,6 +252,7 @@ export function parseGrade(raw: unknown): Evaluation {
     comments: [...found.map((f) => `« ${f.quote} » → « ${f.fix} » : ${f.rule}`), ...list].slice(0, MAX_FAULTS + 1),
     ...(found.length > 0 || Array.isArray((raw as Record<string, unknown>).faults) ? { faults: found } : {}),
     ...(marks ? { scores: marks } : {}),
+    ...(typeof quality === 'number' && Number.isFinite(quality) ? { quality: Math.max(0, Math.min(100, Math.round(quality))) } : {}),
   };
 }
 

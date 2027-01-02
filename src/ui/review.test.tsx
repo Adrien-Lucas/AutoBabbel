@@ -26,6 +26,26 @@ describe('vocabulary review', () => {
     expect(screen.getByTestId('review-answer').textContent).toBe('tack');
   });
 
+  it('asks the article of a new noun before its meaning, and tells whether it was right', () => {
+    const onGender = vi.fn();
+    render(<Review cards={[card('en stege', 'une échelle'), card('ett råd', 'un conseil')]} onRate={vi.fn()} onExit={vi.fn()} onGender={onGender} />);
+    // The article is hidden until it is picked.
+    expect(screen.getByText('___ stege')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Voir la réponse' })).toBeNull();
+    tap('en');
+    expect(onGender).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByText('___ stege')).toBeNull();
+    tap('Voir la réponse');
+    expect(screen.getByTestId('review-answer').textContent).toBe('une échelle');
+    tap('Je savais');
+    // A wrong article: said at once, and the word cannot be rated as known.
+    tap('en');
+    expect(onGender).toHaveBeenLastCalledWith(false);
+    expect(screen.getByText('L’article n’était pas le bon : ce mot reste à retravailler.')).toBeTruthy();
+    tap('Voir la réponse');
+    expect((screen.getByRole('button', { name: 'Je savais' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('takes three answers; a word not known comes back at the end, rated only once', () => {
     const onRate = vi.fn();
     const onExit = vi.fn();

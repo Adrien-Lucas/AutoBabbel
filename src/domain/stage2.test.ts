@@ -3,7 +3,7 @@ import { describeCorrection, describeExpected, describeGiven } from './describe'
 import { finishedRecord, RIGHT } from './fixtures';
 import { genderOf, genderRound, missedWords } from './gender';
 import { buildGradeInput, grade, gradeLocally } from './grading';
-import { afterLesson, asExercise, dueRepairs, repairBrief, type Repair } from './repairs';
+import { afterLesson, asExercise, dueRepairs, isStuck, recallOf, repairBrief, stuckBrief, type Repair } from './repairs';
 import { addWords, parseCards, type Card } from './review';
 import type { ClozeExercise, Exercise, GenderExercise, GradedExercise, LessonRecord, TransformExercise, WordOrderExercise } from './types';
 import { parseExercise, parseLesson } from './validate';
@@ -118,7 +118,10 @@ describe('mistakes brought back', () => {
     expect(dueRepairs(queue, '2026-01-06')).toEqual([]);
     const [due] = dueRepairs(queue, '2026-01-07');
     expect(asExercise(due!)).toMatchObject({ id: 'r1', repair: '1', sentence: 'Jag ___ inte.' });
-    expect(repairBrief(due!)).toEqual({ id: '1', type: 'fill_blank', expected: 'Jag äter inte.', skill: 'v2' });
+    expect(repairBrief(due!)).toEqual({ id: '1', type: 'fill_blank', expected: 'Jag äter inte.', given: 'Jag x inte.', skill: 'v2' });
+    // Served as it was, the reminder does not give its answer away.
+    expect(asExercise(due!).recall).toEqual({ day: '2026-01-05', given: 'Jag x inte.' });
+    expect(recallOf(due!, false)).toEqual({ day: '2026-01-05', given: 'Jag x inte.', expected: 'Jag äter inte.' });
   });
 
   it('moves a repair on at each success, five then ten days apart, and closes it after the third', () => {
@@ -130,6 +133,32 @@ describe('mistakes brought back', () => {
     expect(play('wrong', '2026-01-14')).toHaveLength(1);
     expect(play('correct', '2026-01-16')[0]).toMatchObject({ step: 2, due: '2026-01-26' });
     expect(play('correct', '2026-01-26')).toEqual([]);
+  });
+
+  it('hands a repair failed twice in a row to the tutor, then checks it again after the lesson it got', () => {
+    let queue: Repair[] = [{ id: '1', exercise: blank as GradedExercise, day: '2026-01-05', step: 0, due: '2026-01-07' }];
+    const play = (verdict: 'correct' | 'wrong', today: string) => (queue = afterLesson(queue, lessonWith([{ ...blank, id: 'r1', repair: '1' }], { r1: verdict }), today));
+    expect(play('wrong', '2026-01-07')[0]).toMatchObject({ fails: 1, given: 'Jag x inte.' });
+    expect(isStuck(queue[0]!)).toBe(false);
+    // A success in between starts the count again.
+    expect(play('correct', '2026-01-09')[0]).toMatchObject({ fails: 0, step: 1 });
+    play('wrong', '2026-01-14');
+    play('wrong', '2026-01-16');
+    expect(isStuck(queue[0]!)).toBe(true);
+    // No longer replayed: the tutor is told instead.
+    expect(dueRepairs(queue, '2026-02-01')).toEqual([]);
+    expect(stuckBrief(queue[0]!)).toEqual({ skill: 'v2', expected: 'Jag äter inte.', given: 'Jag x inte.', failedTimes: 3 });
+    // The next lesson was built around the rule: the repair starts over, a few days later.
+    queue = afterLesson(queue, lessonWith([{ ...blank, id: 'e9' }], { e9: 'correct' }), '2026-01-17');
+    expect(queue[0]).toMatchObject({ fails: 0, step: 0, due: '2026-01-21' });
+    expect(dueRepairs(queue, '2026-01-21')).toHaveLength(1);
+  });
+
+  it('keeps the rule behind the right answer, to recall it before the repair', () => {
+    const explained = { ...blank, explanation: 'Le verbe est en deuxième position.' } as Exercise;
+    const [repair] = afterLesson([], lessonWith([explained], { e2: 'wrong' }), '2026-01-05');
+    expect(repair).toMatchObject({ rule: 'Le verbe est en deuxième position.', given: 'Jag x inte.' });
+    expect(recallOf(repair!, false)).toEqual({ day: '2026-01-05', given: 'Jag x inte.', expected: 'Jag äter inte.', rule: 'Le verbe est en deuxième position.' });
   });
 
   it('serves at most three a lesson, the oldest first, and keeps a bounded queue', () => {

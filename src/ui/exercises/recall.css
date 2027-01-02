@@ -1,0 +1,4 @@
+.recall { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); border: 1px solid var(--amber); font-size: 14px; line-height: 1.4; }
+.recall s { color: var(--red-dark); }
+.recall strong { color: var(--green-dark); }
+.recall .rule { color: var(--ink); }

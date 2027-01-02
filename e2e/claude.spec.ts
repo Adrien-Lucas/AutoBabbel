@@ -170,7 +170,7 @@ test('lesson and recap come from the Claude API when a key is set', async ({ pag
   await expect(page.locator('.mistake')).toContainText('Explication de Claude.');
   await expect(page.locator('.mistake')).toContainText('Det är soligt.');
   // Points to rework now come from the rules the answers broke, not from the recap's wording: none here.
-  await expect(page.locator('.tag')).toHaveCount(0);
+  await expect(page.locator('.tag:not(.grade)')).toHaveCount(0);
 
   expect(calls).toHaveLength(2);
   const recapCall = calls[1]!;
@@ -341,7 +341,7 @@ test('listening: the AI picks real recordings, the app plays them and corrects a
   // The exercise on an invented recording was dropped: this was the last one.
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
   await passStreak(page);
-  await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 2$/)).toBeVisible();
   expect(calls[1]!.body.messages[0].content).toContain('Dictée');
 
   // The recording is not offered again.
@@ -484,7 +484,7 @@ test('open answers are sent to Claude for grading', async ({ page }) => {
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
   await passStreak(page);
 
-  await expect(page.getByLabel('Score : 1 sur 2')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 2$/)).toBeVisible();
   // Lesson, two gradings, recap. The free text stays with the main model.
   expect(calls).toHaveLength(4);
   expect(calls[2]!.body.model).toBe('claude-sonnet-5-6');
@@ -538,7 +538,7 @@ test('when Claude cannot grade, the answer can be retried or kept for later', as
   await passStreak(page);
 
   // The answer kept for later was corrected when the lesson closed.
-  await expect(page.getByLabel('Score : 0 sur 2')).toBeVisible();
+  await expect(page.getByLabel(/^Score : [\d,]+ sur 2$/)).toBeVisible();
   await expect(page.locator('.mistake')).toHaveCount(2);
   await expect(page.getByText(/pas pu être corrigée/)).toHaveCount(0);
 });

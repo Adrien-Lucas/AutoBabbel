@@ -1,4 +1,4 @@
-import { ofLearned, learned, t } from '../i18n';
+import { ofLearned, learned, t, locale } from '../i18n';
 import type { Session } from '../domain/review';
 import { REWARD_FROM_STREAK } from '../domain/reward';
 import type { UpdateStep } from '../logic/platform';
@@ -188,7 +188,7 @@ export function Home(props: Props) {
           <span class="eyebrow">{t('Leçon terminée')}</span>
           <h2>{record.lesson.title}</h2>
           <p>
-            {t('{n} bonnes réponses sur {total}.', { n: score(record).correct, total: score(record).total })}
+            {t('{n} points sur {total}.', { n: score(record).points.toLocaleString(locale()), total: score(record).total })}
           </p>
           <button type="button" class="btn green" onClick={onRecap}>
             {t('Voir le bilan')}

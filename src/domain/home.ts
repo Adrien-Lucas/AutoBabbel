@@ -26,5 +26,5 @@ export function lastLesson(lessons: readonly LessonRecord[], today: string): Las
     .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))[0];
   if (!record) return undefined;
   const s = score(record);
-  return { record, score: `${s.correct}/${s.total}`, learned: record.lesson.objectives.slice(0, 3), advice: record.recap?.advice[0] };
+  return { record, score: `${s.points}/${s.total}`, learned: record.lesson.objectives.slice(0, 3), advice: record.recap?.advice[0] };
 }

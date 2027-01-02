@@ -138,7 +138,7 @@ describe('completeLesson', () => {
     await completeLesson(deps, play(await generateToday(deps), { ...RIGHT, e3: WRONG.e3! }));
     expect(provider.generateRecap).toHaveBeenCalledWith(
       expect.objectContaining({
-        score: { correct: 3, total: 4 },
+        score: { correct: 3, total: 4, points: 3.9 },
         mistakes: [expect.objectContaining({ exerciseId: 'e3', verdict: 'accent' })],
       }),
     );
@@ -274,7 +274,7 @@ describe('answers saved without correction', () => {
     expect(Object.values(done.results).map((r) => r.evaluation.verdict)).toEqual(['wrong', 'wrong', 'wrong']);
     expect(done.recap?.mistakes).toHaveLength(3);
     expect(done.recap?.mistakes[0]).toMatchObject({ given: 'ett svar', expected: 'Rätt svar' });
-    expect(provider.generateRecap).toHaveBeenCalledWith(expect.objectContaining({ score: { correct: 0, total: 3 } }));
+    expect(provider.generateRecap).toHaveBeenCalledWith(expect.objectContaining({ score: expect.objectContaining({ correct: 0, total: 3 }) }));
   });
 
   it('stay uncorrected and out of the score when the AI is still unreachable', async () => {
@@ -282,6 +282,6 @@ describe('answers saved without correction', () => {
     expect(done.status).toBe('completed');
     expect(Object.values(done.results).every((r) => r.evaluation.verdict === 'pending')).toBe(true);
     expect(done.recap?.mistakes).toEqual([]);
-    expect(score(done)).toEqual({ correct: 0, total: 0 });
+    expect(score(done)).toMatchObject({ correct: 0, total: 0 });
   });
 });
