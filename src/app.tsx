@@ -56,7 +56,7 @@ import type { Reward } from './domain/reward';
 import { calendar, currentStreak, isBreak } from './domain/streak';
 import { useBack } from './logic/back';
 import { REWARD_FROM_STREAK } from './domain/reward';
-import { claimReward, completedDays, streakState } from './logic/rewards';
+import { claimReward, completedDays, prepareReward, streakState } from './logic/rewards';
 
 type Screen =
   | { name: 'home' | 'lesson' | 'finishing' | 'history' | 'progress' | 'rewards' | 'settings' | 'test' | 'test-loading' | 'review' }
@@ -348,6 +348,8 @@ export function App({ deps }: { deps: Deps }) {
     const streak = state.lastDay === today ? currentStreak(state, today, settings) : 0;
     // The reward is opened by hand after the recap; a second lesson the same day has none left.
     const gift = currentStreak(state, today, settings) >= REWARD_FROM_STREAK && !(await deps.repo.loadReward(today));
+    // Written while the recap is read, so that the present opens at once.
+    if (gift) prepareReward(deps);
     setScreen({ name: 'recap', record: done, from: 'lesson', streak, intro: streak > 0, gift, verdict: done.assessment !== undefined });
   };
 
@@ -363,7 +365,8 @@ export function App({ deps }: { deps: Deps }) {
   // Words learned before pictures existed: the AI is asked, once and quietly, what theirs can be found with.
   const deck = useRef(cards);
   deck.current = cards;
-  const unpictured = cards.some((c) => c.image === undefined);
+  // Or left without a picture by the AI before it was asked for something that evokes the word: asked once more.
+  const unpictured = cards.some((c) => c.image === undefined || (!c.image.wiki && !c.image.picto && localStorage.getItem(`autobabbel-pictures-pass-${settings.learning}`) !== '2'));
   useEffect(() => {
     if (!ready || !unpictured || !settings.apiKey.trim() || settings.images === false) return;
     const timer = setTimeout(() => void import('./logic/illustrate').then((m) => m.illustrateDeck(deps, () => deck.current, changeCards)).catch(() => undefined), 3000);

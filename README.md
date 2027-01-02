@@ -75,6 +75,8 @@ The app shows a photo or a pictogram for words that can be shown, so that a word
 
 `src/logic/images.ts` looks a word up in this order: the article bearing its name in the Wikipedia of the language learned (through Wikidata; a name with several meanings gives nothing rather than a wrong picture), then the English Wikipedia article the tutor named for it, then an ARASAAC pictogram by the tutor's keyword. What is found is remembered on the device; the service worker keeps the image files. Only the word looked up is sent. Tests and automated browsers never call the real services. Photos are credited to their author and licence; pictograms are by Sergio Palao for ARASAAC (CC BY-NC-SA, non-commercial use). Pictures can be turned off in the settings.
 
+A word the tutor gave no picture for is also looked up as an ARASAAC pictogram named exactly after its translation. The tutor is asked for a concrete scene that evokes an abstract word. Picture files are kept in the Cache API (600 at most), so that they are downloaded once, also in the Android app. A source that does not answer is passed over for the next one.
+
 ## AI services
 
 The learner brings their own key, entered in Réglages or through the "Brancher une IA" guide on the home screen: Claude (`src/ai/claude.ts`), or ChatGPT or DeepSeek through one OpenAI-compatible client (`src/ai/compat.ts`). Each service uses a main model for lessons and corrections and a small one for the recap, a touched word and conversation replies. For ChatGPT and DeepSeek the model is picked at run time from the service's own list, in the order of preference written in `compat.ts`.

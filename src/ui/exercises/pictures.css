@@ -14,3 +14,6 @@
 .word-board li.plain { justify-content: center; }
 .board-title { margin: 18px 0 8px; font-size: 15px; }
 
+
+.match .choice .pic { display: block; margin: 0 auto 4px; }
+.match .choice .pic img { max-height: 56px; border: 0; }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { articleTitle, imageHint } from '../domain/image';
-import { findPicture, setFetcher, type Reply } from './images';
+import { findPicture, plainWord, setFetcher, type Reply } from './images';
 
 const SV = { lang: 'sv', particle: /^(en|ett|att)\s+/i };
 
@@ -119,5 +119,47 @@ describe('finding a picture', () => {
 
   it('asks no service at all without one to ask, as in tests', async () => {
     expect(await findPicture({ word: 'feber', ...SV })).toBeNull();
+  });
+});
+
+describe('a word nobody gave a picture for', () => {
+  const FR = { native: 'étroit, serré', nativeLang: 'fr', nativeParticle: /^(un|une|le|la)\s+/i };
+
+  it('reads a translation down to the word to look up', () => {
+    expect(plainWord('un abri (en cas de guerre)', FR.nativeParticle)).toBe('abri');
+    expect(plainWord('raide, en forte pente', FR.nativeParticle)).toBe('raide');
+    expect(plainWord('avoir mal à la gorge', FR.nativeParticle)).toBe('');
+  });
+
+  it('takes the pictogram that bears its translation as its name', async () => {
+    const calls = serve([['/fr/search/étroit', { status: 200, body: [{ _id: 9, keywords: [{ keyword: 'rue étroite' }] }, { _id: 4643, keywords: [{ keyword: 'Étroit' }] }] }]]);
+    expect(await findPicture({ word: 'smal', ...SV, ...FR })).toMatchObject({ url: 'https://static.arasaac.org/pictograms/4643/4643_300.png', source: 'arasaac' });
+    expect(calls.at(-1)).toContain('/fr/search/étroit');
+  });
+
+  it('takes none that is only named after something close', async () => {
+    serve([['/fr/search/étroit', { status: 200, body: [{ _id: 9, keywords: [{ keyword: 'rue étroite' }] }] }]]);
+    expect(await findPicture({ word: 'smal', ...SV, ...FR })).toBeNull();
+  });
+
+  it('looks again for what was not found before translations were tried', async () => {
+    localStorage.setItem('autobabbel-pictures', JSON.stringify({ 'sv|smal||': 1, 'sv|feber||': { url: 'https://upload.wikimedia.org/f.jpg', source: 'wikimedia', credit: 'c' } }));
+    const calls = serve([['/fr/search/étroit', { status: 200, body: [{ _id: 4643, keywords: [{ keyword: 'étroit' }] }] }]]);
+    expect(await findPicture({ word: 'smal', ...SV, ...FR })).not.toBeNull();
+    expect(await findPicture({ word: 'feber', ...SV })).toMatchObject({ url: 'https://upload.wikimedia.org/f.jpg' });
+    expect(calls.some((c) => c.includes('Feber'))).toBe(false);
+  });
+});
+
+describe('a source out of reach', () => {
+  it('is passed over for the next one, and asked again later', async () => {
+    const calls = serve([
+      ['wikidata', new Error('offline')],
+      ['/en/search/narrow', { status: 200, body: [{ _id: 4643 }] }],
+    ]);
+    expect(await findPicture({ word: 'smal', hint: { picto: 'narrow' }, ...SV })).toMatchObject({ source: 'arasaac' });
+    // Not remembered: Wikipedia is asked again once the picture is wanted anew.
+    expect(localStorage.getItem('autobabbel-pictures-2')).toBeNull();
+    expect(calls.filter((c) => c.includes('wikidata'))).toHaveLength(1);
   });
 });

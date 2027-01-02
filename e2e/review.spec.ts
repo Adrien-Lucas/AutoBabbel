@@ -76,7 +76,7 @@ test('a French word of an instruction can be revealed in Swedish, and a new exer
   await page.getByRole('button', { name: 'Continuer' }).click();
   const prompt = page.locator('h2.prompt');
   await expect(prompt).toHaveText('Comment dit-on « merci » ?');
-  expect(await page.locator('.player-body').evaluate((body) => body.scrollTop)).toBe(0);
+  await expect.poll(() => page.locator('.player-body').evaluate((body) => body.scrollTop)).toBe(0);
 
   await page.locator('#filler').evaluate((filler) => filler.remove());
   // A real tap on « merci », found where the browser drew it.

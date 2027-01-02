@@ -72,6 +72,7 @@ export default {
   'Ouvrir le cadeau': 'Open the present',
   'Touche le cadeau pour l’ouvrir.': 'Tap the present to open it.',
   'Ça s’ouvre…': 'Opening…',
+  'Ton professeur écrit ta récompense : encore quelques secondes…': 'Your tutor is writing your reward: a few more seconds…',
   'Elle t’attend sur l’écran d’accueil.': 'It’s waiting for you on the home screen.',
   'Plus tard': 'Later',
   'Ajouter à ma collection': 'Add to my collection',

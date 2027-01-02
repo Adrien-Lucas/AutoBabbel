@@ -540,3 +540,5 @@ details.teacher-note[open] > summary { margin-bottom: 6px; }
 .fix-quote { font-weight: 700; color: var(--red-dark); }
 .fix .text-input { padding: 10px 12px; font-size: 16px; }
 .fix-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.touch { white-space: pre-line; }

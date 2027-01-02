@@ -46,7 +46,7 @@ export function Review({ cards, onRate, onExit, sound }: Props) {
   /** The translation of a word asked from its picture alone, once the learner asked to see it. */
   const [hinted, setHinted] = useState(false);
   const card = queue[0];
-  const picture = usePicture(card?.target, card?.image, card !== undefined);
+  const picture = usePicture(card?.target, card?.image, card !== undefined, card?.native);
   const total = cards.length;
 
   if (!card) {

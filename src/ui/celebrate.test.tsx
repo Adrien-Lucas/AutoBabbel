@@ -52,6 +52,15 @@ describe('reward unboxing', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
+  it('says the reward is being written when it takes a while', async () => {
+    let arrive: (r: Reward) => void = () => undefined;
+    render(<Unbox streak={3} load={() => new Promise<Reward>((resolve) => (arrive = resolve))} sound={false} onDone={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le cadeau' }));
+    expect(await screen.findByText(/Ton professeur écrit ta récompense/, undefined, { timeout: 3000 })).toBeTruthy();
+    arrive(reward);
+    expect(await screen.findByText('Fika')).toBeTruthy();
+  });
+
   it('offers to go on with a review once the reward is open', async () => {
     const start = vi.fn();
     render(<Unbox streak={3} load={async () => reward} sound={false} onDone={vi.fn()} review={{ count: 1, start }} />);

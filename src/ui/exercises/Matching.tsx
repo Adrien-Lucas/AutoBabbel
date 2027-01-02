@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'preact/hooks';
 import { shuffledIndices } from '../../domain/shuffle';
 import type { MatchingExercise } from '../../domain/types';
+import type { Picture } from '../../logic/images';
+import { Shown } from '../Picture';
 import type { ExerciseProps } from './types';
 
 type Side = 'target' | 'native';
 
-export function MatchingView({ exercise, result, onSubmit }: ExerciseProps<MatchingExercise>) {
+/** `thumbs`: the picture of each pair, shown beside its translation. */
+export function MatchingView({ exercise, result, onSubmit, thumbs }: ExerciseProps<MatchingExercise> & { thumbs?: (Picture | null)[] }) {
   const count = exercise.pairs.length;
   const left = useMemo(() => shuffledIndices(count, `${exercise.id}:target`), [exercise]);
   const right = useMemo(() => shuffledIndices(count, `${exercise.id}:native`), [exercise]);
@@ -52,6 +55,7 @@ export function MatchingView({ exercise, result, onSubmit }: ExerciseProps<Match
         data-side={side}
         onClick={() => tap(side, index)}
       >
+        {side === 'native' && thumbs?.[index] && <Shown picture={thumbs[index]} credit={false} />}
         {exercise.pairs[index]![side]}
       </button>
     );

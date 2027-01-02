@@ -6,7 +6,6 @@ import type { Line } from '../../domain/conversation';
 import type { ConversationExercise, Exercise } from '../../domain/types';
 import { ConversationView } from './Conversation';
 import { FillBlankView } from './FillBlank';
-import { MatchingView } from './Matching';
 import { MultipleChoiceView } from './MultipleChoice';
 import { NoteView } from './Note';
 import { Picture } from '../Picture';
@@ -63,7 +62,7 @@ function Silent(props: ViewProps & { extra?: Players }) {
     case 'word_order':
       return <WordOrderView exercise={exercise} {...rest} />;
     case 'matching':
-      return <MatchingView exercise={exercise} {...rest} />;
+      return extra ? <extra.PictureMatchingView exercise={exercise} {...rest} /> : null;
     case 'dictation':
       return <DictationView exercise={exercise} {...rest} />;
     case 'cloze':

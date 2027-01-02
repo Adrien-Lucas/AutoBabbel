@@ -657,8 +657,8 @@ test('the reward of the day is written by Claude after the lesson', async ({ pag
   await page.getByRole('button', { name: 'Terminer la leçon' }).click();
   await passStreak(page);
 
-  // Nothing is asked of the AI until the present is opened.
-  expect(rewardCalls).toHaveLength(0);
+  // The reward is written while the recap is read, once, and is there when the present is opened.
+  await expect.poll(() => rewardCalls.length).toBe(1);
   await unwrap(page, 'Gustav Vasa');
   expect(rewardCalls).toHaveLength(1);
   const prompt = String(rewardCalls[0]!.body.messages[0].content);

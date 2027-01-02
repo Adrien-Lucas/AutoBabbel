@@ -15,6 +15,20 @@ export function streakState(summary: LearnerSummary, lessons: LessonRecord[], se
   return summary.streak ?? (lessons.length > 0 ? streakFromHistory(completedDays(lessons), settings) : NO_STREAK);
 }
 
+/** A reward being written before its present is opened. It is only stored once opened. */
+let ahead: { day: string; reward: Promise<Reward | undefined> } | undefined;
+
+/** Starts writing the reward of today, so that it is there when the present is opened. */
+export function prepareReward(deps: Deps): void {
+  const day = dayKey(deps.now());
+  if (ahead?.day === day) return;
+  const reward = writeReward(deps);
+  ahead = { day, reward };
+  reward.catch(() => {
+    if (ahead?.reward === reward) ahead = undefined;
+  });
+}
+
 /**
  * The reward of today, unlocked by a completed lesson: the stored one, or a new
  * one from the AI. Returns nothing when no lesson was completed today.
@@ -23,6 +37,15 @@ export async function claimReward(deps: Deps): Promise<Reward | undefined> {
   const today = dayKey(deps.now());
   const existing = await deps.repo.loadReward(today);
   if (existing) return existing;
+  const early = ahead?.day === today ? ahead.reward : undefined;
+  ahead = undefined;
+  const reward = (await early?.catch(() => undefined)) ?? (await writeReward(deps));
+  if (reward) await deps.repo.saveReward(reward);
+  return reward;
+}
+
+async function writeReward(deps: Deps): Promise<Reward | undefined> {
+  const today = dayKey(deps.now());
   const lessons = await deps.repo.listLessons();
   if (!lessons.some((l) => l.status === 'completed' && l.lesson.day === today)) return undefined;
 
@@ -44,10 +67,8 @@ export async function claimReward(deps: Deps): Promise<Reward | undefined> {
     previous: rewards.map((r) => r.title).slice(0, 200),
   };
   const provider = deps.provider(settings);
-  const reward = await generateValidated(
+  return generateValidated(
     () => provider.generateReward(input),
     (raw) => parseReward(raw, input, { day: today, createdAt: deps.now().toISOString() }),
   );
-  await deps.repo.saveReward(reward);
-  return reward;
 }

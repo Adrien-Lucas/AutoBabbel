@@ -6,7 +6,9 @@ import type { ImageHint } from '../domain/types';
  * 1. the article that bears its name in the Wikipedia of the language learned,
  *    which has a picture or, when the name has several meanings, nothing;
  * 2. the English Wikipedia article the tutor named for it;
- * 3. an ARASAAC pictogram, by the tutor's keyword.
+ * 3. an ARASAAC pictogram, by the tutor's keyword;
+ * 4. an ARASAAC pictogram that bears the word's translation as its name.
+ * The pictures themselves are kept on the device too, so that they are downloaded once.
  * What is found, and what is not, is remembered on the device.
  */
 export interface Picture {
@@ -107,14 +109,24 @@ async function wikimedia(site: string, title: string, blind: boolean): Promise<P
   return { url, source: 'wikimedia', credit };
 }
 
-async function arasaac(keyword: string): Promise<Picture | null> {
-  const found = await ask(`${ARASAAC}/en/search/${encodeURIComponent(keyword)}`);
-  const id = Array.isArray(found) ? obj(found[0])._id : undefined;
+/** `exact`: only a pictogram named precisely so, for a word nobody chose the keyword of. */
+async function arasaac(locale: string, keyword: string, exact = false): Promise<Picture | null> {
+  const found = await ask(`${ARASAAC}/${locale}/search/${encodeURIComponent(keyword)}`);
+  const all = Array.isArray(found) ? found.map(obj) : [];
+  const named = (p: Obj) => Array.isArray(p.keywords) && p.keywords.some((k) => String(obj(k).keyword ?? '').toLowerCase() === keyword.toLowerCase());
+  const id = (exact ? all.find(named) : all[0])?._id;
   if (typeof id !== 'number') return null;
   return { url: `https://static.arasaac.org/pictograms/${id}/${id}_300.png`, source: 'arasaac', credit: 'Sergio Palao · ARASAAC · CC BY-NC-SA' };
 }
 
-const STORE = 'autobabbel-pictures';
+/** What a translation is looked up by: « un abri (en cas de guerre) » gives « abri ». */
+export function plainWord(translation: string, particle: RegExp): string {
+  const first = translation.split(/[,;/(]/)[0]!.trim().replace(particle, '').trim();
+  return first && first.split(/\s+/).length <= 2 ? first.toLowerCase() : '';
+}
+
+const STORE = 'autobabbel-pictures-2';
+const OLD_STORE = 'autobabbel-pictures';
 const RETRY_DAYS = 14;
 const KEPT = 3000;
 const today = () => Math.floor(Date.now() / 86_400_000);
@@ -123,6 +135,13 @@ type Kept = Record<string, Picture | number>;
 
 function kept(): Kept {
   try {
+    // What was not found before translations were tried is looked up again.
+    const old = localStorage.getItem(OLD_STORE);
+    if (old !== null) {
+      const found = Object.entries(JSON.parse(old) as Kept).filter(([, v]) => typeof v === 'object');
+      localStorage.removeItem(OLD_STORE);
+      if (localStorage.getItem(STORE) === null) localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(found)));
+    }
     const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}') as unknown;
     return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Kept) : {};
   } catch {
@@ -154,25 +173,45 @@ export interface Wanted {
   /** Code of the language learned, and what a stored word may start with. */
   lang: string;
   particle: RegExp;
+  /** The word's translation, with the code of its language and what it may start with. */
+  native?: string;
+  nativeLang?: string;
+  nativeParticle?: RegExp;
 }
 
-async function look({ word, hint, lang, particle }: Wanted): Promise<Picture | null> {
+/**
+ * Each source in turn. One that does not answer is passed over, so that a
+ * pictogram still shows when Wikipedia is out of reach; `sure` then says that
+ * the answer is not the last word, and it is not remembered.
+ */
+async function look({ word, hint, lang, particle, native, nativeLang, nativeParticle }: Wanted): Promise<{ picture: Picture | null; sure: boolean }> {
   const title = word ? articleTitle(word, particle) : '';
-  if (title) {
-    const picture = await wikimedia(`${lang}wiki`, title, true);
-    if (picture) return picture;
+  const plain = native && nativeLang ? plainWord(native, nativeParticle ?? /^$/) : '';
+  const steps: (false | (() => Promise<Picture | null>))[] = [
+    title !== '' && (() => wikimedia(`${lang}wiki`, title, true)),
+    !!hint?.wiki && !(lang === 'en' && hint.wiki.toLowerCase() === title.toLowerCase()) && (() => wikimedia('enwiki', hint.wiki!, false)),
+    !!hint?.picto && (() => arasaac('en', hint.picto!)),
+    plain !== '' && (() => arasaac(nativeLang!, plain, true)),
+  ];
+  let sure = true;
+  for (const step of steps) {
+    if (!step) continue;
+    try {
+      const picture = await step();
+      if (picture) return { picture, sure };
+    } catch (e) {
+      if (!(e instanceof Unreachable)) throw e;
+      sure = false;
+    }
   }
-  if (hint?.wiki && !(lang === 'en' && hint.wiki.toLowerCase() === title.toLowerCase())) {
-    const picture = await wikimedia('enwiki', hint.wiki, false);
-    if (picture) return picture;
-  }
-  return hint?.picto ? arasaac(hint.picto) : null;
+  if (!sure) throw new Unreachable();
+  return { picture: null, sure };
 }
 
 /** The picture of a word, or nothing. Never throws: a picture is a bonus. */
 export function findPicture(wanted: Wanted): Promise<Picture | null> {
   const key = `${wanted.lang}|${(wanted.word ?? '').trim().toLowerCase()}|${wanted.hint?.wiki ?? ''}|${wanted.hint?.picto ?? ''}`;
-  if (!wanted.word && !wanted.hint) return Promise.resolve(null);
+  if (!wanted.word && !wanted.hint?.wiki && !wanted.hint?.picto) return Promise.resolve(null);
   const known = memory.get(key);
   if (known) return known;
   const stored = kept()[key];
@@ -181,8 +220,8 @@ export function findPicture(wanted: Wanted): Promise<Picture | null> {
   if (!current()) return Promise.resolve(null);
   const lane = turn++ % lanes.length;
   const job = lanes[lane]!.then(() => look(wanted)).then(
-    (picture) => {
-      keep(key, picture ?? today());
+    ({ picture, sure }) => {
+      if (sure) keep(key, picture ?? today());
       return picture;
     },
     () => {
@@ -194,4 +233,34 @@ export function findPicture(wanted: Wanted): Promise<Picture | null> {
   lanes[lane] = job;
   memory.set(key, job);
   return job;
+}
+
+const FILES = 'autobabbel-pictures';
+const FILES_KEPT = 600;
+const local = new Map<string, Promise<string>>();
+
+/**
+ * Where to show a picture from: a copy kept on the device when there is one,
+ * made on first use. Where a service worker keeps the copies, or where none
+ * can be kept, it is the address itself.
+ */
+export function localUrl(url: string): Promise<string> {
+  if (typeof caches === 'undefined' || typeof URL.createObjectURL !== 'function' || navigator.serviceWorker?.controller) return Promise.resolve(url);
+  let known = local.get(url);
+  if (!known) {
+    known = (async () => {
+      const cache = await caches.open(FILES);
+      let copy = await cache.match(url);
+      if (!copy) {
+        const fresh = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' });
+        if (!fresh.ok) throw new Error('unavailable');
+        await cache.put(url, fresh.clone());
+        copy = fresh;
+        void cache.keys().then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - FILES_KEPT)).map((k) => cache.delete(k))));
+      }
+      return URL.createObjectURL(await copy.blob());
+    })().catch(() => url);
+    local.set(url, known);
+  }
+  return known;
 }

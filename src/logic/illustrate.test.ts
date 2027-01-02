@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Card } from '../domain/review';
 import { DEFAULT_SETTINGS } from '../domain/types';
 import { BATCH, illustrateDeck, parsePictures } from './illustrate';
@@ -18,7 +18,18 @@ function setup(cards: Card[], answer: (words: { target: string }[]) => unknown, 
 
 const all = (words: { target: string }[]) => ({ words: words.map((w) => (w.target === 'en vana' ? { target: w.target, wiki: '', picto: '' } : { target: w.target, wiki: 'Title', picto: 'key' })) });
 
+beforeEach(() => localStorage.clear());
+
 describe('illustrating the words already learned', () => {
+  it('puts the words once left without a picture to the AI one more time, and only one', async () => {
+    const s = setup([card('smal', { image: {} }), card('en vana', { image: {} }), card('en hals', { image: { picto: 'throat' } })], all);
+    expect(await illustrateDeck(s.deps, s.read, s.write)).toBe(2);
+    expect(s.pictureWords.mock.calls[0]![0].map((w) => w.target)).toEqual(['smal', 'en vana']);
+    expect(s.deck().map((c) => c.image)).toEqual([{ wiki: 'Title', picto: 'key' }, {}, { picto: 'throat' }]);
+    expect(await illustrateDeck(s.deps, s.read, s.write)).toBe(0);
+    expect(s.pictureWords).toHaveBeenCalledTimes(1);
+  });
+
   it('asks once for every word without a picture, and marks those with nothing to show', async () => {
     const s = setup([card('en axel'), card('en vana'), card('en hals', { image: { picto: 'throat' } })], all);
     expect(await illustrateDeck(s.deps, s.read, s.write)).toBe(2);

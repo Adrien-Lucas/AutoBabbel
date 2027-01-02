@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeLesson } from '../../domain/fixtures';
 import { grade } from '../../domain/grading';
 import type {
@@ -11,7 +11,9 @@ import type {
   MatchingExercise,
   WordOrderExercise,
 } from '../../domain/types';
-import { ExerciseView } from './ExerciseView';
+import { ExerciseView, loadPlayers } from './ExerciseView';
+
+beforeAll(async () => void (await loadPlayers()));
 
 const lesson = makeLesson();
 const get = <T extends Exercise>(id: string) => lesson.exercises.find((e) => e.id === id) as T;

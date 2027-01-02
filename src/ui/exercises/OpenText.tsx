@@ -39,12 +39,12 @@ export function OpenTextView({ exercise, result, busy, onDraft }: ExerciseProps<
       {exercise.type === 'transform' && (
         <>
           <p class="source" lang={langs().target}>{exercise.sentence}</p>
-          <p class="instruction">{exercise.instruction}</p>
+          <p class="instruction touch">{exercise.instruction}</p>
         </>
       )}
       {exercise.type === 'free_writing' && (
         <>
-          <p class="source">{exercise.instructions}</p>
+          <p class="source touch">{exercise.instructions}</p>
           {exercise.guidance.length > 0 && (
             <div class="guidance">
               <span class="muted small">{t('À utiliser :')}</span>

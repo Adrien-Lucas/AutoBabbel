@@ -61,10 +61,14 @@ export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxPr
   const [step, setStep] = useState<'closed' | 'opening' | 'open' | 'failed'>('closed');
   const [reward, setReward] = useState<Reward | undefined>();
   const [error, setError] = useState('');
+  /** The reward is still being written: said after a moment, so that the wait is understood. */
+  const [writing, setWriting] = useState(false);
 
   const open = async () => {
     if (step === 'opening' || step === 'open') return;
     setStep('opening');
+    setWriting(false);
+    const slow = setTimeout(() => setWriting(true), 1500);
     // The present shakes at least this long, and for as long as the reward takes to arrive.
     const shaken = new Promise((resolve) => setTimeout(resolve, 500));
     try {
@@ -77,6 +81,8 @@ export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxPr
     } catch (e) {
       setError(e instanceof Error && e.name === 'AiError' ? e.message : t('La récompense n’a pas pu être écrite.'));
       setStep('failed');
+    } finally {
+      clearTimeout(slow);
     }
   };
 
@@ -93,7 +99,11 @@ export function Unbox({ streak, load, sound, onDone, onReveal, review }: UnboxPr
             <i class="ribbon" />
           </button>
           {step === 'closed' && <p class="muted">{t('Touche le cadeau pour l’ouvrir.')}</p>}
-          {step === 'opening' && <p class="muted" role="status">{t('Ça s’ouvre…')}</p>}
+          {step === 'opening' && (
+            <p class="muted" role="status">
+              {writing ? t('Ton professeur écrit ta récompense : encore quelques secondes…') : t('Ça s’ouvre…')}
+            </p>
+          )}
           {step === 'failed' && (
             <>
               <p class="banner error" role="alert">

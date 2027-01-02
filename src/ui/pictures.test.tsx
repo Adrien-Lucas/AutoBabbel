@@ -97,6 +97,18 @@ describe('a choice between pictures', () => {
 });
 
 describe('pictures around the lesson', () => {
+  it('shows each word’s picture beside its translation in a matching exercise', async () => {
+    const pairs = [
+      { target: 'en axel', native: 'une épaule', image: { picto: 'shoulder' } },
+      { target: 'en hals', native: 'une gorge', image: { picto: 'throat' } },
+      { target: 'en vana', native: 'une habitude' },
+    ];
+    render(<ExerciseView exercise={{ id: 'm1', type: 'matching', prompt: 'Associe', pairs }} result={undefined} busy={false} onDraft={vi.fn()} onSubmit={vi.fn()} />);
+    await waitFor(() => expect(screen.getAllByTestId('picture')).toHaveLength(2));
+    expect(screen.getByRole('button', { name: 'une épaule' }).querySelector('img')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'en axel' }).querySelector('img')).toBeNull();
+  });
+
   it('shows a picture above an exercise that has one', async () => {
     render(<ExerciseView exercise={{ id: 'e2', type: 'fill_blank', prompt: 'Qu’est-ce que c’est ?', sentence: 'Det är en ___.', answers: ['hund'], image: { picto: 'dog' } }} onDraft={vi.fn()} onSubmit={vi.fn()} />);
     expect(await screen.findByTestId('picture')).toBeTruthy();

@@ -9,7 +9,7 @@ import { parseReward, RewardFormatError, type RewardInput } from '../domain/rewa
 import { DEFAULT_SETTINGS } from '../domain/types';
 import { Repo } from '../storage/repo';
 import { MemoryStore } from '../storage/store';
-import { claimReward } from './rewards';
+import { claimReward, prepareReward } from './rewards';
 import { completeLesson, generateToday, type Deps } from './session';
 
 function setup(overrides: Partial<AiProvider> = {}) {
@@ -111,6 +111,34 @@ describe('daily reward', () => {
     expect(second!.streak).toBe(3);
     expect(provider.generateReward).toHaveBeenLastCalledWith(expect.objectContaining({ previous: ['Fika'], streak: 3 }));
     expect((await repo.listRewards()).map((r) => r.day)).toEqual(['2026-01-07', '2026-01-06']);
+  });
+
+  it('can be written ahead, and is only unlocked once claimed', async () => {
+    const { deps, repo, provider, lesson, nextDay } = setup();
+    await lesson();
+    nextDay();
+    await lesson();
+    prepareReward(deps);
+    prepareReward(deps);
+    await vi.waitFor(() => expect(provider.generateReward).toHaveBeenCalledTimes(1));
+    expect(await repo.listRewards()).toEqual([]);
+    const reward = await claimReward(deps);
+    expect(reward).toMatchObject({ day: '2026-01-06', title: 'Fika' });
+    expect(provider.generateReward).toHaveBeenCalledTimes(1);
+    expect(await repo.listRewards()).toEqual([reward]);
+  });
+
+  it('writes the reward again when writing it ahead failed', async () => {
+    const generateReward = vi.fn().mockRejectedValueOnce(new Error('offline'));
+    const { deps, provider, lesson, nextDay } = setup({ generateReward });
+    const demo = new DemoProvider();
+    await lesson();
+    nextDay();
+    await lesson();
+    prepareReward(deps);
+    await vi.waitFor(() => expect(provider.generateReward).toHaveBeenCalledTimes(1));
+    generateReward.mockImplementation((i: RewardInput) => demo.generateReward(i));
+    expect(await claimReward(deps)).toMatchObject({ title: 'Fika' });
   });
 
   it('gives no reward on the first day of a streak', async () => {

@@ -44,7 +44,7 @@ function wordUnder(root: Element, x: number, y: number): { word: string; node: T
 export function pickWord(target: EventTarget | null, x: number, y: number): Picked | undefined {
   if (!(target instanceof Element) || target.closest(INTERACTIVE)) return undefined;
   // Text in the language learned, and what the teacher wrote in the learner's own: instructions and explanations.
-  const zone = target.closest(`[lang="${langs().target}"], .md, .prompt, .explain`);
+  const zone = target.closest(`[lang="${langs().target}"], .md, .prompt, .explain, .touch`);
   if (!zone) return undefined;
   const hit = wordUnder(target, x, y);
   if (!hit || hit.word.length < 2) return undefined;
@@ -86,7 +86,7 @@ export function WordSheet({ picked, onReveal, onClose }: Props) {
           <>
             {shown.target ? (
               <>
-                <Picture word={shown.target} hint={shown.image} />
+                <Picture word={shown.target} hint={shown.image} native={shown.native} />
                 <p class="sheet-meaning" data-testid="word-meaning">
                   {shown.native}
                 </p>

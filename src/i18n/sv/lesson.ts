@@ -72,6 +72,7 @@ export default {
   'Ouvrir le cadeau': 'Öppna presenten',
   'Touche le cadeau pour l’ouvrir.': 'Tryck på presenten för att öppna den.',
   'Ça s’ouvre…': 'Öppnar…',
+  'Ton professeur écrit ta récompense : encore quelques secondes…': 'Din lärare skriver din belöning: några sekunder till…',
   'Elle t’attend sur l’écran d’accueil.': 'Den väntar på dig på startskärmen.',
   'Plus tard': 'Senare',
   'Ajouter à ma collection': 'Lägg till i min samling',
