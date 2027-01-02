@@ -1,0 +1,268 @@
+{
+ "id": "npr-0b349d2524",
+ "summary": "7am ET, January 02 | The latest headlines from NPR. The latest headlines from NPR at the top of this hour. The stories you hear are written, reported and fact-checked by NPR journalists. Learn more about the standards of our journalism at npr.org/ethics . Support public media with NPR+ and enjoy perks for over 25 podcasts like this one. This show’s perks include sponsor-free listening. Learn more at plus.npr.org . See pcm.adswizz.com for information about our collection and use of personal data for sponsorship and to manage your podcast sponsorship preferences. NPR Privacy Policy",
+ "model": "Systran/faster-whisper-small",
+ "seconds": 321,
+ "segments": [
+  {
+   "start": 0.1,
+   "text": "This message comes from Schwab."
+  },
+  {
+   "start": 2.1,
+   "text": "At Schwab, you can get everything from self-directed investing to full service wealth management, all in one place."
+  },
+  {
+   "start": 9.1,
+   "text": "No matter your investing goal, life stage, amount to invest, or know how, you can invest your way with Schwab."
+  },
+  {
+   "start": 17.1,
+   "text": "This is NPR News Now."
+  },
+  {
+   "start": 21.1,
+   "text": "The latest headlines every hour."
+  },
+  {
+   "start": 24.1,
+   "text": "Live from NPR News in Washington, I'm Windsor Johnston."
+  },
+  {
+   "start": 28.1,
+   "text": "The United States and Israel have resumed large-scale military operations against Iran."
+  },
+  {
+   "start": 34.7,
+   "text": "Israeli media are widely reporting that Israel's assessment is that the Supreme Leader was killed"
+  },
+  {
+   "start": 41.4,
+   "text": "in the Israeli strikes."
+  },
+  {
+   "start": 43.2,
+   "text": "A person briefed on the matter, not authorized to speak publicly, told NPR,"
+  },
+  {
+   "start": 48.4,
+   "text": "that is the assessment Iran has not commented."
+  },
+  {
+   "start": 52.0,
+   "text": "The Israeli military now says it's carrying out an extensive strike on Iran's largest"
+  },
+  {
+   "start": 58.0,
+   "text": "uranium enrichment facility. Israeli military spokesman Brigadier General Effie Deffrin spoke earlier"
+  },
+  {
+   "start": 65.1,
+   "text": "today. He confirms Iran's Supreme Leader was among those being targeted in the renewed offensive."
+  },
+  {
+   "start": 74.2,
+   "text": "President Trump is scheduled to hold a news conference this morning at 9 a.m. eastern time."
+  },
+  {
+   "start": 80.2,
+   "text": "Iran is vowing revenge against the United States and Israel as both countries press ahead with"
+  },
+  {
+   "start": 86.8,
+   "text": "renewed military offensive. Iran's president insists the operation will fail. Tehran has responded"
+  },
+  {
+   "start": 93.5,
+   "text": "with a wave of attacks across the Middle East, including in several countries that host American"
+  },
+  {
+   "start": 98.6,
+   "text": "military bases. NPR's Hadil Al-Shalchi reports. Tehran is sending a strong message to the U.S."
+  },
+  {
+   "start": 105.2,
+   "text": "and Israel, saying that it is prepared to continue its attacks on regional nations."
+  },
+  {
+   "start": 110.1,
+   "text": "Iran's President Masoud Pesashkian condemned the U.S. and Israeli strikes and promised a"
+  },
+  {
+   "start": 115.2,
+   "text": "quote crushing response."
+  },
+  {
+   "start": 117.0,
+   "text": "And in an interview on state media, Iran's foreign minister Abbas Araqi called them"
+  },
+  {
+   "start": 121.4,
+   "text": "a violation of the U.N. charter and said the U.S. is a quote rogue state."
+  },
+  {
+   "start": 126.2,
+   "text": "The Iranian parliament spokesperson said Iranians stand united against the U.S. and Israel."
+  },
+  {
+   "start": 131.2,
+   "text": "And the Iranian security chief, Mohsen Reza'i, said Iran would teach the U.S. a lesson."
+  },
+  {
+   "start": 136.5,
+   "text": "Hadeel al-Shalchi, NPR News, Istanbul."
+  },
+  {
+   "start": 138.9,
+   "text": "Congressional Democrats are vowing an aggressive response to President Trump's new strikes"
+  },
+  {
+   "start": 143.2,
+   "text": "on Iran."
+  },
+  {
+   "start": 144.4,
+   "text": "NPR's Arzu Rezvani reports at least two lawmakers are planning to introduce impeachment"
+  },
+  {
+   "start": 149.7,
+   "text": "articles when the new Congress convenes tomorrow."
+  },
+  {
+   "start": 153.9,
+   "text": "Congressman Ro Khanna, an incoming representative Angela Gonzalez-Torres, both from California,"
+  },
+  {
+   "start": 158.8,
+   "text": "Today they will file articles of impeachment against President Trump Sunday in response"
+  },
+  {
+   "start": 162.7,
+   "text": "to new attacks on Iran and recent strikes on Cuba."
+  },
+  {
+   "start": 166.3,
+   "text": "It's not yet clear how much of the Democratic caucus would support an impeachment effort."
+  },
+  {
+   "start": 170.8,
+   "text": "Other Democrats are promising to leverage Congress's oversight of government funding"
+  },
+  {
+   "start": 174.8,
+   "text": "to force an end to the war."
+  },
+  {
+   "start": 176.7,
+   "text": "House Speaker-designant Hakeem Jeffries and incoming Senate Majority Leader Chuck"
+  },
+  {
+   "start": 180.2,
+   "text": "Schumer are pushing to restore Congress's authority to declare war through resolutions"
+  },
+  {
+   "start": 184.8,
+   "text": "they want to pass next week."
+  },
+  {
+   "start": 186.8,
+   "text": "There are obstacles."
+  },
+  {
+   "start": 188.5,
+   "text": "Even if Democrats get the Senate to approve a war powers bill, they'd need bipartisan"
+  },
+  {
+   "start": 192.6,
+   "text": "backing to ultimately override a veto from President Trump."
+  },
+  {
+   "start": 196.4,
+   "text": "R. Z. Resvani, NPR News."
+  },
+  {
+   "start": 198.7,
+   "text": "You're listening to NPR News from Washington."
+  },
+  {
+   "start": 204.5,
+   "text": "Raw milk is championed by some online influencers who touted health benefits like more nutrients."
+  },
+  {
+   "start": 212.2,
+   "text": "But food scientists say that's not accurate."
+  },
+  {
+   "start": 214.8,
+   "text": "Reporter Ari Daniel has more."
+  },
+  {
+   "start": 216.4,
+   "text": "Some milk may contain pathogens like salmonella or E. coli that can cause disease."
+  },
+  {
+   "start": 222.0,
+   "text": "Nicole Martin is a dairy biologist at Cornell University."
+  },
+  {
+   "start": 225.3,
+   "text": "These can be minor illnesses, often gastrointestinal, or they could be very, very severe illnesses"
+  },
+  {
+   "start": 231.6,
+   "text": "and even death."
+  },
+  {
+   "start": 233.7,
+   "text": "Pasteurization kills these pathogens by heating the milk to 162 degrees for 15 seconds."
+  },
+  {
+   "start": 239.4,
+   "text": "John Lucy is a food scientist at the University of Wisconsin-Madison."
+  },
+  {
+   "start": 244.3,
+   "text": "It doesn't destroy the minerals, it doesn't destroy the proteins."
+  },
+  {
+   "start": 248.0,
+   "text": "It doesn't really destroy the vitamins."
+  },
+  {
+   "start": 250.1,
+   "text": "So it doesn't affect the nutrition of milk."
+  },
+  {
+   "start": 252.8,
+   "text": "U.S. federal health agencies advise against the consumption of unpasturized milk because"
+  },
+  {
+   "start": 257.9,
+   "text": "of the health risks it carries."
+  },
+  {
+   "start": 260.0,
+   "text": "For NPR News, I'm Ari Daniel."
+  },
+  {
+   "start": 262.2,
+   "text": "New York is preparing to expand commercial fishing for striped bass for the first"
+  },
+  {
+   "start": 266.5,
+   "text": "time in four decades."
+  },
+  {
+   "start": 268.5,
+   "text": "The state imposed restrictions over concerns about toxic pollution in the waters surrounding"
+  },
+  {
+   "start": 273.6,
+   "text": "New York. Improved water quality has allowed officials to gradually ease restrictions on"
+  },
+  {
+   "start": 280.3,
+   "text": "recreational fishing. And recapping our top story at this hour, Israeli media are widely"
+  }
+ ]
+}
